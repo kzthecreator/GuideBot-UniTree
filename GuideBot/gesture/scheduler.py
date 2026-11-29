@@ -28,17 +28,19 @@ class Reply:
     playback_origin: float = None
     jobs: list = field(default_factory=list)
     last_started_s: float = -1.
+    allow_anchor_grace: bool = True
 
 
 class Scheduler:
     def __init__(self, catalog, emit, clock=time.monotonic, dispatch_lead=.03,
-                 pose_max_hold_s=30., immediate=False):
+                 pose_max_hold_s=30., immediate=False, anchor_grace=True):
         if type(pose_max_hold_s) not in (int, float) or not math.isfinite(pose_max_hold_s) or pose_max_hold_s <= 0:
             raise ValueError('pose_max_hold_s must be a positive finite Scheduler setting')
         self.catalog, self.emit, self.clock = catalog, emit, clock
         self.dispatch_lead = dispatch_lead
         self.pose_max_hold_s = float(pose_max_hold_s)
         self.immediate = immediate
+        self.anchor_grace = anchor_grace
         self.replies = {}
         self.closed = set()
         self.active = None
@@ -63,7 +65,7 @@ class Scheduler:
     def reply(self, rid):
         if rid in self.closed:
             return None
-        return self.replies.setdefault(rid, Reply())
+        return self.replies.setdefault(rid, Reply(allow_anchor_grace=self.anchor_grace))
 
     def event(self, kind, rid, **details):
         return self.emit(kind, response_id=rid, **details)
@@ -131,13 +133,13 @@ class Scheduler:
 
     def request_base_pose(self, reason='interaction_state_change'):
         """Request the listening pose after cancelling any speaking action."""
-        item = self.catalog.definitions.get('neutral')
-        asset = self.catalog.assets.get('neutral')
+        item = self.catalog.definitions.get('B_Neutral_Rest')
+        asset = self.catalog.assets.get('B_Neutral_Rest')
         if not item or not asset:
             raise ValueError('Scheduler base pose is unavailable')
         now = self.clock()
         if self.active and now < self.active['busy_until']:
-            return self.event('gesture.skipped', '__scheduler__', action='neutral',
+            return self.event('gesture.skipped', '__scheduler__', action='B_Neutral_Rest',
                               reason='upper_body_busy')
         if asset['metadata']['status'] != 'approved':
             raise ValueError('Scheduler base pose is not approved')
@@ -145,13 +147,13 @@ class Scheduler:
             self.event('gesture.superseded', self.active['rid'],
                        job_id=self.active['job'].id)
         self.base_pose_serial += 1
-        job = Job(f'base_pose:{self.base_pose_serial}', Plan('neutral', 0, 0, {}),
+        job = Job(f'base_pose:{self.base_pose_serial}', Plan('B_Neutral_Rest', 0, 0, {}),
                   (), 0, status='committed')
         # Leave transport margin above the native minimum 500ms transition.
         arrival = now + 2.0
         self.active = dict(rid='__scheduler__', job=job, end=None, busy_until=arrival)
         result = self.event('gesture.command', '__scheduler__', job_id=job.id,
-                            action='neutral', scheduler_managed=True, simulated=True,
+                            action='B_Neutral_Rest', scheduler_managed=True, simulated=True,
                             start_monotonic=now, arrival_monotonic=arrival,
                             compressed=False, reason=reason)
         if isinstance(result, dict) and result.get('execution_error'):
@@ -181,6 +183,7 @@ class Scheduler:
             self.event('gesture.completed', self.active['rid'], job_id=self.active['job'].id)
             self.active['job'].status = 'completed'
             self.active = None
+        self._tick_semantic(now)
         self._tick_deadlines()
         if self.immediate:
             self._tick_immediate(now)
@@ -188,7 +191,7 @@ class Scheduler:
         ready = []
         for rid, reply in self.replies.items():
             for job in reply.jobs:
-                if job.plan.end_s is not None:
+                if job.plan.end_s is not None or 'keyframes' in job.plan.parameters:
                     continue
                 if job.status not in {'waiting', 'scheduled'}:
                     continue
@@ -251,7 +254,7 @@ class Scheduler:
             if reply.playback_origin is None:
                 continue
             for job in reply.jobs:
-                if job.plan.end_s is not None:
+                if job.plan.end_s is not None or 'keyframes' in job.plan.parameters:
                     continue
                 if job.status != 'waiting':
                     continue
@@ -277,6 +280,130 @@ class Scheduler:
                     self.event('gesture.skipped', rid, job_id=job.id,
                                reason='execution_rejected', detail=result['execution_error'])
                 return
+
+    def _tick_semantic(self, now):
+        from .timing import compile_intent, grace_timing, sentence_window_s, GRACE_SUBMIT_LEAD_S
+        for rid, reply in self.replies.items():
+            if reply.playback_origin is None:
+                continue
+            committed_end = max((j.timing['deadline_s'] for j in reply.jobs
+                if j.status in {'committed', 'completed'} and isinstance(j.timing, dict)), default=0.)
+            # Compile all available original windows first, so rebasing an
+            # earlier candidate cannot silently evict a future on-time action.
+            originals = []
+            for job in reply.jobs:
+                if 'keyframes' not in job.plan.parameters or job.status not in {'waiting', 'scheduled'}:
+                    continue
+                frames = job.plan.parameters['keyframes']
+                if any(row['unit'] not in reply.anchors for row in frames):
+                    continue
+                try:
+                    timing = compile_intent(self.catalog.assets[job.plan.action], frames,
+                                            reply.anchors, job.plan.parameters['hold_s'],
+                                            allow_negative_start=reply.allow_anchor_grace)
+                except ValueError as error:
+                    job.status = 'skipped'
+                    job.reason = str(error)
+                    self.event('gesture.skipped', rid, job_id=job.id, reason=job.reason)
+                    continue
+                originals.append((job, timing))
+            def defer_timing(job, original, earliest):
+                # Preserve on-time reservations, but try the next free slot
+                # rather than rejecting a candidate at its first collision.
+                scope_end, scope_complete = sentence_window_s(
+                    reply.text, reply.units, reply.anchors,
+                    job.plan.parameters['keyframes'][0]['unit'])
+                timing = grace_timing(original, earliest, scope_end,
+                                      scope_complete=scope_complete, playhead_s=playhead)
+                for other, reserved in sorted(originals, key=lambda row: row[1]['start_s']):
+                    if (other is not job and reserved['start_s'] >= playhead-.05
+                            and reserved['start_s'] > original['start_s']
+                            and timing['start_s'] < reserved['deadline_s']
+                            and reserved['start_s'] < timing['deadline_s']):
+                        timing = grace_timing(original, reserved['deadline_s'], scope_end,
+                                              scope_complete=scope_complete, playhead_s=playhead)
+                return timing
+
+            candidates = []
+            playhead = now-reply.playback_origin
+            occupied_until = committed_end
+            if self.active:
+                occupied_until = max(occupied_until, self.active['busy_until']-reply.playback_origin)
+            for job, original in originals:
+                timing = original
+                needs_grace = (original['start_s'] < 0 or playhead-original['start_s'] > .05
+                               or original['start_s'] < occupied_until)
+                if reply.allow_anchor_grace and needs_grace:
+                    try:
+                        timing = defer_timing(job, original,
+                                              max(playhead+GRACE_SUBMIT_LEAD_S, occupied_until))
+                    except ValueError as error:
+                        if str(error) == 'anchor_grace_boundary_pending' and playhead < 300:
+                            if job.reason != str(error):
+                                self.event('gesture.grace_waiting', rid, job_id=job.id, reason=str(error))
+                            job.reason = str(error)
+                            continue
+                        job.status = 'skipped'
+                        job.reason = str(error)
+                        self.event('gesture.skipped', rid, job_id=job.id, reason=job.reason)
+                        continue
+                candidates.append((timing['start_s'], job, timing))
+            for start, job, timing in sorted(candidates, key=lambda row: row[0]):
+                # Resolve conflicts before submission; never cancel a running action.
+                if start < committed_end:
+                    if not reply.allow_anchor_grace:
+                        job.status = 'skipped'
+                        job.reason = 'semantic_window_conflict'
+                        self.event('gesture.skipped', rid, job_id=job.id, reason=job.reason)
+                        continue
+                    original = next(value for candidate, value in originals if candidate is job)
+                    try:
+                        timing = defer_timing(job, original,
+                                              max(committed_end, playhead+GRACE_SUBMIT_LEAD_S))
+                        start = timing['start_s']
+                    except ValueError as error:
+                        job.reason = str(error)
+                        if job.reason == 'anchor_grace_boundary_pending' and playhead < 300:
+                            self.event('gesture.grace_waiting', rid, job_id=job.id, reason=job.reason)
+                            continue
+                        job.status = 'skipped'
+                        self.event('gesture.skipped', rid, job_id=job.id, reason=job.reason)
+                        continue
+                if job.timing != timing:
+                    job.timing = timing
+                    self.event('gesture.scheduled', rid, job_id=job.id, **timing)
+                job.status = 'scheduled'
+                job.reason = ''
+                committed_end = timing['deadline_s']
+                wall = reply.playback_origin + start
+                # Submit ahead of the target; the host executor waits until wall.
+                # This is transport lead, not extra motion/keyword time.
+                if now < wall-.25:
+                    continue
+                # An early submission while the preceding action is finishing
+                # is not a conflict if this action starts after that occupancy.
+                if self.active and now < self.active['busy_until'] and now <= wall+.05:
+                    continue
+                if now-wall > .05 or (self.active and now < self.active['busy_until']):
+                    job.status = 'skipped'
+                    job.reason = 'semantic_plan_late_or_busy'
+                    self.event('gesture.skipped', rid, job_id=job.id,
+                               reason=job.reason, lateness_s=now-wall)
+                    continue
+                job.status = 'committed'
+                end = reply.playback_origin+timing['deadline_s']
+                self.active = dict(rid=rid, job=job, end=None, busy_until=end, deadline=True)
+                result = self.event('gesture.command', rid, job_id=job.id, action=job.plan.action,
+                    start_monotonic=wall, arrival_monotonic=reply.playback_origin+timing['arrival_s'],
+                    end_monotonic=end, timing_mode='semantic_keyframes', simulated=True,
+                    transition_s=1., core_s=timing['core_s'], hold_s=timing['hold_s'],
+                    alignment_mode=timing.get('alignment_mode', 'word_aligned'),
+                    anchor_shift_s=timing.get('anchor_shift_s', 0.))
+                if isinstance(result, dict) and result.get('execution_error'):
+                    job.status = 'skipped'
+                    self.active = None
+                    self.event('gesture.skipped', rid, job_id=job.id,
+                               reason='execution_rejected', detail=result['execution_error'])
 
     def _tick_deadlines(self):
         ready = []

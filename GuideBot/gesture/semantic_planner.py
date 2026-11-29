@@ -16,6 +16,10 @@ class SemanticPlanner(PlannerClient):
 
     def __init__(self, catalog, **kwargs):
         # Explicit API-key construction retains the cloud client test/tool contract.
+        self.mode = kwargs.pop('mode', 'stream')
+        if self.mode not in {'stream', 'preplan'}:
+            raise ValueError('Unknown planning mode')
+        self.max_actions = 3 if self.mode == 'stream' else 100
         self.provider = kwargs.pop('provider', None) or ('deepseek' if 'api_key' in kwargs else provider_name())
         if self.provider not in {'local_qwen', 'deepseek'}:
             raise ValueError('Unknown planner provider')
@@ -27,8 +31,7 @@ class SemanticPlanner(PlannerClient):
             kwargs.update(api_key='', base_url=local_base_url(),
                           model=os.environ.get('GUIDEBOT_PLANNER_MODEL', 'qwen3-1.7b'))
         super().__init__(catalog, **kwargs)
-        self.instruct = (local_instructions(catalog) if self.provider == 'local_qwen'
-                         else instructions(catalog))
+        self.instruct = instructions(catalog, 'actions/prompt.md' if self.mode == 'stream' else 'actions/preplan_prompt.md')
 
     def close(self):
         if self._owns_session:
@@ -48,11 +51,13 @@ class SemanticPlanner(PlannerClient):
         started = time.monotonic()
         payload = dict(model=self.model, messages=[
             dict(role='system', content=self.instruct), dict(role='user', content=text)],
-            stream=self.provider == 'deepseek', response_format={'type': 'json_object'}, temperature=0, max_tokens=384)
+            stream=self.provider == 'deepseek', response_format={'type': 'json_object'}, temperature=0, max_tokens=1200 if self.mode == 'stream' else 6000)
         if self.provider == 'local_qwen':
             payload.update(cache_prompt=True, chat_template_kwargs={'enable_thinking': False},
                            response_format={'type': 'json_schema', 'json_schema': {
                                'name': 'gesture_actions', 'strict': True, 'schema': output_schema(self.catalog)}})
+        if self.provider == 'local_qwen':
+            payload['response_format']['json_schema']['schema']['properties']['actions']['maxItems'] = self.max_actions
         headers = {'Authorization': 'Bearer '+self.api_key} if self.api_key else {}
         # Each complete, validated action can reach the service before the root ends.
         try:
@@ -94,14 +99,14 @@ class SemanticPlanner(PlannerClient):
         if not isinstance(content, str) or len(content) > 32768:
             raise RuntimeError('Invalid Planner semantic output')
         try:
-            rows = validate_output(self.catalog, strict_json(content))
+            rows = validate_output(self.catalog, strict_json(content), self.max_actions)
         except (ValueError, TypeError):
             raise RuntimeError('Invalid Planner semantic JSON') from None
         return dict(actions=rows, total_seconds=elapsed, model=self.model,
-                    input_characters=len(text), protocol='semantic_v1')
+                    input_characters=len(text), protocol='keyframe_ref_v2')
 
     def _stream(self, response, text, cancelled, started, on_action):
-        parser = ActionStream()
+        parser = ActionStream(max_actions=self.max_actions)
         pending = b''
         data = []
         size = 0
@@ -165,9 +170,9 @@ class SemanticPlanner(PlannerClient):
             if not stopped or not done or pending.strip() or data:
                 raise ValueError('Incomplete stream')
             parser.finish()
-            rows = validate_output(self.catalog, {'actions': parser.rows})
+            rows = validate_output(self.catalog, {'actions': parser.rows}, self.max_actions)
         except (ValueError, TypeError, KeyError, UnicodeError):
             raise RuntimeError('Invalid Planner semantic stream') from None
         return dict(actions=rows, streamed=bool(on_action), total_seconds=time.monotonic()-started,
                     first_action_seconds=first_action, model=self.model,
-                    input_characters=len(text), protocol='semantic_v1')
+                    input_characters=len(text), protocol='keyframe_ref_v2')

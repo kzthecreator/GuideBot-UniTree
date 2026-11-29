@@ -63,7 +63,8 @@ class VoiceWorker:
                         self.motion = MotionRuntime()
                         self.motion.log_directory = directory
                         self.motion.start()
-                    if self.options.get('service') == 'tour':
+                    if (self.options.get('service') == 'tour' and not
+                            (self.options.get('gestures') or self.options.get('gesture_backend'))):
                         self.host_lifecycle = HostLifecycleEndpoint(
                             self.root/'ipc', self.session_id, self.generation)
                         self.host_lifecycle.start()

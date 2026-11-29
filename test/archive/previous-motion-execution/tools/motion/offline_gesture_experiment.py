@@ -39,8 +39,8 @@ def fixture(root):
     metadata = root/'metadata'
     metadata.mkdir()
     catalog = REPO/'assets/motion/config/motion_catalog.json'
-    entry = catalog_entries(catalog)['greet_open']
-    path = root/'motions/reception/greet_open.dat'
+    entry = catalog_entries(catalog)['B_Open_Hold']
+    path = root/'motions/reception/B_Open_Hold.dat'
     path.parent.mkdir(parents=True)
     path.write_text('3\n14\n' + ''.join('.3 ' + str(value) + ' ' + ' '.join(['0']*13) + '\n'
                                         for value in (.04, .06, .08)))
@@ -52,7 +52,7 @@ def fixture(root):
                 verified_at='2026-11-21T00:00:00+08:00')
     meta['timing_profile'] = dict(phase_weights=dict(transition=1, core=2, hold=1),
                                   minimum_total_ms=900, frame_weights=[1, 1])
-    (metadata/'greet_open.json').write_text(json.dumps(meta))
+    (metadata/'B_Open_Hold.json').write_text(json.dumps(meta))
     limits = root/'OFFLINE_FIXTURE_LIMITS.json'
     limits.write_text(json.dumps(dict(schema_version=1, verified=True,
         verified_by='OFFLINE SYNTHETIC FIXTURE ONLY', verified_at=meta['verified_at'],
@@ -103,7 +103,7 @@ def run_experiment(output):
         wait_until(ready)
         request(socket_name, {'接管': True})
         wait_until(lambda: state()['ownership'] == 'owned')
-        executor = OfflineExecutor(socket_name, {'wave': dict(asset='greet_open', minimum_total_ms=900)}, emit)
+        executor = OfflineExecutor(socket_name, {'wave': dict(asset='B_Open_Hold', minimum_total_ms=900)}, emit)
         executor.start()
         scheduler = Scheduler(Catalog(), emit, executor=executor)
         text = '欢迎来到展示中心。'

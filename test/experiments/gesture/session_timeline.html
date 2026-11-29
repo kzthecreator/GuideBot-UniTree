@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>对话动作时间轴 · 四条轨道</title>
+<style>
+:root{color-scheme:light;--ink:#17243a;--muted:#53647b;--line:#dbe3ed;--label:250px;--grid:60px}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Noto Sans CJK SC",sans-serif}main{max-width:1660px;margin:auto;padding:24px}h1{font-size:27px;margin:0 0 8px}h2{font-size:19px;margin:18px 0 10px}p{margin:8px 0}.muted{color:var(--muted);font-size:13px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:20px;margin:16px 0}.tabs,.tools,.legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button{font:inherit;border:1px solid #cbd5e1;background:white;border-radius:7px;padding:7px 12px;cursor:pointer;color:var(--ink)}button:hover{background:#eff6ff}button.active{background:#2563eb;color:white}input[type=range]{width:150px}.reply{padding:12px 16px;border-left:4px solid #94a3b8;background:#f8fafc;white-space:pre-wrap}.legend{font-size:13px;margin:14px 0}.swatch{display:inline-block;width:20px;height:10px;margin-right:5px;vertical-align:middle}.scroller{overflow:auto;border:1px solid var(--line);border-radius:9px;max-height:78vh;background:white}.canvas{position:relative;min-width:100%}.row{display:flex;position:relative;min-height:60px;border-bottom:1px solid #edf1f6}.label{position:sticky;left:0;z-index:5;flex:0 0 var(--label);width:var(--label);background:white;border-right:1px solid var(--line);padding:10px 12px;font-size:13px;line-height:1.45;overflow:hidden}.label small{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}.lane{position:relative;flex:none;background-image:linear-gradient(to right,#e6ecf4 1px,transparent 1px);background-size:var(--grid) 100%}.ruler{position:sticky;top:0;z-index:10;background:#f8fafc;height:42px;min-height:42px}.ruler .label{background:#f8fafc}.tick{position:absolute;top:8px;font-size:12px;color:#475569;transform:translateX(-50%)}.zero{position:absolute;top:0;bottom:0;width:1px;border-left:2px dashed #64748b;pointer-events:none;z-index:1}.group{padding:8px 12px;background:#eaf0f8;position:sticky;left:0;font-weight:650;font-size:14px;border-bottom:1px solid #d6e0ed;width:100%}.bar{position:absolute;height:30px;border-radius:5px;top:24px;min-width:2px;cursor:pointer;z-index:2;overflow:hidden;font-size:12px;line-height:28px;padding:0 7px;white-space:nowrap}.speech{background:#e2e8f0;border:1px solid #94a3b8;color:#263b52;white-space:normal;line-height:1.4;padding:7px;overflow:auto;height:72px;top:10px}.request{background:#dbeafe;border:1px solid #60a5fa}.phase{position:absolute;top:0;bottom:0;overflow:hidden;text-align:center;font-size:11px;line-height:28px}.entry{background:#dbeafe}.core{background:#93c5fd}.hold{background:#cffafe}.motion{padding:0;border:1px solid #4f83c6}.motion.rejected{border:2px dashed #ef9a9a;opacity:.8}.overlap{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#fbbf2488 0,#fbbf2488 5px,#e8791499 5px,#e8791499 7px);z-index:4}.point{position:absolute;z-index:4;transform:translateX(-50%);cursor:pointer;top:3px;font-size:18px;text-align:center;line-height:1.3;color:#334155}.point small{display:block;font-size:10px;white-space:nowrap;color:inherit;background:#ffffffee;border-radius:3px;padding:0 2px}.point.target{color:#6d28d9}.point.target small{max-width:170px;overflow:hidden;text-overflow:ellipsis}.result.ok{color:#15803d}.result.no{color:#c62828}.selected{box-shadow:0 0 0 3px #a5b4fc!important}.inspect{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px;min-height:90px;margin-top:12px}.inspect h3{font-size:16px;margin:0 0 6px}.times{display:flex;flex-wrap:wrap;gap:8px}.times span{background:white;border:1px solid var(--line);padding:4px 8px;border-radius:5px}.status{font-weight:600}.oktext{color:#15803d}.notext{color:#c62828}table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0}th,td{padding:8px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f1f5f9}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}code{overflow-wrap:anywhere}pre{background:#f1f5f9;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}.path{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.path div{flex:1}.path button{font-size:12px;padding:4px 8px}details{margin-top:14px}summary{cursor:pointer;font-weight:600}.cursor{display:none;position:absolute;top:42px;bottom:0;width:1px;background:#64748b;pointer-events:none;z-index:6}.cursor-label{position:sticky;top:44px;background:#17243a;color:white;padding:2px 5px;border-radius:4px;white-space:nowrap;font-size:11px;width:max-content;margin-left:3px}.below{font-size:12px;color:#586b83}.result-summary{font-weight:600;margin:10px 0}@media(max-width:700px){main{padding:12px}.card{padding:12px}:root{--label:180px}h1{font-size:22px}}
+</style></head><body><main>
+<h1>对话动作时间轴</h1>
+<p>每轮只看四条轨道：<b>说到哪里 → 模型何时返回 → 动作是否赶得上 → 下发或拒绝</b>。</p>
+<p class="muted">0 秒 = 本轮首次语音播放事件；负数 = 播放前。点击条目查看解释。此页面不联网、不播放声音。</p>
+<section class="card">
+<nav class="tabs" id="tabs" aria-label="选择回复"></nav><h2 id="round-title"></h2>
+<div id="reply" class="reply"></div><p id="summary" class="result-summary"></p>
+<div class="tools"><button id="fit">适合窗口</button><label>放大 <input id="zoom" type="range" min="25" max="180" value="65"></label><span id="scale" class="muted"></span><button id="toggle-detail">展开精确时间表</button></div>
+<div class="legend"><span><i class="swatch" style="background:#e2e8f0"></i>语音句子</span><span><i class="swatch" style="background:#dbeafe"></i>模型请求</span><span>◆ 完整动作可用</span><span>○ 整批结束</span><span style="color:#6d28d9">● 目标帧与原文</span><span style="color:#15803d">● 实际下发</span><span style="color:#c62828">✕ 拒绝</span><span><i class="swatch" style="background:#fbbf24"></i>计划冲突</span></div>
+<div id="scroller" class="scroller"><div id="chart" class="canvas"></div></div>
+<div id="inspect" class="inspect" aria-live="polite"></div>
+<p class="below">动作轨道是计划，不是实测关节曲线。结果点显示实际下发/拒绝时刻。橙色是未来计划窗口重叠，不是机器人发生了碰撞。</p>
+<details id="exact"><summary>精确时间表（秒）</summary><div id="tables"></div></details>
+</section>
+<section class="card"><h2>原始数据在哪里？</h2><p>原始会话目录：</p><pre id="source-path"></pre><div id="sources"></div>
+<p>整理好的绘图数据：</p><pre id="derived-path"></pre>
+<p class="muted">data.json 按回复整理 sentences、requests、actions、overlaps，时间已统一为本轮播放起点的秒数。可直接换绘图库；本页源码也内嵌同一份 JSON。</p>
+<div class="tools"><button id="download-json">下载绘图 JSON</button><button id="download-csv">下载 CSV</button><button id="download-guide">下载原始字段说明</button></div>
+<details><summary>原始字段与时间换算</summary><pre id="schema"></pre></details>
+<details><summary>数据边界：哪些是记录，哪些是重建？</summary><ul>
+<li>文本 delta 是真实历史增量。音频是处理后的 16kHz 参考录音，原始 24kHz 网络包未保存。</li>
+<li>句子时间来自最终模型对齐；语音结束是估计，不是设备反馈。</li>
+<li>模型开始/动作可用/整批结束均为客户端观测点，不等于服务端纯推理计时。</li>
+<li>已调度动作使用最后一次提交前计划；没有调度记录的拒绝候选，用最终锚点与导出资产重建。点击动作可见来源。</li>
+<li>原始 quote.text 未单独保存；目标点显示绑定单元起始处的原文片段，不冒充原始完整引用。</li>
+<li>两种日志时钟通过已提交动作映射，偏差跨度 <span id="clock-spread"></span> 毫秒。</li>
+<li>gesture.jsonl 曾被共写，有损坏行；本页以 events.jsonl、gesture-summary.json 和 alignment.jsonl 交叉核对。</li>
+</ul></details>
+</section></main>
+<script id="timeline-data" type="application/json">__TIMELINE_DATA__</script>
+<script>
+'use strict';
+const DATA=JSON.parse(document.getElementById('timeline-data').textContent);
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F=n=>n==null?'—':Number(n).toFixed(3)+' s';
+const byId=id=>document.getElementById(id);
+const names={executed:'已下发',intent_outside_playback_window:'负起点，无法开始',semantic_plan_late_or_busy:'入口已迟到',semantic_window_conflict:'计划时间窗冲突'};
+const friendly={L_Greeting_Wave:'左侧挥手',R_Draw_In_Hold:'右臂收拢',L_Side_Present:'左侧展示',R_Side_Present:'右侧展示',B_Open_Hold:'双臂展开',R_Center_Present:'中央展示',B_Lateral_Beat:'双臂横向节拍'};
+let active=0,scale=65,left=0,right=0,current=null;
+if(typeof location!=='undefined'){
+ const requested=Number(new URLSearchParams(location.hash.slice(1)).get('round'));
+ if(Number.isInteger(requested)&&requested>=1&&requested<=DATA.responses.length)active=requested-1;
+}
+const px=t=>(t-left)*scale;
+function row(rows,label,small,items,height,extra){
+ rows.push('<div class="row '+(extra||'')+'" style="height:'+height+'px"><div class="label">'+E(label)+(small?'<small>'+E(small)+'</small>':'')+'</div><div class="lane" style="width:'+((right-left)*scale)+'px"><div class="zero" style="left:'+px(0)+'px"></div>'+items+'</div></div>');
+}
+function attrs(type,i){return 'data-type="'+type+'" data-index="'+i+'"';}
+function point(time,symbol,label,css,attribute,top){
+ return '<div tabindex="0" role="button" class="point '+(css||'')+'" style="left:'+px(time)+'px;top:'+(top||3)+'px" '+attribute+'>'+symbol+(label?'<small>'+E(label)+'</small>':'')+'</div>';
+}
+function group(rows,title){rows.push('<div class="group">'+E(title)+'</div>');}
+function keyLabel(k){return '「'+k.text+'」 f'+k.frame;}
+function render(){
+ const r=DATA.responses[active];current=r;
+ left=Math.floor(Math.min(-1,...r.actions.map(a=>a.timing.start_s),...r.requests.map(q=>q.start))-.35);
+ right=Math.ceil(Math.max(r.duration,...r.requests.map(q=>q.end),...r.actions.map(a=>a.timing.deadline_s))+.5);
+ byId('tabs').innerHTML=DATA.responses.map((x,i)=>'<button data-round="'+i+'" class="'+(i===active?'active':'')+'">第'+x.number+'轮 · '+x.actions.filter(a=>a.status==='executed').length+'/'+x.actions.length+' 动作</button>').join('');
+ byId('round-title').textContent='第'+r.number+'轮';byId('reply').textContent=r.text;
+ const done=r.actions.filter(a=>a.status==='executed').length;
+ byId('summary').textContent='语音 '+F(r.duration)+' · '+r.requests.length+' 次请求 · '+r.actions.length+' 个候选 → 下发 '+done+' 个、拒绝 '+(r.actions.length-done)+' 个';
+ byId('scale').textContent=Math.round(scale)+' px / 秒';byId('zoom').value=scale;
+ const rows=[];let ticks='';
+ for(let t=Math.ceil(left);t<=right;t++)ticks+='<span class="tick" style="left:'+px(t)+'px">'+(t===0?'0 · 播放':t+'s')+'</span>';
+ row(rows,'共同时间轴','可向右滚动查看后半段',ticks,42,'ruler');
+ group(rows,'① 语音与文字：什么时候说到哪句话？');
+ r.sentences.forEach((s,i)=>row(rows,'句子 '+(i+1),F(s.start)+' → '+F(s.end),'<div tabindex="0" role="button" '+attrs('sentence',i)+' class="bar speech" style="left:'+px(s.start)+'px;width:'+Math.max((s.end-s.start)*scale,12)+'px" title="'+E(s.text)+'">'+E(s.text)+'</div>',92));
+ group(rows,'② DeepSeek 请求：发送什么，什么时候拿到动作？');
+ r.requests.forEach((q,i)=>{
+  const a=attrs('request',i);
+  let items='<div tabindex="0" role="button" '+a+' class="bar request" style="left:'+px(q.start)+'px;width:'+((q.end-q.start)*scale)+'px">Q'+q.id+'</div>';
+  items+=point(q.start,'│','开始 '+F(q.start),'',a,3);
+  if(q.first_action!=null)items+=point(q.first_action,'◆','动作 '+F(q.first_action),'',a,49);
+  items+=point(q.end,'○','结束 '+F(q.end),'',a,79);
+  row(rows,'Q'+q.id+'：'+q.text,q.first_action==null?'本批没有动作':'首个完整动作返回即可入队',items,120);
+ });
+ group(rows,'③ 动作计划：何时开始，目标帧对应哪个词？');
+ r.actions.forEach((a,i)=>{
+  const t=a.timing,attribute=attrs('action',i);let phases='';
+  phases+='<span class="phase entry" style="left:0;width:'+((t.arrival_s-t.start_s)*scale)+'px">入口 1s</span>';
+  if(t.core_s>0)phases+='<span class="phase core" style="left:'+((t.arrival_s-t.start_s)*scale)+'px;width:'+(t.core_s*scale)+'px">核心</span>';
+  if(t.hold_s>0)phases+='<span class="phase hold" style="right:0;width:'+(t.hold_s*scale)+'px">保持</span>';
+  a.overlaps.forEach(o=>{const begin=Math.max(o.start,t.start_s),end=Math.min(o.end,t.end_s);if(end>begin)phases+='<span class="overlap" style="left:'+((begin-t.start_s)*scale)+'px;width:'+((end-begin)*scale)+'px"></span>';});
+  let items='<div tabindex="0" role="button" '+attribute+' class="bar motion '+(a.status==='executed'?'':'rejected')+'" style="top:40px;left:'+px(t.start_s)+'px;width:'+Math.max((t.end_s-t.start_s)*scale,2)+'px">'+phases+'</div>';
+  a.keywords.forEach((k,j)=>{items+=point(k.time,'●',keyLabel(k)+' '+F(k.time),'target',attribute,j%2?78:3);});
+  items+=point(t.start_s,'','启动 '+F(t.start_s),'',attribute,76);
+  row(rows,a.id+' '+(friendly[a.action]||a.action),a.action,items,a.keywords.length>1?125:105);
+ });
+ group(rows,'④ 动作结果：何时下发，或何时决定拒绝？');
+ r.actions.forEach((a,i)=>{
+  const ok=a.status==='executed',at=ok?a.submitted:a.rejection_at;
+  row(rows,a.id+' '+(friendly[a.action]||a.action),names[a.status],point(at,ok?'●':'✕',(ok?'下发 ':'拒绝 ')+F(at),'result '+(ok?'ok':'no'),attrs('action',i),8),70);
+ });
+ rows.push('<div class="cursor" id="cursor"><div class="cursor-label" id="cursor-label"></div></div>');
+ const chart=byId('chart');chart.innerHTML=rows.join('');chart.style.width='calc(var(--label) + '+((right-left)*scale)+'px)';chart.style.setProperty('--grid',scale+'px');
+ tables(r);byId('inspect').innerHTML='<h3>点击句子、请求或动作查看解释</h3><p>例如第1轮 A2：比较“对象可用时间”和“计划开始时间”，就能看出为什么来不及。</p>';
+}
+function times(items){return '<div class="times">'+items.map(x=>'<span>'+E(x[0])+' <b>'+F(x[1])+'</b></span>').join('')+'</div>';}
+function inspect(type,index){
+ const r=current;let body='';
+ if(type==='sentence'){
+  const s=r.sentences[index];body='<h3>句子 '+(index+1)+'</h3><p>'+E(s.text)+'</p>'+times([['预计说到',s.start],['预计说完',s.end]])+'<p class="muted">来自最终模型时间戳，不是硬件播音回执。</p>';
+ }
+ if(type==='request'){
+  const q=r.requests[index];body='<h3>Q'+q.id+' · DeepSeek动作请求</h3><p>输入原文：'+E(q.text)+'</p>'+times([['开始调用',q.start],['首个完整动作',q.first_action],['整批结束',q.end]])+'<p>'+(q.first_action==null?'本批返回空动作。':'首个完整动作即可入队，不必等整批结束。')+'</p>';
+ }
+ if(type==='action'){
+  const a=r.actions[index],t=a.timing;body='<h3>'+a.id+' · '+E(a.action)+'</h3><p class="status '+(a.status==='executed'?'oktext':'notext')+'">'+E(names[a.status])+'</p>';
+  body+=times([['对象可用',a.returned],['计划开始',t.start_s],['入口结束',t.arrival_s],['计划结束',t.end_s],['截止（含余量）',t.deadline_s],[a.submitted!=null?'实际下发':'拒绝发生',a.submitted!=null?a.submitted:a.rejection_at]]);
+  body+='<p>目标：'+a.keywords.map(k=>E(keyLabel(k))+' @ '+F(k.time)).join('；')+'</p>';
+  if(a.status==='intent_outside_playback_window')body+='<p>要在目标词处到达指定帧，必须在播放前 '+F(-t.start_s)+' 就开始。即使模型零耗时，当前相对语音的窗口也无法满足。</p>';
+  if(a.status==='semantic_plan_late_or_busy')body+='<p>计划入口是 '+F(t.start_s)+'，动作到 '+F(a.returned)+' 才可用，已迟约 '+F(a.returned-t.start_s)+'，所以没有下发。</p>';
+  if(a.overlaps.length)body+='<p>本地提前发现计划重叠：</p><ul>'+a.overlaps.map(o=>'<li>与 '+E(o.with_action)+' 重叠 '+F(o.start)+' ～ '+F(o.end)+'（含截止余量）。</li>').join('')+'</ul>';
+  if(a.status==='executed')body+='<p>绿色点是命令下发。通常提前约0.25秒提交，由执行端等待计划起点；不是提前0.25秒开始运动。</p>';
+  body+='<p class="muted">窗口来源：'+(a.basis==='last_logged_schedule'?'记录中的最后一次调度。':'按最终锚点与导出资产重建；不是已经执行的轨迹。')+'</p>';
+ }
+ byId('inspect').innerHTML=body;
+}
+function tables(r){
+ let h='<h3>请求</h3><table><tr><th>请求与原文</th><th>开始</th><th>首动作</th><th>整批结束</th></tr>';
+ r.requests.forEach(q=>{h+='<tr><td>Q'+q.id+' '+E(q.text)+'</td><td>'+F(q.start)+'</td><td>'+F(q.first_action)+'</td><td>'+F(q.end)+'</td></tr>';});h+='</table>';
+ h+='<h3>动作</h3><table><tr><th>动作</th><th>对象可用</th><th>计划窗口</th><th>目标帧</th><th>结果时间</th><th>结果</th></tr>';
+ r.actions.forEach(a=>{h+='<tr><td>'+a.id+' '+E(a.action)+'</td><td>'+F(a.returned)+'</td><td>'+F(a.timing.start_s)+' → '+F(a.timing.end_s)+'</td><td>'+a.keywords.map(k=>E(keyLabel(k))+' @ '+F(k.time)).join('<br>')+'</td><td>'+F(a.submitted!=null?a.submitted:a.rejection_at)+'</td><td>'+E(names[a.status])+'</td></tr>';});byId('tables').innerHTML=h+'</table>';
+}
+function labelWidth(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--label'));}
+function fit(){
+ const r=DATA.responses[active],min=Math.floor(Math.min(-1,...r.actions.map(a=>a.timing.start_s),...r.requests.map(q=>q.start))-.35),max=Math.ceil(Math.max(r.duration,...r.actions.map(a=>a.timing.deadline_s),...r.requests.map(q=>q.end))+.5);
+ scale=Math.max(25,Math.min(180,(byId('scroller').clientWidth-labelWidth()-15)/(max-min)));render();
+}
+function download(name,text,mime){
+ const url=URL.createObjectURL(new Blob([text],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function csv(){
+ const rows=[['round','track','id','text_or_action','start_s','first_action_s','end_s','target_frames','submitted_s','rejected_s','status']];
+ DATA.responses.forEach(r=>{
+  r.sentences.forEach((s,i)=>rows.push([r.number,'speech',i+1,s.text,s.start,'',s.end,'','','','estimated']));
+  r.requests.forEach(q=>rows.push([r.number,'request',q.id,q.text,q.start,q.first_action,q.end,'','','','']));
+  r.actions.forEach(a=>rows.push([r.number,'action',a.id,a.action,a.timing.start_s,a.returned,a.timing.end_s,a.keywords.map(k=>'f'+k.frame+'@'+k.time).join(';'),a.submitted,a.rejection_at,a.status]));
+ });
+ return '\ufeff'+rows.map(row=>row.map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+}
+byId('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-round]');if(b){active=Number(b.dataset.round);if(typeof history!=='undefined')history.replaceState(null,'','#round='+(active+1));fit();byId('scroller').scrollTop=0;byId('scroller').scrollLeft=0;}});
+byId('zoom').addEventListener('input',e=>{scale=Number(e.target.value);render();});byId('fit').onclick=fit;
+byId('toggle-detail').onclick=()=>{byId('exact').open=!byId('exact').open;if(byId('exact').open)byId('exact').scrollIntoView({behavior:'smooth',block:'start'});};
+function select(e){const el=e.target.closest('[data-type]');if(el){inspect(el.dataset.type,Number(el.dataset.index));document.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');}}
+byId('chart').addEventListener('click',select);
+byId('chart').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(e);}});
+byId('chart').addEventListener('mousemove',e=>{
+ const rect=byId('chart').getBoundingClientRect(),x=e.clientX-rect.left-labelWidth(),cursor=byId('cursor');
+ if(x<0){cursor.style.display='none';return;}cursor.style.display='block';cursor.style.left=(x+labelWidth())+'px';byId('cursor-label').textContent=F(left+x/scale);
+});
+byId('chart').addEventListener('mouseleave',()=>byId('cursor').style.display='none');
+byId('source-path').textContent=DATA.source_directory;byId('derived-path').textContent=DATA.rendered_data_path;
+byId('sources').innerHTML=DATA.raw_files.map((f,i)=>'<div class="path"><div><b>'+E(f.name)+'</b> — '+E(f.purpose)+'<br><code>'+E(f.path)+'</code></div><button data-copy="'+i+'">复制路径</button></div>').join('');
+byId('sources').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(b){const path=DATA.raw_files[Number(b.dataset.copy)].path;try{await navigator.clipboard.writeText(path);b.textContent='已复制';}catch(_){window.prompt('复制路径',path);}}});
+byId('clock-spread').textContent=DATA.clock_mapping_spread_ms.toFixed(3);
+const schema='原始目录：'+DATA.source_directory+'\n\n'
++'events.jsonl：每行一个事件，type / elapsed（会话秒数）/ response_id。\n'
++'response.audio_transcript.delta：delta为原始文本增量。\n'
++'response.audio.delta：audio_bytes为原始24k PCM包字节数，不含音频载荷。\n'
++'client.playback.started：本轮零点。\n'
++'client.gesture.planner_started：request_id / chunk_offset / input_characters。\n'
++'client.gesture.planner_result：request_id / total_seconds / first_action_seconds。\n'
++'client.gesture.planned：job_id / action / keyframes(frame,unit)。\n'
++'client.gesture.command：下发；client.gesture.skipped：reason为拒绝原因。\n\n'
++'alignment.jsonl：alignment.final.timestamps包含各单元start/end；alignment.starts包含index/text_offset。\n'
++'gesture-summary.json：responses按response_id分组；monotonic是系统单调时钟。\n'
++'audio-index.jsonl：track=speaker，sample_offset/samples定位speaker-16k.wav。\n\n'
++'原始事件相对本轮时间 = elapsed - 本轮client.playback.started.elapsed。\n'
++'规划单调时间相对本轮 = monotonic - clock_offset - 本轮playback.elapsed。\n'
++'clock_offset = '+DATA.clock_offset+'，来源：'+DATA.clock_mapping+'。\n'
++'字级start/end及计划start_s/end_s本身已相对本轮音频，不要重复减零点。\n\n'
++'frame是轨迹帧号；unit是文本单元序号，英文词可能仅占一个单元。\n'
++'unit不等于Unicode字符偏移，原始完整quote字符串未保存。\n'
++'gesture.jsonl有共写损坏，应使用events.jsonl和gesture-summary.json交叉核对。\n';
+byId('schema').textContent=schema;
+byId('download-json').onclick=()=>download('conversation-timeline-data.json',JSON.stringify(DATA,null,2),'application/json');
+byId('download-csv').onclick=()=>download('conversation-timeline.csv',csv(),'text/csv;charset=utf-8');
+byId('download-guide').onclick=()=>download('raw-data-guide.txt',schema,'text/plain;charset=utf-8');
+fit();
+</script></body></html>

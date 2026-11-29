@@ -35,8 +35,8 @@ def main():
  p.add_argument('--configs',nargs='+',choices=sorted(CONFIGS),default=['baseline','ngram-map'])
  a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
  actions=json.loads((DATA/'fictional-actions.json').read_text())['actions']
- mapping={x['meaning']:x['id'] for x in actions};mapping['neutral']='neutral'
- reverse={x['real_analogue']:x['meaning'] for x in actions if x['real_analogue']};reverse['greet_wave']='reception_open'
+ mapping={x['meaning']:x['id'] for x in actions};mapping['B_Neutral_Rest']='B_Neutral_Rest'
+ reverse={x['real_analogue']:x['meaning'] for x in actions if x['real_analogue']};reverse['L_Greeting_Wave']='reception_open'
  cases=list(map(json.loads,(DATA/'development-seeds.jsonl').read_text().splitlines()))[:32]
  for name in a.configs:
   d=a.output/name

@@ -1,3 +1,212 @@
+# 2026-11-29 当前整合成果归入main并记录feature合并关系
+
+用户要求当前仓库提交main，并将节点视作其他分支的合并。已fetch核对origin/main仍为57d288e，来源origin/feature/streaming-gesture-narration为27a3863。在codex/merge-streaming-gesture-narration保存当前整合快照，随后使用ours策略记录来源分支祖先，保留已人工迁移/验证的当前目录和文件，不重新覆盖旧结构；main快进到该合并节点后普通推送（无force）。合并关系表示该feature截至27a3863已完成本次选择性整合，不代表逐文件原样采用；以后Git将其视为已合并。
+
+GuideBot Python3.8下389项单元通过，日志/tmp/guidebot-main-merge-tests.log；暂存diff检查和常见凭据模式检查通过。未启动实机/音频。按AGENTS要求，本地assets/audio/*.mp3增加忽略，不提交录音/运行缓存/凭据；audio1/audio2文本和工具代码提交，其他电脑需自行放置MP3，缓存仍在本机state目录。无依赖改动，requirements.txt保持单一固定版本。具体提交与远端推送结果以Git记录及本次对话最终报告为准。
+
+---
+
+# 2026-11-27 用户指定audio1摊手与audio2开头新增手势
+
+已离线更新两缓存，无API/GPU/音频/机器人启动。audio1首个实际动作由R_Single_Arm_Beat换B_Open_Hold双手摊开，引用“我做不了别的”：0.13秒开始，1.13秒到位，保持0.5秒，deadline1.73；末动作保留原2.64秒开始。audio2开头新增L_Short_Nudge，引用“拍视频”：0.079秒开始、frame1在1.53秒到位、deadline1.63；原三个动作全部原时序保留，含“我”3.81秒对齐。两段结束回静息与共享会话不变。脚本/原缓存备份/验证 ~/.local/state/guidebot/experiments/audio-buttons-opening-update/；read_cache、完整串行窗口/音频边界与两缓存dry-run通过。仅缓存数据更新，无生产代码改动，physical_execution_verified=false，用户重启原工具后Enter验收。未提交推送。
+
+---
+
+# 2026-11-27 audio2首个自指动作锚点修正
+
+用户明确第二段第一动作相对“我”滞后。foxy-c03wfxji等实机日志命令按缓存执行，非第二段原点复用；旧候选R_Draw_In_Hold/frame1引用“实时生成”5.09秒，而第一个“我”3.81秒，语义锚点晚1.28秒。已人工改为“我的动作”occurrence1，复用原真实时间戳离线全量编排，首动作start从3.639改为2.359秒，重点帧3.81秒；后两个命令完全不变。原缓存备份及复现/修复/验证脚本位于 ~/.local/state/guidebot/experiments/audio2-sync-fix/，check.py先失败(error1.28秒)后通过(error0)。新缓存通过read_cache、串行完整轨迹、音频边界与工具dry-run校验。未调用API/GPU/扬声器/机器人，physical_execution_verified=false，仍需用户重新启动工具Enter验收。
+
+可见developer/actions/{prompt,preplan_prompt}.md补充正向规则：自指重点帧对齐所指对象；只在语义同样贴合时选择准备充足的位置。提示词指导不能保证所有未来模型选择；此次缓存是人工语义修正，保留溯源。未修改调度/原生轨迹/静息策略，未提交推送。
+
+---
+
+# 2026-11-27 用户要求每段结束回静息，保留共享设备
+
+已恢复每段playback.drained_estimated都提交recorded_playback_drained取消，GestureService去掉prepared中间段standby保持末姿态特例，统一_listen→B_Neutral_Rest。两段仍共用同一ROS/SDK/动作服务，不重新初始化。说明与回归改为每段结束静息；20专项通过 /tmp/guidebot-playlist-rest-tests.log，diff检查和实际两缓存dry-run通过。缓存不用重算、无新API/真实音频/机器人动作。
+
+用户明确说不必检查立即播放第二段时静息过渡是否挤占开头手势，现场不会这样用。因此没有增加静息抢占、等待或调度改动，也未做该场景验证；无需继续此方向。用户需退出旧进程重跑原命令生效。未提交推送。
+
+---
+
+# 2026-11-27 两段缓存共用设备与ROS会话，第二段不再重新初始化
+
+用户要求第二次Enter无需重新初始化。audio_buttons发现全部缓存有效时改为单次run，提前加载两份prepared；录制runner支持cached_prepared映射和operator_enter包边界。ROS/动作服务/SDK扬声器仅启动和关闭各一次。第一段实际drained后直接等待第二Enter，重置本段播放原点，不重开会话。普通实时/无缓存路径保持原逻辑。
+
+为避免片段间2秒neutral占用下一段开头，共享缓存的非末段drained发送cached_segment_drained：GestureService仅在该rid确为prepared时取消全部旧工作并进入standby保持末姿态，不发neutral；下一次播放正常转speaking。普通conversation cancel与末段结束仍正常listening/neutral，安全停止不省略。工具说明同步。
+
+389完整单元通过 /tmp/guidebot-shared-playback-all-tests.log；新回归验证两次Enter分别触发音频、两缓存预加载、资源仅start/stop一次、片段结束取消与standby保持、普通停止仍neutral。初次专项有观察neutral事件的竞态，改为等待对应事件后完整通过。无密钥真实ROS单会话两缓存→audio1→standby→audio2模拟接线成功，未启动扬声器/原生动作，证据 ~/.local/state/guidebot/ros2/foxy-pjdag4_g/session/shared-cache-acceptance.json（隔离测试domain197；先前默认domain52一次motion节点拒绝start，原因未进一步认定，未改默认domain）。现有两缓存音源指纹仍有效，diff检查通过。用户需退出旧工具进程、重跑原命令生效。无新API/真实音频/机器人动作，未提交推送。
+
+---
+
+# 2026-11-27 更新音源与文本后的后台动作缓存
+
+用户替换assets/audio的MP3与同名md，已执行audio_buttons.py --prepare-only --refresh，无音频/机器人启动。当前audio1 4.94秒、2个动作；audio2 9.82秒、3个动作。两份缓存源指纹/动作资产校验及完整deadline不超音频通过，默认--dry-run确认两段均为零API/无GPU缓存回放。文件 ~/.local/state/guidebot/audio-buttons/audio{1,2}.json已原子替换，后台已就绪；用户继续原命令，设备就绪后Enter播放。未修改生产代码、未提交推送。
+
+---
+
+# 2026-11-27 缓存小工具改为设备就绪后Enter只触发播放
+
+用户要求Enter后无需准备。audio_buttons缓存模式传warm_before_enter=True，recorded_stream.run只在单段prepared缓存时支持预热待机：先启动ROS、原生动作服务接管保持当前姿态、初始化扬声器、提交prepared并等gesture.prepared确认，然后才显示“已就绪。按 Enter 立即播放 audio1/audio2”。Enter前无PCM输入/无playbackorigin，故不执行讲稿手势。Enter后仅提交音频与播放起点，不重复提交prepared、不初始化模型/API/设备。设备冷启动耗时移到提示前，并非消除冷启动；第二段同样先准备后提示Enter。首跑无缓存和录制StepFun实验默认仍保留Enter前不初始化的原路径。此为用户此次要求授权的缓存预备方式；尚未替用户启动实机。
+
+新增暖待机回归同时覆盖正常Enter及EOF退出：Enter时所有设备和缓存已就绪，此前无音频/播放时钟，Enter后才feed，取消时全部清理。17专项与386完整单元通过，/tmp/guidebot-warm-standby-{tests,all-tests}.log；diff检查和两份真实缓存dry-run通过。缓存各3动作不变，无新API/音频/真机命令。说明 test/tools/gesture/audio_buttons.md。未提交推送。
+
+---
+
+# 2026-11-27 修复未知句末饥饿；两段本地动作缓存已实际生成
+
+用户授权修改准入，并要求代为推理audio_buttons两段后本地按Enter直接回放。已修改timing.grace_timing/scheduler：已知句末仍严格；未知句末不再把最新字end误作截止。同句最新证据落后播放头≤1秒时，允许播放头后250ms内近期启动（100ms提交提前量保留）；远期排队槽等新证据，旧证据超1秒anchor_grace_alignment_stale拒绝。1秒是证据新鲜度，不是动作最大迟到或整句宽限上限。下一句任意已知锚点可关闭旧句尾缺失的范围。scope_complete=false/scope_rule=recent_sentence_evidence明确标注未知句末容错；完整轨迹/多锚点统一平移/未来窗口保护/取消/严格prepared不变。
+
+3个回归先红后绿，覆盖无未来音频仍准入、证据过旧拒绝、下句锚点关闭旧句；另覆盖远期未知边界不盲排。原foxy-4vkviesx候选/音频和时间戳到达时刻不变虚拟回放0→3命令，脚本与证据 ~/.local/state/guidebot/experiments/audio-buttons-fix/replay-stream.{py,json}，无API/设备/硬件。383项完整单元通过 /tmp/guidebot-unknown-sentence-all-tests.log；最后新增2项后30专项通过 /tmp/guidebot-unknown-sentence-tests.log。README同步语义。
+
+新增audio_buttons.py --prepare-only：GPU完整录音对齐+每段一次DeepSeek当前stream Prompt，虚拟Scheduler编排，无ROS/扬声器/麦克风/动作执行器。已实际执行，~/.local/state/guidebot/audio-buttons/audio1.json和audio2.json各3动作，read_cache/dry-run通过；生成明确physical_execution_verified=false，非实测执行结果。API耗时1.657/0.971秒；原始解析结果/对齐事件在同目录prepare-*下。audio1启动约0.10/1.66/3.14秒，audio2约3.08/5.94/7.49秒，全部完整deadline在录音内。缓存已就绪，用户直接python test/tools/gesture/audio_buttons.py，依次Enter播放，零API/零GPU模型；仍需要设备初始化和用户Enter授权，未代播放或运动。真实ROS无密钥载入两份实际缓存各3动作通过，证据 ~/.local/state/guidebot/ros2/foxy-23y9mo3w/session/cache-acceptance.json，无playback/无物理命令。未提交推送。
+
+---
+
+# 2026-11-27 修复audio_buttons第一段无动作便退出与本地录音预对齐
+
+用户实机foxy-4vkviesx：audio1完整播完6.06秒，3候选但0讲稿命令，非缓存漏取回执。L_Short_Nudge超原句；R_Single_Arm_Beat/B_Parallel_Drop等anchor_grace_boundary_pending至播放结束取消。只有结束neutral命令。原因本地文件仍模拟实时音频对齐，已知句域通常落后于当前播放，无法为迟到动作提供前向证据。cache_from_session无成功动作抛ValueError，被main顶层捕获退出，因此audio2未到Enter。
+
+已先用无动作缓存回归复现红，再修main单段缓存异常转警告并继续第二段；不伪造空动作缓存，该段后续仍需实时规划。仅audio_buttons入口新增local_alignment：Enter后GPU worker完整文件预对齐（window300/punctuation=False/final_repair=True），确认字数完整后才初始化扬声器/上肢。之后API仍与音频同时实时开始，不等待API；时间戳一次提交，不重复喂音频给已完成worker。真实conversation与recorded StepFun流默认路径未变。缓存仍prepared-only零API无GPU。
+
+真实GPU无API/无音频/无运动验证：audio1 32/32字0.522秒、audio2 42/42字0.978秒（均模型加载后）；用原候选及到达时序、完整新锚点虚拟调度audio1命令由0变3，不能当实测动作。脚本/证据 ~/.local/state/guidebot/experiments/audio-buttons-fix/{verify.py,verification.json}。15专项通过 /tmp/guidebot-audio-buttons-fix-tests.log，381单元通过 /tmp/guidebot-audio-buttons-fix-all-tests.log，diff检查通过。HTML ~/.answer-me-with-html/pages/page-20261127-212328.html。仍需用户原命令Enter实机重试；未提交推送。
+
+---
+
+# 2026-11-27 两段MP3按Enter实时动作与持久缓存工具
+
+新增 `python test/tools/gesture/audio_buttons.py`（默认unitree真实上肢），依次Enter播放assets/audio/audio1.mp3+audio1.md（6.06秒）、audio2.mp3+audio2.md（9.22秒）。使用已安装soundfile解码/audioop转mono16k，无新依赖；默认文本完整提交、200ms音频实时输入，首次复用recorded_stream.run→ROS DeepSeek SSE/GPU标点窗/当前顺延调度，不等待规划再播。每段均独立Enter授权，初始化阶段有进度。不开麦克风/StepFun/TTS。
+
+首次播放完成后提取成功execution_result对应的语义命令相对播放时序，保存Git外 ~/.local/state/guidebot/audio-buttons/audio{1,2}.json，含原文/候选/拒绝/来源/指纹；失败或取消未完成命令不回放，无成功动作不保存空缓存。缓存将动作首末物理帧编成已有prepared协议的合成时间锚点（非真实文字对齐），保留入口/核心/hold，复用ROS动作执行和播放结束取消/neutral。LocalRuntime新增显式prepared_only，GestureNode用PreparedOnlyPlanner拒绝任何实时规划，无密钥校验、无API客户端、无GPU启动；标准会话默认不变。缓存音频/文本/资产指纹失效则报错，不自动联网；--refresh显式重做，--only audio1可单段，--dry-run无副作用。说明 test/tools/gesture/audio_buttons.md。
+
+379项单元测试通过 /tmp/guidebot-audio-buttons-tests.log；最后时序校验/溯源微调后13项专项通过 /tmp/guidebot-audio-buttons-focused.log。真实非offline ROS prepared-only无密钥会话加载成功、无音频/无playback/无动作，证据 ~/.local/state/guidebot/ros2/foxy-zjip25pf/session/prepared-only-acceptance.json。两对源文件dry-run通过。尚未代用户Enter或调用DeepSeek，因此真实两段缓存将在用户首次运行后生成。未提交推送。
+
+---
+
+# 2026-11-27 在线动作冲突总是先尝试顺延
+
+用户要求解决semantic_window_conflict，始终先尝试顺延。Scheduler._tick_semantic新增统一defer_timing：完整轨迹保留入口/核心/hold/余量，多锚点统一平移；遇后继原本可准时窗口先移到其后，按时间扫描多个保留窗口。同批候选排序后的占用冲突也再次用最新committed_end重排，不直接semantic_window_conflict。原句启动范围仍有效；超句域anchor_grace_scope_exceeded，句末未知anchor_grace_boundary_pending等待。严格prepared/anchor_grace=False保留冲突拒绝，不抢占已提交动作，音频不阻塞。在线不再生成anchor_grace_future_conflict，README同步。
+
+test_anchor_grace新增同批三候选串行顺延、轨迹不压缩、重复tick不漂移、排队超句域拒绝；旧未来保护测试改为保留准时动作、迟到动作排其后。GuideBot Python3.8执行 unittest discover -s test/unit -t . -q：373通过，日志 /tmp/guidebot-defer-conflicts-tests.log（最初未指定-t导致测试runtime包遮蔽业务包，已纠正命令）。未调用API、未启动音频或机器人；需重启conversation现场验证。未提交推送。
+
+---
+
+# 2026-11-27 conversation 实机第二轮与漏回复诊断（只读分析）
+
+会话 ~/.local/state/guidebot/ros2/foxy-qw4frhgj/session。第二条完整可听回复9101dc9b（“我可以帮您介绍入驻企业…”）：3候选，2静态L/R_Side_Present下发完成，B_Guiding_Swing被semantic_window_conflict拒绝。以音频起点为零窗口0.822–2.422、2.448–4.048秒，整段9.62秒，后半无新动作；末尾问句9有效字未达10字门槛。仅一次规划，首候选0.921秒、整批1.292秒。原生完成为估计，不代表实测运动。
+
+未回复U4：43.406秒候选人声，比旧播放drained43.473早67ms；49.143云端speech_backchannel并clear，无正式speech_stopped/committed/response.created；增量ASR事件没有保存文字，不能从日志还原首次原话。重复U5在55.585 committed，最终转写“我想了解周边的配套。”，56.024播放回复。无心跳超时。声学误判原因尚未确定，不能凭此归咎AEC或音量。
+
+已导出同采样区间约41.5–57.5秒raw/AEC/AGC三份WAV，无归一化：~/.local/state/guidebot/experiments/qw4frhgj-analysis/，audio-clips.json记录采样映射和统计。完整48.64秒录音仍在原session。HTML ~/.answer-me-with-html/pages/page-20261127-204708.html。未改生产逻辑、未调用API、未启动硬件、未提交推送。
+
+---
+
+# 2026-11-27 改为整句启动宽限，支持多锚点与跨句保持
+
+用户要求取消“保持必须原句结束”、多锚点启用宽限、若不冲突给整句宽限。已落实为首锚点所属句子未结束即可启动并完整执行，核心/hold均可跨句，取消固定1.5秒平移上限；多锚点采用同一平移量，批准轨迹时长/统一核心比例不变。音频不等待，播放结束/确认插话仍取消；离线prepared和旧fixed_deadline仍严格。先收集全部可编译窗口，宽限若挤占后续原本按时的候选则anchor_grace_future_conflict拒绝迟到动作，不挤走后继。提前提交遇前一个动作尚未结束、但本动作可准时开始时，改为等待释放，不立即拒绝。
+
+GPU原有end现在保留在alignment.starts，经Anchor.has_end/end与anchor_to_wire转到ROS；末字仍播时不再只用末字start提前结束句域。旧start-only fixture继续用保守下界。Anchor接口两包已本机重建，实际已安装消息start/end/has_end往返通过。正式在线Prompt同步整句宽限、多锚点；离线保留严格。未改变10字分段或加入增量重选/跨批预算。
+
+411项全套测试通过 /tmp/guidebot-sentence-grace-final-tests.log；ROS→IPC→原生offline关键帧/延长核心/prepared验收通过 ~/.local/state/guidebot/ros2/foxy-iz2703u_/keyframe-acceptance.json。无API/音频/机器人运行。当前实机foxy-pkou7q4h候选按原到达时间、历史start-only锚点、新deadline估计回执重放：原下发0/2/1/8，新模拟1/3/2/8；R3多锚点现在因将占用后续节拍而被保护规则拒绝，不是缺容错。证据 ~/.local/state/guidebot/experiments/wo5jq702-stream/sentence-grace-pkou7q4h/{result,events}.json及replay.py。已通过旧fixture strict历史5下发/7拒绝断言。尚待用户重启会话后Enter真机验收，未提交推送。
+
+---
+
+# 2026-11-27 实机四轮：round1零动作、round3一短节拍
+
+用户反馈round2/4不错、1/3似无动作。只读分析foxy-pkou7q4h：19候选，逐轮下发0/2/1/8，总11（recorded-result的15包含4个调度器中性姿态）。round1三候选全部拒绝：L_Greeting_Wave/R_Center_Present所需全轨迹平移约2.04/2.33秒超过1.5；B_Neutral_Rest超句域；末句“有什么可以帮你的吗？”9有效字未达10，未送模型。round3 B_Open_Hold含0.5秒保持导致重排结束2.88>句域下界2.38；两锚点B_Guiding_Swing晚79ms，50ms严格分支拒绝；R_Single_Arm_Beat在播放约4.89秒入口、5.89秒核心，核心.351秒，收到native_idle_end_pose_held成功回执（estimated=true），不能声称有实测关节运动。
+
+当前容错仍保守：hold也算必须同句结束、ROS仅start无end、多锚点没宽限、无增量重选。建议区分表达与静态保持、多锚点有界平移、未来锚点重选；末尾不足10字未经用户新决定不更改。本轮未改生产代码/阈值/Prompt，没有API/音频/运动。报告test/experiments/reports/recorded-rounds-gesture-20261127.md，HTML ~/.answer-me-with-html/pages/1-3-20261127-164617.html。
+
+---
+
+# 2026-11-27 修复录制流回放启动静默与缺资源端点
+
+用户反馈无音频/动作。实际foxy-q1t6u21c、jskexeqx均在GPU模型初始化前被Ctrl+C中断，recorded-playback空且没有speaker/motion阶段。实测独立StreamingTimestamps启动20.446秒，CUDA warmup2.124秒；未启动音频/ROS/机器人。新增每阶段开始/完成和每2秒进度、异常/中断状态及phase；新回归先红后绿，旧errors空不再被误解为成功。
+
+继续真实非offline ROS图测试发现入口漏resources.sock，proxy.start会ROS session rejected ENOENT；这是原mock流程测试遗漏的接线错误。已新增RecordedResources endpoint，匹配session/generation并实现activate/deactivate/health/heartbeat；创建在代理start之前，停止置回放stop。ROS仍是生命周期权威；不另开VoiceWorker/麦克风。修后真实非offline ROS图proxy start成功，证据 ~/.local/state/guidebot/ros2/foxy-pfkpu2h9；只初始化规划代理，未提供文本/音频，无API/硬件命令。16项相关测试通过，含资源IPC与错误会话拒绝、慢启动中断、Enter gate等。用户仍需重跑原命令按Enter现场验收，尚未代启动扬声器/真动作。无提交推送。
+
+---
+
+# 2026-11-27 补录制流实机播放入口
+
+用户要求用已存本地录音模拟StepFun流，当前DeepSeek+GPU规划并真机播放/动作。新增 test/experiments/gesture/play_recorded_stream.py：默认四轮fixture，--round 4可选长回复，--gesture-backend unitree真动作；simulated仍真播音。--dry-run仅检查哈希/分片。所有ROS/GPU/DDS/音频/运动在用户Enter后启动，未代按或运行真机；不打开麦克风，不调用StepFun，只调用DeepSeek。复用LocalRuntime/ROSGestureService/MotionRuntime，真实播放回调提供起点与取消，忽略历史计划/锚点/完成。GPU当前标点窗实时重算。原录音为已增益16k扬声器参考，StreamingSpeaker新增feed_pcm16免重复增益/重采样；原feed保持不变。后台读conversation.env并明确DeepSeek provider。
+
+默认fixture ~/.local/state/guidebot/experiments/wo5jq702-stream，已dry-run验证4轮137文本delta/300音频包；第4轮71/155。14项录制流适配/无设备流程/扬声器测试通过，diff检查通过；实机尚待用户Enter验收。日志输出到新ROS会话session的recorded-playback.jsonl/provenance/result，退出关闭扬声器/对齐/ROS代理并释放运动资源。没有提交推送。
+
+---
+
+# 2026-11-27 实现在线单锚点容错与正向Prompt
+
+用户授权加入容错，并要求Prompt用正向规则、每短句1～2动作、保持姿态才倾向空列表。timing.py添加1.5秒全轨迹平移上限与100ms提交提前量；scheduler在线单锚点错过入口（含负起点）时在同句已知后文界限内整体后移，入口/核心/hold不压缩。句域硬标点近似、逗号软边界；start-only ROS锚点用同句已知后文start作保守句末下界，证据不足暂等但最大平移会超时。多锚点和_prepared离线保持严格；冲突不抢占。command标alignment_mode/anchor_shift_s；scheduled含原始开始和scope。没有改音频播放路径。
+
+正式在线/离线Prompt重写为正向表达，保留quote/frame/hold JSON；每有信息短句目标1～2动作、普通优先1个，在线每批上限3保持接口一致。后台动作表加execution_timing真实入口/核心/保持下限，所有规则仍在可见Prompt；没有向模型传时钟/锚点。每句数量仅模型指引，不保证落地数量；跨批预算与增量重选仍未实现。
+
+新增test_anchor_grace.py覆盖负起点完整执行、过期、句域、待补锚点、取消、冲突、多锚点与离线严格模式等。实验replay默认明确关闭宽限以保留历史断言；--anchor-grace启用新逻辑并按新deadline模拟完成，输出独立anchor-grace子目录。四轮12候选：6下发（2容错）、6拒绝（宽限1、句域2、冲突3），比基线5下发净增1。新Prompt尚未调用模型验收，无API/音频/机器人运行，无提交推送。完整验证结果见 /tmp/guidebot-anchor-grace-final-tests.log。
+
+---
+
+# 2026-11-27 正式Prompt改用feature表达思路
+
+用户要求普通事实也应考虑韵律，而非Main示例默认空动作。已修改 developer/actions/prompt.md 与 preplan_prompt.md：按语义段组织、语义与韵律分工、无贴切语义动作时主动考虑紧凑节拍；事实/否定示例改用已注册R_Single_Arm_Beat frame1，纯连接词保留空动作例子；每批3个明确为候选上限。保留quote/frame协议及现有严格执行契约，未把尚未实现的宽限/共享预算写成已具备能力。14项keyframe/streaming测试通过，diff检查通过；未调用模型、音频或机器人，无提交推送。Prompt只在planner创建时加载，需要重启会话。更早自然手势容错/密度方案仍待实施与实验。
+
+---
+
+# 2026-11-27 可编辑HTML四轨时间轴
+
+用户确认按每轮独立、播放起点为0的四轨绘图。新增 test/experiments/gesture/html_timeline.py 与 session_timeline.html，直接生成自包含HTML及data.json，不依赖图片、外部脚本或fetch。默认输出 ~/.local/state/guidebot/experiments/wo5jq702-stream/html-timeline；交付副本在 /home/fk/.codex/visualizations/2026/11/25/01a210d5-757a-71e2-95df-328d314b5d62/conversation-timeline。页面含四轮切换、缩放、条目解释、精确表、JSON/CSV下载、原始路径与时间换算。7项测试、四轮JS冒烟和Firefox真实渲染通过。原始日志仍在 ~/.local/state/guidebot/ros2/foxy-wo5jq702/session；gesture.jsonl存在并发写坏行，优先events/alignment/gesture-summary交叉核对。拒绝窗口重建和已下发完成估计均明确标注。没有修改生产逻辑、调用API或启动音频/机器人；未提交推送。
+
+---
+
+# 2026-11-27 建立实机回复流式实验源与四轮时间轴
+
+新增test/experiments/gesture/replay_session.py：prepare严格导出wo5jq702四轮/137文本delta/300音频delta到 ~/.local/state/guidebot/experiments/wo5jq702-stream；replay默认虚拟时钟重放真实Scheduler并断言5下发/7跳过及三类原因；--wall-clock按原始节奏但不播放。align已经实际运行当前GPU标点窗，25/25、40/40、26/26、108/108，0告警，没有API/设备。原PCM为16kHz固定增益扬声器参考，原24kHz网络包未保存；按原始包长和连续重采样游标恢复PCM分片，文本delta逐字原样。录音/fixture/生成物仍在Git外。
+
+显式plan子命令可调用新DeepSeek动作规划，仍不调用StepFun、只模拟运动，并使用录制锚点；本轮没有联网运行，仅用假模型验证接线。6项流式数据/校验/规划器接线测试通过。stream_inputs提供PCM与text/done事件供后续策略实验，不要用仅复用历史候选的replay去声称新Prompt效果。
+
+session_timeline.py使用已有系统Python3.8/matplotlib生成4张标准时轴图，无新依赖；业务/GPU实验仍GuideBot3.8。session_report.py生成answer-me-with-html草稿。最终页面 ~/.answer-me-with-html/pages/page-20261127-115933.html，847KB，已验证4嵌入PNG解码有效。每轮包含完整文本、请求开始/首动作/整批收到、计划窗口/实际下发/冲突时间。第四轮冲突11.49–12.32和11.81–12.32秒。两时钟映射跨度.248ms；无调度记录的拒绝窗口按最终锚点与导出资产重建，不是实测轨迹。
+
+解释developer/actions四份Prompt：正式stream prompt.md、正式preplan_prompt.md；reference_*仅来源旧结构化协议实验，不同时拼接、不用于日常会话。本轮未移动Prompt或修改生产策略。完整命令与限制见docs/recorded-conversation-experiments.md。无推送/提交。
+
+---
+
+# 2026-11-27 实机会话动作密度诊断（仅分析）
+
+用户提供foxy-wo5jq702。4轮/13规划请求/12候选/5业务动作成功回执（estimated）/7跳过；逐轮0、2、0、3。原始与离线真实Scheduler重放均为负起点3、迟到2、冲突2。迟到分别约653ms和377ms；没有业务动作原生拒绝。DeepSeek平均.973秒，GPU对齐平均134ms/p95 184ms，最终25/40/26/108单元完整。主要差异是feature规划未来可用锚点/占用排除/新锚点再规划，而当前纯文本批次选词不含可执行区域约束、每段一次拒绝后不重选；不应把问题全归为取消3秒等待。整体晚播也无法修复音频相对负起点。另5批空动作，第一轮9有效字尾句按10字规则未送。
+
+详细报告test/experiments/reports/conversation-gesture-density-20261127.md；离线复现 ~/.local/state/guidebot/gesture-analysis-wo5jq702/replay.py（PYTHONPATH=. GuideBot python运行），无API/音频/机器人调用。发现service与ROSGestureService共写gesture.jsonl有2坏行，summary.text因缺gesture.text为空，使用events/summary/native交叉核对。本轮没有修改生产策略或日志写入，建议下轮在本地过滤可执行原文/占用区域、有限重选，再强化语义韵律Prompt；保持纯文本协议、标点窗、非阻塞音频和批准轨迹下限。中途口头曾误报4负起点/1迟到，已明确纠正为3/2，所有最终报告均为正确计数。
+
+---
+
+# 2026-11-27 修复失效StepFun知识库绑定
+
+用户更新知识文件后同步失败，POST /vector_stores/432015706187599872/files明确HTTP400 vector_store_id不存在。新增knowledge同步显式 --new-store：持锁备份manifest（0600），清空旧file/pending/retired绑定，新建并同步当前文档，不删除旧云端资料。--dry-run不改绑定/不联网；失败用普通sync续传。23项知识库测试通过，覆盖失效旧ID、备份与不误删旧关联。
+
+已按用户当前同步意图实际执行 --new-store成功，新的知识库437449089969520640，Q&A.md上传并关联成功；再只读检查云端关联1文件、本地0待同步变更。旧manifest备份在 ~/.local/state/guidebot/conversation/knowledge/ab413ff89a13f516/manifest.backup-*.json，原状态保留含中断上传IDs。没有音频/运动启动、未重测实时503；需用户重新运行main按Enter检验。日志 /tmp/guidebot-knowledge-recovery-live.log；docs/setup.md增加恢复命令。仍在整合分支，无提交/推送。下方“本轮无云请求”指之前动作整合轮次。
+
+---
+
+# 2026-11-27 选择性接入 streaming-gesture-narration（尚未推送）
+
+当前分支 `codex/merge-streaming-gesture-narration`，基于main `57d288e`，来源feature `27a3863`。用户授权按非阻塞音频/GPU标点窗/GuideBot Python3.8方案接入。实现已留在独立分支工作区，未提交、合并或推送。requirements未变化；不需要安装依赖。本轮没有启动真实麦克风、扬声器、DDS控制或云API。继续保持Enter手动启动，不代替用户操作现有浏览器导航服务。
+
+已迁入24个可选动作及批准元数据、录制/描述注册工具、原生共享控制锁与关键帧分相执行。生产LLM输入为原文+完整可见Prompt+后台动作表，输出action/keyframes(frame,quote)/hold_s；DeepSeek SSE按完整对象校验入队。模型不接收unit、时间戳或播放进度。本地绑定原文和时间戳，入口固定1秒，完整核心不压缩，迟到/预算不足跳过。音频不等待3秒或规划；缺乏自然提前量可能没有动作。沿用feature同轮串行不抢占，冲突候选跳过；用户确认打断仍取消。历史固定期限抢占只保留兼容路径。倾听姿态B_Neutral_Rest，原生偏差阈值仍0.3rad。
+
+正式在线Prompt developer/actions/prompt.md；离线全文 developer/actions/preplan_prompt.md。reference_*仅供 test/experiments/gesture_from_audio 原协议对照，生产不导入test。导览采用现有bundle的逐可恢复片段预编排，GuideBot/tour/gestures.py负责生成/签名/校验。prepare.py --gestures显式调用TTS和DeepSeek、本地GPU完整对齐；运行时只加载，不后台生成、不延迟讲解。缓存缺失/无效有提示且仅播放离线语音；插话回复仍在线动作链路。签名覆盖音频、离线Prompt、metadata及points，读取时验证锚点/时间/顺序/轨迹边界。启动入口已解除tour手势禁用，并避免手势host.sock与voice-only端点重复绑定。原分支整点连续9动作演练的成功音频/artifacts未迁入本机，不声称复现。
+
+GPU时间戳沿用主线CUDA实现/预热，仅切标点窗并迁入队列合并。音频不丢，冷启动积压每4秒推进；标点前末字end作为切点，无标点可增长，不限12秒。最终仅当前标点窗使用已知剩余字数，补齐原先count估计漏末字，不做全文repair。45.48秒真实历史音频实际工作进程回放：197/197单元、62次更新、0乱序/告警、0前缀重同步、取消旧回复不回流。证据 ~/.local/state/guidebot/streaming-merge-20261127/punctuation-worker-final/{summary,events}.json*。回放文本是历史最终文本到达时刻，不是逐delta真值；时间戳完整覆盖不代表声学精度合格。此前参考p95 160ms/max480ms偏差仍是已知限制。
+
+验证：378项Python全套通过 /tmp/guidebot-merge-final2-tests.log；随后host端点独占回归18项通过 /tmp/guidebot-final-activation-tests.log（新增1项）。原生构建与6项CTest通过；ROS两个接口包已重建。实际本机ROS→IPC→原生offline Player关键帧执行、延长核心和prepared输入通道通过：~/.local/state/guidebot/ros2/foxy-7vgmcgwn/keyframe-acceptance.json。无硬件/音频/云。main --help、tour --dry-run、来源CLI help和diff --check通过。
+
+人工入口（均conda activate GuideBot）：
+- 对话模拟：python main.py --service conversation --gestures
+- 对话真机：python main.py --service conversation --gesture-backend unitree
+- 导览准备：python test/tools/tour/prepare.py --gestures （联网预生成，不播音）
+- 导览模拟：python main.py --service tour --gestures
+- 导览真机：python main.py --service tour --gesture-backend unitree
+
+所有运行仍等用户Enter；--gestures只模拟动作，语音仍真实。真机新资产、现场打断/AEC和云模型动作质量尚未验收。详细操作见docs/tour-service.md，方案与来源映射见docs/plans/streaming-gesture-narration-merge.md，下方均为历史记录。
+
+---
+
 # 2026-11-26 增加浏览器内原生参数面板并说明选目标流程
 
 用户问蓝色膨胀区如何可视化调节、如何选目标规划行走。新增browser_rviz.py parameters动作，通过私有请求文件让桌面worker启动本机已装rqt_reconfigure1.0.8，GuideBot Python+隔离ROS182+当前私有X显示，未新增依赖。参数窗口属于可选进程，关闭或启动失败不结束桌面；status含parameters_open/parameter_error。补sys.path根目录供独立worker导入runtime，实际验证窗口打开、节点可见，关闭/再打开不影响桌面。4项browser单测和diff --check通过，未改任何实际参数，未按Enter、启动live源/音频/运动。

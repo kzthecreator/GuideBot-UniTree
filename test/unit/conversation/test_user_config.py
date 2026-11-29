@@ -15,16 +15,16 @@ from GuideBot.gesture.semantic_planner import SemanticPlanner
 class UserConfigTests(unittest.TestCase):
     def test_editable_prompt_and_internal_registry_are_composed(self):
         catalog = Catalog()
-        catalog.actions['present_left']['description'] = 'INTERNAL_REGISTRY_SENTINEL'
+        catalog.actions['L_Side_Present']['description'] = 'INTERNAL_REGISTRY_SENTINEL'
         public = read_prompt('actions/prompt.md')
         visible, registry = instructions(catalog).rsplit('\n', 1)
         self.assertEqual(visible, public)
         self.assertEqual(local_instructions(catalog), instructions(catalog))
-        self.assertTrue(all(set(row) == {'id', 'description', 'when_to_use', 'avoid_when'}
+        self.assertTrue(all(set(row) == {'id', 'description', 'keyframe_count', 'execution_timing'}
                             for row in json.loads(registry)))
         self.assertIn('# JSON 输出协议', public)
-        for action_id in catalog.actions:
-            self.assertNotIn(action_id, public)
+        self.assertNotIn(registry, public)
+        self.assertEqual(len(json.loads(registry)),len(catalog.actions))
         with tempfile.TemporaryDirectory() as root:
             prompt = Path(root) / 'actions' / 'prompt.md'
             prompt.parent.mkdir()
@@ -33,7 +33,9 @@ class UserConfigTests(unittest.TestCase):
                        side_effect=lambda name: read_prompt(name, root)):
                 first = instructions(catalog)
                 self.assertTrue(first.startswith('优先选择克制的动作。'))
-                self.assertIn('INTERNAL_REGISTRY_SENTINEL', first)
+                from GuideBot.gesture.catalog import minimal_document
+                expected=next(a['description'] for a in minimal_document(catalog)['actions'] if a['id']=='L_Side_Present')
+                self.assertIn(expected,first)
                 prefix, registry = first.split('\n', 1)
                 self.assertEqual(prefix, prompt.read_text())
                 self.assertIsInstance(json.loads(registry), list)

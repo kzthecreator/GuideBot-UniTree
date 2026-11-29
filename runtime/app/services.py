@@ -9,9 +9,8 @@ def validate_options(options):
     service = options.get('service') or 'conversation'
     if service not in {'conversation','tour'}:
         raise ValueError('Unknown business service')
-    if service == 'tour' and (options.get('gestures') or options.get('gesture_backend')
-            or options.get('sync_knowledge_before_start') or options.get('timestamps')):
-        raise ValueError('Tour is voice-only; remove gesture, timestamp and knowledge-sync options')
+    if service == 'tour' and options.get('sync_knowledge_before_start'):
+        raise ValueError('Tour does not use conversation knowledge sync')
     return service
 
 
@@ -40,4 +39,8 @@ def build_session(options, directory, prepared, gesture_service_factory):
         prepared['context_template'], voice=options.get('voice') or prepared['bundle']['definition']['speech']['voice'],
         chunk_ms=200, gain=float(os.environ.get('G1_SPEAKER_GAIN','1.5')),
         diagnose_audio=options.get('diagnose_audio', True), vad_energy=options.get('vad_energy',4999),
-        aec=True, aec_model=STANDARD_AEC_MODEL, mic_gate_dbfs=None, agc=True)
+        aec=True, aec_model=STANDARD_AEC_MODEL, mic_gate_dbfs=None, agc=True,
+        timestamps=options.get('timestamps', False),
+        gestures=options.get('gestures', False) or options.get('gesture_backend') is not None,
+        gesture_backend=options.get('gesture_backend') or 'simulated',
+        gesture_service_factory=gesture_service_factory)

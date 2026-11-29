@@ -102,3 +102,7 @@ python test/integration/ros2/lifecycle_acceptance.py
 生产运行仍需用户按 Enter 开始与结束。诊断和工具中的真机操作需人工触发；不等同于离线测试。
 
 旧锚点规划器、Prompt和few-shot已归档至 `test/archive/anchor_planner/`。只有测试和开发工具可导入，正式运行只读 `developer/actions/prompt.md`。
+
+## 关键帧动作接入
+
+`GuideBot/tour/gestures.py`负责离线计划准备、签名和校验；`GuideBot/gesture/timing.py`编译关键帧与批准时长。正式在线/离线Prompt分别为 `developer/actions/prompt.md` 与 `preplan_prompt.md`，只有动作库后台拼接。来源实验放在 `test/experiments/gesture_from_audio`、`test/tools/tour/narration`，生产不导入test。SDK、模型、录音、生成的讲解bundle继续在Git外。

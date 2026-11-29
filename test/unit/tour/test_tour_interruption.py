@@ -184,8 +184,9 @@ class AdapterTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):choose_service()
         args = parser().parse_args(['--service','tour','--no-diagnose-audio'])
         self.assertEqual(validate_options(vars(args)),'tour')
-        for option in ('gestures','gesture_backend','timestamps','sync_knowledge_before_start'):
-            with self.assertRaises(ValueError):validate_options(dict(service='tour',**{option:True}))
+        for option in ('gestures','timestamps'):
+            self.assertEqual(validate_options(dict(service='tour',**{option:True})),'tour')
+        with self.assertRaises(ValueError):validate_options(dict(service='tour',sync_knowledge_before_start=True))
         self.assertEqual(tour_command('arrived p1 task'),dict(command='arrived',fields=dict(point_id='p1',task_id='task')))
         with self.assertRaises(ValueError):tour_command('walk p1')
         with patch('GuideBot.conversation.session.build_session') as factory:
@@ -198,4 +199,4 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(factory.call_args.args[3],'tour-only')
             self.assertTrue(factory.call_args.kwargs['aec'])
             self.assertTrue(factory.call_args.kwargs['agc'])
-            self.assertNotIn('gesture_service_factory',factory.call_args.kwargs)
+            self.assertIn('gesture_service_factory',factory.call_args.kwargs)

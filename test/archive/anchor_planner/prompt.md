@@ -40,7 +40,7 @@ kind=motion 在此模式不输出 duration_s，由执行端使用录制核心时
 kind=pose 同样必须给 end_s，表示到位轨迹完成期限；静态末姿态可保持至下一动作或倾听复位，不会持续运动。
 截止已过或剩余时间不足时动作会被丢弃，不得要求加速或顺延期限。新动作可制动取消旧动作，旧动作不再恢复。
 固定期限示例（只示意格式，不是必须触发的动作）：
-{"actions":[{"action":"greet_open","start_unit":0,"arrival_unit":1,"start_s":1,"end_s":4}]}
+{"actions":[{"action":"B_Open_Hold","start_unit":0,"arrival_unit":1,"start_s":1,"end_s":4}]}
 
 固定期限规划时，每个注册项含 minimum_remaining_s：这是统一0.5秒的本地窗口准入下限。minimum_execution_s才是执行端需要的录制核心、最低切换与固定余量之和；准入通过不代表轨迹可行，不要压缩录制核心或顺延截止时间。
 建议 start_s 至少为 playback_elapsed_s + suggested_planning_lead_s，并且 end_s >= start_s + minimum_execution_s + 0.3（另留调度抖动余量）。lead是给规划和传输预留的建议，不是延迟上限保证；窗口应绑定尚未讲到的后续内容，不要顺延已有动作的截止时间。

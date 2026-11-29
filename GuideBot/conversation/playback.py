@@ -149,6 +149,28 @@ class StreamingSpeaker:
             self.condition.notify_all()
             return converted
 
+    def feed_pcm16(self, response_id, pcm):
+        """Queue already processed mono 16kHz PCM, without resampling/gain.
+
+        Used by recorded-stream acceptance: the saved speaker reference has
+        already passed the cloud-rate conversion and fixed gain.
+        """
+        if not pcm or len(pcm) % 2:
+            raise ValueError("Invalid reference PCM16 chunk")
+        with self.condition:
+            entry = self.responses.get(response_id)
+            if max(self.buffered_bytes, entry.received_bytes if entry else 0) + len(pcm) > RATE*2*300:
+                raise SpeakerBacklogExceeded('Reply audio exceeds the 300s temporary storage limit')
+            if entry is None:
+                entry = _ResponseAudio(response_id)
+                self.pending.append(entry)
+                self.responses[response_id] = entry
+            entry.data.extend(pcm)
+            entry.received_bytes += len(pcm)
+            self.buffered_bytes += len(pcm)
+            self.condition.notify_all()
+        return pcm
+
     def finish(self, response_id):
         with self.condition:
             if response_id in self.responses:

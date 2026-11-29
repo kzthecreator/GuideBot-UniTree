@@ -8,6 +8,21 @@ from runtime.app.workers.voice import VoiceWorker
 
 
 class ResourceTests(unittest.TestCase):
+    def test_tour_gesture_proxy_owns_host_socket_without_voice_endpoint(self):
+        for gestures in (False, True):
+            with tempfile.TemporaryDirectory() as root, \
+                 patch('runtime.app.workers.voice.build_session') as build, \
+                 patch('runtime.app.workers.voice.HostLifecycleEndpoint') as endpoint:
+                build.return_value.ready.wait.return_value=True
+                build.return_value.stop.return_value={'errors':[]}
+                worker=self.worker(root,service='tour',gestures=gestures)
+                try:
+                    worker.rpc(self.request('authorize'))
+                    worker.rpc(self.request('activate'))
+                    self.assertEqual(endpoint.call_count,0 if gestures else 1)
+                finally:
+                    worker.close()
+
     def worker(self, directory, **options):
         (Path(directory)/'session').mkdir()
         return VoiceWorker(options, directory, 's', {})

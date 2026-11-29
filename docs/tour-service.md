@@ -90,7 +90,7 @@ resume
 
 ## 当前边界
 
-- 首版导览只使用语音；`--gestures`、`--gesture-backend`、`--timestamps`、`--sync-knowledge` 与tour不兼容，会在资源启动前拒绝。不启动动作LLM、上肢或底盘。
+- 导览默认语音；加 `--gestures` 模拟动作或 `--gesture-backend unitree` 真机上肢。`--sync-knowledge` 仍不适用，底盘仍为人工到点。
 - 本地讲解离线播放，云端TTS准备和实时问答仍需联网；Realtime断线沿用已有会话失败清理机制，需要重新启动。
 - 现有SDK没有设备播放结束回执，控制器使用 `playback.drained_estimated`。`response.done` 不能替代播放排空。不能承诺字级续播；长句超过分段上限时从当前片段开头续播。
 - 当前导航只等人工到达。真实底盘接入前，须独立验证排空误差、导航策略和到达回执。
@@ -120,7 +120,7 @@ resume
 
 ROS管理器除了检查资源worker，还会检查 `host.sock` 心跳端点。导览最初未创建该端点，导致首次巡检就关闭会话；日志中的 `server_vad` 实际是清理时的默认标签，并不代表用户插话。
 
-当前VoiceWorker在启动tour前创建独立 `HostLifecycleEndpoint`，只提供带session/generation校验的生命周期接口，拒绝动作执行，不初始化动作LLM或运动SDK。退出清理会释放端点。ROS记录健康检查失败的具体环节；重复停止保持幂等，暂时忙碌时会重试，清理错误不再覆盖主错误。
+纯语音模式VoiceWorker在启动tour前创建独立 `HostLifecycleEndpoint`，只提供带session/generation校验的生命周期接口，拒绝动作执行，不初始化动作LLM或运动SDK。退出清理会释放端点。ROS记录健康检查失败的具体环节；重复停止保持幂等，暂时忙碌时会重试，清理错误不再覆盖主错误。
 
 离线真ROS验收（内部本机回环DDS；假语音、无云调用或机器人DDS）：
 
@@ -130,3 +130,19 @@ python test/integration/ros2/tour_lifecycle_acceptance.py --fail-host
 ```
 
 前者检查连续健康巡检、状态查询和重复停止；后者故意关闭host端点，检查会话仍会被正确判为fault并停止。对应证据见 `test/experiments/reports/tour-voice-20261126/host-lifecycle-fix.json`。设备音频仍需用户按Enter验收。
+
+## 关键帧手势接入（2026-11-27）
+
+```bash
+python test/tools/tour/prepare.py --dry-run
+python test/tools/tour/prepare.py --gestures
+python main.py --service tour --gestures
+# 现场确认后，可改为真机上肢：
+python main.py --service tour --gesture-backend unitree
+```
+
+准备命令显式调用云端TTS/DeepSeek；离线完整对齐使用本地GPU。每个可恢复讲解片段生成关键帧计划，保存在音频bundle旁的 `gestures.json`。现有音频不会自动具备动作计划，必须显式准备。
+
+运行时不生成离线计划、不延迟语音。计划缺失、过期或非法会提示并禁用该bundle的离线动作。签名覆盖音频、离线Prompt、动作说明和轨迹，加载时重新验证时间轴/边界/互斥。插话回复使用在线流式规划和GPU标点窗。只有云端确认才打断，回复后沿现有状态机从片段边界续讲，旧回复计划不会进入新播放。
+
+手势模式使用ROSGestureService拥有host端点；纯语音才使用HostLifecycleEndpoint，不重复绑定同一socket。未完成新资产的本机真机验收。

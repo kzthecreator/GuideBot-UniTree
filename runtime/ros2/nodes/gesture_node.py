@@ -12,7 +12,7 @@ class OfflinePlanner:
     def plan(self, payload, on_action, cancelled):
         if cancelled.is_set():
             return {'cancelled': True}
-        row = {'action':'greet_open', 'start_unit':0, 'arrival_unit':len(payload['units'])-1}
+        row = {'action':'B_Open_Hold', 'start_unit':0, 'arrival_unit':len(payload['units'])-1}
         # The explicit offline alignment harness still exercises legacy anchors.
         if os.environ.get('GUIDEBOT_GESTURE_TIMING_MODE') != 'aligned':
             row.update(start_s=payload.get('playback_elapsed_s', 0.),
@@ -22,6 +22,15 @@ class OfflinePlanner:
         if not payload['existing_actions'] and not cancelled.is_set():
             on_action(plan)
         return {'valid_actions':1, 'invalid_actions':0, 'cancelled':cancelled.is_set()}
+
+
+class PreparedOnlyPlanner:
+    """Explicit cached playback: no provider initialization or network path."""
+    semantic = True
+    model = 'prepared-only/no-api'
+
+    def analyze(self, *args, **kwargs):
+        raise RuntimeError('Prepared-only session rejects live planning')
 
 
 class ROSMotionExecutor:
@@ -65,7 +74,8 @@ class ROSMotionExecutor:
                       arrival_monotonic=event['arrival_monotonic'],
                       end_monotonic=event.get('end_monotonic', 0.),
                       has_duration='duration_s' in event, duration_s=float(event.get('duration_s', 0)),
-                      scheduler_managed=event.get('scheduler_managed', False))
+                      scheduler_managed=event.get('scheduler_managed', False),
+            timing_mode=event.get('timing_mode',''), core_s=event.get('core_s',0.), hold_s=event.get('hold_s',0.))
         request = message(ExecuteGesture.Goal, fields)
         goal = wait(self.client.send_goal_async(request))
         if not goal.accepted:
@@ -110,7 +120,8 @@ class GestureNode(Node):
                     raise ValueError('Invalid mode')
                 if os.environ.get('GUIDEBOT_ROS_OFFLINE') == '1' and request.mode == 'robot':
                     raise ValueError('Offline graph cannot command robot')
-                if request.mode != 'voice' and os.environ.get('GUIDEBOT_ROS_OFFLINE') != '1':
+                if (request.mode != 'voice' and os.environ.get('GUIDEBOT_ROS_OFFLINE') != '1'
+                        and os.environ.get('GUIDEBOT_PREPARED_ONLY') != '1'):
                     from GuideBot.gesture.provider import validate_configuration
                     validate_configuration()
                 self.session_state.fence.start(request.session_id, request.generation)
@@ -122,7 +133,8 @@ class GestureNode(Node):
                     result.accepted, result.state = True, 'active'
                     return result
                 catalog = Catalog()
-                planner = (OfflinePlanner(catalog) if os.environ.get('GUIDEBOT_ROS_OFFLINE') == '1'
+                planner = (PreparedOnlyPlanner() if os.environ.get('GUIDEBOT_PREPARED_ONLY') == '1'
+                           else OfflinePlanner(catalog) if os.environ.get('GUIDEBOT_ROS_OFFLINE') == '1'
                            else SemanticPlanner(catalog))
                 self.service = GestureService(Path(os.environ['GUIDEBOT_SESSION_DIR']), self.emit,
                             catalog=catalog, planner=planner, execution_mode=request.mode)
@@ -150,7 +162,7 @@ class GestureNode(Node):
             self.session_state.fence.input(event.session_id, event.generation, event.sequence,
                                     event.kind, event.response_id)
             details = {}
-            if event.kind in {'text', 'text_delta'}:
+            if event.kind in {'prepared', 'text', 'text_delta'}:
                 details['text'] = event.text
             elif event.kind == 'alignment':
                 details = dict(version=event.alignment_version,

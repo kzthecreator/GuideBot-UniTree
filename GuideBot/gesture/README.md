@@ -1,3 +1,25 @@
+# 当前动作链路（2026-11-27）
+
+整合分支：`codex/merge-streaming-gesture-narration`。下方2026-11-25及以前内容为历史记录，旧动作ID和固定期限协议不作为新链路规范。
+
+- 正式在线Prompt：`developer/actions/prompt.md`；离线全文Prompt：`developer/actions/preplan_prompt.md`。完整输出协议与示例均可见，后台仅拼接动作库。
+- 在线输入仅原文；输出 `action/keyframes(frame, quote{text, occurrence})/hold_s`，本地精确引用绑定单元，再绑定时间戳。
+- DeepSeek SSE完整动作对象一到就校验入队。每批最多3条，整轮不再限制3条；等待队列最多24条。
+- GPU标点窗从上一个已确认标点前末字end开始，在线每0.5秒检查，不用12秒滑窗；结束只补当前标点窗，不全段重算。
+- 音频不等待模型、对齐或动作；缺少自然提前量时可能整轮无动作。
+- 每条动作固定1秒入口，核心不低于批准下限，可按关键帧间隔延长；同轮已提交动作不抢占，在线冲突候选先尝试完整顺延。倾听使用 `B_Neutral_Rest`。
+- 用户确认打断、播放结束或会话结束会取消队列；云端生成完成不等于播放结束。
+- ROS Action显式传递 timing_mode/core_s/hold_s，原生启动前再次检查期限与轨迹。关节偏差阈值仍为0.3rad。
+
+导览离线准备：`python test/tools/tour/prepare.py --gestures`。这一步显式调用TTS/DeepSeek并使用本地GPU，不播放音频。按现有可恢复片段生成 `gestures.json`，启动时验证音频、Prompt及动作资产签名；缺失或过期就提示并仅播放讲解语音。插话回复继续走在线链路。原分支整点连续演练保留为实验工具，不冒充生产导览的逐片段实现。
+
+模拟验收：`python main.py --service conversation --gestures`；真机：`python main.py --service conversation --gesture-backend unitree`。导览将service改为tour，仍需用户Enter启动。
+
+离线ROS验收：`python test/integration/ros2/keyframe_acceptance.py`，不用硬件/音频/API。
+来源结构化输入对照：`test/experiments/gesture_from_audio/reference_planner.py`与 `developer/actions/reference_*_prompt.md`，生产不使用。
+
+---
+
 > 当前正式语义规划读取 developer/actions/prompt.md；本页锚点规划实验已归档到 test/archive/anchor_planner，模板为该目录的 prompt.md。当前结构以 docs/repository-layout.md 为准。
 
 # 动作规划与执行
@@ -177,3 +199,19 @@ python -m test.tools.gesture replay --data recordings/live-session \
 本轮完成注册/解析/调度/取消与会话事件接线测试，以及真实 PCM + FunASR + 缓存计划回放。真实模型检测结果与首次动作输出延迟只有 evaluate 实际成功调用 API 后才成立。最新服务器回放观测及 Key 状态见 `test/experiments/reports/gesture-integration.md`。
 
 DeepSeek JSON 模式一手文档：https://api-docs.deepseek.com/guides/json_mode 。客户端显式设置 `response_format={"type":"json_object"}`，Prompt 包含 JSON 约定，仍在本地验证结构与语义参数。
+
+## 在线整句宽限（2026-11-27更新）
+
+在线单锚点和多锚点候选统一采用整句宽限，取消固定1.5秒上限。先尝试原关键帧时序；入口错过、负起点或原窗口与正在执行的动作冲突时，可以把整条轨迹统一后移。只要新启动时间早于首个引用锚点所在句子的结束时间，即可完整执行；动态核心和末帧保持均可跨句。入口仍1秒，批准核心、帧间比例和hold不缩短。多锚点整体使用同一平移量。离线预编排与旧fixed_deadline路径仍严格。
+
+句域由句号、问号、叹号、分号、换行等硬边界近似，逗号是软边界。GPU输出已有的字词end现在经Anchor.has_end/end传入ROS，避免末字尚在播时提前结束句域。旧start-only录制数据仍可使用同句已知后文start作保守界限；边界证据不足时暂等，句域结束、播放结束或取消后不会补动作。现有300秒全局编译边界保留。
+
+容错不会挤走后面已安排且原本可按时执行的候选。先收集所有可编译的原始窗口，再检查容错窗口是否与它们相交；冲突时先把迟到动作顺延到受保护窗口结束之后，依次寻找可用空档；同批候选排序后发现的新冲突也重新顺延。只有顺延后已无法在原句内启动才拒绝，句末锚点不足则等待补齐。完整入口/核心/hold/截止余量都计入资源占用。尚未生成或锚点未就绪的未来动作无法提前预知；已提交动作沿用不抢占规则。同轮前一个动作即将结束时，提前提交检查会等待其释放，不再仅因当前仍忙就立即拒绝本来可准时启动的后继动作。
+
+正常command标记alignment_mode=word_aligned；容错为sentence_grace并记录anchor_shift_s。scheduled含original_start_s、scope_end_s及scope_rule=start_before_sentence_end。在线宽限的句域拒绝为anchor_grace_scope_exceeded，等待事件为gesture.grace_waiting；不再因首个资源冲突直接拒绝。严格离线路径仍可记录semantic_window_conflict。
+
+正式在线/离线Prompt均用正向表达，每个有信息短句目标1～2动作，普通优先1个；持续保持姿态最合适时允许空列表。在线每请求最多3候选，离线最多100候选。每句数量是模型规划目标，实际执行仍需准入。后台动作表带真实入口/核心/保持下限，模型输入仍为原文。跨批句域预算与增量重选未实现。
+
+### 句末未知时的在线准入（2026-11-27）
+
+最后一个已对齐字的结束时间只是同句已知范围，不是句子截止时间。句末尚未对齐时，若同句证据相对播放头落后不超过1秒，允许在当前播放头后250毫秒内启动完整轨迹；100毫秒提交提前量保留。这个1秒是证据新鲜度上限，不是动作迟到或整句宽限上限。更远的排队启动点继续等待，证据过旧则anchor_grace_alignment_stale拒绝，避免无限放行。末字已知或下一句锚点已出现时，仍以已知边界关闭旧句，不挤占已提交动作。scheduled记录scope_complete，未知句末容错的scope_rule=recent_sentence_evidence。此时scope_end_s只是已知下界，不声称精确句末；严格离线prepared不使用此规则。

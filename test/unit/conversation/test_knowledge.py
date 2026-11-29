@@ -49,6 +49,42 @@ class FakeAPI:
 
 
 class SyncTests(unittest.TestCase):
+    def test_new_store_backs_up_invalid_binding_and_never_removes_old_cloud_files(self):
+        path=kb._manifest_path(self.docs.resolve(),self.root/'state')
+        path.parent.mkdir(parents=True)
+        old=dict(schema=1,directory=str(self.docs.resolve()),vector_store_id='deleted-store',
+                 files={'old.md':dict(file_id='old-file',sha256='old')},
+                 pending={},retired=['old-retired'],ready=False)
+        kb._save(path,old)
+        original=self.api.associations
+        def associations(store):
+            if store=='deleted-store':
+                raise kb.KnowledgeAPIError(400,'The vector_store_id does not exist')
+            return original(store)
+        self.api.associations=associations
+        self.api.remove=Mock(side_effect=AssertionError('must not delete old associations'))
+        with self.assertRaises(kb.KnowledgeAPIError):self.sync()
+        self.sync(new_store=True)
+        self.assertEqual(self.load(),'kb-test')
+        self.assertEqual(len(self.api.uploads),2)
+        backups=list(path.parent.glob('manifest.backup-*.json'))
+        self.assertEqual(len(backups),1)
+        self.assertEqual(json.loads(backups[0].read_text())['vector_store_id'],'deleted-store')
+        self.assertEqual(backups[0].stat().st_mode & 0o777,0o600)
+        self.api.remove.assert_not_called()
+
+    def test_new_store_preview_keeps_binding_untouched(self):
+        self.sync()
+        path=kb._manifest_path(self.docs.resolve(),self.root/'state')
+        before=path.read_bytes()
+        self.factory.reset_mock()
+        result=self.sync(new_store=True,dry_run=True)
+        self.assertIsNone(result.vector_store_id)
+        self.assertEqual(result.added,('a.md','b.txt'))
+        self.assertEqual(path.read_bytes(),before)
+        self.assertFalse(list(path.parent.glob('manifest.backup-*.json')))
+        self.factory.assert_not_called()
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)

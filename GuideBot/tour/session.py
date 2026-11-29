@@ -17,7 +17,19 @@ class TourSession(ServiceRealtimeSession):
         self.events = queue.Queue(maxsize=512)
         self.tour_thread = None
         self.bundle = bundle
+        self.prepared_gestures = None
+        self.gesture_cache_status = None
         self.tour = TourController(bundle['definition']['points'], bundle['definition']['bundle_id'])
+        if kwargs.get('gestures'):
+            from GuideBot.tour.gestures import load_gestures
+            try:
+                self.prepared_gestures = load_gestures(bundle)
+                if self.prepared_gestures is None:
+                    self.gesture_cache_status = '未准备离线动作；本次讲解仅播放语音。运行 prepare.py --gestures 生成。'
+            except (ValueError, OSError, KeyError, TypeError):
+                # Stale plans disable gestures, never force a cloud replan or delay audio.
+                self.prepared_gestures = None
+                self.gesture_cache_status = '离线动作缓存无效或已过期；本次讲解仅播放语音。请重新 prepare.py --gestures。'
         self.context_template = context_template
         self.base_prompt = prompt
         self.navigator = (navigator_factory(lambda kind, **fields: self._enqueue(
@@ -35,6 +47,8 @@ class TourSession(ServiceRealtimeSession):
         super().__init__(secret, Path(directory), instructions=initial, vector_store_id=None, **kwargs)
 
     def start(self):
+        if self.gesture_cache_status:
+            print(self.gesture_cache_status, flush=True)
         if self.tour_thread is not None:
             raise RuntimeError('Create a new TourSession for each activation')
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -87,6 +101,10 @@ class TourSession(ServiceRealtimeSession):
                     self._send('session.update', session={'instructions': context})
                     self.last_context = context
             elif action == 'narrate':
+                if self.gestures is not None and self.prepared_gestures is not None:
+                    import json
+                    segment = self.prepared_gestures['segments'][effect['key']]
+                    self.gestures.submit('prepared', effect['response_id'], text=json.dumps(segment,ensure_ascii=False))
                 play_segment(self.speaker, self.bundle, effect['key'], effect['response_id'])
                 self.report('tour.narrating', self.tour.point['name'],
                             point_id=self.tour.point['id'], segment_index=self.tour.segment_index)

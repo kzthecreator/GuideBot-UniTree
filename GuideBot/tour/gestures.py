@@ -1,0 +1,118 @@
+"""Offline quote-keyframe plans for immutable tour audio; no hardware I/O."""
+import audioop
+import hashlib
+import json
+import math
+from pathlib import Path
+
+from GuideBot.configuration import read_prompt
+from GuideBot.gesture.catalog import Catalog, units_for
+from GuideBot.gesture.semantic import Chunk, bind_keyframes, instructions
+from GuideBot.gesture.timing import compile_intent
+from GuideBot.tour.assets import digest, read_pcm
+
+
+def signature(bundle, catalog):
+    return digest(dict(version=1, bundle_id=bundle['definition']['bundle_id'],
+        audio=bundle['audio'], instructions=instructions(catalog, 'actions/preplan_prompt.md'),
+        assets={name:dict(metadata=asset['metadata'], points=asset['points'])
+                for name,asset in sorted(catalog.assets.items())}))
+
+
+def validate_segment(segment, catalog, duration=None):
+    """Validate the whole cached segment before installing any scheduler state."""
+    text=segment['text']
+    if not isinstance(text,str) or not 0 < len(text) <= 12000:
+        raise ValueError('Invalid prepared text')
+    units=units_for(text)
+    anchors=segment['anchors']
+    if not isinstance(anchors,list) or len(anchors) != len(units):
+        raise ValueError('Incomplete prepared anchors')
+    previous=-1.
+    for i,(anchor,unit) in enumerate(zip(anchors,units)):
+        start=anchor['start']
+        if (type(anchor['index']) is not int or anchor['index'] != i
+                or anchor['text'] != unit['text'] or anchor['text_offset'] != unit['text_offset']
+                or type(start) not in (int,float) or not math.isfinite(start)
+                or start < 0 or start < previous or (duration is not None and start > duration)):
+            raise ValueError('Invalid prepared anchor')
+        previous=start
+    rows=segment['plans']
+    if not isinstance(rows,list) or len(rows)>100:
+        raise ValueError('Invalid prepared plans')
+    plans=[];end=0.
+    for row in rows:
+        if 'keyframes' not in row:raise ValueError('Prepared plans require keyframes')
+        plan=catalog.validate(row,range(len(units)),[])
+        timing=compile_intent(catalog.assets[plan.action],plan.parameters['keyframes'],
+                              {a['index']:a for a in anchors},plan.parameters['hold_s'])
+        if timing['start_s'] < end or (duration is not None and timing['deadline_s'] > duration):
+            raise ValueError('Prepared plan overlaps or exceeds audio')
+        end=timing['deadline_s'];plans.append(plan)
+    return units,plans
+
+
+def compile_segment(text, rows, timestamps, catalog):
+    anchors = [dict(index=i, text=u['text'], text_offset=u['text_offset'], start=t['start'])
+               for i,(u,t) in enumerate(zip(units_for(text), timestamps))]
+    if len(anchors) != len(units_for(text)) or len(timestamps) != len(anchors):
+        raise ValueError('Incomplete offline alignment')
+    resolved=[]; excluded=[]
+    for row in rows:
+        try:
+            plan, source = bind_keyframes(catalog,row,Chunk(text,0,text))
+            timing=compile_intent(catalog.assets[plan.action], plan.parameters['keyframes'],
+                                  {a['index']:a for a in anchors},plan.parameters['hold_s'])
+            resolved.append(dict(plan=dict(action=plan.action, **plan.parameters), timing=timing))
+        except ValueError as error:
+            excluded.append(dict(action=row.get('action'),reason=str(error)))
+    accepted=[];end=0.
+    for item in sorted(resolved,key=lambda x:x['timing']['start_s']):
+        if item['timing']['start_s'] < end:
+            excluded.append(dict(action=item['plan']['action'],reason='semantic_window_conflict'))
+        else:
+            accepted.append(item['plan']);end=item['timing']['deadline_s']
+    return dict(text=text, anchors=anchors, plans=accepted, excluded=excluded)
+
+
+def prepare_gestures(bundle, planner, *, catalog=None, backend=None):
+    """Called explicitly during registration, never on the live audio thread."""
+    from GuideBot.conversation.alignment.timestamps import MonotonicBackend, text_units
+    from GuideBot.tour.registration import atomic_json
+    catalog=catalog or Catalog()
+    backend=backend or MonotonicBackend(threads=1,reuse_predictor=True,device='cuda')
+    segments={s['key']:s for p in bundle['definition']['points'] for s in p['segments']}
+    result=dict(version=1, signature=signature(bundle,catalog), segments={})
+    for key,segment in segments.items():
+        text=segment['text']
+        pcm,_=audioop.ratecv(read_pcm(bundle,key),2,1,24000,16000,None)
+        timestamps,_=backend.align(pcm,text_units(text),True)
+        rows=planner.analyze(text)['actions']
+        result['segments'][key]=compile_segment(text,rows,timestamps,catalog)
+        duration=bundle['audio'][key]['duration_s']
+        safe=[]
+        for plan in result['segments'][key]['plans']:
+            anchors={a['index']:a for a in result['segments'][key]['anchors']}
+            timing=compile_intent(catalog.assets[plan['action']],plan['keyframes'],anchors,plan['hold_s'])
+            if timing['deadline_s'] <= duration:
+                safe.append(plan)
+            else:result['segments'][key]['excluded'].append(dict(action=plan['action'],reason='beyond_audio_end'))
+        result['segments'][key]['plans']=safe
+    atomic_json(bundle['path']/'gestures.json',result)
+    return dict(segments=len(segments),actions=sum(len(s['plans']) for s in result['segments'].values()),
+                excluded=sum(len(s['excluded']) for s in result['segments'].values()))
+
+
+def load_gestures(bundle, catalog=None):
+    path=bundle['path']/'gestures.json'
+    if not path.exists():return None
+    catalog=catalog or Catalog()
+    value=json.loads(path.read_text())
+    if value.get('version') != 1 or value.get('signature') != signature(bundle,catalog):
+        raise ValueError('Tour gesture plan is stale; rerun prepare --gestures')
+    expected={s['key']:s['text'] for p in bundle['definition']['points'] for s in p['segments']}
+    if set(value['segments']) != set(expected):raise ValueError('Incomplete tour gesture plan')
+    for key,segment in value['segments'].items():
+        if segment['text'] != expected[key]:raise ValueError('Tour gesture text mismatch')
+        validate_segment(segment,catalog,bundle['audio'][key]['duration_s'])
+    return value

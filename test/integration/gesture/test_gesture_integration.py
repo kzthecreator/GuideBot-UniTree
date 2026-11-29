@@ -19,7 +19,7 @@ class GestureIntegrationTests(unittest.TestCase):
     def session(self):
         value = RealtimeSession('dummy', Path('/tmp/unused-gesture-session'), gestures=True, gesture_service_factory=GestureService)
         self.assertEqual(value.timestamps.alignment_options,
-                         dict(window=120., step=.5, tail=.1, resync_every=0., final_repair=True))
+                         dict(window=120., step=.5, tail=.1, resync_every=0., final_repair=False, punctuation_window=True))
         self.assertEqual(value.timestamps.backend_options,
                          dict(threads=1, reuse_predictor=True, quantized=False, count_offset=-1))
         value.timestamps = Mock()

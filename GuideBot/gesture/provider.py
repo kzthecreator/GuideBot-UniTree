@@ -37,5 +37,7 @@ def output_schema(catalog):
                if not (set(a['parameters']) - {'duration_s'})]
     return dict(type='object', additionalProperties=False, required=['actions'], properties={
         'actions': dict(type='array', maxItems=3, items=dict(type='object',
-            additionalProperties=False, required=['action', 'begin', 'finish_by'], properties={
-                'action': dict(type='string', enum=actions), 'begin': quote, 'finish_by': quote}))})
+            additionalProperties=False, required=['action', 'keyframes', 'hold_s'], properties={
+                'action': dict(type='string', enum=actions),
+                'keyframes': dict(type='array', minItems=1, items=dict(type='object', additionalProperties=False, required=['frame','quote'], properties={'frame':dict(type='integer',minimum=0),'quote':quote})),
+                'hold_s':dict(type='number',minimum=0,maximum=30)}))})

@@ -10,7 +10,7 @@ import uuid
 
 from runtime.ipc.channel import Server, call
 from runtime.app.workers.motion_executor import MotionExecutor, MotionTimingRejected
-from runtime.interfaces.contracts import context_to_wire, INPUTS
+from runtime.interfaces.contracts import context_to_wire, INPUTS, anchor_to_wire
 
 
 class ROSGestureService:
@@ -140,8 +140,7 @@ class ROSGestureService:
                               origin=float(details.get('origin',0)),
                               alignment_version=int(details.get('version',0)),
                               queued_monotonic=details['_queued_monotonic'],
-                              anchors=[{k:r[k] for k in ('index','text','text_offset','start')}
-                                       for r in details.get('anchors',[])])
+                              anchors=[anchor_to_wire(r) for r in details.get('anchors',[])])
                 self.rpc({'op':'input', 'event':fields})
         except Exception as error:
             self._fail('ROS event transport failed: ' + type(error).__name__)

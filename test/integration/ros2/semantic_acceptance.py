@@ -24,7 +24,7 @@ def probe(session):
         semantic = True
         def analyze(self, text, cancelled):
             assert text == '欢迎各位来到我们的机器人展厅。'
-            return dict(actions=[dict(action='greet_open', begin=dict(text='欢迎', occurrence=1),
+            return dict(actions=[dict(action='B_Open_Hold', begin=dict(text='欢迎', occurrence=1),
                                       finish_by=dict(text='展厅', occurrence=1))])
 
     rclpy.init()

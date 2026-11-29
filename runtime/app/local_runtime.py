@@ -13,8 +13,9 @@ from runtime.ipc.channel import call
 
 
 class LocalRuntime:
-    def __init__(self, *, offline=False, timing=None, managed_test=False):
+    def __init__(self, *, offline=False, timing=None, managed_test=False, prepared_only=False):
         self.offline, self.timing, self.managed_test = offline, timing, managed_test
+        self.prepared_only = prepared_only
         base = Path.home()/'.local/state/guidebot/ros2'
         base.mkdir(parents=True, exist_ok=True)
         self.root = Path(tempfile.mkdtemp(prefix='foxy-', dir=base))
@@ -28,13 +29,14 @@ class LocalRuntime:
         with secret.open('w') as output:
             for key in ('DEEPSEEK_API_KEY','DEEPSEEK_BASE_URL','DEEPSEEK_MODEL',
                         'GUIDEBOT_PLANNER_PROVIDER','GUIDEBOT_PLANNER_BASE_URL','GUIDEBOT_PLANNER_MODEL'):
-                if key in os.environ and not self.offline:
+                if key in os.environ and not self.offline and not self.prepared_only:
                     output.write(key+'='+json.dumps(os.environ[key])+'\n')
         secret.chmod(0o600)
         self.environment = ros_environment()
         self.environment.update(GUIDEBOT_ROS_IPC=str(self.root/'ipc'),
             GUIDEBOT_SESSION_DIR=str(self.root/'session'), GUIDEBOT_PLANNER_ENV=str(secret),
-            GUIDEBOT_ROS_OFFLINE=str(int(self.offline)), GUIDEBOT_ROS_MANAGED_TEST=str(int(self.managed_test)))
+            GUIDEBOT_ROS_OFFLINE=str(int(self.offline)), GUIDEBOT_ROS_MANAGED_TEST=str(int(self.managed_test)),
+            GUIDEBOT_PREPARED_ONLY=str(int(self.prepared_only)))
         if self.timing:
             self.environment['GUIDEBOT_GESTURE_TIMING_MODE'] = self.timing
         self.log = (self.root/'ros.log').open('w')

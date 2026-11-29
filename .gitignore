@@ -173,3 +173,6 @@ node_modules/
 # Directory migration: generated output and local resources remain outside Git.
 /build/
 /test/results/
+
+# Manually supplied audio-button recordings stay local.
+/assets/audio/*.mp3

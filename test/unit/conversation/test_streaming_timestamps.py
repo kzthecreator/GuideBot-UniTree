@@ -224,7 +224,9 @@ class TimestampTests(unittest.TestCase):
         self.assertEqual(result['timestamps'], [])
         anchors = result['start_update']['anchors']
         self.assertEqual([row['text'] for row in anchors], ['你'])
-        self.assertNotIn('end', anchors[0])
+        # Early starts still publish before end-tail stabilization, while the
+        # current end estimate is preserved for sentence-grace consumers.
+        self.assertEqual(anchors[0]['end'],1.0)
         self.assertTrue(result['start_update']['provisional'])
 
     def test_experiment_options_reject_invalid_scheduling(self):

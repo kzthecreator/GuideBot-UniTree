@@ -25,8 +25,8 @@ class WiringTests(unittest.TestCase):
         document, bindings = conversation_assets()
         catalog = Catalog(document=document, examples_path=ROOT/'conversation-few-shots.json')
         self.assertEqual(set(catalog.actions), set(bindings))
-        self.assertIn('greet_wave', bindings)
-        self.assertNotIn('present_center', bindings)  # draft
+        self.assertIn('L_Greeting_Wave', bindings)
+        self.assertNotIn('R_Center_Present', bindings)  # draft
         self.assertNotIn('point', bindings)
         self.assertGreater(len(messages(catalog, make_input('r', '欢迎来到展厅。'))), 2)
 
@@ -79,10 +79,10 @@ class WiringTests(unittest.TestCase):
 
     def test_hardware_timing_keeps_core_and_adds_transition_for_zero_lead(self):
         events = []
-        executor = UnitreeExecutor('\0unused', {'greet_wave':dict(asset='greet_wave', minimum_total_ms=2000)},
+        executor = UnitreeExecutor('\0unused', {'L_Greeting_Wave':dict(asset='L_Greeting_Wave', minimum_total_ms=2000)},
                                    lambda k, **v: events.append((k,v)))
         now = time.monotonic()
-        job = dict(response_id='r', job_id='r:0', action='greet_wave', duration_s=2.,
+        job = dict(response_id='r', job_id='r:0', action='L_Greeting_Wave', duration_s=2.,
                    start_monotonic=now, arrival_monotonic=now, compressed=True)
         _, _, payload = executor._prepare(job)
         step = payload['execution']['sequence']['steps'][0]

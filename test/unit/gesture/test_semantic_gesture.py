@@ -13,7 +13,7 @@ from GuideBot.gesture.service import GestureService, PlanningReply
 
 
 TEXT = '欢迎各位来到我们的展厅，接下来请看左侧的园区沙盘。'
-ROW = dict(action='present_left', begin=dict(text='欢迎', occurrence=1),
+ROW = dict(action='L_Side_Present', begin=dict(text='欢迎', occurrence=1),
            finish_by=dict(text='园区沙盘', occurrence=1))
 
 
@@ -33,7 +33,7 @@ class SemanticTests(unittest.TestCase):
     def test_quote_occurrences_and_global_offsets(self):
         prefix = '第一段介绍。'
         chunk = Chunk('欢迎来到展厅，欢迎观看沙盘。', len(prefix), prefix+'欢迎来到展厅，欢迎观看沙盘。')
-        row = dict(action='greet_open', begin=dict(text='欢迎', occurrence=2),
+        row = dict(action='B_Open_Hold', begin=dict(text='欢迎', occurrence=2),
                    finish_by=dict(text='沙盘', occurrence=1))
         begin, finish, source = bind(self.catalog, row, chunk)
         units = units_for(chunk.snapshot)
@@ -49,7 +49,7 @@ class SemanticTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_output(self.catalog, {'actions':[row]})
         chunk = Chunk('Welcome visitors to GuideBot.', 0, 'Welcome visitors to GuideBot.')
-        row = dict(action='greet_open', begin=dict(text='Wel', occurrence=1),
+        row = dict(action='B_Open_Hold', begin=dict(text='Wel', occurrence=1),
                    finish_by=dict(text='GuideBot', occurrence=1))
         with self.assertRaisesRegex(ValueError, 'quote_not_unit_boundary'):
             bind(self.catalog, row, chunk)
@@ -134,7 +134,7 @@ class SemanticTests(unittest.TestCase):
                 on_event=lambda kind, **kw: events.append((kind, kw)))
             service.scheduler.text('r', TEXT)
             begin, finish, source = bind(self.catalog, ROW, Chunk(TEXT, 0, TEXT))
-            service.pending_intents['r'] = [dict(action='present_center', begin=begin, finish=finish,
+            service.pending_intents['r'] = [dict(action='R_Center_Present', begin=begin, finish=finish,
                 source=source, request_id=1, waiting=False)]
             reply = service.scheduler.replies['r']
             reply.playback_origin = 100.

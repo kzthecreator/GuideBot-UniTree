@@ -198,7 +198,7 @@ def load_knowledge(directory=USER_CONFIG_DIRECTORY / "conversation" / "knowledge
 
 
 def sync_knowledge(directory=USER_CONFIG_DIRECTORY / "conversation" / "knowledge", *, dry_run=False,
-                   secret=None, state_dir=None):
+                   secret=None, state_dir=None, new_store=False):
     """Synchronize this component's documents; no-change runs never upload again."""
     directory = Path(directory).resolve()
     snapshot = _scan(directory)
@@ -210,6 +210,12 @@ def sync_knowledge(directory=USER_CONFIG_DIRECTORY / "conversation" / "knowledge
         except BlockingIOError:
             raise RuntimeError("Knowledge synchronization is already running") from None
         state = _read_manifest(path, directory)
+        old_state = state
+        if new_store:
+            # Explicit recovery for deleted stores/account changes. Do not carry
+            # pending/retired IDs into another account or delete the old store.
+            state = {"schema": 1, "directory": str(directory), "vector_store_id": None,
+                     "files": {}, "pending": {}, "retired": [], "ready": False}
         previous = state["files"]
         added = tuple(name for name in snapshot if name not in previous)
         modified = tuple(name for name in snapshot if name in previous and snapshot[name] != previous[name]["sha256"])
@@ -219,6 +225,8 @@ def sync_knowledge(directory=USER_CONFIG_DIRECTORY / "conversation" / "knowledge
         if not snapshot:
             raise ValueError("Knowledge directory is empty; add documents before synchronization")
         api = KnowledgeAPI(secret or load_secret())
+        if new_store:
+            _save(path.with_name('manifest.backup-'+str(time.time_ns())+'.json'), old_state)
         state["ready"] = False
         _save(path, state)
         if not state["vector_store_id"]:
@@ -304,8 +312,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, default=USER_CONFIG_DIRECTORY / "conversation" / "knowledge")
     parser.add_argument("--dry-run", action="store_true", help="List local changes without cloud requests")
+    parser.add_argument("--new-store", action="store_true",
+                        help="Back up local binding, create a new cloud knowledge base and upload current documents; leave old cloud data untouched")
     args = parser.parse_args()
-    result = sync_knowledge(args.directory, dry_run=args.dry_run)
+    result = sync_knowledge(args.directory, dry_run=args.dry_run, new_store=args.new_store)
     print(json.dumps(asdict(result), ensure_ascii=False, indent=2))
 
 

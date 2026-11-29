@@ -12,7 +12,7 @@ import time
 from GuideBot.gesture.catalog import Catalog, make_input, units_for, strict_json
 from GuideBot.gesture.streaming import PlannerClient
 from GuideBot.gesture.semantic_planner import SemanticPlanner
-from GuideBot.gesture.semantic import bind, next_chunk, validate_output
+from GuideBot.gesture.semantic import bind, bind_keyframes, next_chunk, validate_output
 from GuideBot.gesture.scheduler import Scheduler
 
 
@@ -24,6 +24,7 @@ class PlanningReply:
     submitted_text: str = None
     submitted_complete: bool = False
     in_flight: bool = False
+    prepared: bool = False
     sent_offset: int = 0
     request_id: int = 0
     cancelled: threading.Event = field(default_factory=threading.Event)
@@ -33,6 +34,8 @@ class GestureService:
     def __init__(self, directory, on_event=None, *, catalog=None, planner=None, targets=(),
                  debounce=.18, max_wait=.4, interaction_context=None, execution_mode=None, executor=None):
         self.directory = Path(directory)
+        from GuideBot.gesture.diagnostics import DialogueSummary
+        self.diagnostics = DialogueSummary(self.directory)
         self.catalog = catalog or Catalog()
         self.planner = planner or SemanticPlanner(self.catalog)
         self.semantic = getattr(self.planner, 'semantic', False) is True
@@ -153,6 +156,10 @@ class GestureService:
         if self.log is not None:
             self.log.write(json.dumps(value, ensure_ascii=False) + '\n')
             self.log.flush()
+            try:
+                self.diagnostics.observe(value)
+            except OSError:
+                pass
         if self.on_event:
             try:
                 self.on_event(kind, **details)
@@ -182,9 +189,10 @@ class GestureService:
                     self._emit('gesture.ready', simulated=True, **value)
                     self._emit('gesture.mode', mode=self.mode, reason='session_started')
                 elif kind == 'cancel':
-                    self._cancel(rid, value.get('reason', 'interrupted'))
+                    reason=value.get('reason', 'interrupted')
+                    self._cancel(rid, reason)
                     if rid == self.speaking_response:
-                        self._listen(value.get('reason', 'interrupted'))
+                        self._listen(reason)
                 elif kind == 'base_pose':
                     self.scheduler.request_base_pose(
                         value.get('reason', 'interaction_state_change'))
@@ -198,6 +206,8 @@ class GestureService:
                     self._semantic_result(rid, value)
                 elif rid in self.scheduler.closed:
                     continue
+                elif kind == 'prepared':
+                    self._prepared(rid, value['text'])
                 elif kind in {'text', 'text_delta', 'done'}:
                     if rid not in self.replies and len(self.replies) >= 8:
                         self._emit('gesture.rejected', response_id=rid, reason='pending_response_limit')
@@ -220,6 +230,7 @@ class GestureService:
                         if not state.changed_at:
                             state.changed_at = time.monotonic()
                 elif kind == 'alignment':
+                    self._emit('gesture.alignment_snapshot',response_id=rid,anchor_count=len(value.get('anchors',[])),version=value.get('version'))
                     self.scheduler.alignment(rid, value)
                     if self.semantic:
                         self._invalidate_semantic_windows(rid)
@@ -316,18 +327,35 @@ class GestureService:
             message = str(error) if type(error) is RuntimeError else type(error).__name__
             self.submit('result', rid, request_id=request_id, error=message)
 
+    def _prepared(self, rid, encoded):
+        # Same fenced input channel as live text; never invoke a model here.
+        if rid in self.scheduler.closed or rid in self.replies:
+            return
+        try:
+            value = strict_json(encoded)
+            text=value['text']
+            from GuideBot.tour.gestures import validate_segment
+            units,plans=validate_segment(value,self.catalog)
+            self.scheduler.text(rid,text)
+            self.scheduler.replies[rid].allow_anchor_grace = False
+            self.scheduler.alignment(rid,dict(version=1,anchors=value['anchors']))
+            self.replies[rid]=PlanningReply(text=text,complete=True,prepared=True,sent_offset=len(text))
+            for plan in plans:self.scheduler.add(rid,plan,units)
+            self._emit('gesture.prepared',response_id=rid,actions=len(plans))
+        except (ValueError,KeyError,TypeError):
+            self._emit('gesture.rejected',response_id=rid,reason='invalid_prepared_plan')
+
     def _semantic_capacity(self, rid):
         reply = self.scheduler.replies.get(rid)
         queued = sum(j.status in {'waiting', 'scheduled'} for j in reply.jobs) if reply else 0
-        return max(0, 3-len(self.semantic_attempts.get(rid, ()))-queued
-                   -len(self.pending_intents.get(rid, ())))
+        return max(0, 24-queued-len(self.pending_intents.get(rid, ())))
 
     def _plan_semantic_due(self):
         self.requests = [f for f in self.requests if not f.done()]
         if self.requests:
             return
         for rid, state in list(self.replies.items()):
-            if state.in_flight or not self._semantic_capacity(rid):
+            if state.prepared or state.in_flight or not self._semantic_capacity(rid):
                 continue
             chunk = next_chunk(state.text, state.sent_offset, state.complete)
             if chunk is None:
@@ -337,7 +365,7 @@ class GestureService:
             self.request_id += 1
             state.request_id = self.request_id
             self._emit('gesture.planner_started', response_id=rid, request_id=self.request_id,
-                       protocol='semantic_v1', chunk_offset=chunk.offset,
+                       protocol='keyframe_ref_v2', chunk_offset=chunk.offset,
                        input_characters=len(chunk.text))
             self.requests.append(self.pool.submit(self._semantic_request, rid, chunk,
                                                   self.request_id, state.cancelled))
@@ -388,6 +416,13 @@ class GestureService:
             if not self._semantic_capacity(rid):
                 self._emit('gesture.rejected', response_id=rid, reason='quota_reached')
                 break
+            if 'keyframes' in row:
+                try:
+                    plan, source = bind_keyframes(self.catalog, row, chunk)
+                    self.scheduler.add(rid, plan, source, value['request_id'])
+                except ValueError as error:
+                    self._emit('gesture.rejected', response_id=rid, reason=str(error), action=row['action'])
+                continue
             try:
                 begin, finish, source = bind(self.catalog, row, chunk)
             except ValueError as error:
@@ -461,7 +496,7 @@ class GestureService:
         if reply is None:
             return
         for job in reply.jobs:
-            if job.status not in {'waiting', 'scheduled'}:
+            if job.status not in {'waiting', 'scheduled'} or 'keyframes' in job.plan.parameters:
                 continue
             indices = (job.plan.start_unit, job.plan.arrival_unit)
             actual = tuple(reply.anchors[i]['start'] if i in reply.anchors else None for i in indices)

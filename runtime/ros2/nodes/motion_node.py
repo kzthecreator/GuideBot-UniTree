@@ -25,7 +25,17 @@ class MotionNode(Node):
                 row.update(start_s=0., end_s=goal.end_monotonic-goal.start_monotonic)
             if goal.has_duration:
                 row['duration_s'] = goal.duration_s
-            self.catalog.validate(row, [0], [], enforce_context=False)
+            if goal.timing_mode == 'semantic_keyframes':
+                from GuideBot.gesture.timing import phases
+                asset = self.catalog.assets.get(goal.action)
+                if asset is None or goal.action not in self.catalog.actions:
+                    raise ValueError('Unknown keyframe action')
+                entry, minimum, hold = phases(asset)
+                if (not all(math.isfinite(v) for v in (goal.core_s,goal.hold_s))
+                        or goal.core_s < minimum or goal.hold_s < hold or not goal.end_monotonic):
+                    raise ValueError('Invalid keyframe phase timing')
+            else:
+                self.catalog.validate(row, [0], [], enforce_context=False)
             with self.lock:
                 if self.goal_busy:
                     return GoalResponse.REJECT
@@ -50,7 +60,8 @@ class MotionNode(Node):
             event = dict(action=goal.action, job_id=goal.job_id, response_id=goal.response_id,
                          start_monotonic=goal.start_monotonic,
                          arrival_monotonic=goal.arrival_monotonic,
-                         scheduler_managed=goal.scheduler_managed)
+                         scheduler_managed=goal.scheduler_managed, timing_mode=goal.timing_mode,
+                         core_s=goal.core_s, hold_s=goal.hold_s)
             if goal.end_monotonic:
                 event['end_monotonic'] = goal.end_monotonic
             if goal.has_duration:

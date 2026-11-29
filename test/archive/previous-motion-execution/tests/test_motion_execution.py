@@ -31,7 +31,7 @@ class BackendSelectionTests(unittest.TestCase):
 
     def test_stalled_socket_does_not_block_dispatch_or_cancel_callers(self):
         entered, release = threading.Event(), threading.Event()
-        executor = OfflineExecutor('\0unused', {'wave': dict(asset='greet_open', minimum_total_ms=900)},
+        executor = OfflineExecutor('\0unused', {'wave': dict(asset='B_Open_Hold', minimum_total_ms=900)},
                                    lambda *a, **k: None)
         calls = []
         def transport(payload):
@@ -103,7 +103,7 @@ class ProtocolTests(unittest.TestCase):
     def job(self, name='test_job'):
         return {'execution': dict(job_id=name, start_before=time.monotonic()+1,
             expected_ms=1250, sequence=dict(sequence_name=name, steps=[dict(
-                type='motion', name='greet_open', transition_ms=250,
+                type='motion', name='B_Open_Hold', transition_ms=250,
                 duration_ms=1000, hold_ms=0)]))}
 
     def test_duplicate_id_cannot_replay_action(self):

@@ -20,7 +20,7 @@ class TimingFeedbackTests(unittest.TestCase):
         host.failed = SimpleNamespace(is_set=lambda:False)
         host.executor = MotionExecutor(self.catalog, clock=lambda:1993.828887712)
         result = host._host(dict(session_id='test', generation=1, op='execute', event=dict(
-            action='please_wait', job_id='long:0', start_monotonic=1993.123479232,
+            action='L_Front_Hold', job_id='long:0', start_monotonic=1993.123479232,
             arrival_monotonic=1995.123479232, end_monotonic=1995.123479232)))
         self.assertFalse(result['accepted'])
         self.assertEqual(result['reason'], 'insufficient_remaining_time')
@@ -33,7 +33,7 @@ class TimingFeedbackTests(unittest.TestCase):
                               clock=lambda:100., immediate=True)
         scheduler.text('r', '请稍等。')
         scheduler.playback('r', 100.)
-        plan = self.catalog.validate(dict(action='please_wait', start_unit=0, arrival_unit=1,
+        plan = self.catalog.validate(dict(action='L_Front_Hold', start_unit=0, arrival_unit=1,
                                           start_s=0., end_s=3.), [0, 1], [])
         scheduler.add('r', plan, scheduler.replies['r'].units)
         scheduler.tick()
@@ -45,8 +45,8 @@ class TimingFeedbackTests(unittest.TestCase):
         prompt = messages(self.catalog, payload)
         self.assertIn('minimum_remaining_s', prompt[0]['content'])
         self.assertIn('insufficient_remaining_time', prompt[-1]['content'])
-        self.assertEqual(self.catalog.execution_timing('please_wait')['minimum_remaining_s'], .5)
-        self.assertEqual(self.catalog.execution_timing('please_wait')['minimum_execution_s'], 1.4)
+        self.assertEqual(self.catalog.execution_timing('L_Front_Hold')['minimum_remaining_s'], .5)
+        self.assertEqual(self.catalog.execution_timing('L_Front_Hold')['minimum_execution_s'], 1.4)
 
     def test_all_actions_admit_half_second_windows_without_retiming_recorded_motion(self):
         for action in self.catalog.actions:

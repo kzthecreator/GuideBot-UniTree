@@ -18,8 +18,8 @@ def main():
     os.environ['GUIDEBOT_PLANNER_PROVIDER']='local_qwen'
     catalog=Catalog();planner=SemanticPlanner(catalog,provider='local_qwen');server=PlannerServer(a.output)
     acts=json.loads((DATA/'fictional-actions.json').read_text())['actions'];mapping={x['meaning']:x['id'] for x in acts}
-    mapping['neutral']='neutral'
-    real_to_meaning={x['real_analogue']:x['meaning'] for x in acts if x['real_analogue']};real_to_meaning['greet_wave']='reception_open'
+    mapping['B_Neutral_Rest']='B_Neutral_Rest'
+    real_to_meaning={x['real_analogue']:x['meaning'] for x in acts if x['real_analogue']};real_to_meaning['L_Greeting_Wave']='reception_open'
     (a.output/'production-prompt.txt').write_text(planner.instruct)
     (a.output/'metadata.json').write_text(json.dumps(dict(mapping=mapping,note='Actual SemanticPlanner; normalize greet_open/greet_wave into reception_open only for shared meaning scoring. Original real_result retained.'),ensure_ascii=False,indent=2))
     cases=list(map(json.loads,(DATA/'development-seeds.jsonl').read_text().splitlines()))[:32]

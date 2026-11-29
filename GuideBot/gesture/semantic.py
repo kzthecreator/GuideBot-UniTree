@@ -1,6 +1,7 @@
 """Plain-text semantic protocol and exact local quote binding. No audio or clocks."""
 from dataclasses import dataclass
 import json
+import math
 import unicodedata
 
 from GuideBot.gesture.catalog import units_for
@@ -38,23 +39,31 @@ def next_chunk(text, offset, complete=False, minimum=10):
     return None
 
 
-def instructions(catalog):
-    actions = [dict(id=a['id'], description=a['description'],
-                    when_to_use=a['when_to_use'], avoid_when=a['avoid_when'])
+def instructions(catalog, prompt_path='actions/prompt.md'):
+    from GuideBot.gesture.catalog import minimal_document
+    descriptions = {a['id']: a['description'] for a in minimal_document(catalog)['actions']}
+    from GuideBot.gesture.timing import phases
+    actions = [dict(id=a['id'], description=descriptions[a['id']],
+                    execution_timing=dict(zip(('transition_s', 'minimum_core_s', 'minimum_hold_s'),
+                                              phases(catalog.assets[a['id']]))),
+                    keyframe_count=catalog.assets[a['id']]['frames'])
                for a in catalog.actions.values()
                if not (set(a['parameters']) - {'duration_s'})]
-    prompt = read_prompt('actions/prompt.md')
+    prompt = read_prompt(prompt_path)
     # Only registry data is appended; every instruction lives in the visible file.
     return prompt + '\n' + json.dumps(actions, ensure_ascii=False, separators=(',', ':'))
 
 
-def validate_output(catalog, value):
+def validate_output(catalog, value, max_actions=3):
     if not isinstance(value, dict) or set(value) != {'actions'}:
         raise ValueError('Invalid semantic envelope')
     rows = value['actions']
-    if not isinstance(rows, list) or len(rows) > 3:
+    if not isinstance(rows, list) or len(rows) > max_actions:
         raise ValueError('Invalid semantic action count')
     for row in rows:
+        if isinstance(row, dict) and 'keyframes' in row:
+            validate_keyframe_row(catalog, row)
+            continue
         if not isinstance(row, dict) or set(row) != {'action', 'begin', 'finish_by'}:
             raise ValueError('Invalid semantic action fields')
         action = row['action']
@@ -97,3 +106,49 @@ def bind(catalog, row, chunk):
 def local_instructions(catalog):
     """Both providers use the same visible prompt, followed only by registry data."""
     return instructions(catalog)
+
+
+def validate_keyframe_row(catalog, row):
+    if set(row) not in ({'action', 'keyframes'}, {'action', 'keyframes', 'hold_s'}):
+        raise ValueError('Invalid keyframe intent fields')
+    name = row['action']
+    if not isinstance(name, str) or name not in catalog.actions:
+        raise ValueError('Unknown keyframe action')
+    frames = row['keyframes']
+    count = catalog.assets[name]['frames']
+    if not isinstance(frames, list) or not 1 <= len(frames) <= count:
+        raise ValueError('Invalid keyframe count')
+    last = -1
+    for frame in frames:
+        if (not isinstance(frame, dict) or set(frame) != {'frame', 'quote'}
+                or type(frame['frame']) is not int or not last < frame['frame'] < count):
+            raise ValueError('Invalid keyframe index')
+        last = frame['frame']
+        quote = frame['quote']
+        if (not isinstance(quote, dict) or set(quote) != {'text', 'occurrence'}
+                or not isinstance(quote['text'], str) or not quote['text']
+                or type(quote['occurrence']) is not int or quote['occurrence'] < 1):
+            raise ValueError('Invalid keyframe quote')
+    hold = row.get('hold_s', 0.)
+    if type(hold) not in (int,float) or not math.isfinite(hold) or not 0 <= hold <= 30:
+        raise ValueError('Invalid keyframe hold')
+
+
+def bind_keyframes(catalog, row, chunk):
+    validate_keyframe_row(catalog, row)
+    units = units_for(chunk.snapshot)
+    offsets = {u['text_offset']:u['unit_id'] for u in units}
+    frames = []
+    for item in row['keyframes']:
+        quote = item['quote']
+        matches = [i for i in range(len(chunk.text)) if chunk.text.startswith(quote['text'], i)]
+        if len(matches) < quote['occurrence']:
+            raise ValueError('quote_not_found')
+        offset = chunk.offset + matches[quote['occurrence']-1]
+        end = offset + len(quote['text'])
+        if offset not in offsets or any(u['text_offset'] < end < u['text_offset']+len(u['text']) for u in units):
+            raise ValueError('quote_not_unit_boundary')
+        frames.append(dict(frame=item['frame'], unit=offsets[offset]))
+    plan = catalog.validate(dict(action=row['action'], keyframes=frames, hold_s=row.get('hold_s',0.)),
+                            range(len(units)), [])
+    return plan, tuple(units[:plan.arrival_unit+1])

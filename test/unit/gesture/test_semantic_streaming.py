@@ -11,7 +11,7 @@ from GuideBot.gesture.semantic_planner import SemanticPlanner
 from GuideBot.gesture.service import GestureService, PlanningReply
 
 TEXT = '欢迎各位来到我们的展厅，接下来请看左侧的园区沙盘。'
-ROW = dict(action='present_left', begin=dict(text='欢迎', occurrence=1),
+ROW = dict(action='L_Side_Present', begin=dict(text='欢迎', occurrence=1),
            finish_by=dict(text='园区沙盘', occurrence=1))
 
 

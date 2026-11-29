@@ -1,6 +1,7 @@
 #include "motion_interrupt.hpp"
 #include "sequence_library.hpp"
 #include "motion_deadline.hpp"
+#include "controller_lock.hpp"
 
 #include <array>
 #include <atomic>
@@ -89,27 +90,6 @@ void on_state(const void* raw) {
 }
 
 void on_signal(int) { g_interrupted = 1; }
-
-class ControllerLock {
-public:
-    ControllerLock() {
-        fd_ = open("/tmp/g1_arm_motion_library.lock", O_CREAT | O_RDWR | O_CLOEXEC, 0600);
-        if (fd_ < 0) throw std::runtime_error("cannot open motion controller lock");
-        if (flock(fd_, LOCK_EX | LOCK_NB) != 0) {
-            close(fd_);
-            fd_ = -1;
-            throw std::runtime_error("another motion library controller is running");
-        }
-    }
-
-    ~ControllerLock() { if (fd_ >= 0) close(fd_); }
-
-    ControllerLock(const ControllerLock&) = delete;
-    ControllerLock& operator=(const ControllerLock&) = delete;
-
-private:
-    int fd_ = -1;
-};
 
 Snapshot snapshot() {
     std::lock_guard<std::mutex> lock(g_state_mutex);
@@ -383,6 +363,7 @@ public:
             player.state() == motion_interrupt::State::Idle)
             execution_["state"] = "completed";
         status_ = {{"state", names[static_cast<int>(player.state())]},
+                   {"commanded_arm", player.pose()},
                    {"execution", execution_},
                    {"checkpoint", checkpoint}, {"ownership", ownership_},
                    {"active_step_index", player.state() == motion_interrupt::State::Running ?

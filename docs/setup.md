@@ -45,6 +45,11 @@ python -m GuideBot.conversation.knowledge
 python test/tools/guidebot_preflight.py
 ```
 
+若更换账号或云端知识库已删除，出现 `vector_store_id does not exist`，执行
+`python -m GuideBot.conversation.knowledge --new-store`。
+该命令在同步锁内备份旧本地绑定，创建新知识库并上传当前文档；不删除旧云端数据。
+失败后用不带 `--new-store` 的普通同步命令续传，避免重复创建。
+
 预检成功后运行：
 
 ```bash

@@ -56,3 +56,8 @@ target_link_libraries(motion_library_server ${UNITREE_LIBS} crypto)
 
 add_executable(record_motion "${GUIDEBOT_TOOLS}/teach_with_name.cpp")
 target_link_libraries(record_motion ${UNITREE_LIBS} crypto)
+
+add_executable(test_controller_lock ${GUIDEBOT_TESTS}/test_controller_lock.cpp)
+add_test(NAME controller_lock COMMAND test_controller_lock)
+add_executable(test_motion_catalog ${GUIDEBOT_TESTS}/test_motion_catalog.cpp)
+add_test(NAME motion_catalog COMMAND test_motion_catalog "${GUIDEBOT_ROOT}/assets/motions/config/motion_catalog.json")

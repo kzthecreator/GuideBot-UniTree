@@ -6,7 +6,17 @@ import time
 LIFECYCLE = {'visitor_responded', 'interaction_changed', 'task_completed', 'task_cancelled',
              'new_valid_input', 'clarification_completed', 'interaction_cancelled',
              'display_target_changed', 'explanation_ended', 'action_switch_needed'}
-INPUTS = {'text', 'text_delta', 'done', 'cancel', 'playback', 'alignment', 'base_pose', 'release_pose'}
+INPUTS = {'prepared', 'text', 'text_delta', 'done', 'cancel', 'playback', 'alignment', 'base_pose', 'release_pose'}
+
+
+def anchor_to_wire(row):
+    """Preserve known word ends; legacy start-only snapshots stay explicit."""
+    value={k: row[k] for k in ('index','text','text_offset','start')}
+    end=row.get('end')
+    known=(row.get('has_end',True) and type(end) in (int,float)
+           and math.isfinite(end) and end >= row['start'])
+    value.update(has_end=bool(known),end=float(end) if known else 0.)
+    return value
 
 
 class Fence:

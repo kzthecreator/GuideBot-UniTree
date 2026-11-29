@@ -43,6 +43,25 @@ class MotionExecutor:
         start = event['start_monotonic']
         arrival = event['arrival_monotonic']
         end = event.get('end_monotonic', 0.)
+        if event.get('timing_mode') == 'semantic_keyframes':
+            if (not all(type(v) in (int,float) and math.isfinite(v) for v in (start,arrival,end))
+                    or abs(arrival-start-1.) > .001 or end <= arrival):
+                raise ValueError('Invalid semantic wall timing')
+            from GuideBot.gesture.timing import phases
+            entry, minimum, minimum_hold = phases(asset)
+            core, hold = event['core_s'], event['hold_s']
+            if (any(type(v) not in (int,float) or not math.isfinite(v) for v in (core,hold))
+                    or core < minimum or hold < minimum_hold or core > 600 or hold > 300):
+                raise ValueError('Invalid semantic phase timing')
+            required = entry+core+hold
+            if end-max(now,start) < required+.05:
+                raise MotionTimingRejected('semantic_deadline_too_close', end-max(now,start), required+.05)
+            step = dict(type=item['asset_type'], name=item['motion_name'],
+                        transition_ms=1000, hold_ms=round(hold*1000))
+            if core:
+                step['duration_ms'] = round(core*1000)
+            return {'序列': dict(sequence_name='guidebot_'+action, preserve_transition=True, steps=[step]),
+                    'end_monotonic': end, 'job_id': event['job_id']}
         if end:
             if not math.isfinite(end) or not math.isfinite(start):
                 raise ValueError('Action end deadline passed or invalid')

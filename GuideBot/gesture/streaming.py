@@ -12,7 +12,8 @@ from GuideBot.gesture.catalog import strict_json
 
 class ActionStream:
     """Decode complete action objects without guessing string/brace boundaries."""
-    def __init__(self):
+    def __init__(self, max_actions=3):
+        self.max_actions = max_actions
         self.text = ''
         self.cursor = None
         self.rows = []
@@ -61,7 +62,7 @@ class ActionStream:
                 row, end = self.decoder.raw_decode(self.text, pos)
             except json.JSONDecodeError:
                 break
-            if not isinstance(row, dict) or len(self.rows) >= 3:
+            if not isinstance(row, dict) or len(self.rows) >= self.max_actions:
                 raise ValueError('Invalid action list or too many actions')
             # Re-decode with duplicate-key and nonfinite-number checks.
             row = strict_json(self.text[pos:end])
