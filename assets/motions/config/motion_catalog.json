@@ -26,12 +26,6 @@
       "type": "motion"
     },
     {
-      "name": "B_Question_Invite",
-      "category": "reception",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
       "name": "R_Center_Present",
       "category": "presentation",
       "priority": "P0",
@@ -50,36 +44,6 @@
       "type": "motion"
     },
     {
-      "name": "B_Forward_Indicate",
-      "category": "presentation",
-      "priority": "P0",
-      "type": "motion"
-    },
-    {
-      "name": "L_Side_Indicate",
-      "category": "presentation",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
-      "name": "R_Side_Indicate",
-      "category": "presentation",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
-      "name": "B_Question_Acknowledge",
-      "category": "interaction",
-      "priority": "P0",
-      "type": "motion"
-    },
-    {
-      "name": "B_Answer_Open",
-      "category": "interaction",
-      "priority": "P0",
-      "type": "motion"
-    },
-    {
       "name": "L_Front_Hold",
       "category": "interaction",
       "priority": "P1",
@@ -92,92 +56,8 @@
       "type": "motion"
     },
     {
-      "name": "B_Staff_Refer",
-      "category": "interaction",
-      "priority": "P0",
-      "type": "motion"
-    },
-    {
       "name": "B_Single_Emphasis",
       "category": "interaction",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
-      "name": "B_Double_Emphasis",
-      "category": "interaction",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
-      "name": "B_Thanks",
-      "category": "interaction",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
-      "name": "R_Elevator_Panel_Indicate",
-      "category": "elevator",
-      "priority": "P2",
-      "type": "motion"
-    },
-    {
-      "name": "R_Elevator_Button_Prepose",
-      "category": "elevator",
-      "priority": "P2",
-      "type": "motion"
-    },
-    {
-      "name": "B_Elevator_Boarding_Invite",
-      "category": "elevator",
-      "priority": "P2",
-      "type": "motion"
-    },
-    {
-      "name": "B_Down_Beat",
-      "category": "prosody",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
-      "name": "B_Double_Beat",
-      "category": "prosody",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
-      "name": "R_Single_Beat",
-      "category": "prosody",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
-      "name": "B_Open_Accent",
-      "category": "prosody",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
-      "name": "B_Forward_Accent",
-      "category": "prosody",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
-      "name": "B_Arc_Flow",
-      "category": "prosody",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
-      "name": "R_Sweep_Flow",
-      "category": "prosody",
-      "priority": "P1",
-      "type": "motion"
-    },
-    {
-      "name": "B_Lower_Cadence",
-      "category": "prosody",
       "priority": "P1",
       "type": "motion"
     },
@@ -280,13 +160,6 @@
       "gesture_group": "prosody"
     },
     {
-      "name": "B_Forearm_Converge",
-      "category": "semantic",
-      "priority": "P1",
-      "type": "motion",
-      "gesture_group": "semantic"
-    },
-    {
       "name": "B_Forearm_Slant_Up",
       "category": "semantic",
       "priority": "P1",
@@ -308,10 +181,38 @@
       "gesture_group": "prosody"
     },
     {
-      "name": "B_Upright_Converge",
+      "name": "B_Forearm_Converge",
+      "category": "semantic",
+      "priority": "P1",
+      "type": "motion",
+      "gesture_group": "semantic"
+    },
+    {
+      "name": "B_Upright_Pair",
       "category": "basic",
       "priority": "P1",
       "type": "pose",
+      "gesture_group": "semantic"
+    },
+    {
+      "name": "B_Tier_Stack",
+      "category": "basic",
+      "priority": "P1",
+      "type": "pose",
+      "gesture_group": "semantic"
+    },
+    {
+      "name": "B_Lifecycle_Sweep",
+      "category": "semantic",
+      "priority": "P1",
+      "type": "motion",
+      "gesture_group": "semantic"
+    },
+    {
+      "name": "B_Support_Cradle",
+      "category": "semantic",
+      "priority": "P1",
+      "type": "motion",
       "gesture_group": "semantic"
     }
   ]

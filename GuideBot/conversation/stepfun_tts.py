@@ -16,7 +16,9 @@ class StepFunTTS:
     def synthesize(self, text, settings):
         if not text.strip() or len(text) > 1000:
             raise ValueError('TTS text must contain 1..1000 characters')
+        from GuideBot.speech import voice, speed
         payload = dict(settings, input=text)
+        payload.update(voice=voice(settings.get('voice')), speed=speed(settings.get('speed')))
         started = time.monotonic()
         try:
             with self.session.post(ENDPOINT, headers={'Authorization': 'Bearer '+self.secret},

@@ -1,0 +1,115 @@
+{
+  "schema_version": 3,
+  "file_format_version": 1,
+  "name": "B_Support_Cradle",
+  "category": "semantic",
+  "type": "motion",
+  "label": "B双臂承托支撑",
+  "description": "双臂保持双前臂向身体中线汇合、靠近但不接触的姿态，由体前较低位置同步向上抬升，形成向上承托的动态轨迹。两帧轨迹：关键帧0为低位汇合姿态，关键帧1为保持汇合关系的上抬姿态；过程中不向两侧展开，结束后可保持。描摹“支撑/依托/承托”。",
+  "robot_model": "G1-7DOF",
+  "source": "teach_with_name",
+  "version": 3,
+  "status": "approved",
+  "movement_context": "stationary",
+  "scenes": [
+    "semantic"
+  ],
+  "notes": "",
+  "sha256": "97c3e455f6796e70199484dcef3e1153d83bc76414896f950215b080a616e7eb",
+  "verified_by": "kwx",
+  "verified_at": "2026-12-02T18:10:41+08:00",
+  "joint_count": 14,
+  "joint_names": [
+    "left_shoulder_pitch",
+    "left_shoulder_roll",
+    "left_shoulder_yaw",
+    "left_elbow",
+    "left_wrist_roll",
+    "left_wrist_pitch",
+    "left_wrist_yaw",
+    "right_shoulder_pitch",
+    "right_shoulder_roll",
+    "right_shoulder_yaw",
+    "right_elbow",
+    "right_wrist_roll",
+    "right_wrist_pitch",
+    "right_wrist_yaw"
+  ],
+  "keyframe_times_ms": [
+    0,
+    300
+  ],
+  "nominal_duration_ms": 300,
+  "entry_pose": [
+    -0.133277,
+    0.270017,
+    -0.476804,
+    0.422132,
+    -0.800582,
+    0.0,
+    0.0,
+    -0.180231,
+    -0.303189,
+    0.516161,
+    0.431804,
+    0.760962,
+    0.0,
+    0.0
+  ],
+  "exit_pose": [
+    -0.200053,
+    0.266373,
+    -0.289898,
+    -0.131455,
+    -0.794087,
+    0.0,
+    0.0,
+    -0.274583,
+    -0.300421,
+    0.312824,
+    -0.090804,
+    0.752873,
+    0.0,
+    0.0
+  ],
+  "loopable": false,
+  "interruptible": true,
+  "allowed_robot_modes": [
+    "standing"
+  ],
+  "safety": {
+    "max_velocity_rad_s": 0.4,
+    "max_acceleration_rad_s2": 0.8,
+    "joint_limits_profile": "config/arm_joint_limits.json"
+  },
+  "gesture_group": "semantic",
+  "gesture_subcategory": "描摹",
+  "recording_task_id": "25",
+  "description_review": {
+    "pending": false,
+    "reviewed_sha256": "97c3e455f6796e70199484dcef3e1153d83bc76414896f950215b080a616e7eb"
+  },
+  "timing_profile": {
+    "phase_weights": {
+      "transition": 1,
+      "core": 2,
+      "hold": 1
+    },
+    "minimum_total_ms": 1000,
+    "frame_weights": []
+  },
+  "preview_confirmation": {
+    "sha256": "97c3e455f6796e70199484dcef3e1153d83bc76414896f950215b080a616e7eb",
+    "version": 3,
+    "timing_profile": {
+      "phase_weights": {
+        "transition": 1,
+        "core": 2,
+        "hold": 1
+      },
+      "minimum_total_ms": 1000,
+      "frame_weights": []
+    },
+    "total_ms": 1000
+  }
+}

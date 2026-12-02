@@ -1,4 +1,5 @@
 """Plain-text semantic protocol and exact local quote binding. No audio or clocks."""
+import os
 from dataclasses import dataclass
 import json
 import math
@@ -48,7 +49,8 @@ def instructions(catalog, prompt_path='actions/prompt.md'):
                                               phases(catalog.assets[a['id']]))),
                     keyframe_count=catalog.assets[a['id']]['frames'])
                for a in catalog.actions.values()
-               if not (set(a['parameters']) - {'duration_s'})]
+               if not (set(a['parameters']) - {'duration_s'})
+               and not (os.getenv('GUIDEBOT_GESTURE_EXPERIMENT') == 'original-end' and a['id'] == 'B_Lateral_Beat')]
     prompt = read_prompt(prompt_path)
     # Only registry data is appended; every instruction lives in the visible file.
     return prompt + '\n' + json.dumps(actions, ensure_ascii=False, separators=(',', ':'))

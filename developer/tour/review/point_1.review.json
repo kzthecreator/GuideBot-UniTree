@@ -1,0 +1,827 @@
+{
+  "version": 1,
+  "point_id": "point_1",
+  "text": "各位领导，我们现在所处的位置，是正方集团打造的香洲区最大型产业创新综合体 —— 香洲创港中心项目。香洲创港中心坐落于香洲主城区，交通便利、配套完善，驱车 15 分钟就能抵达港珠澳大桥口岸、澳门和横琴，约 1 小时车程可到达香港、深圳、广州，区位优势十分突出。同时，项目位于珠海产业高地南屏科技工业园核心区域，这片不到全市 1% 工业用地的区域，创造了全市近四分之一的工业增加值，8 平方公里的土地实现了 1300 亿工业产值，亩产水平位居全国领先。我们的创港人大代表联络站设立于此，就是为了立足产业前沿，更好地服务产业发展、助力企业成长。项目总占地面积 8.7 万平方米，总建筑面积近 50 万平方米，为不同发展阶段的企业，量身打造了 5 种全生命周期产业载体：针对初创型科技企业，打造了可拎包入驻的孵化器，目前已集聚 20 多位博士、40 多位硕士，还有众多海外及港澳科技人才；针对生产实验型企业，配备了可承接小试、中试的研发产业楼；针对高速成长型企业，建设了 3 栋甲级标准研发办公楼；针对上市公司、独角兽企业，规划了 15 栋多层总部办公楼；针对生物医药创新企业，我们还与暨南大学联合打造了生物医药创新中心，为产业发展提供专业支撑。除了完善的产业载体，为了让企业安心发展、人才安居乐业，园区还打造了 5 大完善的配套体系：第一，有 2200 套多样化人才公寓，不仅有针对新来珠人才的 “一免两减” 免费入住人才房，还有纳入保障房系统的保障性住房，以及提供酒店式服务的 1-3 房不同户型人才公寓；第二，建有 2 大产业邻里中心，涵盖餐饮、购物、运动、文化娱乐、日常便民等各类功能，足不出园就能满足生活所需；第三，配备 2 家不同档次酒店，包括全球连锁的四星级城际酒店，以及知名的商务全季酒店，满足企业商务接待需求；第四，打造了可容纳 1200 人的会展中心，为企业商务交流提供平台；第五，园区内还规划了环绕式跑道、篮球场、匹克球场、健身房等多种运动休闲设施，让大家在工作之余，能随时享受运动的乐趣。香洲创港中心自 2024 年正式投入使用以来，产业发展与人才引育同步推进、成效显著。目前园区已进驻企业超 150 家，近 4000 人在这里工作生活，投入使用首年，入园企业产值就突破 25 亿元，纳税超亿元，发展势头十分强劲。以上是香洲创港中心的整体规划与配套情况。接下来，我们来看园区入驻企业的情况。",
+  "text_sha256": "0d39a046c0b9a0cad8ad38e51e5dcd4ae019a02b211c59e56c0db5d32de4da63",
+  "purpose": "离线审阅提案，尚非运行时可执行时间表",
+  "speech_settings": {
+    "model": "stepaudio-3-tts",
+    "voice": "jingdiannvsheng",
+    "speed": 1.0,
+    "sample_rate": 24000,
+    "response_format": "wav",
+    "max_segment_chars": 180
+  },
+  "segments": [
+    {
+      "id": "p1_01",
+      "title": "项目定位",
+      "text_start": 0,
+      "text_end": 49,
+      "text": "各位领导，我们现在所处的位置，是正方集团打造的香洲区最大型产业创新综合体 —— 香洲创港中心项目。",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "R_Center_Present",
+            "frame": 0,
+            "quote": "位置",
+            "text_offset": 12,
+            "source_phrase": "所处的位置",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "ef9faeac3b099e88ef47f3606b7767609c6060733ac18ead7eba44d369795fea",
+            "motion_version": 3,
+            "segment_id": "p1_01"
+          },
+          {
+            "action_id": "B_Open_Hold",
+            "frame": 0,
+            "quote": "最大型",
+            "text_offset": 26,
+            "source_phrase": "最大型产业创新综合体",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a8f2b0423b98a9e093bde29d95d9ef53004d29d3a240a2959881020b001cbaf1",
+            "motion_version": 6,
+            "segment_id": "p1_01"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_02",
+      "title": "区位优势",
+      "text_start": 49,
+      "text_end": 129,
+      "text": "香洲创港中心坐落于香洲主城区，交通便利、配套完善，驱车 15 分钟就能抵达港珠澳大桥口岸、澳门和横琴，约 1 小时车程可到达香港、深圳、广州，区位优势十分突出。",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "R_Center_Present",
+            "frame": 0,
+            "quote": "坐落",
+            "text_offset": 55,
+            "source_phrase": "坐落于香洲主城区",
+            "notes": [
+              "由分层改为中央展示；坐落不是层级关系；仅作为泛化介绍姿态，不主张精确位置指向。"
+            ],
+            "status": "待人工核对",
+            "motion_sha256": "ef9faeac3b099e88ef47f3606b7767609c6060733ac18ead7eba44d369795fea",
+            "motion_version": 3,
+            "segment_id": "p1_02"
+          },
+          {
+            "action_id": "B_Upright_Pair",
+            "frame": 0,
+            "quote": "交通",
+            "text_offset": 64,
+            "source_phrase": "交通便利、配套完善",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a8639c8ff865bff0f66c020d41599c06f692710bef428c7eb1d7ee1761dcc0be",
+            "motion_version": 3,
+            "segment_id": "p1_02"
+          },
+          {
+            "action_id": "R_Short_Nudge",
+            "frame": 1,
+            "quote": "港珠澳",
+            "text_offset": 86,
+            "source_phrase": "港珠澳大桥口岸、澳门和横琴",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "51110d689107d8277c45d30029438582403b59f8a40e4ac9b0eb0bca5a41f698",
+            "motion_version": 3,
+            "segment_id": "p1_02"
+          }
+        ],
+        [
+          {
+            "action_id": "R_Short_Nudge",
+            "frame": 1,
+            "quote": "横琴",
+            "text_offset": 97,
+            "source_phrase": "港珠澳大桥口岸、澳门和横琴",
+            "notes": [
+              "原稿明确的第二次调用"
+            ],
+            "status": "待人工核对",
+            "motion_sha256": "51110d689107d8277c45d30029438582403b59f8a40e4ac9b0eb0bca5a41f698",
+            "motion_version": 3,
+            "segment_id": "p1_02"
+          },
+          {
+            "action_id": "B_Forearm_Slant_Up",
+            "frame": 1,
+            "quote": "突出",
+            "text_offset": 126,
+            "source_phrase": "区位优势十分突出",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "bfc5c37a92442e9b349d28649536b017e822913074e290d3c858cc88693362a4",
+            "motion_version": 6,
+            "segment_id": "p1_02"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_03",
+      "title": "产业高地与产出对比",
+      "text_start": 129,
+      "text_end": 224,
+      "text": "同时，项目位于珠海产业高地南屏科技工业园核心区域，这片不到全市 1% 工业用地的区域，创造了全市近四分之一的工业增加值，8 平方公里的土地实现了 1300 亿工业产值，亩产水平位居全国领先。",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "核心",
+            "text_offset": 149,
+            "source_phrase": "核心区域",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "9f0f60ddb5d56491f3dbfec760166dec0b2335284a6affe109fd7195f593ab52",
+            "motion_version": 3,
+            "segment_id": "p1_03"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "1%",
+            "text_offset": 161,
+            "source_phrase": "不到全市 1% 工业用地",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a2a3ceaea9d5f71ba2e27570eaafecac89c89b282de86176ca1b34580fdacb32",
+            "motion_version": 2,
+            "segment_id": "p1_03"
+          },
+          {
+            "action_id": "B_Lifecycle_Sweep",
+            "frame": 0,
+            "quote": "8",
+            "text_offset": 189,
+            "source_phrase": "8 平方公里",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "5c3e09a0c2a6537282020416060d02aefd12ac15877816469f20c0ef843774c4",
+            "motion_version": 6,
+            "segment_id": "p1_03"
+          }
+        ],
+        [
+          {
+            "action_id": "B_Open_Hold",
+            "frame": 0,
+            "quote": "1300",
+            "text_offset": 202,
+            "source_phrase": "1300 亿工业产值",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a8f2b0423b98a9e093bde29d95d9ef53004d29d3a240a2959881020b001cbaf1",
+            "motion_version": 6,
+            "segment_id": "p1_03"
+          },
+          {
+            "action_id": "B_Forearm_Slant_Up",
+            "frame": 1,
+            "quote": "领先",
+            "text_offset": 221,
+            "source_phrase": "亩产水平位居全国领先",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "bfc5c37a92442e9b349d28649536b017e822913074e290d3c858cc88693362a4",
+            "motion_version": 6,
+            "segment_id": "p1_03"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_04",
+      "title": "联络站与产业服务",
+      "text_start": 224,
+      "text_end": 269,
+      "text": "我们的创港人大代表联络站设立于此，就是为了立足产业前沿，更好地服务产业发展、助力企业成长。",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "R_Center_Present",
+            "frame": 0,
+            "quote": "此",
+            "text_offset": 239,
+            "source_phrase": "设立于此",
+            "notes": [
+              "等待姿态不表达地点，改为泛化介绍姿态。"
+            ],
+            "status": "待人工核对",
+            "motion_sha256": "ef9faeac3b099e88ef47f3606b7767609c6060733ac18ead7eba44d369795fea",
+            "motion_version": 3,
+            "segment_id": "p1_04"
+          },
+          {
+            "action_id": "B_Support_Cradle",
+            "frame": 1,
+            "quote": "服务",
+            "text_offset": 255,
+            "source_phrase": "服务产业发展、助力企业成长",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "97c3e455f6796e70199484dcef3e1153d83bc76414896f950215b080a616e7eb",
+            "motion_version": 3,
+            "segment_id": "p1_04"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_05",
+      "title": "规模与五类载体总述",
+      "text_start": 269,
+      "text_end": 331,
+      "text": "项目总占地面积 8.7 万平方米，总建筑面积近 50 万平方米，为不同发展阶段的企业，量身打造了 5 种全生命周期产业载体：",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "8.7",
+            "text_offset": 277,
+            "source_phrase": "8.7 万平方米",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a2a3ceaea9d5f71ba2e27570eaafecac89c89b282de86176ca1b34580fdacb32",
+            "motion_version": 2,
+            "segment_id": "p1_05"
+          },
+          {
+            "action_id": "B_Tier_Stack",
+            "frame": 0,
+            "quote": "不同",
+            "text_offset": 302,
+            "source_phrase": "不同发展阶段",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "908c7c040518825b3456dccfdabe3742ccbbff36884a56e235d40bcab15265ed",
+            "motion_version": 3,
+            "segment_id": "p1_05"
+          },
+          {
+            "action_id": "B_Lifecycle_Sweep",
+            "frame": 1,
+            "quote": "全生命周期",
+            "text_offset": 321,
+            "source_phrase": "5 种全生命周期",
+            "notes": [
+              "原两关键词间隔短于已验收核心时长，改为只将完成帧对齐“全生命周期”。"
+            ],
+            "status": "待人工核对",
+            "motion_sha256": "5c3e09a0c2a6537282020416060d02aefd12ac15877816469f20c0ef843774c4",
+            "motion_version": 6,
+            "segment_id": "p1_05"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_06",
+      "title": "载体一：初创与孵化",
+      "text_start": 331,
+      "text_end": 390,
+      "text": "针对初创型科技企业，打造了可拎包入驻的孵化器，目前已集聚 20 多位博士、40 多位硕士，还有众多海外及港澳科技人才；",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "L_Side_Present",
+            "frame": 0,
+            "quote": "初创型",
+            "text_offset": 333,
+            "source_phrase": "初创型科技企业",
+            "notes": [
+              "作为抽象列举展示，不代表现场目标确实在左/右侧；若用于实景指代须先核实方位。"
+            ],
+            "status": "待人工核对",
+            "motion_sha256": "066e5971121f307d81d6caf6b4f0afb95e9ca04b8f9f3834e17dd59b8b734b27",
+            "motion_version": 5,
+            "segment_id": "p1_06"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "20",
+            "text_offset": 360,
+            "source_phrase": "20 多位博士、40 多位硕士",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a2a3ceaea9d5f71ba2e27570eaafecac89c89b282de86176ca1b34580fdacb32",
+            "motion_version": 2,
+            "segment_id": "p1_06"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_07",
+      "title": "载体二：生产实验",
+      "text_start": 390,
+      "text_end": 418,
+      "text": "针对生产实验型企业，配备了可承接小试、中试的研发产业楼；",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "R_Side_Present",
+            "frame": 0,
+            "quote": "生产",
+            "text_offset": 392,
+            "source_phrase": "生产实验型企业",
+            "notes": [
+              "作为抽象列举展示，不代表现场目标确实在左/右侧；若用于实景指代须先核实方位。"
+            ],
+            "status": "待人工核对",
+            "motion_sha256": "f3e6ce2dad6e622881b6eaa786d01c57e01d9db2c29172a9973ce8e0b4c770fe",
+            "motion_version": 8,
+            "segment_id": "p1_07"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_08",
+      "title": "载体三：高速成长",
+      "text_start": 418,
+      "text_end": 445,
+      "text": "针对高速成长型企业，建设了 3 栋甲级标准研发办公楼；",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "B_Forearm_Slant_Up",
+            "frame": 1,
+            "quote": "高速",
+            "text_offset": 420,
+            "source_phrase": "高速成长型企业",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "bfc5c37a92442e9b349d28649536b017e822913074e290d3c858cc88693362a4",
+            "motion_version": 6,
+            "segment_id": "p1_08"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "3 栋",
+            "text_offset": 432,
+            "source_phrase": "3 栋甲级标准研发办公楼",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a2a3ceaea9d5f71ba2e27570eaafecac89c89b282de86176ca1b34580fdacb32",
+            "motion_version": 2,
+            "segment_id": "p1_08"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_09",
+      "title": "载体四：总部办公",
+      "text_start": 445,
+      "text_end": 474,
+      "text": "针对上市公司、独角兽企业，规划了 15 栋多层总部办公楼；",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "B_Upright_Pair",
+            "frame": 0,
+            "quote": "上市公司",
+            "text_offset": 447,
+            "source_phrase": "上市公司、独角兽企业",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a8639c8ff865bff0f66c020d41599c06f692710bef428c7eb1d7ee1761dcc0be",
+            "motion_version": 3,
+            "segment_id": "p1_09"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "15",
+            "text_offset": 462,
+            "source_phrase": "15 栋多层总部办公楼",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a2a3ceaea9d5f71ba2e27570eaafecac89c89b282de86176ca1b34580fdacb32",
+            "motion_version": 2,
+            "segment_id": "p1_09"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_10",
+      "title": "载体五：生物医药合作",
+      "text_start": 474,
+      "text_end": 519,
+      "text": "针对生物医药创新企业，我们还与暨南大学联合打造了生物医药创新中心，为产业发展提供专业支撑。",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "L_Side_Present",
+            "frame": 0,
+            "quote": "生物医药",
+            "text_offset": 476,
+            "source_phrase": "生物医药创新企业",
+            "notes": [
+              "作为抽象列举展示，不代表现场目标确实在左/右侧；若用于实景指代须先核实方位。"
+            ],
+            "status": "待人工核对",
+            "motion_sha256": "066e5971121f307d81d6caf6b4f0afb95e9ca04b8f9f3834e17dd59b8b734b27",
+            "motion_version": 5,
+            "segment_id": "p1_10"
+          },
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "联合",
+            "text_offset": 493,
+            "source_phrase": "与暨南大学联合打造",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "9f0f60ddb5d56491f3dbfec760166dec0b2335284a6affe109fd7195f593ab52",
+            "motion_version": 3,
+            "segment_id": "p1_10"
+          },
+          {
+            "action_id": "B_Support_Cradle",
+            "frame": 1,
+            "quote": "支撑",
+            "text_offset": 516,
+            "source_phrase": "提供专业支撑",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "97c3e455f6796e70199484dcef3e1153d83bc76414896f950215b080a616e7eb",
+            "motion_version": 3,
+            "segment_id": "p1_10"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_11",
+      "title": "五大配套总述",
+      "text_start": 519,
+      "text_end": 564,
+      "text": "除了完善的产业载体，为了让企业安心发展、人才安居乐业，园区还打造了 5 大完善的配套体系：",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "B_Lifecycle_Sweep",
+            "frame": 1,
+            "quote": "5 大",
+            "text_offset": 553,
+            "source_phrase": "5 大完善的配套体系",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "5c3e09a0c2a6537282020416060d02aefd12ac15877816469f20c0ef843774c4",
+            "motion_version": 6,
+            "segment_id": "p1_11"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_12",
+      "title": "配套一：人才公寓",
+      "text_start": 564,
+      "text_end": 651,
+      "text": "第一，有 2200 套多样化人才公寓，不仅有针对新来珠人才的 “一免两减” 免费入住人才房，还有纳入保障房系统的保障性住房，以及提供酒店式服务的 1-3 房不同户型人才公寓；",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "L_Single_Arm_Beat",
+            "frame": 1,
+            "quote": "第一",
+            "text_offset": 564,
+            "source_phrase": "第一",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "35ca940e57e1caad7458cc674c37df98ff158e7f1841b275cf2b1a4e83a33172",
+            "motion_version": 5,
+            "segment_id": "p1_12"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_13",
+      "title": "配套二：邻里中心",
+      "text_start": 651,
+      "text_end": 706,
+      "text": "第二，建有 2 大产业邻里中心，涵盖餐饮、购物、运动、文化娱乐、日常便民等各类功能，足不出园就能满足生活所需；",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "R_Single_Arm_Beat",
+            "frame": 1,
+            "quote": "第二",
+            "text_offset": 651,
+            "source_phrase": "第二",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "d97c41c0e85be5e39aa11a37497fa67b3458600c12e615872102fbd82c5185bc",
+            "motion_version": 5,
+            "segment_id": "p1_13"
+          },
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "足不出园",
+            "text_offset": 693,
+            "source_phrase": "足不出园就能满足生活所需",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "9f0f60ddb5d56491f3dbfec760166dec0b2335284a6affe109fd7195f593ab52",
+            "motion_version": 3,
+            "segment_id": "p1_13"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_14",
+      "title": "配套三：酒店",
+      "text_start": 706,
+      "text_end": 760,
+      "text": "第三，配备 2 家不同档次酒店，包括全球连锁的四星级城际酒店，以及知名的商务全季酒店，满足企业商务接待需求；",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "L_Single_Arm_Beat",
+            "frame": 1,
+            "quote": "第三",
+            "text_offset": 706,
+            "source_phrase": "第三",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "35ca940e57e1caad7458cc674c37df98ff158e7f1841b275cf2b1a4e83a33172",
+            "motion_version": 5,
+            "segment_id": "p1_14"
+          },
+          {
+            "action_id": "B_Tier_Stack",
+            "frame": 0,
+            "quote": "不同档次",
+            "text_offset": 715,
+            "source_phrase": "2 家不同档次酒店",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "908c7c040518825b3456dccfdabe3742ccbbff36884a56e235d40bcab15265ed",
+            "motion_version": 3,
+            "segment_id": "p1_14"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_15",
+      "title": "配套四：会展中心",
+      "text_start": 760,
+      "text_end": 794,
+      "text": "第四，打造了可容纳 1200 人的会展中心，为企业商务交流提供平台；",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "R_Single_Arm_Beat",
+            "frame": 1,
+            "quote": "第四",
+            "text_offset": 760,
+            "source_phrase": "第四",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "d97c41c0e85be5e39aa11a37497fa67b3458600c12e615872102fbd82c5185bc",
+            "motion_version": 5,
+            "segment_id": "p1_15"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_16",
+      "title": "配套五：运动休闲",
+      "text_start": 794,
+      "text_end": 852,
+      "text": "第五，园区内还规划了环绕式跑道、篮球场、匹克球场、健身房等多种运动休闲设施，让大家在工作之余，能随时享受运动的乐趣。",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "L_Single_Arm_Beat",
+            "frame": 1,
+            "quote": "第五",
+            "text_offset": 794,
+            "source_phrase": "第五",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "35ca940e57e1caad7458cc674c37df98ff158e7f1841b275cf2b1a4e83a33172",
+            "motion_version": 5,
+            "segment_id": "p1_16"
+          },
+          {
+            "action_id": "B_Open_Hold",
+            "frame": 0,
+            "quote": "运动",
+            "text_offset": 825,
+            "source_phrase": "运动休闲设施",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a8f2b0423b98a9e093bde29d95d9ef53004d29d3a240a2959881020b001cbaf1",
+            "motion_version": 6,
+            "segment_id": "p1_16"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_17",
+      "title": "投入使用成效",
+      "text_start": 852,
+      "text_end": 965,
+      "text": "香洲创港中心自 2024 年正式投入使用以来，产业发展与人才引育同步推进、成效显著。目前园区已进驻企业超 150 家，近 4000 人在这里工作生活，投入使用首年，入园企业产值就突破 25 亿元，纳税超亿元，发展势头十分强劲。",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "2024",
+            "text_offset": 860,
+            "source_phrase": "2024 年",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a2a3ceaea9d5f71ba2e27570eaafecac89c89b282de86176ca1b34580fdacb32",
+            "motion_version": 2,
+            "segment_id": "p1_17"
+          },
+          {
+            "action_id": "B_Upright_Pair",
+            "frame": 0,
+            "quote": "同步",
+            "text_offset": 884,
+            "source_phrase": "同步推进",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a8639c8ff865bff0f66c020d41599c06f692710bef428c7eb1d7ee1761dcc0be",
+            "motion_version": 3,
+            "segment_id": "p1_17"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "150",
+            "text_offset": 905,
+            "source_phrase": "超 150 家",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "a2a3ceaea9d5f71ba2e27570eaafecac89c89b282de86176ca1b34580fdacb32",
+            "motion_version": 2,
+            "segment_id": "p1_17"
+          }
+        ],
+        [
+          {
+            "action_id": "B_Forearm_Slant_Up",
+            "frame": 1,
+            "quote": "突破",
+            "text_offset": 941,
+            "source_phrase": "突破 25 亿元",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "bfc5c37a92442e9b349d28649536b017e822913074e290d3c858cc88693362a4",
+            "motion_version": 6,
+            "segment_id": "p1_17"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    },
+    {
+      "id": "p1_18",
+      "title": "总结与下一主题",
+      "text_start": 965,
+      "text_end": 1003,
+      "text": "以上是香洲创港中心的整体规划与配套情况。接下来，我们来看园区入驻企业的情况。",
+      "boundary_policy": "审阅切点，不自动回中性；连续播放衔接下一段；原句不增删",
+      "batches": [
+        [
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "以上",
+            "text_offset": 965,
+            "source_phrase": "以上是",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "9f0f60ddb5d56491f3dbfec760166dec0b2335284a6affe109fd7195f593ab52",
+            "motion_version": 3,
+            "segment_id": "p1_18"
+          },
+          {
+            "action_id": "R_Short_Nudge",
+            "frame": 1,
+            "quote": "接下来",
+            "text_offset": 985,
+            "source_phrase": "接下来",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "51110d689107d8277c45d30029438582403b59f8a40e4ac9b0eb0bca5a41f698",
+            "motion_version": 3,
+            "segment_id": "p1_18"
+          },
+          {
+            "action_id": "R_Center_Present",
+            "frame": 0,
+            "quote": "入驻",
+            "text_offset": 995,
+            "source_phrase": "入驻企业的情况",
+            "notes": [],
+            "status": "待人工核对",
+            "motion_sha256": "ef9faeac3b099e88ef47f3606b7767609c6060733ac18ead7eba44d369795fea",
+            "motion_version": 3,
+            "segment_id": "p1_18"
+          }
+        ]
+      ],
+      "incoming_policy": "延续上一片段末姿态，由执行调度器过渡至本片段首动作；不为审阅切分插入归位。",
+      "outgoing_policy": "末动作可保持至下一片段；仅全点位结束恢复B_Neutral_Rest。"
+    }
+  ],
+  "changes": [
+    "“坐落”：B_Tier_Stack改为R_Center_Present。",
+    "“此”：L_Front_Hold改为R_Center_Present。",
+    "删除“各位”处的B_Open_Hold：首词前无法完成动作准备，保留后续位置介绍与规模展示。",
+    "全周期横扫改为单锚点：frame1对齐“全生命周期”，避免压缩已验收核心时长。",
+    "删除“40”处的B_Single_Emphasis：与邻近节拍完整轨迹冲突，保留前一个列举/数字动作，避免密集重复。",
+    "删除“2200”处的B_Single_Emphasis：与邻近节拍完整轨迹冲突，保留前一个列举/数字动作，避免密集重复。",
+    "删除“2 大”处的B_Single_Emphasis：与邻近节拍完整轨迹冲突，保留前一个列举/数字动作，避免密集重复。",
+    "删除“1200”处的B_Single_Emphasis：与邻近节拍完整轨迹冲突，保留前一个列举/数字动作，避免密集重复。"
+  ],
+  "review_notes": [
+    "区位段保留原文四次R_Short_Nudge，按每批至多三次重新计数。",
+    "数字策略以具体动作明细为准；原稿末尾“所有数字统一节拍”与8平方公里、1300亿、5种等实际安排不符，不强行增加动作。",
+    "连续重复动作须计入末姿态到入口姿态的返回过渡；批次之间不意味着可以同时执行。",
+    "动作锚点和时间戳仅供核对，尚未按完整入口/核心/保持时间编译执行，可能需删减密集动作。",
+    "实际已录制关键帧数量以动作库为准；R/L_Upright_Split现均为三帧。",
+    "连续语音由分段音频按原顺序无额外间隔拼接；分段TTS在分号处可能产生语调重启，需试听。",
+    "已按真实语音和已验收完整轨迹检查，并删减冲突动作；此审阅稿仍需现场语义、动作幅度和字级边界验收。"
+  ],
+  "replan_notes": [
+    "B_Lifecycle_Sweep重录后采用已验收版本6，重新计算三个调用的完整窗口；文字、语音和文字锚点保持。"
+  ]
+}

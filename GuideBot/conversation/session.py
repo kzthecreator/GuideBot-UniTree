@@ -15,14 +15,17 @@ def prepare(options):
         from GuideBot.gesture.provider import validate_configuration
         validate_configuration()
     directory = Path(USER_CONFIG_DIRECTORY)
-    knowledge = (sync_knowledge(directory/'conversation'/'knowledge', secret=secret).vector_store_id
-                 if options.get('sync_knowledge_before_start') else load_knowledge(directory/'conversation'/'knowledge'))
+    knowledge_directory = directory/'conversation'/'knowledge'
+    if options.get('sync_knowledge_before_start'):
+        knowledge = sync_knowledge(knowledge_directory, secret=secret).vector_store_id
+    else:
+        knowledge = load_knowledge(knowledge_directory)
     return dict(secret=secret, instructions=read_conversation_prompt(directory), vector_store_id=knowledge)
 
 
 def build_session(options, directory, prepared, gesture_service_factory):
     return RealtimeSession(prepared['secret'], directory,
-        options.get('voice') or os.environ.get('STEP_VOICE'),
+        options.get('voice'),
         int(os.environ.get('G1_PLAY_CHUNK_MS', '1000')), float(os.environ.get('G1_SPEAKER_GAIN', '1.5')),
         vector_store_id=prepared['vector_store_id'], instructions=prepared['instructions'],
         diagnose_audio=options.get('diagnose_audio', True), vad_energy=options.get('vad_energy', 4999),

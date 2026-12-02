@@ -58,7 +58,9 @@ class RealtimeSession:
         self.aec_model = aec_model
         if not 0 <= aec_delay_ms <= 1000:
             raise ValueError("AEC delay must be 0..1000 ms")
-        self.voice = voice
+        from GuideBot.speech import voice as shared_voice, speed as shared_speed
+        self.voice = shared_voice(voice)
+        self.speech_speed = shared_speed()
         self.diagnose_audio = diagnose_audio
         self.audio_diagnostic = None
         self.ready = threading.Event()
@@ -457,6 +459,7 @@ class RealtimeSession:
                     }]
                 if self.voice:
                     settings["voice"] = self.voice
+                    settings["speed"] = self.speech_speed
                 self._send("session.update", session=settings)
             elif kind == "session.updated" and not self.ready.is_set():
                 self.session = event["session"]

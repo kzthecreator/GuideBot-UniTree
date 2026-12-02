@@ -82,6 +82,9 @@ def stop_worker(process):
 
 def main(argv=None):
     args = parser().parse_args(argv)
+    if sys.version_info[:2] != (3, 8):
+        raise RuntimeError('ROS2 Foxy requires Python 3.8; current: '+sys.version.split()[0]+
+                           '. Use /home/kwx/.conda/envs/GuideBot-timestamps-gpu/bin/python main.py')
     if args.service is None:
         args.service = choose_service()
     from runtime.app.services import validate_options
@@ -95,6 +98,9 @@ def main(argv=None):
     gestures = args.gestures or args.gesture_backend is not None
     if gestures and args.timestamps is False:
         raise ValueError('Gesture text alignment requires timestamps; remove --no-timestamps')
+    if gestures and args.service == 'conversation':
+        # Promoted after operator acceptance; inherited by all ROS/SDK workers.
+        os.environ.setdefault('GUIDEBOT_GESTURE_EXPERIMENT', 'original-end')
     if gestures:
         from GuideBot.gesture.provider import validate_configuration
         validate_configuration()

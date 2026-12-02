@@ -1,0 +1,114 @@
+{
+  "schema_version": 3,
+  "file_format_version": 1,
+  "name": "B_Upright_Pair",
+  "category": "basic",
+  "type": "pose",
+  "label": "B双前臂竖立并列",
+  "description": "双肩roll外展约15°、双肘屈曲约90°，双前臂在身体两侧竖立，形成左右并列竖线。描摹“并列主体/二元关系”。",
+  "robot_model": "G1-7DOF",
+  "source": "teach_with_name",
+  "version": 3,
+  "status": "approved",
+  "movement_context": "stationary",
+  "scenes": [
+    "basic"
+  ],
+  "notes": "",
+  "sha256": "a8639c8ff865bff0f66c020d41599c06f692710bef428c7eb1d7ee1761dcc0be",
+  "verified_by": "kwx",
+  "verified_at": "2026-12-02T18:09:16+08:00",
+  "joint_count": 14,
+  "joint_names": [
+    "left_shoulder_pitch",
+    "left_shoulder_roll",
+    "left_shoulder_yaw",
+    "left_elbow",
+    "left_wrist_roll",
+    "left_wrist_pitch",
+    "left_wrist_yaw",
+    "right_shoulder_pitch",
+    "right_shoulder_roll",
+    "right_shoulder_yaw",
+    "right_elbow",
+    "right_wrist_roll",
+    "right_wrist_pitch",
+    "right_wrist_yaw"
+  ],
+  "keyframe_times_ms": [
+    0
+  ],
+  "nominal_duration_ms": 0,
+  "entry_pose": [
+    -0.467325,
+    0.27638,
+    0.507424,
+    -0.092866,
+    -0.481946,
+    0.0,
+    0.0,
+    -0.413432,
+    -0.417974,
+    -0.327038,
+    -0.1336,
+    0.83119,
+    0.0,
+    0.0
+  ],
+  "exit_pose": [
+    -0.467325,
+    0.27638,
+    0.507424,
+    -0.092866,
+    -0.481946,
+    0.0,
+    0.0,
+    -0.413432,
+    -0.417974,
+    -0.327038,
+    -0.1336,
+    0.83119,
+    0.0,
+    0.0
+  ],
+  "loopable": false,
+  "interruptible": true,
+  "allowed_robot_modes": [
+    "standing"
+  ],
+  "safety": {
+    "max_velocity_rad_s": 0.4,
+    "max_acceleration_rad_s2": 0.8,
+    "joint_limits_profile": "config/arm_joint_limits.json"
+  },
+  "gesture_group": "semantic",
+  "gesture_subcategory": "描摹",
+  "recording_task_id": "19",
+  "description_review": {
+    "pending": false,
+    "reviewed_sha256": "a8639c8ff865bff0f66c020d41599c06f692710bef428c7eb1d7ee1761dcc0be"
+  },
+  "timing_profile": {
+    "phase_weights": {
+      "transition": 1,
+      "core": 0,
+      "hold": 1
+    },
+    "minimum_total_ms": 1000,
+    "frame_weights": []
+  },
+  "preview_confirmation": {
+    "sha256": "a8639c8ff865bff0f66c020d41599c06f692710bef428c7eb1d7ee1761dcc0be",
+    "version": 3,
+    "timing_profile": {
+      "phase_weights": {
+        "transition": 1,
+        "core": 0,
+        "hold": 1
+      },
+      "minimum_total_ms": 1000,
+      "frame_weights": []
+    },
+    "total_ms": 1000
+  }
+}

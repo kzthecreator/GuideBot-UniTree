@@ -1,0 +1,624 @@
+{
+  "version": 1,
+  "text": "各位领导、各位来宾，大家好！欢迎来到香洲创港中心。我是今天的讲解员。下面我将依次为大家介绍园区整体情况和入驻企业。讲解过程中，欢迎大家随时提问。",
+  "source_audio": "/home/kwx/.local/share/guidebot/tours/sources/opening-unified-female-v1/audio.wav",
+  "source_sha256": "9f31b6168e5fcef198853a822b68c76fe949300d145b7338d5cf2ca4b90683c1",
+  "notes": [
+    "统一jingdiannvsheng女声、speed=1.0；五句原文和六次动作保持，重新合成及时间对齐。",
+    "静音仅用于动作准备与完整轨迹占用，音频内容不变。",
+    "字级时间戳为本地FunASR估计，尚需试听及实机验收。"
+  ],
+  "motion_snapshot": {
+    "R_Upright_Split": {
+      "sha256": "dd9bb9c40d3b0af0724eb4007ae3edef13c45c958007c57cdec22aa801081c45",
+      "version": 5
+    },
+    "R_Draw_In_Hold": {
+      "sha256": "15ecc566cfbd9ac6befaf54a2aaaf12cdcf9a8560edf316821753dd70d6e24fd",
+      "version": 2
+    },
+    "B_Open_Hold": {
+      "sha256": "a8f2b0423b98a9e093bde29d95d9ef53004d29d3a240a2959881020b001cbaf1",
+      "version": 6
+    },
+    "L_Forward_Point": {
+      "sha256": "59e0e9a4c32f2d5084d51384d5605b12080d0b328a0f48e160b7ed1dcb012303",
+      "version": 2
+    },
+    "L_Greeting_Wave": {
+      "sha256": "68148c8031afb5e45404017e041e1c1afb022122078d0d14af71c4e8dd205457",
+      "version": 3
+    }
+  },
+  "segments": [
+    {
+      "start_s": 0,
+      "end_s": 2.58,
+      "prefix_s": 0.0,
+      "suffix_s": 0.0,
+      "prepared": {
+        "text": "各位领导、各位来宾，大家好！",
+        "anchors": [
+          {
+            "index": 0,
+            "unit_id": 0,
+            "text": "各",
+            "text_offset": 0,
+            "start": 0.11
+          },
+          {
+            "index": 1,
+            "unit_id": 1,
+            "text": "位",
+            "text_offset": 1,
+            "start": 0.23
+          },
+          {
+            "index": 2,
+            "unit_id": 2,
+            "text": "领",
+            "text_offset": 2,
+            "start": 0.39
+          },
+          {
+            "index": 3,
+            "unit_id": 3,
+            "text": "导",
+            "text_offset": 3,
+            "start": 0.59
+          },
+          {
+            "index": 4,
+            "unit_id": 4,
+            "text": "各",
+            "text_offset": 5,
+            "start": 0.87
+          },
+          {
+            "index": 5,
+            "unit_id": 5,
+            "text": "位",
+            "text_offset": 6,
+            "start": 1.01
+          },
+          {
+            "index": 6,
+            "unit_id": 6,
+            "text": "来",
+            "text_offset": 7,
+            "start": 1.15
+          },
+          {
+            "index": 7,
+            "unit_id": 7,
+            "text": "宾",
+            "text_offset": 8,
+            "start": 1.37
+          },
+          {
+            "index": 8,
+            "unit_id": 8,
+            "text": "大",
+            "text_offset": 10,
+            "start": 1.67
+          },
+          {
+            "index": 9,
+            "unit_id": 9,
+            "text": "家",
+            "text_offset": 11,
+            "start": 1.85
+          },
+          {
+            "index": 10,
+            "unit_id": 10,
+            "text": "好",
+            "text_offset": 12,
+            "start": 2.03
+          }
+        ],
+        "plans": [
+          {
+            "action": "L_Greeting_Wave",
+            "keyframes": [
+              {
+                "frame": 1,
+                "unit": 8
+              }
+            ],
+            "hold_s": 0.0
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "start_s": 2.58,
+      "end_s": 5.670041666666666,
+      "prefix_s": 0.0,
+      "suffix_s": 0.0,
+      "prepared": {
+        "text": "欢迎来到香洲创港中心。",
+        "anchors": [
+          {
+            "index": 0,
+            "unit_id": 11,
+            "text": "欢",
+            "text_offset": 0,
+            "start": 0.7000416666666667
+          },
+          {
+            "index": 1,
+            "unit_id": 12,
+            "text": "迎",
+            "text_offset": 1,
+            "start": 0.8600416666666667
+          },
+          {
+            "index": 2,
+            "unit_id": 13,
+            "text": "来",
+            "text_offset": 2,
+            "start": 1.0200416666666667
+          },
+          {
+            "index": 3,
+            "unit_id": 14,
+            "text": "到",
+            "text_offset": 3,
+            "start": 1.2200416666666667
+          },
+          {
+            "index": 4,
+            "unit_id": 15,
+            "text": "香",
+            "text_offset": 4,
+            "start": 1.5800416666666668
+          },
+          {
+            "index": 5,
+            "unit_id": 16,
+            "text": "洲",
+            "text_offset": 5,
+            "start": 1.8000416666666665
+          },
+          {
+            "index": 6,
+            "unit_id": 17,
+            "text": "创",
+            "text_offset": 6,
+            "start": 2.0600416666666668
+          },
+          {
+            "index": 7,
+            "unit_id": 18,
+            "text": "港",
+            "text_offset": 7,
+            "start": 2.2600416666666665
+          },
+          {
+            "index": 8,
+            "unit_id": 19,
+            "text": "中",
+            "text_offset": 8,
+            "start": 2.4400416666666667
+          },
+          {
+            "index": 9,
+            "unit_id": 20,
+            "text": "心",
+            "text_offset": 9,
+            "start": 2.6800416666666664
+          }
+        ],
+        "plans": [
+          {
+            "action": "B_Open_Hold",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 2
+              }
+            ],
+            "hold_s": 0.5
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "start_s": 5.670041666666666,
+      "end_s": 8.771041666666665,
+      "prefix_s": 0.0,
+      "suffix_s": 0.0,
+      "prepared": {
+        "text": "我是今天的讲解员。",
+        "anchors": [
+          {
+            "index": 0,
+            "unit_id": 21,
+            "text": "我",
+            "text_offset": 0,
+            "start": 1.471
+          },
+          {
+            "index": 1,
+            "unit_id": 22,
+            "text": "是",
+            "text_offset": 1,
+            "start": 1.631
+          },
+          {
+            "index": 2,
+            "unit_id": 23,
+            "text": "今",
+            "text_offset": 2,
+            "start": 1.751
+          },
+          {
+            "index": 3,
+            "unit_id": 24,
+            "text": "天",
+            "text_offset": 3,
+            "start": 1.911
+          },
+          {
+            "index": 4,
+            "unit_id": 25,
+            "text": "的",
+            "text_offset": 4,
+            "start": 2.011
+          },
+          {
+            "index": 5,
+            "unit_id": 26,
+            "text": "讲",
+            "text_offset": 5,
+            "start": 2.191
+          },
+          {
+            "index": 6,
+            "unit_id": 27,
+            "text": "解",
+            "text_offset": 6,
+            "start": 2.351
+          },
+          {
+            "index": 7,
+            "unit_id": 28,
+            "text": "员",
+            "text_offset": 7,
+            "start": 2.5309999999999997
+          }
+        ],
+        "plans": [
+          {
+            "action": "R_Draw_In_Hold",
+            "keyframes": [
+              {
+                "frame": 1,
+                "unit": 0
+              }
+            ],
+            "hold_s": 0.3
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "start_s": 8.771041666666665,
+      "end_s": 14.181041666666665,
+      "prefix_s": 0.0,
+      "suffix_s": 0.0,
+      "prepared": {
+        "text": "下面我将依次为大家介绍园区整体情况和入驻企业。",
+        "anchors": [
+          {
+            "index": 0,
+            "unit_id": 29,
+            "text": "下",
+            "text_offset": 0,
+            "start": 1.02
+          },
+          {
+            "index": 1,
+            "unit_id": 30,
+            "text": "面",
+            "text_offset": 1,
+            "start": 1.24
+          },
+          {
+            "index": 2,
+            "unit_id": 31,
+            "text": "我",
+            "text_offset": 2,
+            "start": 1.44
+          },
+          {
+            "index": 3,
+            "unit_id": 32,
+            "text": "将",
+            "text_offset": 3,
+            "start": 1.62
+          },
+          {
+            "index": 4,
+            "unit_id": 33,
+            "text": "依",
+            "text_offset": 4,
+            "start": 1.8
+          },
+          {
+            "index": 5,
+            "unit_id": 34,
+            "text": "次",
+            "text_offset": 5,
+            "start": 1.96
+          },
+          {
+            "index": 6,
+            "unit_id": 35,
+            "text": "为",
+            "text_offset": 6,
+            "start": 2.08
+          },
+          {
+            "index": 7,
+            "unit_id": 36,
+            "text": "大",
+            "text_offset": 7,
+            "start": 2.2600000000000002
+          },
+          {
+            "index": 8,
+            "unit_id": 37,
+            "text": "家",
+            "text_offset": 8,
+            "start": 2.44
+          },
+          {
+            "index": 9,
+            "unit_id": 38,
+            "text": "介",
+            "text_offset": 9,
+            "start": 2.62
+          },
+          {
+            "index": 10,
+            "unit_id": 39,
+            "text": "绍",
+            "text_offset": 10,
+            "start": 2.84
+          },
+          {
+            "index": 11,
+            "unit_id": 40,
+            "text": "园",
+            "text_offset": 11,
+            "start": 3.08
+          },
+          {
+            "index": 12,
+            "unit_id": 41,
+            "text": "区",
+            "text_offset": 12,
+            "start": 3.3200000000000003
+          },
+          {
+            "index": 13,
+            "unit_id": 42,
+            "text": "整",
+            "text_offset": 13,
+            "start": 3.44
+          },
+          {
+            "index": 14,
+            "unit_id": 43,
+            "text": "体",
+            "text_offset": 14,
+            "start": 3.62
+          },
+          {
+            "index": 15,
+            "unit_id": 44,
+            "text": "情",
+            "text_offset": 15,
+            "start": 3.8000000000000003
+          },
+          {
+            "index": 16,
+            "unit_id": 45,
+            "text": "况",
+            "text_offset": 16,
+            "start": 4.04
+          },
+          {
+            "index": 17,
+            "unit_id": 46,
+            "text": "和",
+            "text_offset": 17,
+            "start": 4.32
+          },
+          {
+            "index": 18,
+            "unit_id": 47,
+            "text": "入",
+            "text_offset": 18,
+            "start": 4.5
+          },
+          {
+            "index": 19,
+            "unit_id": 48,
+            "text": "驻",
+            "text_offset": 19,
+            "start": 4.68
+          },
+          {
+            "index": 20,
+            "unit_id": 49,
+            "text": "企",
+            "text_offset": 20,
+            "start": 4.86
+          },
+          {
+            "index": 21,
+            "unit_id": 50,
+            "text": "业",
+            "text_offset": 21,
+            "start": 5.0200000000000005
+          }
+        ],
+        "plans": [
+          {
+            "action": "L_Forward_Point",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 0
+              }
+            ],
+            "hold_s": 0.5
+          },
+          {
+            "action": "R_Upright_Split",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 13
+              },
+              {
+                "frame": 2,
+                "unit": 18
+              }
+            ],
+            "hold_s": 0.2
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "start_s": 14.181041666666665,
+      "end_s": 17.321041666666666,
+      "prefix_s": 0.0,
+      "suffix_s": 0.0,
+      "prepared": {
+        "text": "讲解过程中，欢迎大家随时提问。",
+        "anchors": [
+          {
+            "index": 0,
+            "unit_id": 0,
+            "text": "讲",
+            "text_offset": 0,
+            "start": 0.11
+          },
+          {
+            "index": 1,
+            "unit_id": 1,
+            "text": "解",
+            "text_offset": 1,
+            "start": 0.35
+          },
+          {
+            "index": 2,
+            "unit_id": 2,
+            "text": "过",
+            "text_offset": 2,
+            "start": 0.47
+          },
+          {
+            "index": 3,
+            "unit_id": 3,
+            "text": "程",
+            "text_offset": 3,
+            "start": 0.63
+          },
+          {
+            "index": 4,
+            "unit_id": 4,
+            "text": "中",
+            "text_offset": 4,
+            "start": 0.83
+          },
+          {
+            "index": 5,
+            "unit_id": 5,
+            "text": "欢",
+            "text_offset": 6,
+            "start": 1.33
+          },
+          {
+            "index": 6,
+            "unit_id": 6,
+            "text": "迎",
+            "text_offset": 7,
+            "start": 1.45
+          },
+          {
+            "index": 7,
+            "unit_id": 7,
+            "text": "大",
+            "text_offset": 8,
+            "start": 1.63
+          },
+          {
+            "index": 8,
+            "unit_id": 8,
+            "text": "家",
+            "text_offset": 9,
+            "start": 1.83
+          },
+          {
+            "index": 9,
+            "unit_id": 9,
+            "text": "随",
+            "text_offset": 10,
+            "start": 2.11
+          },
+          {
+            "index": 10,
+            "unit_id": 10,
+            "text": "时",
+            "text_offset": 11,
+            "start": 2.27
+          },
+          {
+            "index": 11,
+            "unit_id": 11,
+            "text": "提",
+            "text_offset": 12,
+            "start": 2.39
+          },
+          {
+            "index": 12,
+            "unit_id": 12,
+            "text": "问",
+            "text_offset": 13,
+            "start": 2.61
+          }
+        ],
+        "plans": [
+          {
+            "action": "B_Open_Hold",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 5
+              }
+            ],
+            "hold_s": 1.37
+          }
+        ],
+        "excluded": []
+      }
+    }
+  ],
+  "speech_settings": {
+    "model": "stepaudio-3-tts",
+    "voice": "jingdiannvsheng",
+    "speed": 1.0,
+    "sample_rate": 24000,
+    "response_format": "wav"
+  }
+}

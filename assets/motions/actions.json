@@ -147,7 +147,9 @@
       ],
       "post_action_policy": "scheduler_decides_no_automatic_neutral",
       "verified": true,
-      "enabled": true
+      "enabled": true,
+      "selection_mode": "description",
+      "gesture_group": "semantic"
     },
     {
       "id": "L_Greeting_Wave",
@@ -212,8 +214,8 @@
       "parameters": {
         "duration_s": {
           "type": "number",
-          "minimum": 1.0,
-          "maximum": 4.0
+          "minimum": 0.1,
+          "maximum": 600
         }
       },
       "required": [
@@ -227,7 +229,9 @@
       "hold_policy": "trajectory_duration_then_scheduler_decides",
       "post_action_policy": "scheduler_decides_no_automatic_neutral",
       "verified": true,
-      "enabled": true
+      "enabled": true,
+      "selection_mode": "description",
+      "gesture_group": "semantic"
     },
     {
       "id": "B_Guiding_Swing",
@@ -372,7 +376,9 @@
       ],
       "post_action_policy": "scheduler_decides_no_automatic_neutral",
       "verified": true,
-      "enabled": true
+      "enabled": true,
+      "selection_mode": "description",
+      "gesture_group": "semantic"
     },
     {
       "id": "L_Side_Present",
@@ -380,7 +386,7 @@
       "asset_type": "motion",
       "kind": "pose",
       "name": "左侧展示姿态",
-      "description": "左臂抬向机器人左侧的单帧展示姿态，不是手指精确指向。",
+      "description": "左臂抬向机器人左侧，左肘弯曲；右臂靠近体侧。单帧动作：关键帧0即为左侧展示姿态，到位后可保持。",
       "semantic_intents": [
         "展示左侧对象",
         "引导关注左区",
@@ -435,7 +441,11 @@
       ],
       "post_action_policy": "scheduler_decides_no_automatic_neutral",
       "verified": true,
-      "enabled": true
+      "enabled": true,
+      "recording_task_id": "26",
+      "gesture_subcategory": "指代",
+      "selection_mode": "description",
+      "gesture_group": "semantic"
     },
     {
       "id": "R_Side_Present",
@@ -443,7 +453,7 @@
       "asset_type": "motion",
       "kind": "pose",
       "name": "右侧展示姿态",
-      "description": "右臂抬向机器人右侧的单帧展示姿态，不是手指精确指向。",
+      "description": "右臂抬向机器人右侧，右肘弯曲；左臂靠近体侧。单帧动作：关键帧0即为右侧展示姿态，到位后可保持。",
       "semantic_intents": [
         "展示右侧对象",
         "引导关注右区",
@@ -498,7 +508,11 @@
       ],
       "post_action_policy": "scheduler_decides_no_automatic_neutral",
       "verified": true,
-      "enabled": true
+      "enabled": true,
+      "recording_task_id": "27",
+      "gesture_subcategory": "指代",
+      "selection_mode": "description",
+      "gesture_group": "semantic"
     },
     {
       "id": "L_Front_Hold",
@@ -506,7 +520,7 @@
       "asset_type": "motion",
       "kind": "pose",
       "name": "等待提示姿态",
-      "description": "一侧前臂抬起形成单帧等待姿态，不表达具体处理进度。",
+      "description": "左臂抬起并屈肘，左前臂屈伸至掌心朝前；右臂靠近体侧。单帧动作：关键帧0即为该腹前姿态，到位后可保持。",
       "semantic_intents": [
         "请求稍候",
         "暂停讲解",
@@ -575,7 +589,9 @@
       ],
       "post_action_policy": "scheduler_decides_no_automatic_neutral",
       "verified": true,
-      "enabled": true
+      "enabled": true,
+      "selection_mode": "description",
+      "gesture_group": "semantic"
     },
     {
       "id": "R_Head_Side_Hold",
@@ -954,7 +970,7 @@
       "asset_type": "motion",
       "kind": "motion",
       "name": "L竖臂分位",
-      "description": "左臂肩roll外展、左肘屈曲，左前臂竖立于身体左侧，通过左肩pitch微调使左前臂在两个相近方位间切换。",
+      "description": "左臂向身体左侧抬起并屈肘，左前臂在两个方位之间切换；右臂相对稳定。两帧轨迹：关键帧0为第一个方位，关键帧1为切换过渡方位，关键帧2为切换后的第二个方位，由肩肘配合完成，结束后可保持。",
       "semantic_intents": [],
       "example_phrases": [],
       "interaction_functions": [],
@@ -991,7 +1007,7 @@
       "asset_type": "motion",
       "kind": "motion",
       "name": "R竖臂分位",
-      "description": "右臂肩roll外展、右肘屈曲，右前臂竖立于身体右侧，通过右肩pitch微调使右前臂在两个相近方位间切换。",
+      "description": "右臂向身体右侧抬起并屈肘，右前臂在两个方位之间切换；左臂相对稳定。三帧轨迹：关键帧0为第一个方位，关键帧1为切换中间过渡方位，关键帧2为切换后的第二个方位，由肩肘配合完成，结束后可保持。",
       "semantic_intents": [],
       "example_phrases": [],
       "interaction_functions": [],
@@ -1023,41 +1039,6 @@
       "gesture_group": "semantic"
     },
     {
-      "id": "B_Forearm_Converge",
-      "motion_name": "B_Forearm_Converge",
-      "asset_type": "motion",
-      "kind": "motion",
-      "name": "B双前臂汇合",
-      "description": "双肩pitch前送约10°、双肩roll略内收，双肘屈曲约70°，双前臂由两侧向中线汇合并拢。描摹“汇合/连接/支撑”关系。",
-      "semantic_intents": [],
-      "example_phrases": [],
-      "interaction_functions": [],
-      "when_to_use": "待补充适用语义",
-      "avoid_when": "语义资料与真机验收完成前不启用",
-      "parameters": {
-        "duration_s": {
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 600
-        }
-      },
-      "required": [
-        "duration_s"
-      ],
-      "trigger_source": "llm_interaction_context",
-      "llm_selectable": false,
-      "context_requirements": [],
-      "hold_policy": "until_next_action_or_state_change",
-      "post_action_policy": "scheduler_decides_no_automatic_neutral",
-      "release_conditions": [
-        "action_switch_needed"
-      ],
-      "verified": false,
-      "enabled": false,
-      "recording_task_id": "18",
-      "gesture_subcategory": "描摹"
-    },
-    {
       "id": "B_Forearm_Slant_Up",
       "motion_name": "B_Forearm_Slant_Up",
       "asset_type": "motion",
@@ -1067,8 +1048,8 @@
       "semantic_intents": [],
       "example_phrases": [],
       "interaction_functions": [],
-      "when_to_use": "待补充适用语义",
-      "avoid_when": "语义资料与真机验收完成前不启用",
+      "when_to_use": "",
+      "avoid_when": "",
       "parameters": {
         "duration_s": {
           "type": "number",
@@ -1079,18 +1060,20 @@
       "required": [
         "duration_s"
       ],
-      "trigger_source": "llm_interaction_context",
-      "llm_selectable": false,
+      "trigger_source": "llm_description",
+      "llm_selectable": true,
       "context_requirements": [],
       "hold_policy": "until_next_action_or_state_change",
       "post_action_policy": "scheduler_decides_no_automatic_neutral",
       "release_conditions": [
         "action_switch_needed"
       ],
-      "verified": false,
-      "enabled": false,
+      "verified": true,
+      "enabled": true,
       "recording_task_id": "21",
-      "gesture_subcategory": "描摹"
+      "gesture_subcategory": "描摹",
+      "selection_mode": "description",
+      "gesture_group": "semantic"
     },
     {
       "id": "B_Point_Retract_Fold",
@@ -1102,8 +1085,8 @@
       "semantic_intents": [],
       "example_phrases": [],
       "interaction_functions": [],
-      "when_to_use": "待补充适用语义",
-      "avoid_when": "语义资料与真机验收完成前不启用",
+      "when_to_use": "",
+      "avoid_when": "",
       "parameters": {
         "duration_s": {
           "type": "number",
@@ -1114,45 +1097,189 @@
       "required": [
         "duration_s"
       ],
-      "trigger_source": "llm_interaction_context",
-      "llm_selectable": false,
+      "trigger_source": "llm_description",
+      "llm_selectable": true,
       "context_requirements": [],
       "hold_policy": "until_next_action_or_state_change",
       "post_action_policy": "scheduler_decides_no_automatic_neutral",
       "release_conditions": [
         "action_switch_needed"
       ],
-      "verified": false,
-      "enabled": false,
+      "verified": true,
+      "enabled": true,
       "recording_task_id": "22",
-      "gesture_subcategory": "描摹"
+      "gesture_subcategory": "描摹",
+      "selection_mode": "description",
+      "gesture_group": "semantic"
     },
     {
-      "id": "B_Upright_Converge",
-      "motion_name": "B_Upright_Converge",
-      "asset_type": "pose",
-      "kind": "pose",
-      "name": "B双前臂竖立靠拢",
-      "description": "双肩roll由外展位内收约10°、双肘保持约90°，双前臂由两侧竖立位向中线靠拢。描摹“代理/替代”的合拢关系。",
+      "id": "B_Forearm_Converge",
+      "motion_name": "B_Forearm_Converge",
+      "asset_type": "motion",
+      "kind": "motion",
+      "name": "B双前臂汇合",
+      "description": "双肩前屈约10°，双肘屈曲约70°；双前臂由体前两侧同步向身体中线收拢，形成靠近但不接触的汇合姿态。两帧轨迹：关键帧0为两侧分开的起始姿态，关键帧1为向中线汇合后的姿态，结束后可保持。描摹“汇合/连接/联合打造”。",
       "semantic_intents": [],
       "example_phrases": [],
       "interaction_functions": [],
-      "when_to_use": "待补充适用语义",
-      "avoid_when": "语义资料与真机验收完成前不启用",
-      "parameters": {},
-      "required": [],
-      "trigger_source": "llm_interaction_context",
-      "llm_selectable": false,
+      "when_to_use": "",
+      "avoid_when": "",
+      "parameters": {
+        "duration_s": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 600
+        }
+      },
+      "required": [
+        "duration_s"
+      ],
+      "trigger_source": "llm_description",
+      "llm_selectable": true,
       "context_requirements": [],
       "hold_policy": "until_next_action_or_state_change",
       "post_action_policy": "scheduler_decides_no_automatic_neutral",
       "release_conditions": [
         "action_switch_needed"
       ],
-      "verified": false,
-      "enabled": false,
-      "recording_task_id": "20",
-      "gesture_subcategory": "描摹"
+      "verified": true,
+      "enabled": true,
+      "recording_task_id": "18",
+      "gesture_subcategory": "描摹",
+      "selection_mode": "description",
+      "gesture_group": "semantic"
+    },
+    {
+      "id": "B_Upright_Pair",
+      "motion_name": "B_Upright_Pair",
+      "asset_type": "pose",
+      "kind": "pose",
+      "name": "B双前臂竖立并列",
+      "description": "双肩roll外展约15°、双肘屈曲约90°，双前臂在身体两侧竖立，形成左右并列竖线。描摹“并列主体/二元关系”。",
+      "semantic_intents": [],
+      "example_phrases": [],
+      "interaction_functions": [],
+      "when_to_use": "",
+      "avoid_when": "",
+      "parameters": {},
+      "required": [],
+      "trigger_source": "llm_description",
+      "llm_selectable": true,
+      "context_requirements": [],
+      "hold_policy": "until_next_action_or_state_change",
+      "post_action_policy": "scheduler_decides_no_automatic_neutral",
+      "release_conditions": [
+        "action_switch_needed"
+      ],
+      "verified": true,
+      "enabled": true,
+      "recording_task_id": "19",
+      "gesture_subcategory": "描摹",
+      "selection_mode": "description",
+      "gesture_group": "semantic"
+    },
+    {
+      "id": "B_Tier_Stack",
+      "motion_name": "B_Tier_Stack",
+      "asset_type": "pose",
+      "kind": "pose",
+      "name": "B双臂静态分层",
+      "description": "双肩前屈约15°，双肘屈曲约60°；左前臂位于腹前较低位置，右前臂位于胸前较高位置，双前臂形成一低一高的静态分层姿态。单帧动作：关键帧0即为分层姿态，到位后可保持，不包含逐层抬升。表达“不同阶段/不同层级”。",
+      "semantic_intents": [],
+      "example_phrases": [],
+      "interaction_functions": [],
+      "when_to_use": "",
+      "avoid_when": "",
+      "parameters": {},
+      "required": [],
+      "trigger_source": "llm_description",
+      "llm_selectable": true,
+      "context_requirements": [],
+      "hold_policy": "until_next_action_or_state_change",
+      "post_action_policy": "scheduler_decides_no_automatic_neutral",
+      "release_conditions": [
+        "action_switch_needed"
+      ],
+      "verified": true,
+      "enabled": true,
+      "recording_task_id": "23",
+      "gesture_subcategory": "描摹",
+      "selection_mode": "description",
+      "gesture_group": "semantic"
+    },
+    {
+      "id": "B_Lifecycle_Sweep",
+      "motion_name": "B_Lifecycle_Sweep",
+      "asset_type": "motion",
+      "kind": "motion",
+      "name": "B双臂全周期横扫",
+      "description": "双肩前屈约20°、外展约15°，双肘屈曲约45°；双前臂保持相对间距，由身体左前侧向右前侧同步横向扫移一次。两帧轨迹：关键帧0为左前侧起始姿态，关键帧1为右前侧结束姿态，结束后可保持。描摹“全生命周期/全程覆盖”。",
+      "semantic_intents": [],
+      "example_phrases": [],
+      "interaction_functions": [],
+      "when_to_use": "",
+      "avoid_when": "",
+      "parameters": {
+        "duration_s": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 600
+        }
+      },
+      "required": [
+        "duration_s"
+      ],
+      "trigger_source": "llm_description",
+      "llm_selectable": true,
+      "context_requirements": [],
+      "hold_policy": "until_next_action_or_state_change",
+      "post_action_policy": "scheduler_decides_no_automatic_neutral",
+      "release_conditions": [
+        "action_switch_needed"
+      ],
+      "verified": true,
+      "enabled": true,
+      "recording_task_id": "24",
+      "gesture_subcategory": "描摹",
+      "selection_mode": "description",
+      "gesture_group": "semantic"
+    },
+    {
+      "id": "B_Support_Cradle",
+      "motion_name": "B_Support_Cradle",
+      "asset_type": "motion",
+      "kind": "motion",
+      "name": "B双臂承托支撑",
+      "description": "双臂保持双前臂向身体中线汇合、靠近但不接触的姿态，由体前较低位置同步向上抬升，形成向上承托的动态轨迹。两帧轨迹：关键帧0为低位汇合姿态，关键帧1为保持汇合关系的上抬姿态；过程中不向两侧展开，结束后可保持。描摹“支撑/依托/承托”。",
+      "semantic_intents": [],
+      "example_phrases": [],
+      "interaction_functions": [],
+      "when_to_use": "",
+      "avoid_when": "",
+      "parameters": {
+        "duration_s": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 600
+        }
+      },
+      "required": [
+        "duration_s"
+      ],
+      "trigger_source": "llm_description",
+      "llm_selectable": true,
+      "context_requirements": [],
+      "hold_policy": "until_next_action_or_state_change",
+      "post_action_policy": "scheduler_decides_no_automatic_neutral",
+      "release_conditions": [
+        "action_switch_needed"
+      ],
+      "verified": true,
+      "enabled": true,
+      "recording_task_id": "25",
+      "gesture_subcategory": "描摹",
+      "selection_mode": "description",
+      "gesture_group": "semantic"
     }
   ]
 }

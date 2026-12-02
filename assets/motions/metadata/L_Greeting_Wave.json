@@ -80,19 +80,36 @@
   "source": "teach_with_name",
   "status": "approved",
   "type": "motion",
-  "verified_at": "2026-11-17T17:26:40+08:00",
+  "verified_at": "2026-12-02T18:25:02+08:00",
   "verified_by": "kwx",
-  "version": 2,
+  "version": 3,
   "timing_profile": {
     "phase_weights": {
       "transition": 1,
       "core": 2,
       "hold": 1
     },
-    "minimum_total_ms": 2000,
+    "minimum_total_ms": 1000,
     "frame_weights": [
       1,
       1
     ]
+  },
+  "preview_confirmation": {
+    "sha256": "68148c8031afb5e45404017e041e1c1afb022122078d0d14af71c4e8dd205457",
+    "version": 3,
+    "timing_profile": {
+      "phase_weights": {
+        "transition": 1,
+        "core": 2,
+        "hold": 1
+      },
+      "minimum_total_ms": 1000,
+      "frame_weights": [
+        1,
+        1
+      ]
+    },
+    "total_ms": 1000
   }
 }

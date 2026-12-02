@@ -1,3 +1,61 @@
+# 2026-12-02 live-A 成果提交与 main 整合
+
+用户授权将当前 live-A 成果提交到 kzthecreator/GuideBot-UniTree 并合入 main。起点为 cf5b227，与执行前 GitHub main 一致。排除 assets/motions/.recording.lock 与 .recording-session.lock；未启动硬件。暂存文件常见密钥格式扫描与大文件检查通过。
+
+Python 3.8 GuideBot-timestamps-gpu 环境执行 `python -m unittest discover -s test -t .`：462 tests，6 failures、4 errors，未全绿。失败涉及旧动作数量/名称/时长预期、动作清单以及 motion timing feedback accepted 字段；完整本机日志 /tmp/guidebot-live-a-merge-tests.log。本次保存现有成果，不为通过测试而批量改写断言。导览音频和运行缓存仍在 Git 外，其他机器需另行准备。
+
+---
+
+# 2026-12-02 用户验收实时截断策略并转正式默认
+
+用户刚刚实测通过，授权替换旧实时策略。runtime/app/launcher.py在conversation+gestures入口默认设置GUIDEBOT_GESTURE_EXPERIMENT=original-end，ROS与SDK子进程继承；原结束时刻截断/过期跳过、排除B_Lateral_Beat均沿用已测试实现。无需测试脚本；旧脚本兼容保留。正式tour预编排不改。29项相关测试通过，新增正式入口无硬件启动检查覆盖默认策略、ROS环境传递和动作排除。未启动机器人。
+
+---
+
+# 2026-12-02 独立原结束时间测试模式
+
+用户要求暂测迟到截短/过期跳过、禁用B_Lateral_Beat，不完全替换。新增GUIDEBOT_GESTURE_EXPERIMENT=original-end，仅test/tools/gesture/realtime_original_end.sh启用；默认保留句内宽限。首次完整锚点冻结end_s，未过期则保留原速度截短，到原end_s由motion_node发stop，5ms轮询+IPC+原生制动存在物理延迟。模型表和调度双层排除B_Lateral_Beat，未改全局动作库。4实验测试/原宽限回归通过；旧执行器数量断言32!=29失败需另处理。未启动实机/音频。详细见test/tools/gesture/realtime_original_end.md。
+
+---
+
+# 2026-12-02 实时规划启动环境修复
+
+GuideBot环境实际为Python3.10.22；GuideBot-timestamps-gpu为3.8.20且依赖预检通过。foxy-9jn30gr_自动停止根因为安装Anchor消息缺end/has_end，源码已增加。使用3.8运行test/tools/ros2/build.py重编译成功；当前预检全部通过，ROS模拟通信验收foxy-x8sg8jiw通过。launcher增加Python3.8入口检查，preflight增加所有msg字段与源码一致性检查。未启动机器人/音频。网页/realtime-startup-20261202/。
+
+---
+
+# 2026-12-02 用户确认第二段接入正式导览
+
+已新增developer/tour/motion_plans/point_1.json并发布bundle a1f6b5ecc8d61107b5f99c56a8a062ae0a590d95a972fab7686b9de6f2e39676。采用用户确认的43动作193.12秒版本，B_Lifecycle_Sweep版本6。因11个审阅边界跨动作准备，18单元合并为7正式片段，连续音频逐字节及43动作起止与独立演练完全一致，无新增静音；正式插话续讲按7片段恢复。publish_point1.py可重建人工计划，然后prepare.py发布。网页point1-review同步标明正式状态。points.json未改。未启动硬件。
+
+---
+
+# 2026-12-02 point_2 正式接入
+
+用户确认接入51动作/206.16秒演练版。新增developer/tour/motion_plans/point_2.json，按不跨动作窗口的边界分3段，音频无增删静音，正式bundle重发8b4794b1b9807005e753bacef49de974900c5e07b12eef5913e0026a21b97c50。默认CONFIG正式bundle及load_gestures通过；51动作、拼接PCM与演练音频逐字节一致；10项manual/registration单元测试通过。网页point2-review已更新。未启动机器人或播放。
+
+---
+
+# 2026-12-02 第二段横扫重录后重新编译
+
+B_Lifecycle_Sweep由版本3改为已验收版本6，两个关键帧语义未变，核心下限现为0.5秒。point_1.review.json三个调用快照更新；compile_point1_rehearsal重编译通过，43动作/193.12秒，音频SHA保持；native完整轨迹、rehearse只读校验和网页时间冲突检查通过。演练目录仍为~/.local/share/guidebot/tours/rehearsals/point-1-review-v1，旧稿在其before-replan-*；网页point1-review已更新HTTP200。未接入正式point_1、未启动硬件。
+
+---
+
+# 2026-12-02 修复开场句内静音
+
+用户实机听到断音，原因是rebuild_opening按字级锚点在句中插入准备静音。现改为整句前置静音，分别0、0.590042、1.401、0.91、0秒；五句原始PCM逐字节确认完整连续，仅句首尾补零，原五句六动作不变。正式bundle重发5407ee7904d1fd7995995e6ff43b12e20a0575d4d182ad38549cbea35050c460；独立演练opening-unified-female-v1同路径更新，17.401秒，rehearse.py离线与native校验通过；6项人工计划/缓存回归通过。网页opening-unified已刷新HTTP200。旧音频与稿保存在sources/opening-unified-female-v1/before-continuity-fix-*；未启动硬件。
+
+---
+
+# 2026-12-02 统一女声与导览审阅
+
+全入口从developer/tour/speech.json统一读取jingdiannvsheng、1.0；移除STEP_VOICE覆盖，显式冲突参数拒绝。实时session.update实测接受voice与speed，但server只回显voice、无speed；未发送麦克风/response.create、未启动硬件。开场重生为opening-unified-female-v1，17.321秒，五句六动作保留、字级时间戳重算、必要准备静音。point_0人工稿更新并重新发布bundle 09116128132b7d1071d44ee81dd925bd5b472196808640303f536c834f35324a。
+
+原用户point_1请求继续完成：原文未变，18段、193.12秒同音色语音、时间戳和43次动作审阅提案；删减密集调用、单锚点全周期横扫后当前完整轨迹无冲突，尚未接入正式point_1。网页http://127.0.0.1:8778/opening-unified/、point1-review/，文件列表speech-changes.html。30项相关回归通过，最终bundle/手势缓存加载验证通过，无机器人或扬声器运行。音频与备份在~/.local/share/guidebot/tours/sources/，不入Git。详情developer/tour/review/README.md。
+
+---
+
 # 2026-11-29 当前整合成果归入main并记录feature合并关系
 
 用户要求当前仓库提交main，并将节点视作其他分支的合并。已fetch核对origin/main仍为57d288e，来源origin/feature/streaming-gesture-narration为27a3863。在codex/merge-streaming-gesture-narration保存当前整合快照，随后使用ours策略记录来源分支祖先，保留已人工迁移/验证的当前目录和文件，不重新覆盖旧结构；main快进到该合并节点后普通推送（无force）。合并关系表示该feature截至27a3863已完成本次选择性整合，不代表逐文件原样采用；以后Git将其视为已合并。

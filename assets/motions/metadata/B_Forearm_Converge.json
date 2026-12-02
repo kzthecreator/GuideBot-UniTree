@@ -5,19 +5,19 @@
   "category": "semantic",
   "type": "motion",
   "label": "B双前臂汇合",
-  "description": "双肩pitch前送约10°、双肩roll略内收，双肘屈曲约70°，双前臂由两侧向中线汇合并拢。描摹“汇合/连接/支撑”关系。",
+  "description": "双肩前屈约10°，双肘屈曲约70°；双前臂由体前两侧同步向身体中线收拢，形成靠近但不接触的汇合姿态。两帧轨迹：关键帧0为两侧分开的起始姿态，关键帧1为向中线汇合后的姿态，结束后可保持。描摹“汇合/连接/联合打造”。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 1,
-  "status": "draft",
+  "version": 3,
+  "status": "approved",
   "movement_context": "stationary",
   "scenes": [
     "semantic"
   ],
   "notes": "",
-  "sha256": "163b00fcc791187ee206ad055a1aced646b1db013858451dbac222a7bc4c0f09",
-  "verified_by": "",
-  "verified_at": "",
+  "sha256": "9f0f60ddb5d56491f3dbfec760166dec0b2335284a6affe109fd7195f593ab52",
+  "verified_by": "kwx",
+  "verified_at": "2026-12-02T18:08:52+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -41,34 +41,34 @@
   ],
   "nominal_duration_ms": 300,
   "entry_pose": [
-    -0.4464,
-    0.338147,
-    0.405918,
-    -0.419819,
-    -1.578826,
+    -0.349879,
+    0.239732,
+    0.482497,
+    0.416236,
+    0.028103,
     0.0,
     0.0,
-    -0.418094,
-    -0.43136,
-    -0.450427,
-    -0.449516,
-    1.458552,
+    -0.289563,
+    -0.33919,
+    -0.385173,
+    0.4165,
+    0.319739,
     0.0,
     0.0
   ],
   "exit_pose": [
-    -0.311865,
-    0.101998,
-    -0.217921,
-    -0.61672,
-    -1.696942,
+    -0.357046,
+    0.2762,
+    -0.299102,
+    0.40134,
+    0.551466,
     0.0,
     0.0,
-    -0.297269,
-    -0.144038,
-    0.312489,
-    -0.64559,
-    1.809714,
+    -0.377431,
+    -0.271131,
+    0.326942,
+    0.414846,
+    -0.193557,
     0.0,
     0.0
   ],
@@ -84,5 +84,32 @@
   },
   "gesture_group": "semantic",
   "gesture_subcategory": "描摹",
-  "recording_task_id": "18"
+  "recording_task_id": "18",
+  "description_review": {
+    "pending": false,
+    "reviewed_sha256": "9f0f60ddb5d56491f3dbfec760166dec0b2335284a6affe109fd7195f593ab52"
+  },
+  "timing_profile": {
+    "phase_weights": {
+      "transition": 1,
+      "core": 2,
+      "hold": 1
+    },
+    "minimum_total_ms": 1000,
+    "frame_weights": []
+  },
+  "preview_confirmation": {
+    "sha256": "9f0f60ddb5d56491f3dbfec760166dec0b2335284a6affe109fd7195f593ab52",
+    "version": 3,
+    "timing_profile": {
+      "phase_weights": {
+        "transition": 1,
+        "core": 2,
+        "hold": 1
+      },
+      "minimum_total_ms": 1000,
+      "frame_weights": []
+    },
+    "total_ms": 1000
+  }
 }

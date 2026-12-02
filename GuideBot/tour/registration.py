@@ -41,7 +41,7 @@ def prepare(config=CONFIG, root=None, *, dry_run=False, client=None):
                    to_generate=len(segments)-len(cached), dry_run=dry_run)
     if dry_run:
         return summary
-    if client is None and summary['to_generate']:
+    if client is None and any(key not in cached and 'manual' not in s for key,s in segments.items()):
         raise ValueError('A StepFun TTS client is required to build missing audio')
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     (root/'cache').mkdir(exist_ok=True)
@@ -53,7 +53,10 @@ def prepare(config=CONFIG, root=None, *, dry_run=False, client=None):
             raise RuntimeError('Tour registration is already running') from None
         target = root/'bundles'/definition['bundle_id']
         if target.exists():
-            load_bundle(config, root)
+            bundle = load_bundle(config, root)
+            if any('manual' in s for s in segments.values()):
+                from GuideBot.tour.manual import publish
+                publish(bundle)
             return dict(summary, to_generate=0, reused_bundle=True)
         settings = {k:v for k,v in definition['speech'].items() if k != 'max_segment_chars'}
         staging = Path(tempfile.mkdtemp(prefix='.building-', dir=root/'bundles'))
@@ -63,7 +66,11 @@ def prepare(config=CONFIG, root=None, *, dry_run=False, client=None):
             for key, segment in segments.items():
                 cache = root/'cache'/(key+'.wav')
                 if key not in cached:
-                    data = client.synthesize(segment['text'], settings)
+                    if 'manual' in segment:
+                        from GuideBot.tour.manual import render
+                        data = render(segment)
+                    else:
+                        data = client.synthesize(segment['text'], settings)
                     info = wav_info(data)
                     fd, name = tempfile.mkstemp(dir=root/'cache', prefix='.wav-')
                     try:
@@ -77,6 +84,9 @@ def prepare(config=CONFIG, root=None, *, dry_run=False, client=None):
                 shutil.copyfile(str(cache), str(staging/'audio'/(key+'.wav')))
                 audio[key] = info
             atomic_json(staging/'manifest.json', dict(definition=definition, audio=audio))
+            if any('manual' in s for s in segments.values()):
+                from GuideBot.tour.manual import publish
+                publish(dict(definition=definition,path=staging,audio=audio))
             # Configuration may have changed during slow network synthesis.
             if plan(config) != definition:
                 raise RuntimeError('Tour configuration changed during preparation; rerun prepare')

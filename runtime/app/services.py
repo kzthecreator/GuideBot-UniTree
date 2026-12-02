@@ -36,7 +36,7 @@ def build_session(options, directory, prepared, gesture_service_factory):
     from GuideBot.conversation.session import STANDARD_AEC_MODEL
     from GuideBot.tour.session import TourSession
     return TourSession(prepared['secret'], Path(directory), prepared['bundle'], prepared['prompt'],
-        prepared['context_template'], voice=options.get('voice') or prepared['bundle']['definition']['speech']['voice'],
+        prepared['context_template'], voice=options.get('voice'),
         chunk_ms=200, gain=float(os.environ.get('G1_SPEAKER_GAIN','1.5')),
         diagnose_audio=options.get('diagnose_audio', True), vad_energy=options.get('vad_energy',4999),
         aec=True, aec_model=STANDARD_AEC_MODEL, mic_gate_dbfs=None, agc=True,

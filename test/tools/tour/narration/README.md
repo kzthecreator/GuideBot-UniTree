@@ -11,9 +11,9 @@ python test/tools/tour/narration/prepare.py align --audio /home/kwx/test/introdu
 
 ## 合成配置
 
-复用现有脚本的StepFun `step-tts-2`。密钥从环境或`GUIDEBOT_CONFIG_FILE`（默认`~/.config/guidebot/conversation.env`）读取；也可以`--config /home/kwx/test/.env`显式指定。支持`STEPFUN_API_KEY`及`STEP_API_KEY`，不会记录密钥。
+默认使用统一配置的StepFun `stepaudio-3-tts`。密钥从环境或`GUIDEBOT_CONFIG_FILE`（默认`~/.config/guidebot/conversation.env`）读取；也可以`--config /home/kwx/test/.env`显式指定。支持`STEPFUN_API_KEY`及`STEP_API_KEY`，不会记录密钥。
 
-音色优先`--voice`，其次`STEP_VOICE`，最后`cixingnansheng`；语速默认1，可用`--speed`修改。没有复制测试脚本的情绪和特殊读音映射；本工具使用独立TTS接口，不能保证与实时会话服务默认声音完全相同。TTS会向StepFun发送所提供的文本。
+音色和语速统一读取`developer/tour/speech.json`，当前为`jingdiannvsheng`、`1.0`。`STEP_VOICE`不再覆盖；显式`--voice`或`--speed`与共享配置冲突时拒绝生成。没有复制测试脚本的情绪和特殊读音映射；本工具使用独立TTS接口，不能保证与实时会话服务默认声音完全相同。TTS会向StepFun发送所提供的文本。
 
 ## 输出
 

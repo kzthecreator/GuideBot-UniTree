@@ -50,7 +50,7 @@ class App:
             if item["recorded"]:
                 try:
                     detail = self.detail(name)
-                    item.update(available=True, profile_saved=detail["profile_saved"],
+                    item.update(available=True, status=detail["status"], profile_saved=detail["profile_saved"],
                                 minimum_total_ms=detail["timing_profile"]["minimum_total_ms"])
                 except (OSError, ValueError) as error:
                     item["error"] = str(error)

@@ -146,3 +146,38 @@ python main.py --service tour --gesture-backend unitree
 运行时不生成离线计划、不延迟语音。计划缺失、过期或非法会提示并禁用该bundle的离线动作。签名覆盖音频、离线Prompt、动作说明和轨迹，加载时重新验证时间轴/边界/互斥。插话回复使用在线流式规划和GPU标点窗。只有云端确认才打断，回复后沿现有状态机从片段边界续讲，旧回复计划不会进入新播放。
 
 手势模式使用ROSGestureService拥有host端点；纯语音才使用HostLifecycleEndpoint，不重复绑定同一socket。未完成新资产的本机真机验收。
+
+## 固定开场人工规划（2026-12-02）
+
+`developer/tour/motion_plans/point_0.json` 是开场 V3 的确定稿，含分段文本、
+文字时间锚点、六次动作调用及轨迹版本。`R_Upright_Split` 使用当前三帧录制，
+frame 0 对齐“整体情况”、frame 2 对齐“入驻企业”，frame 1 为过渡。
+音源在 `~/.local/share/guidebot/tours/sources/opening-v3/`，不进入 Git。
+其他电脑需复制匹配的音源，或复制完整已发布 bundle。
+
+`python test/tools/tour/prepare.py` 会优先导入人工稿的音频并发布 `gestures.json`，
+不为人工稿调用动作 LLM 或对齐模型。其他未指定动作稿的点位生成正常 TTS，
+此次发布的这些点位动作计划为空。显式 `--gestures` 才会为其生成模型动作。
+人工稿即使使用 `--gestures` 也保持原稿，不由模型覆盖。
+
+固定开场按五个完整句子分段：问候、欢迎、自介、流程、邀请提问。
+插话后从被打断句子的开头恢复，已完成句子不重播。
+源音频 5.2 秒处增加 100ms 静音；五句前置准备静音分别为
+0、510、1301、930、200ms，各句尾部保留 100ms 余量。
+这些静音供完整动作提前准备，语音内容和语速不变。
+这是正式导览分段版本，与单条连续演练的姿态过渡不完全相同，需再次实机验收。
+
+运行：`python main.py --service tour --gesture-backend unitree`，按 Enter 才启用设备。
+讲解只提交 prepared 计划，不做实时动作规划；插话问答仍沿用实时会话。
+恢复从当前句开头重播并重新执行该句动作，不承诺字级无重复恢复。
+修改讲稿、动作版本或手工时间轴后需要重新准备；动作稿不匹配时拒绝启动。
+
+## 统一女声开场（2026-12-02）
+
+当前开场改为jingdiannvsheng、speed=1.0，音源opening-unified-female-v1/audio.wav，17.321秒。原五句、六动作保留，FunASR时间戳重算并补动作准备静音；point_0人工计划和bundle已更新，旧opening-v3不再引用。developer/tour/speech.json同时控制导览、平时交互和素材工具；冲突音色/语速参数拒绝，STEP_VOICE不覆盖。实时会话发送speed=1.0，服务端接受但未回显该字段，实际语速需试听核对。
+
+第二段沙盘前18个审阅片段、43次动作，全文不变，语音193.12秒。审阅规划在developer/tour/review/，尚未接入正式point_1运行。回放页保留播放器、时间线、逐字和动作锚点跳转。完整轨迹检测原有6处问题已通过删减5次调用、改横扫为单锚点解决，当前无时间冲突；不代表真机验收。
+
+## 第二段接入正式导览（2026-12-02）
+
+point_1人工计划已发布：developer/tour/motion_plans/point_1.json。采用已确认的女声1.0、193.12秒、43动作，横扫版本6。18个细分审阅单元合并为7个不跨越动作窗口的正式片段，音频逐字节及动作绝对起止时间与独立演练一致，不增加静音。插话后从当前正式片段开头恢复。bundle a1f6b5ecc8d61107b5f99c56a8a062ae0a590d95a972fab7686b9de6f2e39676。

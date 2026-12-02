@@ -68,6 +68,8 @@ def load_plan(result,catalog):
         match=re.search(r'([0-9.]+) s from first entry pose',check)
         if not match or abs(float(match.group(1))-summary['trajectory_seconds'])>.003:
             raise ValueError('完整时间表与原生轨迹总时长不一致')
+        if summary['trajectory_seconds'] + .1 > summary['validation']['duration_seconds']:
+            raise ValueError('完整轨迹距音频结束不足100ms，无法满足原生固定截止余量；请缩短末尾静态保持或延长音频')
     return summary,audio
 
 

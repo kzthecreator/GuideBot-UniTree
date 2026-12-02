@@ -86,9 +86,18 @@ def server():
 def ros():
     import subprocess
     from runtime.app.environment import ros_environment
-    subprocess.run([sys.executable, '-c', 'import rclpy; import guidebot_interfaces.msg'],
+    subprocess.run([sys.executable, '-c', '''import rclpy
+from pathlib import Path
+import guidebot_interfaces.msg as messages
+from runtime.app.environment import REPO
+for path in (REPO/'runtime/interfaces/guidebot_interfaces/msg').glob('*.msg'):
+    expected = {line.split()[1] for raw in path.read_text().splitlines() if (line := raw.split('#')[0].strip()) and '=' not in line}
+    actual = set(getattr(messages, path.stem).get_fields_and_field_types())
+    if expected != actual:
+        raise RuntimeError('Stale ROS interface: '+path.stem+'; run python test/tools/ros2/build.py')
+'''],
                    env=ros_environment(), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    return 'Foxy and generated interface imports OK (no DDS initialization)'
+    return 'Foxy imports and generated message fields match source (no DDS initialization)'
 
 
 if not args.dependencies_only:

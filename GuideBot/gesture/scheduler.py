@@ -1,6 +1,7 @@
 """Resolve mutable text anchors and dispatch immutable simulated commands."""
 from dataclasses import dataclass, field
 import math
+import os
 import time
 
 from GuideBot.gesture.catalog import Plan, units_for
@@ -29,6 +30,7 @@ class Reply:
     jobs: list = field(default_factory=list)
     last_started_s: float = -1.
     allow_anchor_grace: bool = True
+    recent_dispatched: list = field(default_factory=list)
 
 
 class Scheduler:
@@ -40,6 +42,7 @@ class Scheduler:
         self.dispatch_lead = dispatch_lead
         self.pose_max_hold_s = float(pose_max_hold_s)
         self.immediate = immediate
+        self.original_end_test = os.getenv("GUIDEBOT_GESTURE_EXPERIMENT") == "original-end"
         self.anchor_grace = anchor_grace
         self.replies = {}
         self.closed = set()
@@ -306,8 +309,26 @@ class Scheduler:
                     job.reason = str(error)
                     self.event('gesture.skipped', rid, job_id=job.id, reason=job.reason)
                     continue
+                if self.original_end_test:
+                    if job.plan.action == 'B_Lateral_Beat':
+                        job.status = 'skipped'
+                        self.event('gesture.skipped', rid, job_id=job.id, reason='experiment_disabled_action')
+                        continue
+                    # Freeze the first complete anchor window for this candidate.
+                    if not hasattr(job, 'original_test_timing'):
+                        job.original_test_timing = dict(timing)
+                    timing = dict(job.original_test_timing)
+                    timing.update(deadline_s=timing['end_s'], alignment_mode='original_end_test')
                 originals.append((job, timing))
             def defer_timing(job, original, earliest):
+                if self.original_end_test:
+                    start = max(original['start_s'], earliest)
+                    if start >= original['end_s']:
+                        raise ValueError('original_end_expired')
+                    return dict(original, start_s=start, arrival_s=min(start+1., original['end_s']),
+                                deadline_s=original['end_s'], alignment_mode='original_end_test',
+                                anchor_shift_s=0., original_start_s=original['start_s'],
+                                original_end_s=original['end_s'], cutoff_s=original['end_s'])
                 # Preserve on-time reservations, but try the next free slot
                 # rather than rejecting a candidate at its first collision.
                 scope_end, scope_complete = sentence_window_s(
@@ -374,6 +395,7 @@ class Scheduler:
                     self.event('gesture.scheduled', rid, job_id=job.id, **timing)
                 job.status = 'scheduled'
                 job.reason = ''
+                previous_end = committed_end
                 committed_end = timing['deadline_s']
                 wall = reply.playback_origin + start
                 # Submit ahead of the target; the host executor waits until wall.
@@ -390,12 +412,19 @@ class Scheduler:
                     self.event('gesture.skipped', rid, job_id=job.id,
                                reason=job.reason, lateness_s=now-wall)
                     continue
+                action = job.plan.action
+                if reply.allow_anchor_grace and action in reply.recent_dispatched:
+                    job.status = 'skipped'
+                    job.reason = 'recent_gesture_repeat'
+                    committed_end = previous_end
+                    self.event('gesture.skipped', rid, job_id=job.id, action=action, reason=job.reason)
+                    continue
                 job.status = 'committed'
                 end = reply.playback_origin+timing['deadline_s']
                 self.active = dict(rid=rid, job=job, end=None, busy_until=end, deadline=True)
                 result = self.event('gesture.command', rid, job_id=job.id, action=job.plan.action,
                     start_monotonic=wall, arrival_monotonic=reply.playback_origin+timing['arrival_s'],
-                    end_monotonic=end, timing_mode='semantic_keyframes', simulated=True,
+                    end_monotonic=end, timing_mode='original_end_test' if self.original_end_test else 'semantic_keyframes', simulated=True,
                     transition_s=1., core_s=timing['core_s'], hold_s=timing['hold_s'],
                     alignment_mode=timing.get('alignment_mode', 'word_aligned'),
                     anchor_shift_s=timing.get('anchor_shift_s', 0.))
@@ -404,6 +433,8 @@ class Scheduler:
                     self.active = None
                     self.event('gesture.skipped', rid, job_id=job.id,
                                reason='execution_rejected', detail=result['execution_error'])
+                elif action != 'B_Neutral_Rest':
+                    reply.recent_dispatched[:] = (reply.recent_dispatched + [action])[-2:]
 
     def _tick_deadlines(self):
         ready = []

@@ -62,7 +62,8 @@ def show_tasks(root, tasks):
         status, _ = task_status(root, task)
         group = '语义' if task['group'] == 'semantic' else '韵律'
         reuse = '（复用已有动作，无需录制）' if task.get('reuse_existing') else ''
-        print(f"{key}  {task['label']} / {task['name']}  [{group}·{task['subcategory']}]  {status}{reuse}")
+        reminder = ' 【提醒：需要重新录制，原动作保留】' if task.get('rerecord_requested') else ''
+        print(f"{key}  {task['label']} / {task['name']}  [{group}·{task['subcategory']}]  {status}{reuse}{reminder}")
 
 
 def save_task(root, source, task, overwrite=False):

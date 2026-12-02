@@ -3,7 +3,7 @@
     "standing"
   ],
   "category": "interaction",
-  "description": "",
+  "description": "左臂抬起并屈肘，左前臂屈伸至掌心朝前；右臂靠近体侧。单帧动作：关键帧0即为该腹前姿态，到位后可保持。",
   "entry_pose": [
     -0.426818,
     0.198986,
@@ -78,16 +78,34 @@
   "source": "teach_with_name",
   "status": "approved",
   "type": "motion",
-  "verified_at": "2026-11-17T17:31:44+08:00",
+  "verified_at": "2026-12-02T17:22:58+08:00",
   "verified_by": "kwx",
-  "version": 2,
+  "version": 4,
   "timing_profile": {
     "phase_weights": {
       "transition": 1,
       "core": 0,
       "hold": 1
     },
-    "minimum_total_ms": 1500,
+    "minimum_total_ms": 1000,
     "frame_weights": []
+  },
+  "description_review": {
+    "pending": false,
+    "reviewed_sha256": "8cc927720c466d90a684e34474c7e6194b2321bc6c8f2d6d080c5cb53871bfef"
+  },
+  "preview_confirmation": {
+    "sha256": "8cc927720c466d90a684e34474c7e6194b2321bc6c8f2d6d080c5cb53871bfef",
+    "version": 4,
+    "timing_profile": {
+      "phase_weights": {
+        "transition": 1,
+        "core": 0,
+        "hold": 1
+      },
+      "minimum_total_ms": 1000,
+      "frame_weights": []
+    },
+    "total_ms": 1000
   }
 }

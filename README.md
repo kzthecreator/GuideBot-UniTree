@@ -40,6 +40,7 @@ python main.py --gesture-backend unitree
 ```
 
 按 Enter 后自动启动运动子进程、接管上肢并连接语音；再次 Enter 停止并释放。
+实时对话默认使用已验收的原结束时间截断策略：已过原动作结束时刻则跳过，否则仅执行剩余窗口，到原结束时刻发停止请求，不后延。B_Lateral_Beat从实时规划可见库排除。停止仍含IPC和制动延迟。
 不要同时手动运行运动服务。原 `--skip-joint-limits` 参数已移除，使用 fork 的 URDF 范围审计配置。
 需配置 `STEP_SECRET`；动作默认使用 DeepSeek API，另需 `DEEPSEEK_API_KEY`。可选本地 Qwen 的安装见 docs/setup.md。默认录音保留。
 动作库已迁入 feature/streaming-gesture-narration 的资产与验收元数据，当前24个动作可供选择。

@@ -46,6 +46,9 @@ def plan(config=CONFIG):
             or type(speech['max_segment_chars']) is not int
             or not 10 <= speech['max_segment_chars'] <= 1000):
         raise ValueError('TTS requires WAV/24000Hz, speed .5..2, segment length 10..1000')
+    from GuideBot.speech import voice as shared_voice, speed as shared_speed
+    shared_voice(speech['voice'])
+    shared_speed(speech['speed'])
     settings = {k:v for k,v in speech.items() if k != 'max_segment_chars'}
     points, ids = [], set()
     for point in source['points']:
@@ -69,7 +72,9 @@ def plan(config=CONFIG):
                     key = digest(dict(text=text, settings=settings, splitter=SPLITTER_VERSION))
                     segments.append(dict(text=text, start=start, end=end, key=key))
                 start = end
-        points.append(dict(point, segments=segments))
+        from GuideBot.tour.manual import definition as manual_definition
+        manual = manual_definition(config, point)
+        points.append(dict(point, segments=manual if manual is not None else segments))
     definition = dict(schema_version=1, splitter_version=SPLITTER_VERSION,
                       speech=speech, points=points)
     return dict(definition, bundle_id=digest(definition))

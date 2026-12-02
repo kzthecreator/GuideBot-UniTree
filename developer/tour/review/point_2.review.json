@@ -1,0 +1,743 @@
+{
+  "version": 1,
+  "point_id": "point_2",
+  "text": "各位领导，我们面前这面企业墙，集中展示了园区部分进驻企业和他们的产品。香洲创港中心锚定香洲区“1+6+X”主导产业方向，重点发力新一代信息技术、智能制造、健康科技3大关键产业领域，以上是我们部分进驻企业及产品的展示。比如钛芯动力，连续 7 年稳居亚马逊 3C 配件类目销量榜首；经纬天地科技荣获“专精特新小巨人”资质；量引科技入选“创客中国”创业组 300 强；华音（珠海）数字科技的防窃密智能会议系统入选工信部视听系统典型案例，全省仅 6 席，还为阅兵指挥车、上海合作组织天津峰会提供音频设备与传输保障，充分彰显中国智造的硬实力。这些企业能够安心发展，离不开园区完善的企业服务体系。园区构建了“一中心一站点三平台”的服务体系：其中“一中心”是党群服务中心，“一站点”是人大代表联络站，“三平台”则是行政、人才、金融服务平台。三者同址运行、资源共享，把服务送到企业和员工身边。“一中心”党群服务中心，秉持“创新价值、引领未来”的发展理念，按照“党委领导、区域统筹、多方参与、共驻共建、服务企业、服务党员”的工作思路，聚焦基层党建强化、政企链接打通、服务功能提升，搭建开放式、集约化、共享性的党建工作平台，实现党建阵地、形象展示、企业服务、群众办事等功能一体融合。服务范围覆盖园区入驻企业及员工，并辐射南屏科技生态城片区，切实以党建引领赋能产业发展；园区会议区也为座谈研讨和党建人才活动提供了坚实阵地。“一站点”人大代表联络站，是全市首个深度嵌入现代化产业体系的代表联络站，于 2025 年 4 月 29 日正式启用。我们秉持“产业链上创新建站、产业一线深度履职”的理念，汇聚科技、教育、金融、法律等领域的 34 位五级人大代表，创新形成“企业家+专业人士”协同履职模式。围绕“三个常态化”，已接待群众 72 人次，收集意见建议 30 件，推动解决实际问题 28 件；代表提出 15 件高质量建议并全部办结落实，在校企合作、银企合作、产业链协同等方面结出硕果。“三平台”行政、人才、金融服务平台，与“香企驿站”一体运行，覆盖企业全生命周期。2025 年以来，园区累计举办产业赋能活动 40余场，组织 20 家企业完成签约。行政服务上，从注册登记、政策咨询到政务便民业务，现场配有政务机，足不出园就能办成事；人才服务上，依托人才驿站体系与人才公寓，链接招聘、住房等需求；金融服务上，通过银企对接，已为企业提供数百万元信用资金支持。各位领导，以上就是香洲创港中心的介绍。感谢各位的聆听，欢迎随时交流。",
+  "text_sha256": "7112b97e0c442ce81e6bb871472c290e0472e55a6f29a1b77c27e902f14a499b",
+  "speech_settings": {
+    "model": "stepaudio-3-tts",
+    "voice": "jingdiannvsheng",
+    "speed": 1.0,
+    "sample_rate": 24000,
+    "response_format": "wav",
+    "max_segment_chars": 180
+  },
+  "segments": [
+    {
+      "id": "p2_01",
+      "title": "第1句",
+      "text": "各位领导，我们面前这面企业墙，集中展示了园区部分进驻企业和他们的产品。",
+      "text_start": 0,
+      "batches": [
+        [
+          {
+            "action_id": "R_Center_Present",
+            "frame": 0,
+            "quote": "企业墙",
+            "text_offset": 11,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_01"
+          },
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "集中",
+            "text_offset": 15,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_01"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_02",
+      "title": "第2句",
+      "text": "香洲创港中心锚定香洲区“1+6+X”主导产业方向，重点发力新一代信息技术、智能制造、健康科技3大关键产业领域，以上是我们部分进驻企业及产品的展示。",
+      "text_start": 35,
+      "batches": [
+        [
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "1+6+X",
+            "text_offset": 47,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_02"
+          },
+          {
+            "action_id": "B_Upright_Pair",
+            "frame": 0,
+            "quote": "新一代",
+            "text_offset": 64,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_02"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "3大",
+            "text_offset": 81,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_02"
+          }
+        ],
+        [
+          {
+            "action_id": "B_Open_Hold",
+            "frame": 0,
+            "quote": "展示",
+            "text_offset": 105,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_02"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_03",
+      "title": "第3句",
+      "text": "比如钛芯动力，连续 7 年稳居亚马逊 3C 配件类目销量榜首；经纬天地科技荣获“专精特新小巨人”资质；量引科技入选“创客中国”创业组 300 强；华音（珠海）数字科技的防窃密智能会议系统入选工信部视听系统典型案例，全省仅 6 席，还为阅兵指挥车、上海合作组织天津峰会提供音频设备与传输保障，充分彰显中国智造的硬实力。",
+      "text_start": 108,
+      "batches": [
+        [
+          {
+            "action_id": "L_Side_Present",
+            "frame": 0,
+            "quote": "钛芯",
+            "text_offset": 110,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "7",
+            "text_offset": 118,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          },
+          {
+            "action_id": "B_Forearm_Slant_Up",
+            "frame": 1,
+            "quote": "榜首",
+            "text_offset": 136,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          }
+        ],
+        [
+          {
+            "action_id": "R_Side_Present",
+            "frame": 0,
+            "quote": "经纬",
+            "text_offset": 139,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          },
+          {
+            "action_id": "L_Single_Arm_Beat",
+            "frame": 1,
+            "quote": "小巨人",
+            "text_offset": 152,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          },
+          {
+            "action_id": "L_Side_Present",
+            "frame": 0,
+            "quote": "量引",
+            "text_offset": 159,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          }
+        ],
+        [
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "300",
+            "text_offset": 175,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          },
+          {
+            "action_id": "R_Side_Present",
+            "frame": 0,
+            "quote": "华音",
+            "text_offset": 181,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          },
+          {
+            "action_id": "R_Single_Arm_Beat",
+            "frame": 1,
+            "quote": "入选",
+            "text_offset": 201,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          }
+        ],
+        [
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "6",
+            "text_offset": 219,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          },
+          {
+            "action_id": "R_Short_Nudge",
+            "frame": 1,
+            "quote": "阅兵",
+            "text_offset": 225,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          },
+          {
+            "action_id": "R_Short_Nudge",
+            "frame": 1,
+            "quote": "上海合作组织",
+            "text_offset": 231,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          }
+        ],
+        [
+          {
+            "action_id": "B_Support_Cradle",
+            "frame": 1,
+            "quote": "保障",
+            "text_offset": 250,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          },
+          {
+            "action_id": "B_Forearm_Slant_Up",
+            "frame": 1,
+            "quote": "硬实力",
+            "text_offset": 262,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_03"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_04",
+      "title": "第4句",
+      "text": "这些企业能够安心发展，离不开园区完善的企业服务体系。",
+      "text_start": 266,
+      "batches": [
+        [
+          {
+            "action_id": "B_Support_Cradle",
+            "frame": 1,
+            "quote": "服务体系",
+            "text_offset": 287,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_04"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_05",
+      "title": "第5句",
+      "text": "园区构建了“一中心一站点三平台”的服务体系：其中“一中心”是党群服务中心，“一站点”是人大代表联络站，“三平台”则是行政、人才、金融服务平台。",
+      "text_start": 292,
+      "batches": [
+        [
+          {
+            "action_id": "B_Upright_Pair",
+            "frame": 0,
+            "quote": "一中心",
+            "text_offset": 298,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_05"
+          },
+          {
+            "action_id": "L_Side_Present",
+            "frame": 0,
+            "quote": "党群",
+            "text_offset": 322,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_05"
+          },
+          {
+            "action_id": "R_Side_Present",
+            "frame": 0,
+            "quote": "站点",
+            "text_offset": 331,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_05"
+          }
+        ],
+        [
+          {
+            "action_id": "B_Upright_Pair",
+            "frame": 0,
+            "quote": "行政",
+            "text_offset": 350,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_05"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_06",
+      "title": "第6句",
+      "text": "三者同址运行、资源共享，把服务送到企业和员工身边。",
+      "text_start": 363,
+      "batches": [
+        [
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "同址",
+            "text_offset": 365,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_06"
+          },
+          {
+            "action_id": "B_Open_Hold",
+            "frame": 0,
+            "quote": "送到",
+            "text_offset": 378,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_06"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_07",
+      "title": "第7句",
+      "text": "“一中心”党群服务中心，秉持“创新价值、引领未来”的发展理念，按照“党委领导、区域统筹、多方参与、共驻共建、服务企业、服务党员”的工作思路，聚焦基层党建强化、政企链接打通、服务功能提升，搭建开放式、集约化、共享性的党建工作平台，实现党建阵地、形象展示、企业服务、群众办事等功能一体融合。",
+      "text_start": 388,
+      "batches": [
+        [
+          {
+            "action_id": "B_Forearm_Slant_Up",
+            "frame": 1,
+            "quote": "引领",
+            "text_offset": 408,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_07"
+          },
+          {
+            "action_id": "B_Upright_Pair",
+            "frame": 0,
+            "quote": "党委",
+            "text_offset": 422,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_07"
+          },
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "聚焦",
+            "text_offset": 458,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_07"
+          }
+        ],
+        [
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "链接",
+            "text_offset": 469,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_07"
+          },
+          {
+            "action_id": "B_Open_Hold",
+            "frame": 0,
+            "quote": "开放",
+            "text_offset": 483,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_07"
+          },
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "一体",
+            "text_offset": 526,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_07"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_08",
+      "title": "第8句",
+      "text": "服务范围覆盖园区入驻企业及员工，并辐射南屏科技生态城片区，切实以党建引领赋能产业发展；园区会议区也为座谈研讨和党建人才活动提供了坚实阵地。",
+      "text_start": 531,
+      "batches": [
+        [
+          {
+            "action_id": "B_Open_Hold",
+            "frame": 0,
+            "quote": "覆盖",
+            "text_offset": 535,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_08"
+          },
+          {
+            "action_id": "B_Forearm_Slant_Up",
+            "frame": 1,
+            "quote": "赋能",
+            "text_offset": 567,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_08"
+          },
+          {
+            "action_id": "B_Support_Cradle",
+            "frame": 1,
+            "quote": "阵地",
+            "text_offset": 597,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_08"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_09",
+      "title": "第9句",
+      "text": "“一站点”人大代表联络站，是全市首个深度嵌入现代化产业体系的代表联络站，于 2025 年 4 月 29 日正式启用。",
+      "text_start": 600,
+      "batches": [
+        [
+          {
+            "action_id": "R_Single_Arm_Beat",
+            "frame": 1,
+            "quote": "首个",
+            "text_offset": 616,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_09"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "2025",
+            "text_offset": 638,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_09"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_10",
+      "title": "第10句",
+      "text": "我们秉持“产业链上创新建站、产业一线深度履职”的理念，汇聚科技、教育、金融、法律等领域的 34 位五级人大代表，创新形成“企业家+专业人士”协同履职模式。",
+      "text_start": 658,
+      "batches": [
+        [
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "产业链",
+            "text_offset": 663,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_10"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "34",
+            "text_offset": 703,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_10"
+          },
+          {
+            "action_id": "B_Upright_Pair",
+            "frame": 0,
+            "quote": "企业家",
+            "text_offset": 719,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_10"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_11",
+      "title": "第11句",
+      "text": "围绕“三个常态化”，已接待群众 72 人次，收集意见建议 30 件，推动解决实际问题 28 件；代表提出 15 件高质量建议并全部办结落实，在校企合作、银企合作、产业链协同等方面结出硕果。",
+      "text_start": 735,
+      "batches": [
+        [
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "三个",
+            "text_offset": 738,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_11"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "72",
+            "text_offset": 751,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_11"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "30",
+            "text_offset": 764,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_11"
+          }
+        ],
+        [
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "28",
+            "text_offset": 778,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_11"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "15",
+            "text_offset": 788,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_11"
+          },
+          {
+            "action_id": "B_Forearm_Slant_Up",
+            "frame": 1,
+            "quote": "硕果",
+            "text_offset": 826,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_11"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_12",
+      "title": "第12句",
+      "text": "“三平台”行政、人才、金融服务平台，与“香企驿站”一体运行，覆盖企业全生命周期。",
+      "text_start": 829,
+      "batches": [
+        [
+          {
+            "action_id": "B_Upright_Pair",
+            "frame": 0,
+            "quote": "行政",
+            "text_offset": 834,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_12"
+          },
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "一体",
+            "text_offset": 854,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_12"
+          },
+          {
+            "action_id": "B_Lifecycle_Sweep",
+            "frame": 0,
+            "quote": "全生命周期",
+            "text_offset": 863,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_12"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_13",
+      "title": "第13句",
+      "text": "2025 年以来，园区累计举办产业赋能活动 40余场，组织 20 家企业完成签约。",
+      "text_start": 869,
+      "batches": [
+        [
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "2025",
+            "text_offset": 869,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_13"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "40",
+            "text_offset": 891,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_13"
+          },
+          {
+            "action_id": "B_Single_Emphasis",
+            "frame": 1,
+            "quote": "20",
+            "text_offset": 899,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_13"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_14",
+      "title": "第14句",
+      "text": "行政服务上，从注册登记、政策咨询到政务便民业务，现场配有政务机，足不出园就能办成事；人才服务上，依托人才驿站体系与人才公寓，链接招聘、住房等需求；金融服务上，通过银企对接，已为企业提供数百万元信用资金支持。",
+      "text_start": 910,
+      "batches": [
+        [
+          {
+            "action_id": "R_Short_Nudge",
+            "frame": 1,
+            "quote": "注册",
+            "text_offset": 917,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_14"
+          },
+          {
+            "action_id": "R_Short_Nudge",
+            "frame": 1,
+            "quote": "政务",
+            "text_offset": 927,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_14"
+          },
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "足不出园",
+            "text_offset": 942,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_14"
+          }
+        ],
+        [
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "链接",
+            "text_offset": 972,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_14"
+          },
+          {
+            "action_id": "B_Support_Cradle",
+            "frame": 1,
+            "quote": "资金支持",
+            "text_offset": 1008,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_14"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_15",
+      "title": "第15句",
+      "text": "各位领导，以上就是香洲创港中心的介绍。",
+      "text_start": 1013,
+      "batches": [
+        [
+          {
+            "action_id": "B_Forearm_Converge",
+            "frame": 1,
+            "quote": "以上",
+            "text_offset": 1018,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_15"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "p2_16",
+      "title": "第16句",
+      "text": "感谢各位的聆听，欢迎随时交流。",
+      "text_start": 1032,
+      "batches": [
+        [
+          {
+            "action_id": "B_Open_Hold",
+            "frame": 0,
+            "quote": "感谢",
+            "text_offset": 1032,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_16"
+          },
+          {
+            "action_id": "L_Front_Hold",
+            "frame": 0,
+            "quote": "欢迎",
+            "text_offset": 1040,
+            "notes": [],
+            "status": "待试听核对",
+            "segment_id": "p2_16"
+          }
+        ]
+      ]
+    }
+  ]
+}

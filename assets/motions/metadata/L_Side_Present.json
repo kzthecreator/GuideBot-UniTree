@@ -1,43 +1,23 @@
 {
-  "allowed_robot_modes": [
-    "standing"
-  ],
-  "category": "presentation",
-  "description": "",
-  "entry_pose": [
-    0.318565,
-    1.573972,
-    1.156106,
-    1.157748,
-    -0.582901,
-    0.0,
-    0.0,
-    0.052898,
-    -0.252376,
-    0.084848,
-    1.015172,
-    0.005345,
-    0.0,
-    0.0
-  ],
-  "exit_pose": [
-    0.318565,
-    1.573972,
-    1.156106,
-    1.157748,
-    -0.582901,
-    0.0,
-    0.0,
-    0.052898,
-    -0.252376,
-    0.084848,
-    1.015172,
-    0.005345,
-    0.0,
-    0.0
-  ],
+  "schema_version": 3,
   "file_format_version": 1,
-  "interruptible": true,
+  "name": "L_Side_Present",
+  "category": "presentation",
+  "type": "motion",
+  "label": "左侧展示姿态",
+  "description": "左臂抬向机器人左侧，左肘弯曲；右臂靠近体侧。单帧动作：关键帧0即为左侧展示姿态，到位后可保持。",
+  "robot_model": "G1-7DOF",
+  "source": "teach_with_name",
+  "version": 5,
+  "status": "approved",
+  "movement_context": "stationary",
+  "scenes": [
+    "presentation"
+  ],
+  "notes": "",
+  "sha256": "066e5971121f307d81d6caf6b4f0afb95e9ca04b8f9f3834e17dd59b8b734b27",
+  "verified_by": "kwx",
+  "verified_at": "2026-12-02T18:04:46+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -58,36 +38,80 @@
   "keyframe_times_ms": [
     0
   ],
-  "label": "L_Side_Present",
-  "loopable": false,
-  "movement_context": "stationary",
-  "name": "L_Side_Present",
   "nominal_duration_ms": 0,
-  "notes": "",
-  "robot_model": "G1-7DOF",
+  "entry_pose": [
+    -0.054013,
+    0.353714,
+    1.15589,
+    -0.331903,
+    -0.431216,
+    0.0,
+    0.0,
+    -0.068034,
+    -0.225723,
+    0.072025,
+    0.926033,
+    0.006244,
+    0.0,
+    0.0
+  ],
+  "exit_pose": [
+    -0.054013,
+    0.353714,
+    1.15589,
+    -0.331903,
+    -0.431216,
+    0.0,
+    0.0,
+    -0.068034,
+    -0.225723,
+    0.072025,
+    0.926033,
+    0.006244,
+    0.0,
+    0.0
+  ],
+  "loopable": false,
+  "interruptible": true,
+  "allowed_robot_modes": [
+    "standing"
+  ],
   "safety": {
     "joint_limits_profile": "config/arm_joint_limits.json",
     "max_acceleration_rad_s2": 0.8,
     "max_velocity_rad_s": 0.4
   },
-  "scenes": [
-    "presentation"
-  ],
-  "schema_version": 3,
-  "sha256": "b9c32a3c8b13ae8ad93e1d243ddf2b33e1969ba1d168d9767181796acc38e481",
-  "source": "teach_with_name",
-  "status": "approved",
-  "type": "motion",
-  "verified_at": "2026-11-17T17:29:47+08:00",
-  "verified_by": "kwx",
-  "version": 2,
+  "description_review": {
+    "pending": false,
+    "previous_sha256": "b9c32a3c8b13ae8ad93e1d243ddf2b33e1969ba1d168d9767181796acc38e481",
+    "previous_frames": 1,
+    "new_frames": 1,
+    "reviewed_sha256": "066e5971121f307d81d6caf6b4f0afb95e9ca04b8f9f3834e17dd59b8b734b27"
+  },
+  "gesture_group": "semantic",
+  "gesture_subcategory": "指代",
+  "recording_task_id": "26",
   "timing_profile": {
     "phase_weights": {
       "transition": 1,
       "core": 0,
-      "hold": 2
+      "hold": 1
     },
-    "minimum_total_ms": 1500,
+    "minimum_total_ms": 901,
     "frame_weights": []
+  },
+  "preview_confirmation": {
+    "sha256": "066e5971121f307d81d6caf6b4f0afb95e9ca04b8f9f3834e17dd59b8b734b27",
+    "version": 5,
+    "timing_profile": {
+      "phase_weights": {
+        "transition": 1,
+        "core": 0,
+        "hold": 1
+      },
+      "minimum_total_ms": 901,
+      "frame_weights": []
+    },
+    "total_ms": 901
   }
 }

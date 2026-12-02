@@ -25,7 +25,7 @@ def config(root, scripts=None):
     scripts = scripts or ['欢迎来到我们的展厅。这里展示机器人。','下面请看沙盘。']
     (root/'points.json').write_text(json.dumps(dict(schema_version=1, points=[
         dict(id='p'+str(i),name='点'+str(i),script=s) for i,s in enumerate(scripts)])))
-    (root/'speech.json').write_text(json.dumps(dict(model='stepaudio-3-tts',voice='cixingnansheng',
+    (root/'speech.json').write_text(json.dumps(dict(model='stepaudio-3-tts',voice='jingdiannvsheng',
         speed=1.,sample_rate=24000,response_format='wav',max_segment_chars=180)))
     return root
 
@@ -104,7 +104,7 @@ class RegistrationTests(unittest.TestCase):
         session = MagicMock(); response = session.post.return_value.__enter__.return_value
         response.status_code = 200; response.iter_content.return_value = [wav()]
         client = StepFunTTS('private-key', session)
-        settings = dict(model='stepaudio-3-tts',voice='cixingnansheng',response_format='wav',sample_rate=24000,speed=1.)
+        settings = dict(model='stepaudio-3-tts',voice='jingdiannvsheng',response_format='wav',sample_rate=24000,speed=1.)
         self.assertEqual(client.synthesize('欢迎。',settings), wav())
         self.assertEqual(session.post.call_args.kwargs['json'], dict(settings,input='欢迎。'))
         response.status_code = 401; response.text = 'private-key sensitive body'

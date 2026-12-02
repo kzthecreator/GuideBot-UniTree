@@ -45,3 +45,20 @@ class EntryTests(unittest.TestCase):
             self.assertFalse(list(root.glob('*.wav')))
             self.assertTrue((root/'events.jsonl').exists())
             self.assertIn('offline test error', result['errors'])
+
+    def test_conversation_entry_promotes_original_end_policy_before_runtime(self):
+        import os
+        from runtime.app.launcher import main
+        from runtime.app.environment import ros_environment
+        from GuideBot.gesture.catalog import Catalog
+        from GuideBot.gesture.semantic import instructions
+        with patch.dict(os.environ, clear=False):
+            os.environ.pop('GUIDEBOT_GESTURE_EXPERIMENT', None)
+            with patch('GuideBot.conversation.knowledge.load_secret', return_value='dummy'), \
+                 patch('GuideBot.gesture.provider.validate_configuration'), \
+                 patch('runtime.app.launcher.LocalRuntime', side_effect=RuntimeError('runtime not started')):
+                with self.assertRaisesRegex(RuntimeError, 'runtime not started'):
+                    main(['--service','conversation','--gesture-backend','unitree'])
+            self.assertEqual(os.environ['GUIDEBOT_GESTURE_EXPERIMENT'], 'original-end')
+            self.assertEqual(ros_environment()['GUIDEBOT_GESTURE_EXPERIMENT'], 'original-end')
+            self.assertNotIn('B_Lateral_Beat', instructions(Catalog()))

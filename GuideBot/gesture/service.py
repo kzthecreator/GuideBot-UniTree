@@ -367,17 +367,22 @@ class GestureService:
             self._emit('gesture.planner_started', response_id=rid, request_id=self.request_id,
                        protocol='keyframe_ref_v2', chunk_offset=chunk.offset,
                        input_characters=len(chunk.text))
+            reply = self.scheduler.replies.get(rid)
+            recent = tuple(j.plan.action for j in reply.jobs
+                           if j.status in {'waiting', 'scheduled', 'committed', 'completed'}
+                           and j.plan.action != 'B_Neutral_Rest')[-2:] if reply else ()
             self.requests.append(self.pool.submit(self._semantic_request, rid, chunk,
-                                                  self.request_id, state.cancelled))
+                                                  self.request_id, state.cancelled, recent))
             return
 
-    def _semantic_request(self, rid, chunk, request_id, cancelled):
+    def _semantic_request(self, rid, chunk, request_id, cancelled, recent=()):
         try:
             if getattr(self.planner, 'incremental_actions', False) is True:
                 def action(row):
                     self.submit('semantic_action', rid, chunk=chunk, request_id=request_id,
                                 result={'actions': [row]})
-                result = self.planner.analyze(chunk.text, cancelled, on_action=action)
+                result = self.planner.analyze(chunk.text, cancelled, on_action=action, **(dict(recent_actions=recent)
+                                              if getattr(self.planner, 'accepts_recent_actions', False) is True else {}))
             else:
                 result = self.planner.analyze(chunk.text, cancelled)
         except Exception as error:

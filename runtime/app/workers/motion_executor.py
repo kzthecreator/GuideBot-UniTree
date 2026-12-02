@@ -43,6 +43,20 @@ class MotionExecutor:
         start = event['start_monotonic']
         arrival = event['arrival_monotonic']
         end = event.get('end_monotonic', 0.)
+        if event.get('timing_mode') == 'original_end_test':
+            if os.getenv('GUIDEBOT_GESTURE_EXPERIMENT') != 'original-end':
+                raise ValueError('Experimental cutoff mode not enabled')
+            if action == 'B_Lateral_Beat' or not math.isfinite(end) or end <= max(now, start):
+                raise MotionTimingRejected('original_end_expired_or_disabled', end-max(now,start), 0.)
+            from GuideBot.gesture.timing import phases
+            entry, core, hold = phases(asset)
+            step = dict(type=item['asset_type'], name=item['motion_name'],
+                        transition_ms=1000, hold_ms=round(hold*1000))
+            if core:
+                step['duration_ms'] = round(core*1000)
+            # The motion node stops this unaccelerated sequence at the original end.
+            return {'序列': dict(sequence_name='cutoff_test_'+action,
+                                preserve_transition=True, steps=[step]), 'job_id': event['job_id']}
         if event.get('timing_mode') == 'semantic_keyframes':
             if (not all(type(v) in (int,float) and math.isfinite(v) for v in (start,arrival,end))
                     or abs(arrival-start-1.) > .001 or end <= arrival):

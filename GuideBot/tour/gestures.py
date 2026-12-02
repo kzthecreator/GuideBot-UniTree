@@ -80,10 +80,16 @@ def prepare_gestures(bundle, planner, *, catalog=None, backend=None):
     from GuideBot.conversation.alignment.timestamps import MonotonicBackend, text_units
     from GuideBot.tour.registration import atomic_json
     catalog=catalog or Catalog()
-    backend=backend or MonotonicBackend(threads=1,reuse_predictor=True,device='cuda')
     segments={s['key']:s for p in bundle['definition']['points'] for s in p['segments']}
     result=dict(version=1, signature=signature(bundle,catalog), segments={})
     for key,segment in segments.items():
+        if 'manual' in segment:
+            prepared = segment['manual']['prepared']
+            validate_segment(prepared, catalog, bundle['audio'][key]['duration_s'])
+            result['segments'][key] = prepared
+            continue
+        if backend is None:
+            backend = MonotonicBackend(threads=1,reuse_predictor=True,device='cuda')
         text=segment['text']
         pcm,_=audioop.ratecv(read_pcm(bundle,key),2,1,24000,16000,None)
         timestamps,_=backend.align(pcm,text_units(text),True)

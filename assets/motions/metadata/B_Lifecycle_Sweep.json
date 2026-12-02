@@ -1,0 +1,118 @@
+{
+  "schema_version": 3,
+  "file_format_version": 1,
+  "name": "B_Lifecycle_Sweep",
+  "category": "semantic",
+  "type": "motion",
+  "label": "B双臂全周期横扫",
+  "description": "双肩前屈约20°、外展约15°，双肘屈曲约45°；双前臂保持相对间距，由身体左前侧向右前侧同步横向扫移一次。两帧轨迹：关键帧0为左前侧起始姿态，关键帧1为右前侧结束姿态，结束后可保持。描摹“全生命周期/全程覆盖”。",
+  "robot_model": "G1-7DOF",
+  "source": "teach_with_name",
+  "version": 6,
+  "status": "approved",
+  "movement_context": "stationary",
+  "scenes": [
+    "semantic"
+  ],
+  "notes": "",
+  "sha256": "5c3e09a0c2a6537282020416060d02aefd12ac15877816469f20c0ef843774c4",
+  "verified_by": "kwx",
+  "verified_at": "2026-12-02T19:23:56+08:00",
+  "joint_count": 14,
+  "joint_names": [
+    "left_shoulder_pitch",
+    "left_shoulder_roll",
+    "left_shoulder_yaw",
+    "left_elbow",
+    "left_wrist_roll",
+    "left_wrist_pitch",
+    "left_wrist_yaw",
+    "right_shoulder_pitch",
+    "right_shoulder_roll",
+    "right_shoulder_yaw",
+    "right_elbow",
+    "right_wrist_roll",
+    "right_wrist_pitch",
+    "right_wrist_yaw"
+  ],
+  "keyframe_times_ms": [
+    0,
+    300
+  ],
+  "nominal_duration_ms": 300,
+  "entry_pose": [
+    -0.093465,
+    0.061671,
+    0.498268,
+    0.102082,
+    0.02706,
+    0.0,
+    0.0,
+    -0.162183,
+    -0.103004,
+    0.118069,
+    0.050214,
+    0.005597,
+    0.0,
+    0.0
+  ],
+  "exit_pose": [
+    -0.071582,
+    0.220018,
+    -0.279364,
+    0.061695,
+    0.028343,
+    0.0,
+    0.0,
+    -0.098295,
+    -0.095418,
+    -0.437832,
+    0.021703,
+    0.006316,
+    0.0,
+    0.0
+  ],
+  "loopable": false,
+  "interruptible": true,
+  "allowed_robot_modes": [
+    "standing"
+  ],
+  "safety": {
+    "max_velocity_rad_s": 0.4,
+    "max_acceleration_rad_s2": 0.8,
+    "joint_limits_profile": "config/arm_joint_limits.json"
+  },
+  "description_review": {
+    "pending": false,
+    "previous_sha256": "30b563bb358b9c7c598bf62e428f096c44ff4091f571114b4136f9c35a275736",
+    "previous_frames": 2,
+    "new_frames": 2,
+    "reviewed_sha256": "5c3e09a0c2a6537282020416060d02aefd12ac15877816469f20c0ef843774c4"
+  },
+  "gesture_group": "semantic",
+  "gesture_subcategory": "描摹",
+  "recording_task_id": "24",
+  "timing_profile": {
+    "phase_weights": {
+      "transition": 1,
+      "core": 2,
+      "hold": 1
+    },
+    "minimum_total_ms": 1000,
+    "frame_weights": []
+  },
+  "preview_confirmation": {
+    "sha256": "5c3e09a0c2a6537282020416060d02aefd12ac15877816469f20c0ef843774c4",
+    "version": 6,
+    "timing_profile": {
+      "phase_weights": {
+        "transition": 1,
+        "core": 2,
+        "hold": 1
+      },
+      "minimum_total_ms": 1000,
+      "frame_weights": []
+    },
+    "total_ms": 1000
+  }
+}

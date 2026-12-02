@@ -27,19 +27,21 @@ def synthesize(text, destination, args):
     from openai import OpenAI
     config = args.config or Path(os.environ.get('GUIDEBOT_CONFIG_FILE', Path.home()/'.config/guidebot/conversation.env'))
     load_dotenv(config, override=False, interpolate=False)
-    key = os.environ.get('STEPFUN_API_KEY') or os.environ.get('STEP_API_KEY')
+    key = os.environ.get('STEPFUN_API_KEY') or os.environ.get('STEP_API_KEY') or os.environ.get('STEP_SECRET')
     if not key:
-        raise ValueError('Configure STEPFUN_API_KEY (or STEP_API_KEY), or use --config')
-    voice = args.voice or os.environ.get('STEP_VOICE') or 'cixingnansheng'
+        raise ValueError('Configure STEP_SECRET, STEPFUN_API_KEY or STEP_API_KEY, or use --config')
+    from GuideBot.speech import voice as shared_voice, speed as shared_speed
+    voice = shared_voice(args.voice)
+    speech_speed = shared_speed(args.speed)
     client = OpenAI(api_key=key, base_url=os.environ.get('STEPFUN_BASE_URL', 'https://api.stepfun.com/v1'), timeout=120, max_retries=0)
     try:
         with client.audio.speech.with_streaming_response.create(
-                model=args.model, voice=voice, input=text, speed=args.speed,
+                model=args.model, voice=voice, input=text, speed=speech_speed,
                 response_format='mp3') as response:
             response.stream_to_file(destination)
     finally:
         client.close()
-    return dict(provider='stepfun', model=args.model, voice=voice, speed=args.speed)
+    return dict(provider='stepfun', model=args.model, voice=voice, speed=speech_speed)
 
 
 def prepare(args):
@@ -123,7 +125,8 @@ def main():
             cmd.add_argument('--audio', type=Path, required=True)
         else:
             cmd.add_argument('--config', type=Path)
-            cmd.add_argument('--model', default='step-tts-2')
+            from GuideBot.speech import settings
+            cmd.add_argument('--model', default=settings()['model'])
             cmd.add_argument('--voice')
             cmd.add_argument('--speed', type=float, default=1)
     args = parser.parse_args()

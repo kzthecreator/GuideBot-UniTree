@@ -1,4 +1,5 @@
 """Planner semantic analyzer: fixed instruct at creation, plain text per call."""
+import json
 import os
 import threading
 import time
@@ -39,8 +40,9 @@ class SemanticPlanner(PlannerClient):
             self.session.close()
 
     incremental_actions = True
+    accepts_recent_actions = True
 
-    def analyze(self, text, cancelled=None, on_action=None):
+    def analyze(self, text, cancelled=None, on_action=None, recent_actions=()):
         if self.provider == 'deepseek' and not self.api_key:
             raise RuntimeError('DEEPSEEK_API_KEY is not set')
         if not isinstance(text, str) or not text or len(text) > 12000:
@@ -50,7 +52,8 @@ class SemanticPlanner(PlannerClient):
             return dict(cancelled=True, actions=[])
         started = time.monotonic()
         payload = dict(model=self.model, messages=[
-            dict(role='system', content=self.instruct), dict(role='user', content=text)],
+            dict(role='system', content=self.instruct), dict(role='user', content=json.dumps(dict(text=text, recent_actions=list(recent_actions)), ensure_ascii=False)
+                 if recent_actions else text)],
             stream=self.provider == 'deepseek', response_format={'type': 'json_object'}, temperature=0, max_tokens=1200 if self.mode == 'stream' else 6000)
         if self.provider == 'local_qwen':
             payload.update(cache_prompt=True, chat_template_kwargs={'enable_thinking': False},
@@ -112,6 +115,7 @@ class SemanticPlanner(PlannerClient):
         size = 0
         stopped = done = False
         first_action = None
+        usage = None
         try:
             for fragment in response.iter_content(chunk_size=1):
                 if cancelled.is_set():
@@ -141,6 +145,7 @@ class SemanticPlanner(PlannerClient):
                         raise ValueError('Invalid stream envelope')
                     choices = packet.get('choices')
                     if choices == [] and isinstance(packet.get('usage'), dict):
+                        usage = packet['usage']
                         continue
                     if not isinstance(choices, list) or len(choices) != 1:
                         raise ValueError('Invalid stream choices')
@@ -174,5 +179,5 @@ class SemanticPlanner(PlannerClient):
         except (ValueError, TypeError, KeyError, UnicodeError):
             raise RuntimeError('Invalid Planner semantic stream') from None
         return dict(actions=rows, streamed=bool(on_action), total_seconds=time.monotonic()-started,
-                    first_action_seconds=first_action, model=self.model,
+                    first_action_seconds=first_action, model=self.model, usage=usage,
                     input_characters=len(text), protocol='keyframe_ref_v2')

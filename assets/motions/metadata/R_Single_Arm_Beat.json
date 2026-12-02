@@ -5,19 +5,19 @@
   "category": "prosody",
   "type": "motion",
   "label": "R单臂点节拍",
-  "description": "右臂肩pitch做一次短促下压。",
+  "description": "右臂作一次短促下压，左臂相对稳定。两帧轨迹：关键帧0为下压前的姿态，关键帧1为下压后的姿态，结束于下压位置。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 2,
+  "version": 5,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
     "prosody"
   ],
   "notes": "",
-  "sha256": "33d61df6c3906c8bbb2fde14efec82b3fca7f14765dd3d3614e8778a470f823d",
+  "sha256": "d97c41c0e85be5e39aa11a37497fa67b3458600c12e615872102fbd82c5185bc",
   "verified_by": "kwx",
-  "verified_at": "2026-11-26T09:25:41+08:00",
+  "verified_at": "2026-12-02T18:07:26+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -41,34 +41,34 @@
   ],
   "nominal_duration_ms": 300,
   "entry_pose": [
-    0.19714,
-    0.356567,
-    -0.088755,
-    0.867274,
-    0.043287,
+    0.072481,
+    0.235897,
+    0.026677,
+    1.007226,
+    -0.009575,
     0.0,
     0.0,
-    -0.180219,
-    -0.613197,
-    0.418202,
-    -0.232566,
-    -0.2312,
+    -0.256211,
+    -0.221768,
+    -0.037079,
+    0.022818,
+    0.005704,
     0.0,
     0.0
   ],
   "exit_pose": [
-    0.19919,
-    0.352085,
-    -0.103376,
-    0.866412,
-    0.049279,
+    0.062965,
+    0.21435,
+    0.069101,
+    1.006519,
+    -0.008928,
     0.0,
     0.0,
-    -0.065158,
-    -0.564817,
-    0.703905,
-    -0.03672,
-    -0.466222,
+    -0.104143,
+    -0.183934,
+    -0.035377,
+    0.161344,
+    0.004686,
     0.0,
     0.0
   ],
@@ -82,6 +82,13 @@
     "max_acceleration_rad_s2": 0.8,
     "joint_limits_profile": "config/arm_joint_limits.json"
   },
+  "description_review": {
+    "pending": false,
+    "previous_sha256": "33d61df6c3906c8bbb2fde14efec82b3fca7f14765dd3d3614e8778a470f823d",
+    "previous_frames": 2,
+    "new_frames": 2,
+    "reviewed_sha256": "d97c41c0e85be5e39aa11a37497fa67b3458600c12e615872102fbd82c5185bc"
+  },
   "gesture_group": "prosody",
   "gesture_subcategory": "节拍/强调",
   "recording_task_id": "14",
@@ -91,21 +98,21 @@
       "core": 2,
       "hold": 1
     },
-    "minimum_total_ms": 701,
+    "minimum_total_ms": 1000,
     "frame_weights": []
   },
   "preview_confirmation": {
-    "sha256": "33d61df6c3906c8bbb2fde14efec82b3fca7f14765dd3d3614e8778a470f823d",
-    "version": 2,
+    "sha256": "d97c41c0e85be5e39aa11a37497fa67b3458600c12e615872102fbd82c5185bc",
+    "version": 5,
     "timing_profile": {
       "phase_weights": {
         "transition": 1,
         "core": 2,
         "hold": 1
       },
-      "minimum_total_ms": 701,
+      "minimum_total_ms": 1000,
       "frame_weights": []
     },
-    "total_ms": 701
+    "total_ms": 1000
   }
 }

@@ -5,19 +5,19 @@
   "category": "semantic",
   "type": "motion",
   "label": "L竖臂分位",
-  "description": "左臂肩roll外展、左肘屈曲，左前臂竖立于身体左侧，通过左肩pitch微调使左前臂在两个相近方位间切换。",
+  "description": "左臂向身体左侧抬起并屈肘，左前臂在两个方位之间切换；右臂相对稳定。两帧轨迹：关键帧0为第一个方位，关键帧1为切换过渡方位，关键帧2为切换后的第二个方位，由肩肘配合完成，结束后可保持。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 2,
+  "version": 5,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
     "semantic"
   ],
   "notes": "",
-  "sha256": "bb17f642fea89554efbc7690c6456d96c280384d97891016233fc750068ac085",
+  "sha256": "542ed52983d4a4e2ceb43d3941ec68eaf30cd7d56a586ef737e8b419f81d3c99",
   "verified_by": "kwx",
-  "verified_at": "2026-11-26T09:22:39+08:00",
+  "verified_at": "2026-12-02T18:06:08+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -37,38 +37,39 @@
   ],
   "keyframe_times_ms": [
     0,
-    300
+    300,
+    600
   ],
-  "nominal_duration_ms": 300,
+  "nominal_duration_ms": 600,
   "entry_pose": [
-    0.119507,
-    0.258895,
-    0.491797,
-    -0.127213,
-    0.188536,
+    -0.033784,
+    0.414043,
+    -0.021368,
+    -0.246156,
+    -0.015819,
     0.0,
     0.0,
-    0.055607,
-    -0.340795,
-    -0.045948,
-    0.927531,
-    0.005009,
+    0.208274,
+    -0.261472,
+    0.062737,
+    0.771389,
+    0.005776,
     0.0,
     0.0
   ],
   "exit_pose": [
-    -0.043766,
-    0.40744,
-    -0.540489,
-    -0.281677,
-    0.428292,
+    0.020877,
+    0.395659,
+    -0.388013,
+    -0.446185,
+    -0.015903,
     0.0,
     0.0,
-    0.05333,
-    -0.334288,
-    -0.045504,
-    0.927088,
-    0.004818,
+    0.201635,
+    -0.261412,
+    0.062761,
+    0.771341,
+    0.00574,
     0.0,
     0.0
   ],
@@ -82,6 +83,13 @@
     "max_acceleration_rad_s2": 0.8,
     "joint_limits_profile": "config/arm_joint_limits.json"
   },
+  "description_review": {
+    "pending": false,
+    "previous_sha256": "bb17f642fea89554efbc7690c6456d96c280384d97891016233fc750068ac085",
+    "previous_frames": 2,
+    "new_frames": 3,
+    "reviewed_sha256": "542ed52983d4a4e2ceb43d3941ec68eaf30cd7d56a586ef737e8b419f81d3c99"
+  },
   "gesture_group": "semantic",
   "gesture_subcategory": "描摹",
   "recording_task_id": "07",
@@ -91,21 +99,27 @@
       "core": 2,
       "hold": 1
     },
-    "minimum_total_ms": 801,
-    "frame_weights": []
+    "minimum_total_ms": 1000,
+    "frame_weights": [
+      1.0,
+      1.0
+    ]
   },
   "preview_confirmation": {
-    "sha256": "bb17f642fea89554efbc7690c6456d96c280384d97891016233fc750068ac085",
-    "version": 2,
+    "sha256": "542ed52983d4a4e2ceb43d3941ec68eaf30cd7d56a586ef737e8b419f81d3c99",
+    "version": 5,
     "timing_profile": {
       "phase_weights": {
         "transition": 1,
         "core": 2,
         "hold": 1
       },
-      "minimum_total_ms": 801,
-      "frame_weights": []
+      "minimum_total_ms": 1000,
+      "frame_weights": [
+        1.0,
+        1.0
+      ]
     },
-    "total_ms": 801
+    "total_ms": 1000
   }
 }
