@@ -25,7 +25,7 @@ class TimingFeedbackTests(unittest.TestCase):
         self.assertFalse(result['accepted'])
         self.assertEqual(result['reason'], 'insufficient_remaining_time')
         self.assertAlmostEqual(result['remaining_s'], 1.29459152)
-        self.assertEqual(result['minimum_required_s'], 1.4)
+        self.assertEqual(result['minimum_required_s'], 1.65)
 
     def test_fixed_prompt_exposes_real_budget_and_failure_status(self):
         rows = []
@@ -46,7 +46,7 @@ class TimingFeedbackTests(unittest.TestCase):
         self.assertIn('minimum_remaining_s', prompt[0]['content'])
         self.assertIn('insufficient_remaining_time', prompt[-1]['content'])
         self.assertEqual(self.catalog.execution_timing('L_Front_Hold')['minimum_remaining_s'], .5)
-        self.assertEqual(self.catalog.execution_timing('L_Front_Hold')['minimum_execution_s'], 1.4)
+        self.assertEqual(self.catalog.execution_timing('L_Front_Hold')['minimum_execution_s'], 1.65)
 
     def test_all_actions_admit_half_second_windows_without_retiming_recorded_motion(self):
         for action in self.catalog.actions:

@@ -44,7 +44,7 @@ class MotionLibraryTest(unittest.TestCase):
         self.assertEqual(len([line for line in result.stdout.splitlines() if line.startswith("FAIL")]),
                          len(motion_library.catalog_entries(self.catalog)))
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("R_Elevator_Button_Prepose", result.stdout)
+        self.assertIn("B_Lifecycle_Sweep", result.stdout)
 
     def test_draft_tested_approved_and_hash_invalidation(self):
         path = self.motion()

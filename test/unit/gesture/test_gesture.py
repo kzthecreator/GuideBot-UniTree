@@ -28,7 +28,7 @@ class GestureTests(unittest.TestCase):
                                                 'target_id': 'sand_table'}})
 
     def test_registry_drives_new_actions_without_prompt_code_changes(self):
-        self.assertEqual(len(self.catalog.actions), 24)
+        self.assertEqual(len(self.catalog.actions), 32)
         self.assertIn('B_Neutral_Rest', self.catalog.actions)
         examples = json.loads(EXAMPLES.read_text())
         shown = {a['action'] for e in examples for a in e['actions']}
@@ -105,7 +105,7 @@ class GestureTests(unittest.TestCase):
                     dict(arrival_unit=99), dict(start_unit=4), dict(duration_s=1), dict(direction='left')]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.plan(**bad)
-        for value in [True, float('nan'), float('inf'), -1, 10]:
+        for value in [True, float('nan'), float('inf'), -1, 601]:
             with self.subTest(value=value), self.assertRaises(ValueError):
                 self.catalog.validate(dict(action='L_Greeting_Wave', start_unit=0, arrival_unit=1, duration_s=value), range(8), [])
 

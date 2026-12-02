@@ -12,18 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'test/tools/motion'
 import motion_library
 
 PROSODY = {
-    'B_Down_Beat': 'beat', 'B_Double_Beat': 'beat', 'R_Single_Beat': 'beat',
-    'B_Open_Accent': 'accent', 'B_Forward_Accent': 'accent',
-    'B_Arc_Flow': 'flow', 'R_Sweep_Flow': 'flow', 'B_Lower_Cadence': 'cadence',
-}
-LEGACY = {
-    'basic': ['B_Neutral_Rest'],
-    'reception': ['B_Open_Hold', 'L_Greeting_Wave', 'B_Guiding_Swing', 'B_Question_Invite'],
-    'presentation': ['R_Center_Present', 'L_Side_Present', 'R_Side_Present',
-                     'B_Forward_Indicate', 'L_Side_Indicate', 'R_Side_Indicate'],
-    'interaction': ['B_Question_Acknowledge', 'B_Answer_Open', 'L_Front_Hold', 'R_Head_Side_Hold',
-                    'B_Staff_Refer', 'B_Single_Emphasis', 'B_Double_Emphasis', 'B_Thanks'],
-    'elevator': ['R_Elevator_Panel_Indicate', 'R_Elevator_Button_Prepose', 'B_Elevator_Boarding_Invite'],
+    'L_Short_Nudge': 'beat', 'R_Short_Nudge': 'beat', 'B_Lateral_Beat': 'beat',
+    'B_Sync_Push_Pull': 'beat', 'L_Single_Arm_Beat': 'beat', 'R_Single_Arm_Beat': 'beat',
+    'L_Center_Rest': 'posture',
 }
 
 
@@ -31,35 +22,28 @@ class ProsodyAssetsTest(unittest.TestCase):
     def setUp(self):
         self.entries = assets.catalog_entries(ASSETS / 'config/motion_catalog.json')
 
-    def test_legacy_22_and_prosody_8_paths(self):
-        self.assertGreaterEqual(len(self.entries), 30)
-        for category, names in LEGACY.items():
-            for name in names:
+    def test_recorded_prosody_paths(self):
+        for name in PROSODY:
+            with self.subTest(action=name):
                 entry = self.entries[name]
-                kind = 'pose' if name == 'B_Neutral_Rest' else 'motion'
-                self.assertEqual((entry['category'], entry['type']), (category, kind))
+                kind, category = ('pose', 'basic') if name == 'L_Center_Rest' else ('motion', 'prosody')
+                self.assertEqual((entry['type'], entry['category']), (kind, category))
                 directory = 'poses' if kind == 'pose' else 'motions'
                 self.assertEqual(assets.asset_path(entry, ASSETS/'motions', ASSETS/'poses'),
-                                 ASSETS / directory / category / (name + '.dat'))
-        for name in PROSODY:
-            self.assertEqual(self.entries[name]['type'], 'motion')
-            self.assertEqual(assets.asset_path(self.entries[name], ASSETS/'motions', ASSETS/'poses'),
-                             ASSETS/'motions/prosody'/(name + '.dat'))
+                                 ASSETS/directory/category/(name + '.dat'))
 
-    def test_prosody_descriptions_disabled_and_no_placeholder_assets(self):
+    def test_prosody_descriptions_and_recorded_assets(self):
         document = json.loads((ASSETS/'prosody_catalog.json').read_text())
         self.assertEqual(document['version'], 1)
-        self.assertGreaterEqual(len(document['actions']), 8)
-        self.assertEqual({row['id']: row['family'] for row in document['actions'] if row['id'] in PROSODY}, PROSODY)
+        self.assertEqual({row['id']: row['family'] for row in document['actions']}, PROSODY)
         for row in document['actions']:
-            if row['id'] not in PROSODY:
-                continue
-            self.assertIs(row['enabled'], False)
-            self.assertTrue(row['description'])
-            result, errors, _ = assets.inspect(row['id'], self.entries, ASSETS/'motions',
-                                              ASSETS/'poses', ASSETS/'metadata')
-            self.assertIsNone(result)
-            self.assertEqual(errors, ['动作文件不存在'])
+            with self.subTest(action=row['id']):
+                self.assertIs(row['enabled'], True)
+                self.assertTrue(row['description'])
+                result, errors, _ = assets.inspect(row['id'], self.entries, ASSETS/'motions',
+                                                  ASSETS/'poses', ASSETS/'metadata')
+                self.assertFalse(errors)
+                self.assertIsNotNone(result)
 
     def test_dynamic_catalog_and_invalid_categories_or_types(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -69,12 +53,12 @@ class ProsodyAssetsTest(unittest.TestCase):
                                                 actions=[self.entries[n] for n in names])))
                 self.assertEqual(set(assets.catalog_entries(path)), set(names))
             for category, kind in [('prosody', 'pose'), ('unknown', 'motion'), ('basic', 'motion')]:
-                entry = dict(self.entries['B_Down_Beat'], category=category, type=kind)
+                entry = dict(self.entries['B_Lateral_Beat'], category=category, type=kind)
                 path.write_text(json.dumps(dict(schema_version=1, actions=[entry])))
                 with self.assertRaises(ValueError):
                     assets.catalog_entries(path)
 
-    def test_all_30_use_existing_parser_and_metadata_pipeline(self):
+    def test_all_entries_use_existing_parser_and_metadata_pipeline(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name, entry in self.entries.items():

@@ -89,7 +89,7 @@ class MotionExecutor:
             minimum_entry = timing['minimum_transition_s']*1000
             available_ms = math.floor((end-max(now, start))*1000) - core_ms - 650
             transition_ms = min(2000, available_ms)
-            if transition_ms < minimum_entry:
+            if remaining < timing['minimum_execution_s'] or transition_ms < minimum_entry:
                 raise MotionTimingRejected('insufficient_remaining_time', remaining,
                                            timing['minimum_execution_s'])
             step = dict(type=item['asset_type'], name=item['motion_name'],

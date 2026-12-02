@@ -64,7 +64,7 @@ class TimingProfileTest(unittest.TestCase):
                 self.app.combo_plan({"steps": [{"name": item["name"], "total_ms": 6000}]})
 
     def test_recorded_prosody_metadata_timing_and_existing_preview_command(self):
-        name = "B_Down_Beat"
+        name = "B_Lateral_Beat"
         path = self.root / "motions/prosody" / (name + ".dat")
         path.parent.mkdir(parents=True)
         path.write_bytes(self.path.read_bytes())

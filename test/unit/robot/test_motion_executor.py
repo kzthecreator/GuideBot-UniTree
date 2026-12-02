@@ -20,8 +20,8 @@ class MotionExecutorTests(unittest.TestCase):
                     arrival_monotonic=arrival, **parameters)
 
     def test_inventory_and_physical_mapping(self):
-        self.assertEqual(len(self.catalog.assets), 29)
-        self.assertEqual(len(self.catalog.actions), 24)
+        self.assertEqual(len(self.catalog.assets), 32)
+        self.assertEqual(len(self.catalog.actions), 32)
         self.assertIn('R_Center_Present', self.catalog.actions)
         self.assertIn('B_Neutral_Rest', self.catalog.actions)
         self.assertEqual(self.catalog.assets['B_Open_Hold']['frames'], 1)
