@@ -192,7 +192,10 @@ class GestureService:
                     reason=value.get('reason', 'interrupted')
                     self._cancel(rid, reason)
                     if rid == self.speaking_response:
-                        self._listen(reason)
+                        if reason == 'tour_segment_handoff':
+                            self.speaking_response = None
+                        else:
+                            self._listen(reason)
                 elif kind == 'base_pose':
                     self.scheduler.request_base_pose(
                         value.get('reason', 'interaction_state_change'))

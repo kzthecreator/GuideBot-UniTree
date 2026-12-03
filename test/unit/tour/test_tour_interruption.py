@@ -31,6 +31,27 @@ class AdapterTests(unittest.TestCase):
         session._dispatch('start')
         return session
 
+    def test_prepared_tour_hands_off_without_requesting_rest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = self.session(tmp)
+            s.gestures = MagicMock()
+            s.prepared_gestures = {'segments': {
+                segment['key']: {} for segment in s.tour.point['segments']
+            }}
+            s._request_initial_base_pose()
+            s.gestures.request_base_pose.assert_not_called()
+            first = s.tour.output_id
+            s._dispatch('playback_drained', response_id=first)
+            calls = s.gestures.submit.call_args_list
+            self.assertEqual(calls[0].args, ('cancel', first))
+            self.assertEqual(calls[0].kwargs['reason'], 'tour_segment_handoff')
+            self.assertEqual(calls[1].args, ('prepared', s.tour.output_id))
+            s.gestures.reset_mock()
+            last = s.tour.output_id
+            s._dispatch('playback_drained', response_id=last)
+            s.gestures.submit.assert_called_once_with(
+                'cancel', last, reason='playback.drained_estimated')
+
     def speech(self,s,turn):
         s._cloud_event(dict(type='input_audio_buffer.speech_started',item_id='u'+str(turn)))
         s._cloud_event(dict(type='input_audio_buffer.speech_interrupted',item_id='u'+str(turn)))

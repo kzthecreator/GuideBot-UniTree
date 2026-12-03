@@ -70,6 +70,17 @@ class TourController:
             self.phase = 'NARRATING'
             return self._play()
         if self.phase == 'READY': return []
+        if kind == 'play_point':
+            index = event['index']
+            if type(index) is not int or not 0 <= index < len(self.points):
+                raise ValueError(f'点位编号应为 0–{len(self.points) - 1}')
+            effects = [dict(kind='interrupt')]
+            if self.nav_task is not None:
+                effects.append(dict(kind='cancel_navigation'))
+            self.nav_task = self.nav_target = None
+            self.point_index, self.segment_index = index, 0
+            self.phase, self.reason = 'NARRATING', None
+            return effects + self._resume()
         if kind == 'speech_started':
             if event['turn'] <= self.turn: return []
             self.turn = event['turn']

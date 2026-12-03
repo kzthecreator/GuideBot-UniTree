@@ -67,6 +67,14 @@ class TourSession(ServiceRealtimeSession):
         except queue.Full:
             self.fail(RuntimeError('Tour event queue exceeded limit'))
 
+    def _request_initial_base_pose(self):
+        if self.prepared_gestures is None:
+            super()._request_initial_base_pose()
+
+    def _cancel_drained_gestures(self, rid):
+        # The controller decides whether the next segment starts immediately.
+        pass
+
     def _playback_event(self, kind, **details):
         super()._playback_event(kind, **details)
         if kind == 'playback.drained_estimated':
@@ -87,6 +95,12 @@ class TourSession(ServiceRealtimeSession):
     def _dispatch(self, kind, **fields):
         before = self.tour.snapshot()
         effects = self.tour.dispatch(kind, **fields)
+        if kind == 'playback_drained' and self.gestures is not None:
+            rid = fields['response_id']
+            if self.prepared_gestures is not None and any(e['kind'] == 'narrate' for e in effects):
+                self.gestures.submit('cancel', rid, reason='tour_segment_handoff')
+            else:
+                super()._cancel_drained_gestures(rid)
         for effect in effects:
             action = effect['kind']
             if action == 'interrupt':
@@ -119,6 +133,8 @@ class TourSession(ServiceRealtimeSession):
                 self.discarded.add(effect['response_id'])
             elif action == 'completed':
                 self.report('tour.completed', '全部讲解点已完成；仍可提问，按 Enter 退出。')
+        if kind == 'play_point':
+            self.candidate_deadline = None
         after = self.tour.snapshot()
         self.last_snapshot = after
         if not self.tour.answer_id:
@@ -211,6 +227,8 @@ class TourSession(ServiceRealtimeSession):
             command, fields = value['command'], value['fields']
             if command == 'arrived':
                 self._dispatch('arrived', **self.navigator.arrived(fields['point_id'], fields.get('task_id')))
+            elif command == 'play_point':
+                self._dispatch(command, index=fields['index'])
             elif command in {'pause','resume'}:
                 self._dispatch(command)
             elif command != 'status':

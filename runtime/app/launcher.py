@@ -46,13 +46,15 @@ def choose_service():
 
 def tour_command(line):
     parts = line.split()
+    if len(parts) == 1 and parts[0].isascii() and parts[0].isdecimal() and len(parts[0]) <= 6:
+        return dict(command='play_point', fields={'index': int(parts[0])})
     if len(parts) == 1 and parts[0] in {'status','pause','resume'}:
         return dict(command=parts[0])
     if len(parts) in {2,3} and parts[0] == 'arrived':
         fields = dict(point_id=parts[1])
         if len(parts) == 3: fields['task_id'] = parts[2]
         return dict(command='arrived', fields=fields)
-    raise ValueError('Use status, pause, resume, or arrived POINT_ID [TASK_ID]')
+    raise ValueError('输入点位编号，或使用 status、pause、resume、arrived POINT_ID [TASK_ID]')
 
 
 def session_control(root, session_id, command, mode, timeout=120):
@@ -131,6 +133,9 @@ def main(argv=None):
             time.sleep(.1)
         print(f'ROS2 system ready (standby). Session logs: {runtime.root}/session', flush=True)
         print('StepFun; LocalVQE v1.2 -> AGC2; gate disabled. Mode: '+mode, flush=True)
+        if args.service == 'tour':
+            print('启动后可输入点位编号并回车：0 开场 | 1 沙盘前 | 2 企业墙前。', flush=True)
+            print('其他导览指令：status | arrived POINT_ID | pause | resume。启动后空回车停止。', flush=True)
         try:
             input('Press Enter to start; Ctrl+C to cancel: ')
         except EOFError:
@@ -142,8 +147,6 @@ def main(argv=None):
         index['state'] = 'active'
         (runtime.root/'session.json').write_text(json.dumps(index), encoding='utf-8')
         print('ROS2 session active. Press Enter to stop.', flush=True)
-        if args.service == 'tour':
-            print('Tour commands: status | arrived POINT_ID | pause | resume. Empty Enter stops.', flush=True)
         while True:
             if child.poll() is not None:
                 raise RuntimeError('Host worker exited')

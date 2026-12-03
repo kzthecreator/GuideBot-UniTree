@@ -210,9 +210,15 @@ class RealtimeSession:
                 self._write_log("client." + stage, message=message, turn=turn,
                                 response_id=response_id, **details)
 
+    def _request_initial_base_pose(self):
+        self.gestures.request_base_pose('session_started')
+
+    def _cancel_drained_gestures(self, rid):
+        self.gestures.submit('cancel', rid, reason='playback.drained_estimated')
+
     def _playback_event(self, kind, **details):
         if kind == 'playback.ready' and self.gestures is not None:
-            self.gestures.request_base_pose('session_started')
+            self._request_initial_base_pose()
         if kind == "playback.stopped" and self.echo is not None:
             self.echo.stop_reference(time.monotonic())
         rid = details.get("response_id")
@@ -220,8 +226,12 @@ class RealtimeSession:
             self.playback_starts[rid] = time.monotonic()
             if self.gestures is not None:
                 self.gestures.submit('playback', rid, origin=self.playback_starts[rid])
-        if kind in {'playback.discard_requested', 'playback.stopped', 'playback.drained_estimated'} and self.gestures is not None:
-            self.gestures.submit('cancel', rid, reason=kind)
+        if self.gestures is not None:
+            if kind == 'playback.drained_estimated':
+                self._cancel_drained_gestures(rid)
+            elif kind in {'playback.discard_requested', 'playback.stopped'}:
+                reason = 'tour_segment_handoff' if details.get('reason') == 'tour_play_point' else kind
+                self.gestures.submit('cancel', rid, reason=reason)
         if kind == "playback.discard_requested" and self.timestamps is not None:
             self.timestamps.send("cancel", rid)
         if kind == "playback.chunk_submitted":
