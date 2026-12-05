@@ -15,6 +15,5 @@
   "asset_source": "GuideBot/hardware/g1_motion/assets",
   "asset_destination": "assets/motions",
   "recording_source": "tools/motions/record.cpp",
-  "recording_destination": "test/tools/motion/native/teach_with_name.cpp",
-  "previous_import_manifest": "test/archive/previous-motion-execution/kwx-import-manifest.json"
+  "recording_destination": "test/tools/motion/native/teach_with_name.cpp"
 }
