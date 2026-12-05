@@ -18,11 +18,11 @@ from test.unit.tour.test_tour_registration import config, wav
 
 
 class AdapterTests(unittest.TestCase):
-    def session(self, tmp, **kwargs):
+    def session(self, tmp, session_type=TourSession, **kwargs):
         cfg = config(Path(tmp)/'config'); root = Path(tmp)/'assets'
         client = MagicMock(); client.synthesize.return_value = wav()
         prepare(cfg, root, client=client)
-        session = TourSession('test-only',Path(tmp)/'session',load_bundle(cfg,root),
+        session = session_type('test-only',Path(tmp)/'session',load_bundle(cfg,root),
             read_prompt('tour/prompt.md'),read_prompt('tour/context_template.md'),
             diagnose_audio=False,aec=False,agc=False,mic_gate_dbfs=None, **kwargs)
         session.ws = MagicMock()
@@ -51,6 +51,47 @@ class AdapterTests(unittest.TestCase):
             s._dispatch('playback_drained', response_id=last)
             s.gestures.submit.assert_called_once_with(
                 'cancel', last, reason='playback.drained_estimated')
+
+    def test_doubao_restarts_interrupted_segment_and_fences_point_switch(self):
+        from GuideBot.tour.doubao import DoubaoTourSession
+
+        with tempfile.TemporaryDirectory() as tmp, patch('GuideBot.conversation.doubao.WakeWord'):
+            s = self.session(tmp, DoubaoTourSession, doubao={
+                'wake_files': {}, 'knowledge': '园区资料示例',
+            })
+            original = s.tour.output_id
+            s.gesture_enabled = True
+            s.gestures = MagicMock()
+            s._dispatch('question_begin')
+            s.gestures.request_base_pose.assert_called_once_with('tour_question_begin')
+            self.assertIsNone(s.tour.output_id)
+            self.assertFalse(s._question_cancelled())
+            self.assertIsNone(s._resume_transition(
+                '老板说：“放心，绝对没问题。”我们接着介绍党群服务中心。'))
+            self.assertTrue(s._resume_transition('老板说：“放心，绝对没问题。”'))
+            self.assertIn('园区资料示例', s._dialog_instructions())
+            from unittest.mock import AsyncMock
+            import asyncio
+            send = AsyncMock()
+            ws = MagicMock(send=send)
+            asyncio.run(s._handle_tool_calls(ws, [{'name': 'get_tour_state', 'call_id': 'test-call'}]))
+            result = json.loads(send.call_args.args[0])['items'][0]
+            self.assertEqual(result['call_id'], 'test-call')
+            state = json.loads(result['content'][0]['text'])
+            self.assertTrue(s.tour.point['segments'][0]['text'].startswith(state['续讲开头']))
+            self.assertEqual(state['片段内播放进度'], '未确认')
+            s._dispatch('playback_drained', response_id=original)
+            s._dispatch('question_finish')
+            self.assertEqual(s.tour.segment_index, 0)
+            self.assertNotEqual(s.tour.output_id, original)
+
+            s._dispatch('question_begin')
+            s._dispatch('play_point', index=1)
+            selected = s.tour.output_id
+            self.assertTrue(s._question_cancelled())
+            s._dispatch('question_finish')
+            self.assertEqual(s.tour.point_index, 1)
+            self.assertEqual(s.tour.output_id, selected)
 
     def speech(self,s,turn):
         s._cloud_event(dict(type='input_audio_buffer.speech_started',item_id='u'+str(turn)))
@@ -216,7 +257,7 @@ class AdapterTests(unittest.TestCase):
         with patch('GuideBot.tour.session.TourSession') as factory:
             data = dict(secret='test',prompt='tour-only',context_template='visible',bundle={
                 'definition':{'speech':{'voice':'cixingnansheng'}}})
-            build_session(dict(service='tour'),Path('/tmp'),data,MagicMock())
+            build_session(dict(service='tour',voice_provider='stepfun'),Path('/tmp'),data,MagicMock())
             self.assertEqual(factory.call_args.args[3],'tour-only')
             self.assertTrue(factory.call_args.kwargs['aec'])
             self.assertTrue(factory.call_args.kwargs['agc'])

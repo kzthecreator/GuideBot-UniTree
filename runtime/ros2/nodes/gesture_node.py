@@ -44,7 +44,8 @@ class ROSMotionExecutor:
         self.on_result = on_result
 
     def handle(self, kind, event):
-        if kind == 'gesture.reset' or (kind == 'gesture.command' and event.get('end_monotonic')):
+        if kind == 'gesture.reset' or (kind == 'gesture.command' and (
+                event.get('end_monotonic') or event.get('reason') == 'tour_answer_interrupted')):
             with self.lock:
                 goal, self.active = self.active, None
             if goal is not None:

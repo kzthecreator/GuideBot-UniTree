@@ -56,20 +56,23 @@ class VoiceWorker:
                     directory = self.root/'session'
                     if self.prepared is None:
                         self.prepared = prepare(self.options)
-                    self.session = build_session(self.options, directory, self.prepared,
-                        lambda *args, **kwargs: ROSGestureService(*args, **kwargs,
-                            root=self.root/'ipc', managed=True, session_id=self.session_id))
+                    gestures = self.options.get('gestures') or self.options.get('gesture_backend')
+                    gesture_factory = None
+                    if gestures:
+                        def gesture_factory(*args, **kwargs):
+                            return ROSGestureService(*args, **kwargs, root=self.root/'ipc',
+                                                     managed=True, session_id=self.session_id)
+                    self.session = build_session(self.options, directory, self.prepared, gesture_factory)
                     if self.options.get('gesture_backend') == 'unitree':
                         self.motion = MotionRuntime()
                         self.motion.log_directory = directory
                         self.motion.start()
-                    if (self.options.get('service') == 'tour' and not
-                            (self.options.get('gestures') or self.options.get('gesture_backend'))):
+                    if not gestures:
                         self.host_lifecycle = HostLifecycleEndpoint(
                             self.root/'ipc', self.session_id, self.generation)
                         self.host_lifecycle.start()
                     self.session.start()
-                    deadline = time.monotonic()+25
+                    deadline = time.monotonic()+getattr(type(self.session), 'startup_timeout_s', 25)
                     while not self.session.ready.wait(.1):
                         if self.session.stopping.is_set() or time.monotonic() > deadline:
                             raise RuntimeError('Voice failed to become ready')

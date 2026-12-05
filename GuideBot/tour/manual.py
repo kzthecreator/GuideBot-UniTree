@@ -25,8 +25,8 @@ def definition(config, point):
         if any(meta[k] != expected[k] for k in ('version', 'sha256')):
             raise ValueError('Manual narration motion changed; rebuild: '+name)
     if 'speech_settings' in value:
-        from GuideBot.speech import settings
-        expected = {k:v for k,v in settings().items() if k != 'max_segment_chars'}
+        expected = {k:v for k,v in read_json(Path(config)/'speech.json').items()
+                    if k != 'max_segment_chars'}
         if value['speech_settings'] != expected:
             raise ValueError('Manual narration speech changed; regenerate: '+point['id'])
     result=[];offset=0

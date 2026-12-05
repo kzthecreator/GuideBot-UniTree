@@ -374,6 +374,25 @@ class GestureTests(unittest.TestCase):
                 release.set()
                 service.close()
 
+    def test_tour_answer_wake_requests_rest_even_after_playback_handoff(self):
+        events = []
+        with tempfile.TemporaryDirectory() as tmp:
+            service = GestureService(tmp, lambda kind, **details: events.append((kind, details)),
+                                     planner=Mock(model="offline"), catalog=self.catalog, targets=self.targets)
+            try:
+                service.start()
+                service.submit('playback', 'answer', origin=time.monotonic())
+                self.wait_for(lambda: service.speaking_response == 'answer')
+                service.submit('cancel', 'answer', reason='tour_segment_handoff')
+                self.wait_for(lambda: service.speaking_response is None)
+                service.submit('cancel', 'answer', reason='tour_answer_interrupted')
+                self.wait_for(lambda: any(kind == 'gesture.command'
+                    and details.get('action') == 'B_Neutral_Rest'
+                    and details.get('reason') == 'tour_answer_interrupted'
+                    for kind, details in events))
+            finally:
+                service.close()
+
     def test_service_keeps_ticking_during_network_wait_and_cancels_inflight(self):
         entered, release = threading.Event(), threading.Event()
         plan = self.plan()

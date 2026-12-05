@@ -191,7 +191,9 @@ class GestureService:
                 elif kind == 'cancel':
                     reason=value.get('reason', 'interrupted')
                     self._cancel(rid, reason)
-                    if rid == self.speaking_response:
+                    if reason == 'tour_answer_interrupted':
+                        self._listen(reason)
+                    elif rid == self.speaking_response:
                         if reason == 'tour_segment_handoff':
                             self.speaking_response = None
                         else:

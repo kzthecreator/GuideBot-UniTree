@@ -25,6 +25,7 @@ class ResourceTests(unittest.TestCase):
 
     def worker(self, directory, **options):
         (Path(directory)/'session').mkdir()
+        (Path(directory)/'ipc').mkdir()
         return VoiceWorker(options, directory, 's', {})
 
     def request(self, op, **fields):

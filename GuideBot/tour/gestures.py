@@ -24,6 +24,9 @@ def validate_segment(segment, catalog, duration=None):
     text=segment['text']
     if not isinstance(text,str) or not 0 < len(text) <= 12000:
         raise ValueError('Invalid prepared text')
+    if 'resume_points' in segment:
+        from GuideBot.tour.resume_points import validate_resume_points
+        validate_resume_points(text, segment['resume_points'], duration)
     units=units_for(text)
     anchors=segment['anchors']
     if not isinstance(anchors,list) or len(anchors) != len(units):

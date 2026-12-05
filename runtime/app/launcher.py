@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import select
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -26,8 +27,11 @@ def parser():
     result.add_argument('--vad-energy', type=int, choices=range(5001), default=4999, metavar='0..5000')
     result.add_argument('--sync-knowledge', dest='sync_knowledge_before_start', action='store_true')
     result.add_argument('--service', choices=('conversation','tour'), help='Choose a business service; omitted opens a menu')
+    result.add_argument('--tour-config', help='Use a separate registered tour directory; omitted retains the original tour')
     result.add_argument('--voice')
     boolean_option(result, 'timestamps', default=None)
+    result.add_argument('--voice-provider', choices=('stepfun', 'doubao'),
+                        help='Defaults to doubao for tours, stepfun for conversation')
     result.add_argument('--gestures', action='store_true', help='Enable simulated gesture planning')
     result.add_argument('--gesture-backend', choices=('simulated','unitree'))
     return result
@@ -46,15 +50,17 @@ def choose_service():
 
 def tour_command(line):
     parts = line.split()
+    if not parts:
+        return dict(command='wake')
     if len(parts) == 1 and parts[0].isascii() and parts[0].isdecimal() and len(parts[0]) <= 6:
         return dict(command='play_point', fields={'index': int(parts[0])})
-    if len(parts) == 1 and parts[0] in {'status','pause','resume'}:
+    if len(parts) == 1 and parts[0] in {'status','pause','resume','wake'}:
         return dict(command=parts[0])
     if len(parts) in {2,3} and parts[0] == 'arrived':
         fields = dict(point_id=parts[1])
         if len(parts) == 3: fields['task_id'] = parts[2]
         return dict(command='arrived', fields=fields)
-    raise ValueError('输入点位编号，或使用 status、pause、resume、arrived POINT_ID [TASK_ID]')
+    raise ValueError('空回车唤醒，或输入点位编号、status、pause、resume、arrived POINT_ID [TASK_ID]')
 
 
 def session_control(root, session_id, command, mode, timeout=120):
@@ -71,6 +77,17 @@ def session_control(root, session_id, command, mode, timeout=120):
         raise RuntimeError('ROS session rejected: '+result['reason'])
 
 
+def check_session_health(root, session_id, mode):
+    try:
+        return session_control(root, session_id, 'health', mode, 5)
+    except socket.timeout:
+        print('ROS 健康检查等待超时，正在重试。', flush=True)
+        try:
+            return session_control(root, session_id, 'health', mode, 2)
+        except socket.timeout as error:
+            raise RuntimeError('ROS 健康检查连续两次超时') from error
+
+
 def stop_worker(process):
     if process is None or process.poll() is not None:
         return
@@ -82,6 +99,18 @@ def stop_worker(process):
         process.wait(timeout=5)
 
 
+def choose_start_point(points):
+    menu = ' | '.join(f"{i} {point['name']}" for i, point in enumerate(points))
+    while True:
+        choice = input(f'选择起播点位 [{menu}]，直接回车从开场启动：').strip()
+        if not choice:
+            return 0
+        for index in range(len(points)):
+            if choice == str(index):
+                return index
+        print('请输入上面列出的点位编号。', flush=True)
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
     if sys.version_info[:2] != (3, 8):
@@ -89,14 +118,19 @@ def main(argv=None):
                            '. Use /home/kwx/.conda/envs/GuideBot-timestamps-gpu/bin/python main.py')
     if args.service is None:
         args.service = choose_service()
-    from runtime.app.services import validate_options
+    from runtime.app.services import validate_options, voice_provider
+    args.voice_provider = voice_provider(vars(args))
     validate_options(vars(args))
     if args.service == 'tour':
-        from GuideBot.tour.assets import load_bundle
-        load_bundle()  # Check offline assets before starting ROS or asking for activation.
+        from GuideBot.tour.assets import CONFIG, load_bundle
+        tour_points = load_bundle(args.tour_config or CONFIG)['definition']['points']
     # Import-only bootstrap: no SDK initialization, models, recording or playback.
     from GuideBot.conversation.knowledge import load_secret
-    load_secret()
+    if args.voice_provider == 'doubao':
+        from GuideBot.conversation.doubao import settings
+        settings()
+    else:
+        load_secret()
     gestures = args.gestures or args.gesture_backend is not None
     if gestures and args.timestamps is False:
         raise ValueError('Gesture text alignment requires timestamps; remove --no-timestamps')
@@ -111,9 +145,12 @@ def main(argv=None):
     session_id = uuid.uuid4().hex
     child = None
     activated = False
+    stop_reason = None
     from runtime.app.planner_server import PlannerServer
     planner_server = PlannerServer(runtime.root) if gestures else None
     try:
+        if args.service == 'tour':
+            args.start_point = choose_start_point(tour_points)
         if planner_server:
             planner_server.start()
         runtime.start()
@@ -132,44 +169,69 @@ def main(argv=None):
                 raise TimeoutError('Host worker preparation timed out')
             time.sleep(.1)
         print(f'ROS2 system ready (standby). Session logs: {runtime.root}/session', flush=True)
-        print('StepFun; LocalVQE v1.2 -> AGC2; gate disabled. Mode: '+mode, flush=True)
+        print(f'{args.voice_provider} · LocalVQE v1.2 → AGC2 · Mode: {mode}', flush=True)
         if args.service == 'tour':
-            print('启动后可输入点位编号并回车：0 开场 | 1 沙盘前 | 2 企业墙前。', flush=True)
-            print('其他导览指令：status | arrived POINT_ID | pause | resume。启动后空回车停止。', flush=True)
-        try:
-            input('Press Enter to start; Ctrl+C to cancel: ')
-        except EOFError:
-            raise RuntimeError('Interactive Enter required; hardware was not started') from None
+            print('播放中空回车可打断并提问，输入点位编号切换，输入 stop 并回车停止。', flush=True)
+        else:
+            try:
+                input('Press Enter to start; Ctrl+C to cancel: ')
+            except EOFError:
+                raise RuntimeError('Interactive Enter required; hardware was not started') from None
         call(runtime.root/'ipc/resources.sock', dict(op='authorize', session_id=session_id, generation=1))
         session_control(runtime.root, session_id, 'start', mode)
         activated = True
         index = json.loads((runtime.root/'session.json').read_text())
         index['state'] = 'active'
         (runtime.root/'session.json').write_text(json.dumps(index), encoding='utf-8')
-        print('ROS2 session active. Press Enter to stop.', flush=True)
+        print('ROS2 session active.', flush=True)
+        if args.service == 'tour':
+            print('空回车打断提问，看到“正在听”后开口；stop 回车退出。', flush=True)
+        else:
+            print('Press Enter to stop.', flush=True)
         while True:
             if child.poll() is not None:
                 raise RuntimeError('Host worker exited')
-            health = session_control(runtime.root, session_id, 'health', mode, 5)
+            health = check_session_health(runtime.root, session_id, mode)
             if health['state'] != 'active':
                 raise RuntimeError('ROS session ended: '+health['state'])
             readable, _, _ = select.select([sys.stdin], [], [], .2)
             if readable:
-                line = sys.stdin.readline().strip()
-                if not line:
+                raw_line = sys.stdin.readline()
+                if not raw_line:
+                    stop_reason = 'terminal_eof'
+                    break
+                line = raw_line.strip()
+                if args.service == 'tour' and line.lower() == 'stop':
+                    stop_reason = 'terminal_stop_command'
+                    break
+                if not line and args.service != 'tour':
+                    stop_reason = 'terminal_enter'
                     break
                 if args.service == 'tour':
                     try:
                         request = tour_command(line)
                         value = call(runtime.root/'ipc/resources.sock', dict(op='tour',
                             session_id=session_id, generation=1, **request), 5)
-                        print(json.dumps(value, ensure_ascii=False), flush=True)
+                        if request['command'] == 'wake':
+                            print('已请求回车唤醒；看到“正在听”后请提问。', flush=True)
+                        else:
+                            print(json.dumps(value, ensure_ascii=False), flush=True)
                     except (ValueError, RuntimeError) as error:
                         print('Tour command rejected: '+str(error), flush=True)
                 else:
                     print('Press an empty Enter to stop.', flush=True)
     finally:
         original_error = sys.exc_info()[1]
+        if original_error is not None:
+            stop_reason = ('launcher_sigint' if isinstance(original_error, KeyboardInterrupt)
+                           else f'{type(original_error).__name__}: {original_error}')
+        if activated:
+            stop_record = dict(reason=stop_reason, time=time.time())
+            try:
+                (runtime.root/'stop-reason.json').write_text(json.dumps(stop_record), encoding='utf-8')
+                print(f'GuideBot stop reason: {stop_reason}', flush=True)
+            except OSError:
+                pass
         try:
             if activated:
                 try:

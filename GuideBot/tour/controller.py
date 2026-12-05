@@ -70,6 +70,13 @@ class TourController:
             self.phase = 'NARRATING'
             return self._play()
         if self.phase == 'READY': return []
+        if kind == 'question_begin':
+            self.turn += 1
+            self.interaction = 'INTERRUPT_PENDING'
+            self.output_id = self.answer_id = None
+            return [dict(kind='interrupt'), dict(kind='context')]
+        if kind == 'question_finish' and self.interaction == 'INTERRUPT_PENDING':
+            return self._resume()
         if kind == 'play_point':
             index = event['index']
             if type(index) is not int or not 0 <= index < len(self.points):

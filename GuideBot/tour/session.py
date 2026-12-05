@@ -13,13 +13,16 @@ from GuideBot.tour.registration import atomic_json
 
 
 class TourSession(ServiceRealtimeSession):
-    def __init__(self, secret, directory, bundle, prompt, context_template, navigator_factory=None, **kwargs):
+    def __init__(self, secret, directory, bundle, prompt, context_template, navigator_factory=None, start_point=0, **kwargs):
         self.events = queue.Queue(maxsize=512)
         self.tour_thread = None
         self.bundle = bundle
         self.prepared_gestures = None
         self.gesture_cache_status = None
         self.tour = TourController(bundle['definition']['points'], bundle['definition']['bundle_id'])
+        if type(start_point) is not int or not 0 <= start_point < len(self.tour.points):
+            raise ValueError('起播点位超出范围')
+        self.tour.point_index = start_point
         if kwargs.get('gestures'):
             from GuideBot.tour.gestures import load_gestures
             try:
@@ -92,6 +95,10 @@ class TourSession(ServiceRealtimeSession):
         if not success: raise ValueError(result)
         return result
 
+    def _narration(self, key):
+        prepared = self.prepared_gestures['segments'][key] if self.prepared_gestures is not None else None
+        return 0.0, prepared
+
     def _dispatch(self, kind, **fields):
         before = self.tour.snapshot()
         effects = self.tour.dispatch(kind, **fields)
@@ -115,13 +122,14 @@ class TourSession(ServiceRealtimeSession):
                     self._send('session.update', session={'instructions': context})
                     self.last_context = context
             elif action == 'narrate':
-                if self.gestures is not None and self.prepared_gestures is not None:
+                offset_s, segment = self._narration(effect['key'])
+                if self.gestures is not None and segment is not None:
                     import json
-                    segment = self.prepared_gestures['segments'][effect['key']]
                     self.gestures.submit('prepared', effect['response_id'], text=json.dumps(segment,ensure_ascii=False))
-                play_segment(self.speaker, self.bundle, effect['key'], effect['response_id'])
+                play_segment(self.speaker, self.bundle, effect['key'], effect['response_id'], offset_s=offset_s)
                 self.report('tour.narrating', self.tour.point['name'],
-                            point_id=self.tour.point['id'], segment_index=self.tour.segment_index)
+                            point_id=self.tour.point['id'], segment_index=self.tour.segment_index,
+                            offset_s=offset_s)
             elif action == 'navigate':
                 self.navigator.go_to(effect['point_id'], effect['task_id'])
                 self.report('tour.awaiting_arrival',
@@ -132,7 +140,7 @@ class TourSession(ServiceRealtimeSession):
             elif action == 'discard_answer':
                 self.discarded.add(effect['response_id'])
             elif action == 'completed':
-                self.report('tour.completed', '全部讲解点已完成；仍可提问，按 Enter 退出。')
+                self.report('tour.completed', '全部讲解点已完成；仍可提问，输入 stop 并回车退出。')
         if kind == 'play_point':
             self.candidate_deadline = None
         after = self.tour.snapshot()
@@ -231,6 +239,11 @@ class TourSession(ServiceRealtimeSession):
                 self._dispatch(command, index=fields['index'])
             elif command in {'pause','resume'}:
                 self._dispatch(command)
+            elif command == 'wake':
+                request = getattr(self, 'request_wake', None)
+                if request is None:
+                    raise ValueError('当前语音服务不支持终端唤醒')
+                request()
             elif command != 'status':
                 raise ValueError('Unknown tour command')
             value['reply'].put((True, self.tour.snapshot()))
@@ -249,6 +262,12 @@ class TourSession(ServiceRealtimeSession):
                     'response_id': value['response_id']})
                 elif kind == 'control': self._handle_control(value)
                 elif kind == 'navigation': self._dispatch(value['kind'], **value['fields'])
+                elif kind == 'transport':
+                    command, acknowledgement = value
+                    self._dispatch(command)
+                    if command == 'start':
+                        self.control_ready.set()
+                    acknowledgement.set()
                 now = time.monotonic()
                 if self.candidate_deadline and now >= self.candidate_deadline:
                     self.candidate_deadline = None

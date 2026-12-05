@@ -1,0 +1,80 @@
+"""Version routing and realtime speech binding, without network or devices."""
+import asyncio
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock, patch
+
+from runtime.app.launcher import parser
+from runtime.app.services import prepare, validate_options, voice_provider
+from GuideBot.tour.assets import CONFIG, plan
+from test.unit.tour.test_tour_registration import config
+
+
+class VersionRoutingTests(unittest.TestCase):
+    def test_cli_selects_doubao_for_tour_and_retains_stepfun_for_conversation(self):
+        self.assertIsNone(parser().parse_args(['--service', 'tour']).tour_config)
+        self.assertEqual(voice_provider(vars(parser().parse_args(['--service', 'tour']))), 'doubao')
+        self.assertEqual(voice_provider(vars(parser().parse_args(['--service', 'conversation']))), 'stepfun')
+        args = parser().parse_args(['--service', 'tour', '--tour-config', '/tmp/new-tour'])
+        self.assertEqual(args.tour_config, '/tmp/new-tour')
+        with self.assertRaisesRegex(ValueError, 'requires the tour service'):
+            validate_options(dict(service='conversation', tour_config='/tmp/new-tour'))
+
+    def test_default_tour_bootstrap_does_not_load_stepfun_credentials(self):
+        from runtime.app.launcher import main
+        with patch('GuideBot.tour.assets.load_bundle', return_value={'definition': {'points': []}}), \
+             patch('GuideBot.conversation.doubao.settings') as settings, \
+             patch('GuideBot.conversation.knowledge.load_secret', side_effect=AssertionError('StepFun credentials requested')), \
+             patch('runtime.app.launcher.LocalRuntime', side_effect=RuntimeError('standby test boundary')):
+            with self.assertRaisesRegex(RuntimeError, 'standby test boundary'):
+                main(['--service', 'tour'])
+            settings.assert_called_once()
+
+    def test_selected_profile_is_loaded_and_overrides_live_voice_from_same_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = config(Path(tmp))
+            definition = plan(cfg)
+        definition['speech'].update(model='seeduplex-1.2.6.1', voice='same-as-narration', speed=0)
+        bundle = dict(definition=definition)
+        with patch('GuideBot.tour.assets.load_bundle', return_value=bundle) as load, \
+             patch('GuideBot.tour.gestures.load_gestures', return_value={'segments': {}}), \
+             patch('GuideBot.conversation.doubao.settings', return_value={'secret': 'dummy', 'voice': 'env-override'}) as settings:
+            data = prepare(dict(service='tour', voice_provider='doubao',
+                                tour_config='/tmp/new-tour', gesture_backend='unitree'))
+            load.assert_called_once_with('/tmp/new-tour')
+            self.assertEqual(data['doubao']['voice'], 'same-as-narration')
+            self.assertEqual(data['doubao']['speed'], 0)
+            with self.assertRaisesRegex(ValueError, 'requires --voice-provider doubao'):
+                prepare(dict(service='tour', voice_provider='stepfun', tour_config='/tmp/new-tour'))
+            self.assertEqual(settings.call_count, 1)
+
+    def test_default_tour_loads_config_without_requiring_a_profile_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            definition = plan(config(Path(tmp)))
+        with patch('GuideBot.tour.assets.load_bundle', return_value=dict(definition=definition)) as load, \
+             patch('GuideBot.conversation.doubao.settings', return_value={'secret': 'dummy', 'voice': 'old-interaction-voice'}):
+            result = prepare(dict(service='tour', voice_provider='doubao'))
+            load.assert_called_once_with(CONFIG)
+            self.assertEqual(result['doubao']['voice'], 'old-interaction-voice')
+            self.assertNotIn('speed', result['doubao'])
+
+    def test_seedduplex_sends_selected_speed_without_changing_legacy_sessions(self):
+        from GuideBot.conversation.doubao import DoubaoSession
+
+        async def exercise(speed):
+            session = DoubaoSession.__new__(DoubaoSession)
+            session.dialog_id = None
+            session.doubao = dict(voice='chosen-voice', hotwords=[])
+            if speed is not None:
+                session.doubao['speed'] = speed
+            session._dialog_instructions = Mock(return_value='tour instructions')
+            ws = SimpleNamespace(send=AsyncMock(), recv=AsyncMock(return_value=json.dumps(
+                dict(type='session.created', session={'id': 'local-test'}))))
+            await session._open_dialog(ws)
+            return json.loads(ws.send.call_args_list[0].args[0])['session']['audio']['output']
+
+        self.assertEqual(asyncio.run(exercise(0))['speed'], 0)
+        self.assertNotIn('speed', asyncio.run(exercise(None)))

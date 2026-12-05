@@ -46,3 +46,27 @@ class ManualTourTests(unittest.TestCase):
         self.source.write_bytes(b'changed')
         with self.assertRaisesRegex(ValueError,'source audio changed'):prepare(self.config,self.root/'assets')
         self.assertFalse(list((self.root/'assets/bundles').glob('*/manifest.json')))
+
+    def test_duplex_profile_imports_without_tts_and_checks_its_own_speech(self):
+        speech = dict(model='seeduplex-1.2.6.1', voice='zh_female_vv_uranus_bigtts',
+                      speed=0, sample_rate=24000, response_format='wav', max_segment_chars=180)
+        (self.config/'speech.json').write_text(json.dumps(speech))
+        self.value['speech_settings'] = {k:v for k,v in speech.items() if k != 'max_segment_chars'}
+        self.save()
+        assets = self.root/'assets'
+        prepare(self.config, assets)
+        bundle = load_bundle(self.config, assets)
+        self.assertEqual(bundle['definition']['speech'], speech)
+        self.assertIsNotNone(load_gestures(bundle))
+        speech['speed'] = -10
+        (self.config/'speech.json').write_text(json.dumps(speech))
+        with self.assertRaisesRegex(ValueError, 'speech changed'):
+            plan(self.config)
+
+    def test_duplex_profile_cannot_fall_back_to_stepfun_synthesis(self):
+        speech = json.loads((self.config/'speech.json').read_text())
+        speech.update(model='seeduplex-1.2.6.1', voice='zh_female_vv_uranus_bigtts', speed=0)
+        (self.config/'speech.json').write_text(json.dumps(speech))
+        (self.config/'motion_plans/p.json').unlink()
+        with self.assertRaisesRegex(ValueError, 'require imported'):
+            prepare(self.config, self.root/'assets')

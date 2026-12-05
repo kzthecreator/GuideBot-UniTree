@@ -37,18 +37,21 @@ def plan(config=CONFIG):
     if (not isinstance(speech, dict) or set(speech) != {'model','voice','speed','sample_rate',
                                                        'response_format','max_segment_chars'}):
         raise ValueError('Invalid tour speech settings')
-    if speech['model'] not in {'stepaudio-3-tts','stepaudio-2.5-tts','step-tts-2','step-tts-mini'}:
-        raise ValueError('Unsupported StepFun TTS model')
+    duplex = speech['model'] == 'seeduplex-1.2.6.1'
+    if not duplex and speech['model'] not in {'stepaudio-3-tts','stepaudio-2.5-tts','step-tts-2','step-tts-mini'}:
+        raise ValueError('Unsupported tour speech model')
     if not isinstance(speech['voice'], str) or not speech['voice'].strip():
         raise ValueError('TTS voice is required')
-    if (type(speech['speed']) not in (int, float) or not .5 <= speech['speed'] <= 2
+    minimum, maximum = (-50, 100) if duplex else (.5, 2)
+    if (type(speech['speed']) not in (int, float) or not minimum <= speech['speed'] <= maximum
             or speech['sample_rate'] != 24000 or speech['response_format'] != 'wav'
             or type(speech['max_segment_chars']) is not int
             or not 10 <= speech['max_segment_chars'] <= 1000):
-        raise ValueError('TTS requires WAV/24000Hz, speed .5..2, segment length 10..1000')
-    from GuideBot.speech import voice as shared_voice, speed as shared_speed
-    shared_voice(speech['voice'])
-    shared_speed(speech['speed'])
+        raise ValueError('Invalid tour speech speed, WAV/24000Hz or segment length')
+    if not duplex:
+        from GuideBot.speech import voice as shared_voice, speed as shared_speed
+        shared_voice(speech['voice'])
+        shared_speed(speech['speed'])
     settings = {k:v for k,v in speech.items() if k != 'max_segment_chars'}
     points, ids = [], set()
     for point in source['points']:
@@ -74,6 +77,8 @@ def plan(config=CONFIG):
                 start = end
         from GuideBot.tour.manual import definition as manual_definition
         manual = manual_definition(config, point)
+        if duplex and manual is None:
+            raise ValueError('SeedDuplex tours require imported, aligned audio for every point')
         points.append(dict(point, segments=manual if manual is not None else segments))
     definition = dict(schema_version=1, splitter_version=SPLITTER_VERSION,
                       speech=speech, points=points)

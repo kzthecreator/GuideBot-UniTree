@@ -32,6 +32,12 @@ for module in ('numpy', 'soundfile', 'websocket', 'dotenv', 'requests', 'torch',
 
 def credentials():
     import os
+    if args.service == 'tour':
+        from GuideBot.tour.assets import plan
+        if plan()['speech']['model'] == 'seeduplex-1.2.6.1':
+            from GuideBot.conversation.doubao import settings
+            settings()
+            return 'SeedDuplex credentials configured; imported tour audio'
     from GuideBot.conversation.knowledge import load_secret
     load_secret()
     if args.service == 'tour':
