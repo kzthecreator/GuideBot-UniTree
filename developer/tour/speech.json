@@ -1,7 +1,7 @@
 {
-  "model": "stepaudio-3-tts",
-  "voice": "jingdiannvsheng",
-  "speed": 1.0,
+  "model": "seeduplex-1.2.6.1",
+  "voice": "zh_female_vv_uranus_bigtts",
+  "speed": 0,
   "sample_rate": 24000,
   "response_format": "wav",
   "max_segment_chars": 180

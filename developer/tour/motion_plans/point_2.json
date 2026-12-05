@@ -1,12 +1,12 @@
 {
   "version": 1,
   "text": "各位领导，我们面前这面企业墙，集中展示了园区部分进驻企业和他们的产品。香洲创港中心锚定香洲区“1+6+X”主导产业方向，重点发力新一代信息技术、智能制造、健康科技3大关键产业领域，以上是我们部分进驻企业及产品的展示。比如钛芯动力，连续 7 年稳居亚马逊 3C 配件类目销量榜首；经纬天地科技荣获“专精特新小巨人”资质；量引科技入选“创客中国”创业组 300 强；华音（珠海）数字科技的防窃密智能会议系统入选工信部视听系统典型案例，全省仅 6 席，还为阅兵指挥车、上海合作组织天津峰会提供音频设备与传输保障，充分彰显中国智造的硬实力。这些企业能够安心发展，离不开园区完善的企业服务体系。园区构建了“一中心一站点三平台”的服务体系：其中“一中心”是党群服务中心，“一站点”是人大代表联络站，“三平台”则是行政、人才、金融服务平台。三者同址运行、资源共享，把服务送到企业和员工身边。“一中心”党群服务中心，秉持“创新价值、引领未来”的发展理念，按照“党委领导、区域统筹、多方参与、共驻共建、服务企业、服务党员”的工作思路，聚焦基层党建强化、政企链接打通、服务功能提升，搭建开放式、集约化、共享性的党建工作平台，实现党建阵地、形象展示、企业服务、群众办事等功能一体融合。服务范围覆盖园区入驻企业及员工，并辐射南屏科技生态城片区，切实以党建引领赋能产业发展；园区会议区也为座谈研讨和党建人才活动提供了坚实阵地。“一站点”人大代表联络站，是全市首个深度嵌入现代化产业体系的代表联络站，于 2025 年 4 月 29 日正式启用。我们秉持“产业链上创新建站、产业一线深度履职”的理念，汇聚科技、教育、金融、法律等领域的 34 位五级人大代表，创新形成“企业家+专业人士”协同履职模式。围绕“三个常态化”，已接待群众 72 人次，收集意见建议 30 件，推动解决实际问题 28 件；代表提出 15 件高质量建议并全部办结落实，在校企合作、银企合作、产业链协同等方面结出硕果。“三平台”行政、人才、金融服务平台，与“香企驿站”一体运行，覆盖企业全生命周期。2025 年以来，园区累计举办产业赋能活动 40余场，组织 20 家企业完成签约。行政服务上，从注册登记、政策咨询到政务便民业务，现场配有政务机，足不出园就能办成事；人才服务上，依托人才驿站体系与人才公寓，链接招聘、住房等需求；金融服务上，通过银企对接，已为企业提供数百万元信用资金支持。各位领导，以上就是香洲创港中心的介绍。感谢各位的聆听，欢迎随时交流。",
-  "source_audio": "/home/kwx/.local/share/guidebot/tours/sources/point-2-review-v1/audio.wav",
-  "source_sha256": "d789855ac606f56af50889b61c661ef728d2ecadbdd295c3c9cee5d502a68e3e",
+  "source_audio": "/home/kwx/.local/share/guidebot/tours/candidates/duplex-speed0-20261204/point_2/audio.wav",
+  "source_sha256": "5eaec021432e7de0deefe52b3762ba2085ee8d3c46bbfa2455f45228cfb2d162",
   "speech_settings": {
-    "model": "stepaudio-3-tts",
-    "voice": "jingdiannvsheng",
-    "speed": 1.0,
+    "model": "seeduplex-1.2.6.1",
+    "voice": "zh_female_vv_uranus_bigtts",
+    "speed": 0,
     "sample_rate": 24000,
     "response_format": "wav"
   },
@@ -70,8 +70,8 @@
   },
   "segments": [
     {
-      "start_s": 0.0,
-      "end_s": 74.88,
+      "start_s": 0,
+      "end_s": 75.775125,
       "prefix_s": 0.0,
       "suffix_s": 0.0,
       "prepared": {
@@ -87,1579 +87,1579 @@
             "index": 1,
             "text": "位",
             "text_offset": 1,
-            "start": 0.13
+            "start": 0.17
           },
           {
             "index": 2,
             "text": "领",
             "text_offset": 2,
-            "start": 0.27
+            "start": 0.39
           },
           {
             "index": 3,
             "text": "导",
             "text_offset": 3,
-            "start": 0.47
+            "start": 0.87
           },
           {
             "index": 4,
             "text": "我",
             "text_offset": 5,
-            "start": 0.83
+            "start": 1.03
           },
           {
             "index": 5,
             "text": "们",
             "text_offset": 6,
-            "start": 1.01
+            "start": 1.17
           },
           {
             "index": 6,
             "text": "面",
             "text_offset": 7,
-            "start": 1.13
+            "start": 1.39
           },
           {
             "index": 7,
             "text": "前",
             "text_offset": 8,
-            "start": 1.35
+            "start": 1.59
           },
           {
             "index": 8,
             "text": "这",
             "text_offset": 9,
-            "start": 1.53
+            "start": 1.75
           },
           {
             "index": 9,
             "text": "面",
             "text_offset": 10,
-            "start": 1.71
+            "start": 1.97
           },
           {
             "index": 10,
             "text": "企",
             "text_offset": 11,
-            "start": 1.85
+            "start": 2.15
           },
           {
             "index": 11,
             "text": "业",
             "text_offset": 12,
-            "start": 2.01
+            "start": 2.39
           },
           {
             "index": 12,
             "text": "墙",
             "text_offset": 13,
-            "start": 2.25
+            "start": 2.87
           },
           {
             "index": 13,
             "text": "集",
             "text_offset": 15,
-            "start": 2.75
+            "start": 3.03
           },
           {
             "index": 14,
             "text": "中",
             "text_offset": 16,
-            "start": 2.97
+            "start": 3.21
           },
           {
             "index": 15,
             "text": "展",
             "text_offset": 17,
-            "start": 3.13
+            "start": 3.41
           },
           {
             "index": 16,
             "text": "示",
             "text_offset": 18,
-            "start": 3.31
+            "start": 3.59
           },
           {
             "index": 17,
             "text": "了",
             "text_offset": 19,
-            "start": 3.45
+            "start": 3.77
           },
           {
             "index": 18,
             "text": "园",
             "text_offset": 20,
-            "start": 3.61
+            "start": 3.99
           },
           {
             "index": 19,
             "text": "区",
             "text_offset": 21,
-            "start": 3.83
+            "start": 4.19
           },
           {
             "index": 20,
             "text": "部",
             "text_offset": 22,
-            "start": 3.97
+            "start": 4.35
           },
           {
             "index": 21,
             "text": "分",
             "text_offset": 23,
-            "start": 4.13
+            "start": 4.49
           },
           {
             "index": 22,
             "text": "进",
             "text_offset": 24,
-            "start": 4.33
+            "start": 4.67
           },
           {
             "index": 23,
             "text": "驻",
             "text_offset": 25,
-            "start": 4.43
+            "start": 4.85
           },
           {
             "index": 24,
             "text": "企",
             "text_offset": 26,
-            "start": 4.61
+            "start": 5.07
           },
           {
             "index": 25,
             "text": "业",
             "text_offset": 27,
-            "start": 4.85
+            "start": 5.27
           },
           {
             "index": 26,
             "text": "和",
             "text_offset": 28,
-            "start": 5.09
+            "start": 5.41
           },
           {
             "index": 27,
             "text": "他",
             "text_offset": 29,
-            "start": 5.21
+            "start": 5.53
           },
           {
             "index": 28,
             "text": "们",
             "text_offset": 30,
-            "start": 5.33
+            "start": 5.65
           },
           {
             "index": 29,
             "text": "的",
             "text_offset": 31,
-            "start": 5.45
+            "start": 5.81
           },
           {
             "index": 30,
             "text": "产",
             "text_offset": 32,
-            "start": 5.57
+            "start": 6.05
           },
           {
             "index": 31,
             "text": "品",
             "text_offset": 33,
-            "start": 5.79
+            "start": 6.73
           },
           {
             "index": 32,
             "text": "香",
             "text_offset": 35,
-            "start": 6.43
+            "start": 6.95
           },
           {
             "index": 33,
             "text": "洲",
             "text_offset": 36,
-            "start": 6.67
+            "start": 7.17
           },
           {
             "index": 34,
             "text": "创",
             "text_offset": 37,
-            "start": 6.8100000000000005
+            "start": 7.31
           },
           {
             "index": 35,
             "text": "港",
             "text_offset": 38,
-            "start": 6.99
+            "start": 7.49
           },
           {
             "index": 36,
             "text": "中",
             "text_offset": 39,
-            "start": 7.19
+            "start": 7.73
           },
           {
             "index": 37,
             "text": "心",
             "text_offset": 40,
-            "start": 7.470000000000001
+            "start": 7.97
           },
           {
             "index": 38,
             "text": "锚",
             "text_offset": 41,
-            "start": 7.65
+            "start": 8.15
           },
           {
             "index": 39,
             "text": "定",
             "text_offset": 42,
-            "start": 7.83
+            "start": 8.39
           },
           {
             "index": 40,
             "text": "香",
             "text_offset": 43,
-            "start": 8.01
+            "start": 8.61
           },
           {
             "index": 41,
             "text": "洲",
             "text_offset": 44,
-            "start": 8.21
+            "start": 8.83
           },
           {
             "index": 42,
             "text": "区",
             "text_offset": 45,
-            "start": 8.49
+            "start": 9.15
           },
           {
             "index": 43,
             "text": "1",
             "text_offset": 47,
-            "start": 8.67
+            "start": 9.35
           },
           {
             "index": 44,
             "text": "6",
             "text_offset": 49,
-            "start": 8.89
+            "start": 9.57
           },
           {
             "index": 45,
             "text": "X",
             "text_offset": 51,
-            "start": 9.09
+            "start": 9.83
           },
           {
             "index": 46,
             "text": "主",
             "text_offset": 53,
-            "start": 9.29
+            "start": 10.01
           },
           {
             "index": 47,
             "text": "导",
             "text_offset": 54,
-            "start": 9.81
+            "start": 10.43
           },
           {
             "index": 48,
             "text": "产",
             "text_offset": 55,
-            "start": 9.99
+            "start": 10.63
           },
           {
             "index": 49,
             "text": "业",
             "text_offset": 56,
-            "start": 10.190000000000001
+            "start": 10.81
           },
           {
             "index": 50,
             "text": "方",
             "text_offset": 57,
-            "start": 10.370000000000001
+            "start": 10.97
           },
           {
             "index": 51,
             "text": "向",
             "text_offset": 58,
-            "start": 10.49
+            "start": 11.11
           },
           {
             "index": 52,
             "text": "重",
             "text_offset": 60,
-            "start": 10.73
+            "start": 11.33
           },
           {
             "index": 53,
             "text": "点",
             "text_offset": 61,
-            "start": 11.29
+            "start": 11.89
           },
           {
             "index": 54,
             "text": "发",
             "text_offset": 62,
-            "start": 11.49
+            "start": 12.07
           },
           {
             "index": 55,
             "text": "力",
             "text_offset": 63,
-            "start": 11.690000000000001
+            "start": 12.25
           },
           {
             "index": 56,
             "text": "新",
             "text_offset": 64,
-            "start": 11.870000000000001
+            "start": 12.43
           },
           {
             "index": 57,
             "text": "一",
             "text_offset": 65,
-            "start": 12.11
+            "start": 12.67
           },
           {
             "index": 58,
             "text": "代",
             "text_offset": 66,
-            "start": 12.29
+            "start": 12.79
           },
           {
             "index": 59,
             "text": "信",
             "text_offset": 67,
-            "start": 12.45
+            "start": 12.97
           },
           {
             "index": 60,
             "text": "息",
             "text_offset": 68,
-            "start": 12.65
+            "start": 13.21
           },
           {
             "index": 61,
             "text": "技",
             "text_offset": 69,
-            "start": 12.83
+            "start": 13.33
           },
           {
             "index": 62,
             "text": "术",
             "text_offset": 70,
-            "start": 12.969999999999999
+            "start": 13.51
           },
           {
             "index": 63,
             "text": "智",
             "text_offset": 72,
-            "start": 13.190000000000001
+            "start": 13.73
           },
           {
             "index": 64,
             "text": "能",
             "text_offset": 73,
-            "start": 13.61
+            "start": 14.11
           },
           {
             "index": 65,
             "text": "制",
             "text_offset": 74,
-            "start": 13.79
+            "start": 14.29
           },
           {
             "index": 66,
             "text": "造",
             "text_offset": 75,
-            "start": 13.93
+            "start": 14.47
           },
           {
             "index": 67,
             "text": "健",
             "text_offset": 77,
-            "start": 14.17
+            "start": 14.69
           },
           {
             "index": 68,
             "text": "康",
             "text_offset": 78,
-            "start": 14.59
+            "start": 15.07
           },
           {
             "index": 69,
             "text": "科",
             "text_offset": 79,
-            "start": 14.790000000000001
+            "start": 15.27
           },
           {
             "index": 70,
             "text": "技",
             "text_offset": 80,
-            "start": 14.99
+            "start": 15.49
           },
           {
             "index": 71,
             "text": "3",
             "text_offset": 81,
-            "start": 15.19
+            "start": 15.71
           },
           {
             "index": 72,
             "text": "大",
             "text_offset": 82,
-            "start": 15.43
+            "start": 15.97
           },
           {
             "index": 73,
             "text": "关",
             "text_offset": 83,
-            "start": 15.61
+            "start": 16.21
           },
           {
             "index": 74,
             "text": "键",
             "text_offset": 84,
-            "start": 15.83
+            "start": 16.45
           },
           {
             "index": 75,
             "text": "产",
             "text_offset": 85,
-            "start": 16.03
+            "start": 16.63
           },
           {
             "index": 76,
             "text": "业",
             "text_offset": 86,
-            "start": 16.21
+            "start": 16.81
           },
           {
             "index": 77,
             "text": "领",
             "text_offset": 87,
-            "start": 16.35
+            "start": 16.99
           },
           {
             "index": 78,
             "text": "域",
             "text_offset": 88,
-            "start": 16.509999999999998
+            "start": 17.11
           },
           {
             "index": 79,
             "text": "以",
             "text_offset": 90,
-            "start": 16.689999999999998
+            "start": 17.33
           },
           {
             "index": 80,
             "text": "上",
             "text_offset": 91,
-            "start": 17.17
+            "start": 17.95
           },
           {
             "index": 81,
             "text": "是",
             "text_offset": 92,
-            "start": 17.35
+            "start": 18.11
           },
           {
             "index": 82,
             "text": "我",
             "text_offset": 93,
-            "start": 17.55
+            "start": 18.33
           },
           {
             "index": 83,
             "text": "们",
             "text_offset": 94,
-            "start": 17.67
+            "start": 18.45
           },
           {
             "index": 84,
             "text": "部",
             "text_offset": 95,
-            "start": 17.79
+            "start": 18.59
           },
           {
             "index": 85,
             "text": "分",
             "text_offset": 96,
-            "start": 17.97
+            "start": 18.73
           },
           {
             "index": 86,
             "text": "进",
             "text_offset": 97,
-            "start": 18.130000000000003
+            "start": 18.91
           },
           {
             "index": 87,
             "text": "驻",
             "text_offset": 98,
-            "start": 18.33
+            "start": 19.03
           },
           {
             "index": 88,
             "text": "企",
             "text_offset": 99,
-            "start": 18.509999999999998
+            "start": 19.21
           },
           {
             "index": 89,
             "text": "业",
             "text_offset": 100,
-            "start": 18.67
+            "start": 19.41
           },
           {
             "index": 90,
             "text": "及",
             "text_offset": 101,
-            "start": 18.85
+            "start": 19.61
           },
           {
             "index": 91,
             "text": "产",
             "text_offset": 102,
-            "start": 19.09
+            "start": 19.83
           },
           {
             "index": 92,
             "text": "品",
             "text_offset": 103,
-            "start": 19.29
+            "start": 20.01
           },
           {
             "index": 93,
             "text": "的",
             "text_offset": 104,
-            "start": 19.47
+            "start": 20.19
           },
           {
             "index": 94,
             "text": "展",
             "text_offset": 105,
-            "start": 19.61
+            "start": 20.31
           },
           {
             "index": 95,
             "text": "示",
             "text_offset": 106,
-            "start": 19.75
+            "start": 20.47
           },
           {
             "index": 96,
             "text": "比",
             "text_offset": 108,
-            "start": 20.37
+            "start": 20.71
           },
           {
             "index": 97,
             "text": "如",
             "text_offset": 109,
-            "start": 20.51
+            "start": 21.27
           },
           {
             "index": 98,
             "text": "钛",
             "text_offset": 110,
-            "start": 20.73
+            "start": 21.45
           },
           {
             "index": 99,
             "text": "芯",
             "text_offset": 111,
-            "start": 20.97
+            "start": 21.69
           },
           {
             "index": 100,
             "text": "动",
             "text_offset": 112,
-            "start": 21.15
+            "start": 21.87
           },
           {
             "index": 101,
             "text": "力",
             "text_offset": 113,
-            "start": 21.37
+            "start": 22.05
           },
           {
             "index": 102,
             "text": "连",
             "text_offset": 115,
-            "start": 21.81
+            "start": 22.25
           },
           {
             "index": 103,
             "text": "续",
             "text_offset": 116,
-            "start": 22.05
+            "start": 22.71
           },
           {
             "index": 104,
             "text": "7",
             "text_offset": 118,
-            "start": 22.23
+            "start": 22.89
           },
           {
             "index": 105,
             "text": "年",
             "text_offset": 120,
-            "start": 22.51
+            "start": 23.07
           },
           {
             "index": 106,
             "text": "稳",
             "text_offset": 121,
-            "start": 22.79
+            "start": 23.29
           },
           {
             "index": 107,
             "text": "居",
             "text_offset": 122,
-            "start": 23.03
+            "start": 23.49
           },
           {
             "index": 108,
             "text": "亚",
             "text_offset": 123,
-            "start": 23.25
+            "start": 23.73
           },
           {
             "index": 109,
             "text": "马",
             "text_offset": 124,
-            "start": 23.41
+            "start": 23.91
           },
           {
             "index": 110,
             "text": "逊",
             "text_offset": 125,
-            "start": 23.61
+            "start": 24.09
           },
           {
             "index": 111,
             "text": "3",
             "text_offset": 127,
-            "start": 23.89
+            "start": 24.29
           },
           {
             "index": 112,
             "text": "C",
             "text_offset": 128,
-            "start": 24.13
+            "start": 24.57
           },
           {
             "index": 113,
             "text": "配",
             "text_offset": 130,
-            "start": 24.310000000000002
+            "start": 24.75
           },
           {
             "index": 114,
             "text": "件",
             "text_offset": 131,
-            "start": 24.53
+            "start": 24.93
           },
           {
             "index": 115,
             "text": "类",
             "text_offset": 132,
-            "start": 24.67
+            "start": 25.11
           },
           {
             "index": 116,
             "text": "目",
             "text_offset": 133,
-            "start": 24.85
+            "start": 25.29
           },
           {
             "index": 117,
             "text": "销",
             "text_offset": 134,
-            "start": 25.03
+            "start": 25.51
           },
           {
             "index": 118,
             "text": "量",
             "text_offset": 135,
-            "start": 25.23
+            "start": 25.71
           },
           {
             "index": 119,
             "text": "榜",
             "text_offset": 136,
-            "start": 25.39
+            "start": 25.89
           },
           {
             "index": 120,
             "text": "首",
             "text_offset": 137,
-            "start": 25.63
+            "start": 26.07
           },
           {
             "index": 121,
             "text": "经",
             "text_offset": 139,
-            "start": 26.29
+            "start": 26.33
           },
           {
             "index": 122,
             "text": "纬",
             "text_offset": 140,
-            "start": 26.47
+            "start": 26.97
           },
           {
             "index": 123,
             "text": "天",
             "text_offset": 141,
-            "start": 26.71
+            "start": 27.13
           },
           {
             "index": 124,
             "text": "地",
             "text_offset": 142,
-            "start": 26.89
+            "start": 27.27
           },
           {
             "index": 125,
             "text": "科",
             "text_offset": 143,
-            "start": 27.05
+            "start": 27.45
           },
           {
             "index": 126,
             "text": "技",
             "text_offset": 144,
-            "start": 27.25
+            "start": 27.63
           },
           {
             "index": 127,
             "text": "荣",
             "text_offset": 145,
-            "start": 27.55
+            "start": 27.81
           },
           {
             "index": 128,
             "text": "获",
             "text_offset": 146,
-            "start": 27.77
+            "start": 28.11
           },
           {
             "index": 129,
             "text": "专",
             "text_offset": 148,
-            "start": 28.05
+            "start": 28.35
           },
           {
             "index": 130,
             "text": "精",
             "text_offset": 149,
-            "start": 28.27
+            "start": 28.59
           },
           {
             "index": 131,
             "text": "特",
             "text_offset": 150,
-            "start": 28.490000000000002
+            "start": 28.83
           },
           {
             "index": 132,
             "text": "新",
             "text_offset": 151,
-            "start": 28.73
+            "start": 29.03
           },
           {
             "index": 133,
             "text": "小",
             "text_offset": 152,
-            "start": 28.97
+            "start": 29.25
           },
           {
             "index": 134,
             "text": "巨",
             "text_offset": 153,
-            "start": 29.15
+            "start": 29.49
           },
           {
             "index": 135,
             "text": "人",
             "text_offset": 154,
-            "start": 29.33
+            "start": 29.69
           },
           {
             "index": 136,
             "text": "资",
             "text_offset": 156,
-            "start": 29.509999999999998
+            "start": 29.87
           },
           {
             "index": 137,
             "text": "质",
             "text_offset": 157,
-            "start": 29.73
+            "start": 30.05
           },
           {
             "index": 138,
             "text": "量",
             "text_offset": 159,
-            "start": 30.33
+            "start": 30.37
           },
           {
             "index": 139,
             "text": "引",
             "text_offset": 160,
-            "start": 30.53
+            "start": 30.89
           },
           {
             "index": 140,
             "text": "科",
             "text_offset": 161,
-            "start": 30.71
+            "start": 31.11
           },
           {
             "index": 141,
             "text": "技",
             "text_offset": 162,
-            "start": 30.950000000000003
+            "start": 31.31
           },
           {
             "index": 142,
             "text": "入",
             "text_offset": 163,
-            "start": 31.189999999999998
+            "start": 31.49
           },
           {
             "index": 143,
             "text": "选",
             "text_offset": 164,
-            "start": 31.41
+            "start": 31.77
           },
           {
             "index": 144,
             "text": "创",
             "text_offset": 166,
-            "start": 31.65
+            "start": 31.97
           },
           {
             "index": 145,
             "text": "客",
             "text_offset": 167,
-            "start": 31.83
+            "start": 32.27
           },
           {
             "index": 146,
             "text": "中",
             "text_offset": 168,
-            "start": 32.01
+            "start": 32.45
           },
           {
             "index": 147,
             "text": "国",
             "text_offset": 169,
-            "start": 32.25
+            "start": 32.61
           },
           {
             "index": 148,
             "text": "创",
             "text_offset": 171,
-            "start": 32.51
+            "start": 32.81
           },
           {
             "index": 149,
             "text": "业",
             "text_offset": 172,
-            "start": 32.71
+            "start": 33.05
           },
           {
             "index": 150,
             "text": "组",
             "text_offset": 173,
-            "start": 32.91
+            "start": 33.21
           },
           {
             "index": 151,
             "text": "300",
             "text_offset": 175,
-            "start": 33.09
+            "start": 33.41
           },
           {
             "index": 152,
             "text": "强",
             "text_offset": 179,
-            "start": 33.269999999999996
+            "start": 33.59
           },
           {
             "index": 153,
             "text": "华",
             "text_offset": 181,
-            "start": 33.53
+            "start": 33.79
           },
           {
             "index": 154,
             "text": "音",
             "text_offset": 182,
-            "start": 34.05
+            "start": 34.03
           },
           {
             "index": 155,
             "text": "珠",
             "text_offset": 184,
-            "start": 34.269999999999996
+            "start": 34.79
           },
           {
             "index": 156,
             "text": "海",
             "text_offset": 185,
-            "start": 34.45
+            "start": 34.99
           },
           {
             "index": 157,
             "text": "数",
             "text_offset": 187,
-            "start": 34.63
+            "start": 35.21
           },
           {
             "index": 158,
             "text": "字",
             "text_offset": 188,
-            "start": 34.769999999999996
+            "start": 35.39
           },
           {
             "index": 159,
             "text": "科",
             "text_offset": 189,
-            "start": 34.95
+            "start": 35.63
           },
           {
             "index": 160,
             "text": "技",
             "text_offset": 190,
-            "start": 35.05
+            "start": 35.75
           },
           {
             "index": 161,
             "text": "的",
             "text_offset": 191,
-            "start": 35.29
+            "start": 35.93
           },
           {
             "index": 162,
             "text": "防",
             "text_offset": 192,
-            "start": 35.370000000000005
+            "start": 36.11
           },
           {
             "index": 163,
             "text": "窃",
             "text_offset": 193,
-            "start": 35.61
+            "start": 36.29
           },
           {
             "index": 164,
             "text": "密",
             "text_offset": 194,
-            "start": 35.83
+            "start": 36.53
           },
           {
             "index": 165,
             "text": "智",
             "text_offset": 195,
-            "start": 36.03
+            "start": 36.77
           },
           {
             "index": 166,
             "text": "能",
             "text_offset": 196,
-            "start": 36.21
+            "start": 36.99
           },
           {
             "index": 167,
             "text": "会",
             "text_offset": 197,
-            "start": 36.33
+            "start": 37.19
           },
           {
             "index": 168,
             "text": "议",
             "text_offset": 198,
-            "start": 36.510000000000005
+            "start": 37.31
           },
           {
             "index": 169,
             "text": "系",
             "text_offset": 199,
-            "start": 36.69
+            "start": 37.49
           },
           {
             "index": 170,
             "text": "统",
             "text_offset": 200,
-            "start": 36.870000000000005
+            "start": 37.61
           },
           {
             "index": 171,
             "text": "入",
             "text_offset": 201,
-            "start": 37.33
+            "start": 37.89
           },
           {
             "index": 172,
             "text": "选",
             "text_offset": 202,
-            "start": 37.53
+            "start": 38.31
           },
           {
             "index": 173,
             "text": "工",
             "text_offset": 203,
-            "start": 37.769999999999996
+            "start": 38.53
           },
           {
             "index": 174,
             "text": "信",
             "text_offset": 204,
-            "start": 37.99
+            "start": 38.73
           },
           {
             "index": 175,
             "text": "部",
             "text_offset": 205,
-            "start": 38.19
+            "start": 38.91
           },
           {
             "index": 176,
             "text": "视",
             "text_offset": 206,
-            "start": 38.43
+            "start": 39.13
           },
           {
             "index": 177,
             "text": "听",
             "text_offset": 207,
-            "start": 38.629999999999995
+            "start": 39.39
           },
           {
             "index": 178,
             "text": "系",
             "text_offset": 208,
-            "start": 38.769999999999996
+            "start": 39.59
           },
           {
             "index": 179,
             "text": "统",
             "text_offset": 209,
-            "start": 38.95
+            "start": 39.77
           },
           {
             "index": 180,
             "text": "典",
             "text_offset": 210,
-            "start": 39.19
+            "start": 39.95
           },
           {
             "index": 181,
             "text": "型",
             "text_offset": 211,
-            "start": 39.41
+            "start": 40.19
           },
           {
             "index": 182,
             "text": "案",
             "text_offset": 212,
-            "start": 39.55
+            "start": 40.37
           },
           {
             "index": 183,
             "text": "例",
             "text_offset": 213,
-            "start": 39.79
+            "start": 40.55
           },
           {
             "index": 184,
             "text": "全",
             "text_offset": 215,
-            "start": 40.33
+            "start": 40.73
           },
           {
             "index": 185,
             "text": "省",
             "text_offset": 216,
-            "start": 40.61
+            "start": 41.25
           },
           {
             "index": 186,
             "text": "仅",
             "text_offset": 217,
-            "start": 40.81
+            "start": 41.49
           },
           {
             "index": 187,
             "text": "6",
             "text_offset": 219,
-            "start": 41.03
+            "start": 41.71
           },
           {
             "index": 188,
             "text": "席",
             "text_offset": 221,
-            "start": 41.29
+            "start": 41.93
           },
           {
             "index": 189,
             "text": "还",
             "text_offset": 223,
-            "start": 41.83
+            "start": 42.23
           },
           {
             "index": 190,
             "text": "为",
             "text_offset": 224,
-            "start": 42.03
+            "start": 42.89
           },
           {
             "index": 191,
             "text": "阅",
             "text_offset": 225,
-            "start": 42.25
+            "start": 43.05
           },
           {
             "index": 192,
             "text": "兵",
             "text_offset": 226,
-            "start": 42.43
+            "start": 43.31
           },
           {
             "index": 193,
             "text": "指",
             "text_offset": 227,
-            "start": 42.61
+            "start": 43.43
           },
           {
             "index": 194,
             "text": "挥",
             "text_offset": 228,
-            "start": 42.769999999999996
+            "start": 43.61
           },
           {
             "index": 195,
             "text": "车",
             "text_offset": 229,
-            "start": 43.010000000000005
+            "start": 43.77
           },
           {
             "index": 196,
             "text": "上",
             "text_offset": 231,
-            "start": 43.43
+            "start": 44.01
           },
           {
             "index": 197,
             "text": "海",
             "text_offset": 232,
-            "start": 43.67
+            "start": 44.41
           },
           {
             "index": 198,
             "text": "合",
             "text_offset": 233,
-            "start": 43.85
+            "start": 44.63
           },
           {
             "index": 199,
             "text": "作",
             "text_offset": 234,
-            "start": 44.03
+            "start": 44.81
           },
           {
             "index": 200,
             "text": "组",
             "text_offset": 235,
-            "start": 44.21
+            "start": 44.99
           },
           {
             "index": 201,
             "text": "织",
             "text_offset": 236,
-            "start": 44.39
+            "start": 45.11
           },
           {
             "index": 202,
             "text": "天",
             "text_offset": 237,
-            "start": 44.629999999999995
+            "start": 45.29
           },
           {
             "index": 203,
             "text": "津",
             "text_offset": 238,
-            "start": 44.870000000000005
+            "start": 45.53
           },
           {
             "index": 204,
             "text": "峰",
             "text_offset": 239,
-            "start": 45.05
+            "start": 45.71
           },
           {
             "index": 205,
             "text": "会",
             "text_offset": 240,
-            "start": 45.29
+            "start": 45.89
           },
           {
             "index": 206,
             "text": "提",
             "text_offset": 241,
-            "start": 45.65
+            "start": 46.09
           },
           {
             "index": 207,
             "text": "供",
             "text_offset": 242,
-            "start": 45.870000000000005
+            "start": 46.37
           },
           {
             "index": 208,
             "text": "音",
             "text_offset": 243,
-            "start": 46.07
+            "start": 46.55
           },
           {
             "index": 209,
             "text": "频",
             "text_offset": 244,
-            "start": 46.29
+            "start": 46.73
           },
           {
             "index": 210,
             "text": "设",
             "text_offset": 245,
-            "start": 46.47
+            "start": 46.95
           },
           {
             "index": 211,
             "text": "备",
             "text_offset": 246,
-            "start": 46.67
+            "start": 47.15
           },
           {
             "index": 212,
             "text": "与",
             "text_offset": 247,
-            "start": 46.93
+            "start": 47.33
           },
           {
             "index": 213,
             "text": "传",
             "text_offset": 248,
-            "start": 47.129999999999995
+            "start": 47.57
           },
           {
             "index": 214,
             "text": "输",
             "text_offset": 249,
-            "start": 47.370000000000005
+            "start": 47.75
           },
           {
             "index": 215,
             "text": "保",
             "text_offset": 250,
-            "start": 47.55
+            "start": 47.99
           },
           {
             "index": 216,
             "text": "障",
             "text_offset": 251,
-            "start": 47.769999999999996
+            "start": 48.11
           },
           {
             "index": 217,
             "text": "充",
             "text_offset": 253,
-            "start": 48.31
+            "start": 48.35
           },
           {
             "index": 218,
             "text": "分",
             "text_offset": 254,
-            "start": 48.510000000000005
+            "start": 48.93
           },
           {
             "index": 219,
             "text": "彰",
             "text_offset": 255,
-            "start": 48.75
+            "start": 49.09
           },
           {
             "index": 220,
             "text": "显",
             "text_offset": 256,
-            "start": 48.97
+            "start": 49.27
           },
           {
             "index": 221,
             "text": "中",
             "text_offset": 257,
-            "start": 49.230000000000004
+            "start": 49.51
           },
           {
             "index": 222,
             "text": "国",
             "text_offset": 258,
-            "start": 49.41
+            "start": 49.75
           },
           {
             "index": 223,
             "text": "智",
             "text_offset": 259,
-            "start": 49.59
+            "start": 49.95
           },
           {
             "index": 224,
             "text": "造",
             "text_offset": 260,
-            "start": 49.83
+            "start": 50.11
           },
           {
             "index": 225,
             "text": "的",
             "text_offset": 261,
-            "start": 49.99
+            "start": 50.33
           },
           {
             "index": 226,
             "text": "硬",
             "text_offset": 262,
-            "start": 50.21
+            "start": 50.47
           },
           {
             "index": 227,
             "text": "实",
             "text_offset": 263,
-            "start": 50.41
+            "start": 50.63
           },
           {
             "index": 228,
             "text": "力",
             "text_offset": 264,
-            "start": 50.65
+            "start": 50.83
           },
           {
             "index": 229,
             "text": "这",
             "text_offset": 266,
-            "start": 51.15
+            "start": 51.01
           },
           {
             "index": 230,
             "text": "些",
             "text_offset": 267,
-            "start": 51.33
+            "start": 51.61
           },
           {
             "index": 231,
             "text": "企",
             "text_offset": 268,
-            "start": 51.51
+            "start": 51.79
           },
           {
             "index": 232,
             "text": "业",
             "text_offset": 269,
-            "start": 51.69
+            "start": 51.95
           },
           {
             "index": 233,
             "text": "能",
             "text_offset": 270,
-            "start": 51.81
+            "start": 52.13
           },
           {
             "index": 234,
             "text": "够",
             "text_offset": 271,
-            "start": 51.97
+            "start": 52.33
           },
           {
             "index": 235,
             "text": "安",
             "text_offset": 272,
-            "start": 52.089999999999996
+            "start": 52.49
           },
           {
             "index": 236,
             "text": "心",
             "text_offset": 273,
-            "start": 52.31
+            "start": 52.69
           },
           {
             "index": 237,
             "text": "发",
             "text_offset": 274,
-            "start": 52.51
+            "start": 52.87
           },
           {
             "index": 238,
             "text": "展",
             "text_offset": 275,
-            "start": 52.75
+            "start": 53.05
           },
           {
             "index": 239,
             "text": "离",
             "text_offset": 277,
-            "start": 53.23
+            "start": 53.27
           },
           {
             "index": 240,
             "text": "不",
             "text_offset": 278,
-            "start": 53.39
+            "start": 53.65
           },
           {
             "index": 241,
             "text": "开",
             "text_offset": 279,
-            "start": 53.53
+            "start": 53.77
           },
           {
             "index": 242,
             "text": "园",
             "text_offset": 280,
-            "start": 53.75
+            "start": 53.95
           },
           {
             "index": 243,
             "text": "区",
             "text_offset": 281,
-            "start": 53.99
+            "start": 54.13
           },
           {
             "index": 244,
             "text": "完",
             "text_offset": 282,
-            "start": 54.21
+            "start": 54.35
           },
           {
             "index": 245,
             "text": "善",
             "text_offset": 283,
-            "start": 54.47
+            "start": 54.53
           },
           {
             "index": 246,
             "text": "的",
             "text_offset": 284,
-            "start": 54.629999999999995
+            "start": 54.77
           },
           {
             "index": 247,
             "text": "企",
             "text_offset": 285,
-            "start": 54.79
+            "start": 54.95
           },
           {
             "index": 248,
             "text": "业",
             "text_offset": 286,
-            "start": 54.95
+            "start": 55.15
           },
           {
             "index": 249,
             "text": "服",
             "text_offset": 287,
-            "start": 55.129999999999995
+            "start": 55.33
           },
           {
             "index": 250,
             "text": "务",
             "text_offset": 288,
-            "start": 55.29
+            "start": 55.47
           },
           {
             "index": 251,
             "text": "体",
             "text_offset": 289,
-            "start": 55.47
+            "start": 55.63
           },
           {
             "index": 252,
             "text": "系",
             "text_offset": 290,
-            "start": 55.75
+            "start": 55.81
           },
           {
             "index": 253,
             "text": "园",
             "text_offset": 292,
-            "start": 56.35
+            "start": 56.05
           },
           {
             "index": 254,
             "text": "区",
             "text_offset": 293,
-            "start": 56.59
+            "start": 56.65
           },
           {
             "index": 255,
             "text": "构",
             "text_offset": 294,
-            "start": 56.71
+            "start": 56.83
           },
           {
             "index": 256,
             "text": "建",
             "text_offset": 295,
-            "start": 56.95
+            "start": 57.01
           },
           {
             "index": 257,
             "text": "了",
             "text_offset": 296,
-            "start": 57.13
+            "start": 57.25
           },
           {
             "index": 258,
             "text": "一",
             "text_offset": 298,
-            "start": 57.370000000000005
+            "start": 57.43
           },
           {
             "index": 259,
             "text": "中",
             "text_offset": 299,
-            "start": 57.550000000000004
+            "start": 57.63
           },
           {
             "index": 260,
             "text": "心",
             "text_offset": 300,
-            "start": 57.79
+            "start": 57.83
           },
           {
             "index": 261,
             "text": "一",
             "text_offset": 301,
-            "start": 58.09
+            "start": 58.05
           },
           {
             "index": 262,
             "text": "站",
             "text_offset": 302,
-            "start": 58.27
+            "start": 58.31
           },
           {
             "index": 263,
             "text": "点",
             "text_offset": 303,
-            "start": 58.49
+            "start": 58.53
           },
           {
             "index": 264,
@@ -1671,121 +1671,121 @@
             "index": 265,
             "text": "平",
             "text_offset": 305,
-            "start": 58.97
+            "start": 59.01
           },
           {
             "index": 266,
             "text": "台",
             "text_offset": 306,
-            "start": 59.150000000000006
+            "start": 59.25
           },
           {
             "index": 267,
             "text": "的",
             "text_offset": 308,
-            "start": 59.31
+            "start": 59.47
           },
           {
             "index": 268,
             "text": "服",
             "text_offset": 309,
-            "start": 59.45
+            "start": 59.67
           },
           {
             "index": 269,
             "text": "务",
             "text_offset": 310,
-            "start": 59.61
+            "start": 59.79
           },
           {
             "index": 270,
             "text": "体",
             "text_offset": 311,
-            "start": 59.77
+            "start": 59.91
           },
           {
             "index": 271,
             "text": "系",
             "text_offset": 312,
-            "start": 60.010000000000005
+            "start": 60.09
           },
           {
             "index": 272,
             "text": "其",
             "text_offset": 314,
-            "start": 60.57
+            "start": 60.31
           },
           {
             "index": 273,
             "text": "中",
             "text_offset": 315,
-            "start": 60.77
+            "start": 60.93
           },
           {
             "index": 274,
             "text": "一",
             "text_offset": 317,
-            "start": 61.010000000000005
+            "start": 61.11
           },
           {
             "index": 275,
             "text": "中",
             "text_offset": 318,
-            "start": 61.190000000000005
+            "start": 61.35
           },
           {
             "index": 276,
             "text": "心",
             "text_offset": 319,
-            "start": 61.43
+            "start": 61.47
           },
           {
             "index": 277,
             "text": "是",
             "text_offset": 321,
-            "start": 61.77
+            "start": 61.71
           },
           {
             "index": 278,
             "text": "党",
             "text_offset": 322,
-            "start": 62.010000000000005
+            "start": 62.01
           },
           {
             "index": 279,
             "text": "群",
             "text_offset": 323,
-            "start": 62.27
+            "start": 62.25
           },
           {
             "index": 280,
             "text": "服",
             "text_offset": 324,
-            "start": 62.43
+            "start": 62.53
           },
           {
             "index": 281,
             "text": "务",
             "text_offset": 325,
-            "start": 62.550000000000004
+            "start": 62.73
           },
           {
             "index": 282,
             "text": "中",
             "text_offset": 326,
-            "start": 62.730000000000004
+            "start": 62.85
           },
           {
             "index": 283,
             "text": "心",
             "text_offset": 327,
-            "start": 62.97
+            "start": 63.03
           },
           {
             "index": 284,
             "text": "一",
             "text_offset": 330,
-            "start": 63.57
+            "start": 63.23
           },
           {
             "index": 285,
@@ -1797,19 +1797,19 @@
             "index": 286,
             "text": "点",
             "text_offset": 332,
-            "start": 63.99
+            "start": 63.93
           },
           {
             "index": 287,
             "text": "是",
             "text_offset": 334,
-            "start": 64.269
+            "start": 64.15
           },
           {
             "index": 288,
             "text": "人",
             "text_offset": 335,
-            "start": 64.47
+            "start": 64.45
           },
           {
             "index": 289,
@@ -1821,91 +1821,91 @@
             "index": 290,
             "text": "代",
             "text_offset": 337,
-            "start": 64.83
+            "start": 64.87
           },
           {
             "index": 291,
             "text": "表",
             "text_offset": 338,
-            "start": 65.05
+            "start": 65.01
           },
           {
             "index": 292,
             "text": "联",
             "text_offset": 339,
-            "start": 65.19
+            "start": 65.23
           },
           {
             "index": 293,
             "text": "络",
             "text_offset": 340,
-            "start": 65.37
+            "start": 65.43
           },
           {
             "index": 294,
             "text": "站",
             "text_offset": 341,
-            "start": 65.57000000000001
+            "start": 65.61
           },
           {
             "index": 295,
             "text": "三",
             "text_offset": 344,
-            "start": 66.13
+            "start": 65.81
           },
           {
             "index": 296,
             "text": "平",
             "text_offset": 345,
-            "start": 66.31
+            "start": 66.33
           },
           {
             "index": 297,
             "text": "台",
             "text_offset": 346,
-            "start": 66.55
+            "start": 66.51
           },
           {
             "index": 298,
             "text": "则",
             "text_offset": 348,
-            "start": 66.97
+            "start": 66.75
           },
           {
             "index": 299,
             "text": "是",
             "text_offset": 349,
-            "start": 67.21000000000001
+            "start": 67.05
           },
           {
             "index": 300,
             "text": "行",
             "text_offset": 350,
-            "start": 67.49000000000001
+            "start": 67.25
           },
           {
             "index": 301,
             "text": "政",
             "text_offset": 351,
-            "start": 67.75
+            "start": 67.59
           },
           {
             "index": 302,
             "text": "人",
             "text_offset": 353,
-            "start": 68.11
+            "start": 67.89
           },
           {
             "index": 303,
             "text": "才",
             "text_offset": 354,
-            "start": 68.39
+            "start": 68.27
           },
           {
             "index": 304,
             "text": "金",
             "text_offset": 356,
-            "start": 68.71000000000001
+            "start": 68.57
           },
           {
             "index": 305,
@@ -1917,157 +1917,157 @@
             "index": 306,
             "text": "服",
             "text_offset": 358,
-            "start": 69.09
+            "start": 69.15
           },
           {
             "index": 307,
             "text": "务",
             "text_offset": 359,
-            "start": 69.23
+            "start": 69.29
           },
           {
             "index": 308,
             "text": "平",
             "text_offset": 360,
-            "start": 69.35
+            "start": 69.47
           },
           {
             "index": 309,
             "text": "台",
             "text_offset": 361,
-            "start": 69.59
+            "start": 69.61
           },
           {
             "index": 310,
             "text": "三",
             "text_offset": 363,
-            "start": 70.11
+            "start": 69.85
           },
           {
             "index": 311,
             "text": "者",
             "text_offset": 364,
-            "start": 70.29
+            "start": 70.49
           },
           {
             "index": 312,
             "text": "同",
             "text_offset": 365,
-            "start": 70.47
+            "start": 70.73
           },
           {
             "index": 313,
             "text": "址",
             "text_offset": 366,
-            "start": 70.65
+            "start": 70.97
           },
           {
             "index": 314,
             "text": "运",
             "text_offset": 367,
-            "start": 70.83
+            "start": 71.21
           },
           {
             "index": 315,
             "text": "行",
             "text_offset": 368,
-            "start": 71.05
+            "start": 71.39
           },
           {
             "index": 316,
             "text": "资",
             "text_offset": 370,
-            "start": 71.35
+            "start": 71.63
           },
           {
             "index": 317,
             "text": "源",
             "text_offset": 371,
-            "start": 71.53
+            "start": 71.93
           },
           {
             "index": 318,
             "text": "共",
             "text_offset": 372,
-            "start": 71.71
+            "start": 72.11
           },
           {
             "index": 319,
             "text": "享",
             "text_offset": 373,
-            "start": 71.99
+            "start": 72.29
           },
           {
             "index": 320,
             "text": "把",
             "text_offset": 375,
-            "start": 72.53
+            "start": 72.55
           },
           {
             "index": 321,
             "text": "服",
             "text_offset": 376,
-            "start": 72.69
+            "start": 73.01
           },
           {
             "index": 322,
             "text": "务",
             "text_offset": 377,
-            "start": 72.85
+            "start": 73.19
           },
           {
             "index": 323,
             "text": "送",
             "text_offset": 378,
-            "start": 73.01
+            "start": 73.41
           },
           {
             "index": 324,
             "text": "到",
             "text_offset": 379,
-            "start": 73.19
+            "start": 73.67
           },
           {
             "index": 325,
             "text": "企",
             "text_offset": 380,
-            "start": 73.41
+            "start": 73.85
           },
           {
             "index": 326,
             "text": "业",
             "text_offset": 381,
-            "start": 73.59
+            "start": 74.15
           },
           {
             "index": 327,
             "text": "和",
             "text_offset": 382,
-            "start": 73.77
+            "start": 74.37
           },
           {
             "index": 328,
             "text": "员",
             "text_offset": 383,
-            "start": 73.95
+            "start": 74.57
           },
           {
             "index": 329,
             "text": "工",
             "text_offset": 384,
-            "start": 74.13
+            "start": 74.73
           },
           {
             "index": 330,
             "text": "身",
             "text_offset": 385,
-            "start": 74.31
+            "start": 74.93
           },
           {
             "index": 331,
             "text": "边",
             "text_offset": 386,
-            "start": 74.51
+            "start": 75.05
           }
         ],
         "plans": [
@@ -2282,12 +2282,146 @@
             "hold_s": 0.0
           }
         ],
-        "excluded": []
+        "excluded": [],
+        "resume_points": [
+          {
+            "text_offset": 0,
+            "start_s": 0.0,
+            "offset_s": 0.0,
+            "opening": "各位领导，我们面前这面企业墙，集中展示了园区部分进驻企业和他们的产品。",
+            "kind": "segment_start",
+            "map_version": 2,
+            "sentence_id": "point_2:0:0",
+            "offset_samples": 0,
+            "source_pcm_sha256": "e9dddcc8e5f84c1f27e23a93cde8b7ef460ebde061b3531ff7daea0d73b18e1b",
+            "selection_reason": "independent_segment_start"
+          },
+          {
+            "text_offset": 35,
+            "start_s": 6.725,
+            "offset_s": 6.535,
+            "opening": "香洲创港中心锚定香洲区“1+6+X”主导产业方向，重点发力新一代信息技术、智能制造、健康科技3大关键产业领域，以上是我们部分进驻企业及产品的展示。",
+            "quiet_start_s": 6.345,
+            "quiet_end_s": 6.725,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:0:35",
+            "offset_samples": 156840,
+            "source_pcm_sha256": "e9dddcc8e5f84c1f27e23a93cde8b7ef460ebde061b3531ff7daea0d73b18e1b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 108,
+            "start_s": 21.27,
+            "offset_s": 21.1025,
+            "opening": "比如钛芯动力，连续 7 年稳居亚马逊 3C 配件类目销量榜首；",
+            "quiet_start_s": 20.935,
+            "quiet_end_s": 21.27,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:0:108",
+            "offset_samples": 506460,
+            "source_pcm_sha256": "e9dddcc8e5f84c1f27e23a93cde8b7ef460ebde061b3531ff7daea0d73b18e1b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 139,
+            "start_s": 26.935,
+            "offset_s": 26.7525,
+            "opening": "经纬天地科技荣获“专精特新小巨人”资质；",
+            "quiet_start_s": 26.57,
+            "quiet_end_s": 26.935,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:0:139",
+            "offset_samples": 642060,
+            "source_pcm_sha256": "e9dddcc8e5f84c1f27e23a93cde8b7ef460ebde061b3531ff7daea0d73b18e1b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 159,
+            "start_s": 30.85,
+            "offset_s": 30.6575,
+            "opening": "量引科技入选“创客中国”创业组 300 强；",
+            "quiet_start_s": 30.465,
+            "quiet_end_s": 30.85,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:0:159",
+            "offset_samples": 735780,
+            "source_pcm_sha256": "e9dddcc8e5f84c1f27e23a93cde8b7ef460ebde061b3531ff7daea0d73b18e1b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 181,
+            "start_s": 34.72,
+            "offset_s": 34.5175,
+            "opening": "华音（珠海）数字科技的防窃密智能会议系统入选工信部视听系统典型案例，全省仅 6 席，还为阅兵指挥车、上海合作组织天津峰会提供音频设备与传输保障，充分彰显中国智造的硬实力。",
+            "quiet_start_s": 34.315,
+            "quiet_end_s": 34.72,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:0:181",
+            "offset_samples": 828420,
+            "source_pcm_sha256": "e9dddcc8e5f84c1f27e23a93cde8b7ef460ebde061b3531ff7daea0d73b18e1b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 266,
+            "start_s": 51.625,
+            "offset_s": 51.425,
+            "opening": "这些企业能够安心发展，离不开园区完善的企业服务体系。",
+            "quiet_start_s": 51.225,
+            "quiet_end_s": 51.625,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:0:266",
+            "offset_samples": 1234200,
+            "source_pcm_sha256": "e9dddcc8e5f84c1f27e23a93cde8b7ef460ebde061b3531ff7daea0d73b18e1b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 292,
+            "start_s": 56.635,
+            "offset_s": 56.475,
+            "opening": "园区构建了“一中心一站点三平台”的服务体系：其中“一中心”是党群服务中心，“一站点”是人大代表联络站，“三平台”则是行政、人才、金融服务平台。",
+            "quiet_start_s": 56.315,
+            "quiet_end_s": 56.635,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:0:292",
+            "offset_samples": 1355400,
+            "source_pcm_sha256": "e9dddcc8e5f84c1f27e23a93cde8b7ef460ebde061b3531ff7daea0d73b18e1b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 363,
+            "start_s": 70.42,
+            "offset_s": 70.2275,
+            "opening": "三者同址运行、资源共享，把服务送到企业和员工身边。",
+            "quiet_start_s": 70.035,
+            "quiet_end_s": 70.42,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:0:363",
+            "offset_samples": 1685460,
+            "source_pcm_sha256": "e9dddcc8e5f84c1f27e23a93cde8b7ef460ebde061b3531ff7daea0d73b18e1b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          }
+        ]
       }
     },
     {
-      "start_s": 74.88,
-      "end_s": 161.84,
+      "start_s": 75.775125,
+      "end_s": 164.40812499999998,
       "prefix_s": 0.0,
       "suffix_s": 0.0,
       "prepared": {
@@ -2297,2161 +2431,2161 @@
             "index": 0,
             "text": "一",
             "text_offset": 1,
-            "start": 0.10999999999999943
+            "start": 0.21
           },
           {
             "index": 1,
             "text": "中",
             "text_offset": 2,
-            "start": 0.29000000000000625
+            "start": 0.47
           },
           {
             "index": 2,
             "text": "心",
             "text_offset": 3,
-            "start": 0.5100000000000051
+            "start": 0.71
           },
           {
             "index": 3,
             "text": "党",
             "text_offset": 5,
-            "start": 0.769999999999996
+            "start": 0.95
           },
           {
             "index": 4,
             "text": "群",
             "text_offset": 6,
-            "start": 0.9899999999999949
+            "start": 1.13
           },
           {
             "index": 5,
             "text": "服",
             "text_offset": 7,
-            "start": 1.1899999999999977
+            "start": 1.29
           },
           {
             "index": 6,
             "text": "务",
             "text_offset": 8,
-            "start": 1.3100000000000023
+            "start": 1.43
           },
           {
             "index": 7,
             "text": "中",
             "text_offset": 9,
-            "start": 1.4699999999999989
+            "start": 1.69
           },
           {
             "index": 8,
             "text": "心",
             "text_offset": 10,
-            "start": 1.7099999999999937
+            "start": 2.21
           },
           {
             "index": 9,
             "text": "秉",
             "text_offset": 12,
-            "start": 2.1700000000000017
+            "start": 2.47
           },
           {
             "index": 10,
             "text": "持",
             "text_offset": 13,
-            "start": 2.4099999999999966
+            "start": 2.81
           },
           {
             "index": 11,
             "text": "创",
             "text_offset": 15,
-            "start": 2.730000000000004
+            "start": 3.01
           },
           {
             "index": 12,
             "text": "新",
             "text_offset": 16,
-            "start": 2.989999999999995
+            "start": 3.19
           },
           {
             "index": 13,
             "text": "价",
             "text_offset": 17,
-            "start": 3.2099999999999937
+            "start": 3.49
           },
           {
             "index": 14,
             "text": "值",
             "text_offset": 18,
-            "start": 3.469999999999999
+            "start": 3.87
           },
           {
             "index": 15,
             "text": "引",
             "text_offset": 20,
-            "start": 3.8900000000000006
+            "start": 4.09
           },
           {
             "index": 16,
             "text": "领",
             "text_offset": 21,
-            "start": 4.109999999999999
+            "start": 4.27
           },
           {
             "index": 17,
             "text": "未",
             "text_offset": 22,
-            "start": 4.310000000000002
+            "start": 4.47
           },
           {
             "index": 18,
             "text": "来",
             "text_offset": 23,
-            "start": 4.489999999999995
+            "start": 4.65
           },
           {
             "index": 19,
             "text": "的",
             "text_offset": 25,
-            "start": 4.609999999999999
+            "start": 4.77
           },
           {
             "index": 20,
             "text": "发",
             "text_offset": 26,
-            "start": 4.790000000000006
+            "start": 4.95
           },
           {
             "index": 21,
             "text": "展",
             "text_offset": 27,
-            "start": 4.969999999999999
+            "start": 5.09
           },
           {
             "index": 22,
             "text": "理",
             "text_offset": 28,
-            "start": 5.1299999999999955
+            "start": 5.33
           },
           {
             "index": 23,
             "text": "念",
             "text_offset": 29,
-            "start": 5.329999999999998
+            "start": 5.87
           },
           {
             "index": 24,
             "text": "按",
             "text_offset": 31,
-            "start": 5.8700000000000045
+            "start": 6.11
           },
           {
             "index": 25,
             "text": "照",
             "text_offset": 32,
-            "start": 6.109999999999999
+            "start": 6.35
           },
           {
             "index": 26,
             "text": "党",
             "text_offset": 34,
-            "start": 6.3700000000000045
+            "start": 6.57
           },
           {
             "index": 27,
             "text": "委",
             "text_offset": 35,
-            "start": 6.569999999999993
+            "start": 6.87
           },
           {
             "index": 28,
             "text": "领",
             "text_offset": 36,
-            "start": 6.709999999999994
+            "start": 7.23
           },
           {
             "index": 29,
             "text": "导",
             "text_offset": 37,
-            "start": 6.950000000000003
+            "start": 7.43
           },
           {
             "index": 30,
             "text": "区",
             "text_offset": 39,
-            "start": 7.409999999999997
+            "start": 7.61
           },
           {
             "index": 31,
             "text": "域",
             "text_offset": 40,
-            "start": 7.590000000000003
+            "start": 7.89
           },
           {
             "index": 32,
             "text": "统",
             "text_offset": 41,
-            "start": 7.769999999999996
+            "start": 8.33
           },
           {
             "index": 33,
             "text": "筹",
             "text_offset": 42,
-            "start": 8.049999999999997
+            "start": 8.51
           },
           {
             "index": 34,
             "text": "多",
             "text_offset": 44,
-            "start": 8.590000000000003
+            "start": 8.75
           },
           {
             "index": 35,
             "text": "方",
             "text_offset": 45,
-            "start": 8.789999999999992
+            "start": 9.03
           },
           {
             "index": 36,
             "text": "参",
             "text_offset": 46,
-            "start": 9.010000000000005
+            "start": 9.39
           },
           {
             "index": 37,
             "text": "与",
             "text_offset": 47,
-            "start": 9.269999999999996
+            "start": 9.61
           },
           {
             "index": 38,
             "text": "共",
             "text_offset": 49,
-            "start": 9.75
+            "start": 9.79
           },
           {
             "index": 39,
             "text": "驻",
             "text_offset": 50,
-            "start": 9.969999999999999
+            "start": 10.05
           },
           {
             "index": 40,
             "text": "共",
             "text_offset": 51,
-            "start": 10.170000000000002
+            "start": 10.51
           },
           {
             "index": 41,
             "text": "建",
             "text_offset": 52,
-            "start": 10.409999999999997
+            "start": 10.69
           },
           {
             "index": 42,
             "text": "服",
             "text_offset": 54,
-            "start": 10.829999999999998
+            "start": 10.95
           },
           {
             "index": 43,
             "text": "务",
             "text_offset": 55,
-            "start": 11.010000000000005
+            "start": 11.21
           },
           {
             "index": 44,
             "text": "企",
             "text_offset": 56,
-            "start": 11.230000000000004
+            "start": 11.55
           },
           {
             "index": 45,
             "text": "业",
             "text_offset": 57,
-            "start": 11.489999999999995
+            "start": 11.71
           },
           {
             "index": 46,
             "text": "服",
             "text_offset": 59,
-            "start": 11.829999999999998
+            "start": 11.91
           },
           {
             "index": 47,
             "text": "务",
             "text_offset": 60,
-            "start": 11.969999999999999
+            "start": 12.09
           },
           {
             "index": 48,
             "text": "党",
             "text_offset": 61,
-            "start": 12.150000000000006
+            "start": 12.29
           },
           {
             "index": 49,
             "text": "员",
             "text_offset": 62,
-            "start": 12.329999999999998
+            "start": 12.41
           },
           {
             "index": 50,
             "text": "的",
             "text_offset": 64,
-            "start": 12.469999999999999
+            "start": 12.59
           },
           {
             "index": 51,
             "text": "工",
             "text_offset": 65,
-            "start": 12.569999999999993
+            "start": 12.77
           },
           {
             "index": 52,
             "text": "作",
             "text_offset": 66,
-            "start": 12.75
+            "start": 12.99
           },
           {
             "index": 53,
             "text": "思",
             "text_offset": 67,
-            "start": 12.930000000000007
+            "start": 13.59
           },
           {
             "index": 54,
             "text": "路",
             "text_offset": 68,
-            "start": 13.170000000000002
+            "start": 13.79
           },
           {
             "index": 55,
             "text": "聚",
             "text_offset": 70,
-            "start": 13.710000000000008
+            "start": 14.19
           },
           {
             "index": 56,
             "text": "焦",
             "text_offset": 71,
-            "start": 13.930000000000007
+            "start": 14.39
           },
           {
             "index": 57,
             "text": "基",
             "text_offset": 72,
-            "start": 14.170000000000002
+            "start": 14.57
           },
           {
             "index": 58,
             "text": "层",
             "text_offset": 73,
-            "start": 14.409999999999997
+            "start": 14.79
           },
           {
             "index": 59,
             "text": "党",
             "text_offset": 74,
-            "start": 14.590000000000003
+            "start": 15.05
           },
           {
             "index": 60,
             "text": "建",
             "text_offset": 75,
-            "start": 14.769999999999996
+            "start": 15.47
           },
           {
             "index": 61,
             "text": "强",
             "text_offset": 76,
-            "start": 15.010000000000005
+            "start": 15.73
           },
           {
             "index": 62,
             "text": "化",
             "text_offset": 77,
-            "start": 15.25
+            "start": 15.95
           },
           {
             "index": 63,
             "text": "政",
             "text_offset": 79,
-            "start": 15.730000000000004
+            "start": 16.149
           },
           {
             "index": 64,
             "text": "企",
             "text_offset": 80,
-            "start": 15.950000000000003
+            "start": 16.33
           },
           {
             "index": 65,
             "text": "链",
             "text_offset": 81,
-            "start": 16.129000000000005
+            "start": 16.57
           },
           {
             "index": 66,
             "text": "接",
             "text_offset": 82,
-            "start": 16.33
+            "start": 16.99
           },
           {
             "index": 67,
             "text": "打",
             "text_offset": 83,
-            "start": 16.510000000000005
+            "start": 17.17
           },
           {
             "index": 68,
             "text": "通",
             "text_offset": 84,
-            "start": 16.710000000000008
+            "start": 17.35
           },
           {
             "index": 69,
             "text": "服",
             "text_offset": 86,
-            "start": 17.230000000000004
+            "start": 17.47
           },
           {
             "index": 70,
             "text": "务",
             "text_offset": 87,
-            "start": 17.370000000000005
+            "start": 17.73
           },
           {
             "index": 71,
             "text": "功",
             "text_offset": 88,
-            "start": 17.53
+            "start": 17.95
           },
           {
             "index": 72,
             "text": "能",
             "text_offset": 89,
-            "start": 17.710000000000008
+            "start": 18.51
           },
           {
             "index": 73,
             "text": "提",
             "text_offset": 90,
-            "start": 17.89
+            "start": 18.75
           },
           {
             "index": 74,
             "text": "升",
             "text_offset": 91,
-            "start": 18.129999999999995
+            "start": 19.05
           },
           {
             "index": 75,
             "text": "搭",
             "text_offset": 93,
-            "start": 18.67
+            "start": 19.27
           },
           {
             "index": 76,
             "text": "建",
             "text_offset": 94,
-            "start": 18.909999999999997
+            "start": 19.55
           },
           {
             "index": 77,
             "text": "开",
             "text_offset": 95,
-            "start": 19.189999999999998
+            "start": 19.93
           },
           {
             "index": 78,
             "text": "放",
             "text_offset": 96,
-            "start": 19.39
+            "start": 20.17
           },
           {
             "index": 79,
             "text": "式",
             "text_offset": 97,
-            "start": 19.629999999999995
+            "start": 20.41
           },
           {
             "index": 80,
             "text": "集",
             "text_offset": 99,
-            "start": 20.049999999999997
+            "start": 20.79
           },
           {
             "index": 81,
             "text": "约",
             "text_offset": 100,
-            "start": 20.269999999999996
+            "start": 21.05
           },
           {
             "index": 82,
             "text": "化",
             "text_offset": 101,
-            "start": 20.510000000000005
+            "start": 21.27
           },
           {
             "index": 83,
             "text": "共",
             "text_offset": 103,
-            "start": 20.930000000000007
+            "start": 21.57
           },
           {
             "index": 84,
             "text": "享",
             "text_offset": 104,
-            "start": 21.17
+            "start": 21.79
           },
           {
             "index": 85,
             "text": "性",
             "text_offset": 105,
-            "start": 21.349999999999994
+            "start": 21.95
           },
           {
             "index": 86,
             "text": "的",
             "text_offset": 106,
-            "start": 21.53
+            "start": 22.13
           },
           {
             "index": 87,
             "text": "党",
             "text_offset": 107,
-            "start": 21.650000000000006
+            "start": 22.25
           },
           {
             "index": 88,
             "text": "建",
             "text_offset": 108,
-            "start": 21.89
+            "start": 22.51
           },
           {
             "index": 89,
             "text": "工",
             "text_offset": 109,
-            "start": 22.069999999999993
+            "start": 23.15
           },
           {
             "index": 90,
             "text": "作",
             "text_offset": 110,
-            "start": 22.25
+            "start": 23.39
           },
           {
             "index": 91,
             "text": "平",
             "text_offset": 111,
-            "start": 22.430000000000007
+            "start": 23.65
           },
           {
             "index": 92,
             "text": "台",
             "text_offset": 112,
-            "start": 22.67
+            "start": 23.89
           },
           {
             "index": 93,
             "text": "实",
             "text_offset": 114,
-            "start": 23.269999999999996
+            "start": 24.05
           },
           {
             "index": 94,
             "text": "现",
             "text_offset": 115,
-            "start": 23.510000000000005
+            "start": 24.29
           },
           {
             "index": 95,
             "text": "党",
             "text_offset": 116,
-            "start": 23.75
+            "start": 24.67
           },
           {
             "index": 96,
             "text": "建",
             "text_offset": 117,
-            "start": 23.989999999999995
+            "start": 24.85
           },
           {
             "index": 97,
             "text": "阵",
             "text_offset": 118,
-            "start": 24.17
+            "start": 25.09
           },
           {
             "index": 98,
             "text": "地",
             "text_offset": 119,
-            "start": 24.409999999999997
+            "start": 25.35
           },
           {
             "index": 99,
             "text": "形",
             "text_offset": 121,
-            "start": 24.870000000000005
+            "start": 25.77
           },
           {
             "index": 100,
             "text": "象",
             "text_offset": 122,
-            "start": 25.069999999999993
+            "start": 25.95
           },
           {
             "index": 101,
             "text": "展",
             "text_offset": 123,
-            "start": 25.310000000000002
+            "start": 26.15
           },
           {
             "index": 102,
             "text": "示",
             "text_offset": 124,
-            "start": 25.569999999999993
+            "start": 26.37
           },
           {
             "index": 103,
             "text": "企",
             "text_offset": 126,
-            "start": 26.03
+            "start": 26.85
           },
           {
             "index": 104,
             "text": "业",
             "text_offset": 127,
-            "start": 26.210000000000008
+            "start": 27.05
           },
           {
             "index": 105,
             "text": "服",
             "text_offset": 128,
-            "start": 26.39
+            "start": 27.23
           },
           {
             "index": 106,
             "text": "务",
             "text_offset": 129,
-            "start": 26.61
+            "start": 27.47
           },
           {
             "index": 107,
             "text": "群",
             "text_offset": 131,
-            "start": 27.049999999999997
+            "start": 27.65
           },
           {
             "index": 108,
             "text": "众",
             "text_offset": 132,
-            "start": 27.25
+            "start": 27.83
           },
           {
             "index": 109,
             "text": "办",
             "text_offset": 133,
-            "start": 27.450000000000003
+            "start": 28.01
           },
           {
             "index": 110,
             "text": "事",
             "text_offset": 134,
-            "start": 27.710000000000008
+            "start": 28.25
           },
           {
             "index": 111,
             "text": "等",
             "text_offset": 135,
-            "start": 27.870000000000005
+            "start": 28.53
           },
           {
             "index": 112,
             "text": "功",
             "text_offset": 136,
-            "start": 28.049999999999997
+            "start": 28.83
           },
           {
             "index": 113,
             "text": "能",
             "text_offset": 137,
-            "start": 28.210000000000008
+            "start": 29.51
           },
           {
             "index": 114,
             "text": "一",
             "text_offset": 138,
-            "start": 28.349999999999994
+            "start": 29.67
           },
           {
             "index": 115,
             "text": "体",
             "text_offset": 139,
-            "start": 28.53
+            "start": 29.81
           },
           {
             "index": 116,
             "text": "融",
             "text_offset": 140,
-            "start": 28.710000000000008
+            "start": 30.03
           },
           {
             "index": 117,
             "text": "合",
             "text_offset": 141,
-            "start": 28.789999999999992
+            "start": 30.23
           },
           {
             "index": 118,
             "text": "服",
             "text_offset": 143,
-            "start": 29.569999999999993
+            "start": 30.45
           },
           {
             "index": 119,
             "text": "务",
             "text_offset": 144,
-            "start": 29.689999999999998
+            "start": 30.71
           },
           {
             "index": 120,
             "text": "范",
             "text_offset": 145,
-            "start": 29.86999999999999
+            "start": 30.91
           },
           {
             "index": 121,
             "text": "围",
             "text_offset": 146,
-            "start": 30.049999999999997
+            "start": 31.13
           },
           {
             "index": 122,
             "text": "覆",
             "text_offset": 147,
-            "start": 30.22999999999999
+            "start": 31.27
           },
           {
             "index": 123,
             "text": "盖",
             "text_offset": 148,
-            "start": 30.450000000000003
+            "start": 31.45
           },
           {
             "index": 124,
             "text": "园",
             "text_offset": 149,
-            "start": 30.64999999999999
+            "start": 31.69
           },
           {
             "index": 125,
             "text": "区",
             "text_offset": 150,
-            "start": 30.86999999999999
+            "start": 31.89
           },
           {
             "index": 126,
             "text": "入",
             "text_offset": 151,
-            "start": 31.069999999999993
+            "start": 32.07
           },
           {
             "index": 127,
             "text": "驻",
             "text_offset": 152,
-            "start": 31.25
+            "start": 32.29
           },
           {
             "index": 128,
             "text": "企",
             "text_offset": 153,
-            "start": 31.429999999999993
+            "start": 32.81
           },
           {
             "index": 129,
             "text": "业",
             "text_offset": 154,
-            "start": 31.689999999999998
+            "start": 33.07
           },
           {
             "index": 130,
             "text": "及",
             "text_offset": 155,
-            "start": 31.950000000000003
+            "start": 33.27
           },
           {
             "index": 131,
             "text": "员",
             "text_offset": 156,
-            "start": 32.14999999999999
+            "start": 33.51
           },
           {
             "index": 132,
             "text": "工",
             "text_offset": 157,
-            "start": 32.39
+            "start": 33.75
           },
           {
             "index": 133,
             "text": "并",
             "text_offset": 159,
-            "start": 32.97
+            "start": 33.99
           },
           {
             "index": 134,
             "text": "辐",
             "text_offset": 160,
-            "start": 33.209999999999994
+            "start": 34.19
           },
           {
             "index": 135,
             "text": "射",
             "text_offset": 161,
-            "start": 33.39
+            "start": 34.31
           },
           {
             "index": 136,
             "text": "南",
             "text_offset": 162,
-            "start": 33.56999999999999
+            "start": 34.49
           },
           {
             "index": 137,
             "text": "屏",
             "text_offset": 163,
-            "start": 33.81
+            "start": 34.67
           },
           {
             "index": 138,
             "text": "科",
             "text_offset": 164,
-            "start": 33.989999999999995
+            "start": 35.07
           },
           {
             "index": 139,
             "text": "技",
             "text_offset": 165,
-            "start": 34.17
+            "start": 35.73
           },
           {
             "index": 140,
             "text": "生",
             "text_offset": 166,
-            "start": 34.349999999999994
+            "start": 35.99
           },
           {
             "index": 141,
             "text": "态",
             "text_offset": 167,
-            "start": 34.53
+            "start": 36.23
           },
           {
             "index": 142,
             "text": "城",
             "text_offset": 168,
-            "start": 34.709999999999994
+            "start": 36.47
           },
           {
             "index": 143,
             "text": "片",
             "text_offset": 169,
-            "start": 34.89
+            "start": 36.65
           },
           {
             "index": 144,
             "text": "区",
             "text_offset": 170,
-            "start": 35.129999999999995
+            "start": 36.87
           },
           {
             "index": 145,
             "text": "切",
             "text_offset": 172,
-            "start": 35.91
+            "start": 37.07
           },
           {
             "index": 146,
             "text": "实",
             "text_offset": 173,
-            "start": 36.09
+            "start": 37.33
           },
           {
             "index": 147,
             "text": "以",
             "text_offset": 174,
-            "start": 36.269999999999996
+            "start": 37.55
           },
           {
             "index": 148,
             "text": "党",
             "text_offset": 175,
-            "start": 36.42999999999999
+            "start": 37.81
           },
           {
             "index": 149,
             "text": "建",
             "text_offset": 176,
-            "start": 36.67
+            "start": 37.99
           },
           {
             "index": 150,
             "text": "引",
             "text_offset": 177,
-            "start": 36.91
+            "start": 38.11
           },
           {
             "index": 151,
             "text": "领",
             "text_offset": 178,
-            "start": 37.14999999999999
+            "start": 38.35
           },
           {
             "index": 152,
             "text": "赋",
             "text_offset": 179,
-            "start": 37.39
+            "start": 38.93
           },
           {
             "index": 153,
             "text": "能",
             "text_offset": 180,
-            "start": 37.54899999999999
+            "start": 39.15
           },
           {
             "index": 154,
             "text": "产",
             "text_offset": 181,
-            "start": 37.709
+            "start": 39.27
           },
           {
             "index": 155,
             "text": "业",
             "text_offset": 182,
-            "start": 37.86999999999999
+            "start": 39.45
           },
           {
             "index": 156,
             "text": "发",
             "text_offset": 183,
-            "start": 38.05
+            "start": 39.67
           },
           {
             "index": 157,
             "text": "展",
             "text_offset": 184,
-            "start": 38.28999999999999
+            "start": 39.93
           },
           {
             "index": 158,
             "text": "园",
             "text_offset": 186,
-            "start": 38.89
+            "start": 40.15
           },
           {
             "index": 159,
             "text": "区",
             "text_offset": 187,
-            "start": 39.06999999999999
+            "start": 40.35
           },
           {
             "index": 160,
             "text": "会",
             "text_offset": 188,
-            "start": 39.25
+            "start": 40.55
           },
           {
             "index": 161,
             "text": "议",
             "text_offset": 189,
-            "start": 39.42999999999999
+            "start": 40.73
           },
           {
             "index": 162,
             "text": "区",
             "text_offset": 190,
-            "start": 39.67
+            "start": 40.95
           },
           {
             "index": 163,
             "text": "也",
             "text_offset": 191,
-            "start": 39.91
+            "start": 41.27
           },
           {
             "index": 164,
             "text": "为",
             "text_offset": 192,
-            "start": 40.09
+            "start": 41.45
           },
           {
             "index": 165,
             "text": "座",
             "text_offset": 193,
-            "start": 40.25
+            "start": 41.69
           },
           {
             "index": 166,
             "text": "谈",
             "text_offset": 194,
-            "start": 40.47
+            "start": 41.91
           },
           {
             "index": 167,
             "text": "研",
             "text_offset": 195,
-            "start": 40.67
+            "start": 42.11
           },
           {
             "index": 168,
             "text": "讨",
             "text_offset": 196,
-            "start": 40.91
+            "start": 42.31
           },
           {
             "index": 169,
             "text": "和",
             "text_offset": 197,
-            "start": 41.209999999999994
+            "start": 42.59
           },
           {
             "index": 170,
             "text": "党",
             "text_offset": 198,
-            "start": 41.36999999999999
+            "start": 42.77
           },
           {
             "index": 171,
             "text": "建",
             "text_offset": 199,
-            "start": 41.56999999999999
+            "start": 42.95
           },
           {
             "index": 172,
             "text": "人",
             "text_offset": 200,
-            "start": 41.75
+            "start": 43.13
           },
           {
             "index": 173,
             "text": "才",
             "text_offset": 201,
-            "start": 41.92999999999999
+            "start": 43.37
           },
           {
             "index": 174,
             "text": "活",
             "text_offset": 202,
-            "start": 42.11
+            "start": 43.57
           },
           {
             "index": 175,
             "text": "动",
             "text_offset": 203,
-            "start": 42.28999999999999
+            "start": 43.75
           },
           {
             "index": 176,
             "text": "提",
             "text_offset": 204,
-            "start": 42.709999999999994
+            "start": 44.39
           },
           {
             "index": 177,
             "text": "供",
             "text_offset": 205,
-            "start": 42.89
+            "start": 44.59
           },
           {
             "index": 178,
             "text": "了",
             "text_offset": 206,
-            "start": 43.00999999999999
+            "start": 44.79
           },
           {
             "index": 179,
             "text": "坚",
             "text_offset": 207,
-            "start": 43.19
+            "start": 45.01
           },
           {
             "index": 180,
             "text": "实",
             "text_offset": 208,
-            "start": 43.41
+            "start": 45.19
           },
           {
             "index": 181,
             "text": "阵",
             "text_offset": 209,
-            "start": 43.56999999999999
+            "start": 45.39
           },
           {
             "index": 182,
             "text": "地",
             "text_offset": 210,
-            "start": 43.769999999999996
+            "start": 45.61
           },
           {
             "index": 183,
             "text": "一",
             "text_offset": 213,
-            "start": 44.31
+            "start": 45.75
           },
           {
             "index": 184,
             "text": "站",
             "text_offset": 214,
-            "start": 44.510000000000005
+            "start": 45.93
           },
           {
             "index": 185,
             "text": "点",
             "text_offset": 215,
-            "start": 44.730000000000004
+            "start": 46.15
           },
           {
             "index": 186,
             "text": "人",
             "text_offset": 217,
-            "start": 44.92999999999999
+            "start": 46.61
           },
           {
             "index": 187,
             "text": "大",
             "text_offset": 218,
-            "start": 45.11
+            "start": 46.89
           },
           {
             "index": 188,
             "text": "代",
             "text_offset": 219,
-            "start": 45.349999999999994
+            "start": 47.09
           },
           {
             "index": 189,
             "text": "表",
             "text_offset": 220,
-            "start": 45.489999999999995
+            "start": 47.27
           },
           {
             "index": 190,
             "text": "联",
             "text_offset": 221,
-            "start": 45.67
+            "start": 47.51
           },
           {
             "index": 191,
             "text": "络",
             "text_offset": 222,
-            "start": 45.92999999999999
+            "start": 47.75
           },
           {
             "index": 192,
             "text": "站",
             "text_offset": 223,
-            "start": 46.47
+            "start": 47.93
           },
           {
             "index": 193,
             "text": "是",
             "text_offset": 225,
-            "start": 46.769999999999996
+            "start": 48.11
           },
           {
             "index": 194,
             "text": "全",
             "text_offset": 226,
-            "start": 47.19
+            "start": 48.45
           },
           {
             "index": 195,
             "text": "市",
             "text_offset": 227,
-            "start": 47.47
+            "start": 48.65
           },
           {
             "index": 196,
             "text": "首",
             "text_offset": 228,
-            "start": 47.730000000000004
+            "start": 48.83
           },
           {
             "index": 197,
             "text": "个",
             "text_offset": 229,
-            "start": 47.989999999999995
+            "start": 49.01
           },
           {
             "index": 198,
             "text": "深",
             "text_offset": 230,
-            "start": 48.230000000000004
+            "start": 49.19
           },
           {
             "index": 199,
             "text": "度",
             "text_offset": 231,
-            "start": 48.47
+            "start": 49.37
           },
           {
             "index": 200,
             "text": "嵌",
             "text_offset": 232,
-            "start": 48.67
+            "start": 49.59
           },
           {
             "index": 201,
             "text": "入",
             "text_offset": 233,
-            "start": 48.849999999999994
+            "start": 49.73
           },
           {
             "index": 202,
             "text": "现",
             "text_offset": 234,
-            "start": 49.05
+            "start": 49.93
           },
           {
             "index": 203,
             "text": "代",
             "text_offset": 235,
-            "start": 49.230000000000004
+            "start": 50.11
           },
           {
             "index": 204,
             "text": "化",
             "text_offset": 236,
-            "start": 49.45
+            "start": 50.29
           },
           {
             "index": 205,
             "text": "产",
             "text_offset": 237,
-            "start": 49.769999999999996
+            "start": 50.45
           },
           {
             "index": 206,
             "text": "业",
             "text_offset": 238,
-            "start": 49.89
+            "start": 50.65
           },
           {
             "index": 207,
             "text": "体",
             "text_offset": 239,
-            "start": 50.03
+            "start": 51.25
           },
           {
             "index": 208,
             "text": "系",
             "text_offset": 240,
-            "start": 50.209999999999994
+            "start": 51.49
           },
           {
             "index": 209,
             "text": "的",
             "text_offset": 241,
-            "start": 50.39
+            "start": 51.63
           },
           {
             "index": 210,
             "text": "代",
             "text_offset": 242,
-            "start": 50.53
+            "start": 51.79
           },
           {
             "index": 211,
             "text": "表",
             "text_offset": 243,
-            "start": 50.75
+            "start": 51.93
           },
           {
             "index": 212,
             "text": "联",
             "text_offset": 244,
-            "start": 51.489999999999995
+            "start": 52.11
           },
           {
             "index": 213,
             "text": "络",
             "text_offset": 245,
-            "start": 51.75
+            "start": 52.35
           },
           {
             "index": 214,
             "text": "站",
             "text_offset": 246,
-            "start": 51.92999999999999
+            "start": 52.47
           },
           {
             "index": 215,
             "text": "于",
             "text_offset": 248,
-            "start": 52.09
+            "start": 52.65
           },
           {
             "index": 216,
             "text": "2025",
             "text_offset": 250,
-            "start": 52.349999999999994
+            "start": 52.79
           },
           {
             "index": 217,
             "text": "年",
             "text_offset": 255,
-            "start": 52.59
+            "start": 52.97
           },
           {
             "index": 218,
             "text": "4",
             "text_offset": 257,
-            "start": 52.709999999999994
+            "start": 53.21
           },
           {
             "index": 219,
             "text": "月",
             "text_offset": 259,
-            "start": 52.849999999999994
+            "start": 53.45
           },
           {
             "index": 220,
             "text": "29",
             "text_offset": 261,
-            "start": 53.00999999999999
+            "start": 53.63
           },
           {
             "index": 221,
             "text": "日",
             "text_offset": 264,
-            "start": 53.21000000000001
+            "start": 53.81
           },
           {
             "index": 222,
             "text": "正",
             "text_offset": 265,
-            "start": 53.41
+            "start": 54.51
           },
           {
             "index": 223,
             "text": "式",
             "text_offset": 266,
-            "start": 53.650000000000006
+            "start": 54.65
           },
           {
             "index": 224,
             "text": "启",
             "text_offset": 267,
-            "start": 53.849999999999994
+            "start": 54.81
           },
           {
             "index": 225,
             "text": "用",
             "text_offset": 268,
-            "start": 54.03
+            "start": 55.07
           },
           {
             "index": 226,
             "text": "我",
             "text_offset": 270,
-            "start": 54.51000000000002
+            "start": 55.37
           },
           {
             "index": 227,
             "text": "们",
             "text_offset": 271,
-            "start": 54.73000000000002
+            "start": 55.55
           },
           {
             "index": 228,
             "text": "秉",
             "text_offset": 272,
-            "start": 54.93000000000001
+            "start": 55.73
           },
           {
             "index": 229,
             "text": "持",
             "text_offset": 273,
-            "start": 55.23000000000002
+            "start": 55.95
           },
           {
             "index": 230,
             "text": "产",
             "text_offset": 275,
-            "start": 55.41
+            "start": 56.27
           },
           {
             "index": 231,
             "text": "业",
             "text_offset": 276,
-            "start": 55.59
+            "start": 56.47
           },
           {
             "index": 232,
             "text": "链",
             "text_offset": 277,
-            "start": 55.81
+            "start": 56.69
           },
           {
             "index": 233,
             "text": "上",
             "text_offset": 278,
-            "start": 56.110000000000014
+            "start": 56.93
           },
           {
             "index": 234,
             "text": "创",
             "text_offset": 279,
-            "start": 56.33000000000001
+            "start": 57.37
           },
           {
             "index": 235,
             "text": "新",
             "text_offset": 280,
-            "start": 56.51000000000002
+            "start": 57.55
           },
           {
             "index": 236,
             "text": "建",
             "text_offset": 281,
-            "start": 56.78999999999999
+            "start": 57.73
           },
           {
             "index": 237,
             "text": "站",
             "text_offset": 282,
-            "start": 57.23000000000002
+            "start": 57.97
           },
           {
             "index": 238,
             "text": "产",
             "text_offset": 284,
-            "start": 57.41
+            "start": 58.27
           },
           {
             "index": 239,
             "text": "业",
             "text_offset": 285,
-            "start": 57.53
+            "start": 58.47
           },
           {
             "index": 240,
             "text": "一",
             "text_offset": 286,
-            "start": 57.77000000000001
+            "start": 58.65
           },
           {
             "index": 241,
             "text": "线",
             "text_offset": 287,
-            "start": 58.06999999999999
+            "start": 58.83
           },
           {
             "index": 242,
             "text": "深",
             "text_offset": 288,
-            "start": 58.31
+            "start": 58.97
           },
           {
             "index": 243,
             "text": "度",
             "text_offset": 289,
-            "start": 58.51000000000002
+            "start": 59.15
           },
           {
             "index": 244,
             "text": "履",
             "text_offset": 290,
-            "start": 58.69
+            "start": 59.33
           },
           {
             "index": 245,
             "text": "职",
             "text_offset": 291,
-            "start": 58.83000000000001
+            "start": 59.93
           },
           {
             "index": 246,
             "text": "的",
             "text_offset": 293,
-            "start": 58.99000000000001
+            "start": 60.15
           },
           {
             "index": 247,
             "text": "理",
             "text_offset": 294,
-            "start": 59.170000000000016
+            "start": 60.51
           },
           {
             "index": 248,
             "text": "念",
             "text_offset": 295,
-            "start": 59.77000000000001
+            "start": 60.77
           },
           {
             "index": 249,
             "text": "汇",
             "text_offset": 297,
-            "start": 59.99000000000001
+            "start": 61.23
           },
           {
             "index": 250,
             "text": "聚",
             "text_offset": 298,
-            "start": 60.27000000000001
+            "start": 61.85
           },
           {
             "index": 251,
             "text": "科",
             "text_offset": 299,
-            "start": 60.51000000000002
+            "start": 62.13
           },
           {
             "index": 252,
             "text": "技",
             "text_offset": 300,
-            "start": 60.870000000000005
+            "start": 62.57
           },
           {
             "index": 253,
             "text": "教",
             "text_offset": 302,
-            "start": 61.129999999999995
+            "start": 62.81
           },
           {
             "index": 254,
             "text": "育",
             "text_offset": 303,
-            "start": 61.47
+            "start": 62.99
           },
           {
             "index": 255,
             "text": "金",
             "text_offset": 305,
-            "start": 61.69
+            "start": 63.15
           },
           {
             "index": 256,
             "text": "融",
             "text_offset": 306,
-            "start": 62.01000000000002
+            "start": 63.35
           },
           {
             "index": 257,
             "text": "法",
             "text_offset": 308,
-            "start": 62.28999999999999
+            "start": 63.53
           },
           {
             "index": 258,
             "text": "律",
             "text_offset": 309,
-            "start": 62.49000000000001
+            "start": 63.73
           },
           {
             "index": 259,
             "text": "等",
             "text_offset": 310,
-            "start": 62.670000000000016
+            "start": 63.91
           },
           {
             "index": 260,
             "text": "领",
             "text_offset": 311,
-            "start": 62.83000000000001
+            "start": 64.09
           },
           {
             "index": 261,
             "text": "域",
             "text_offset": 312,
-            "start": 63.03
+            "start": 64.31
           },
           {
             "index": 262,
             "text": "的",
             "text_offset": 313,
-            "start": 63.25
+            "start": 64.57
           },
           {
             "index": 263,
             "text": "34",
             "text_offset": 315,
-            "start": 63.45000000000002
+            "start": 64.81
           },
           {
             "index": 264,
             "text": "位",
             "text_offset": 318,
-            "start": 63.610000000000014
+            "start": 65.01
           },
           {
             "index": 265,
             "text": "五",
             "text_offset": 319,
-            "start": 63.870000000000005
+            "start": 65.19
           },
           {
             "index": 266,
             "text": "级",
             "text_offset": 320,
-            "start": 64.07
+            "start": 65.37
           },
           {
             "index": 267,
             "text": "人",
             "text_offset": 321,
-            "start": 64.25
+            "start": 65.55
           },
           {
             "index": 268,
             "text": "大",
             "text_offset": 322,
-            "start": 64.43
+            "start": 66.15
           },
           {
             "index": 269,
             "text": "代",
             "text_offset": 323,
-            "start": 64.61000000000001
+            "start": 66.35
           },
           {
             "index": 270,
             "text": "表",
             "text_offset": 324,
-            "start": 64.85
+            "start": 66.51
           },
           {
             "index": 271,
             "text": "创",
             "text_offset": 326,
-            "start": 65.37
+            "start": 66.77
           },
           {
             "index": 272,
             "text": "新",
             "text_offset": 327,
-            "start": 65.57
+            "start": 67.07
           },
           {
             "index": 273,
             "text": "形",
             "text_offset": 328,
-            "start": 65.75
+            "start": 67.29
           },
           {
             "index": 274,
             "text": "成",
             "text_offset": 329,
-            "start": 65.99000000000001
+            "start": 67.49
           },
           {
             "index": 275,
             "text": "企",
             "text_offset": 331,
-            "start": 66.25
+            "start": 67.79
           },
           {
             "index": 276,
             "text": "业",
             "text_offset": 332,
-            "start": 66.43
+            "start": 68.03
           },
           {
             "index": 277,
             "text": "家",
             "text_offset": 333,
-            "start": 66.61000000000001
+            "start": 68.21
           },
           {
             "index": 278,
             "text": "专",
             "text_offset": 335,
-            "start": 66.91
+            "start": 68.55
           },
           {
             "index": 279,
             "text": "业",
             "text_offset": 336,
-            "start": 67.09
+            "start": 68.91
           },
           {
             "index": 280,
             "text": "人",
             "text_offset": 337,
-            "start": 67.27000000000001
+            "start": 69.11
           },
           {
             "index": 281,
             "text": "士",
             "text_offset": 338,
-            "start": 67.47
+            "start": 69.35
           },
           {
             "index": 282,
             "text": "协",
             "text_offset": 340,
-            "start": 67.71000000000001
+            "start": 69.47
           },
           {
             "index": 283,
             "text": "同",
             "text_offset": 341,
-            "start": 68.05000000000001
+            "start": 69.65
           },
           {
             "index": 284,
             "text": "履",
             "text_offset": 342,
-            "start": 68.25
+            "start": 69.89
           },
           {
             "index": 285,
             "text": "职",
             "text_offset": 343,
-            "start": 68.43
+            "start": 70.47
           },
           {
             "index": 286,
             "text": "模",
             "text_offset": 344,
-            "start": 68.61000000000001
+            "start": 70.69
           },
           {
             "index": 287,
             "text": "式",
             "text_offset": 345,
-            "start": 68.79000000000002
+            "start": 70.97
           },
           {
             "index": 288,
             "text": "围",
             "text_offset": 347,
-            "start": 69.87
+            "start": 71.11
           },
           {
             "index": 289,
             "text": "绕",
             "text_offset": 348,
-            "start": 70.11000000000001
+            "start": 71.29
           },
           {
             "index": 290,
             "text": "三",
             "text_offset": 350,
-            "start": 70.35000000000002
+            "start": 71.47
           },
           {
             "index": 291,
             "text": "个",
             "text_offset": 351,
-            "start": 70.53
+            "start": 71.75
           },
           {
             "index": 292,
             "text": "常",
             "text_offset": 352,
-            "start": 70.79000000000002
+            "start": 72.21
           },
           {
             "index": 293,
             "text": "态",
             "text_offset": 353,
-            "start": 71.03
+            "start": 72.45
           },
           {
             "index": 294,
             "text": "化",
             "text_offset": 354,
-            "start": 71.45000000000002
+            "start": 72.57
           },
           {
             "index": 295,
             "text": "已",
             "text_offset": 357,
-            "start": 71.65
+            "start": 72.81
           },
           {
             "index": 296,
             "text": "接",
             "text_offset": 358,
-            "start": 71.77000000000001
+            "start": 72.99
           },
           {
             "index": 297,
             "text": "待",
             "text_offset": 359,
-            "start": 72.01000000000002
+            "start": 73.23
           },
           {
             "index": 298,
             "text": "群",
             "text_offset": 360,
-            "start": 72.19
+            "start": 73.41
           },
           {
             "index": 299,
             "text": "众",
             "text_offset": 361,
-            "start": 72.45000000000002
+            "start": 73.55
           },
           {
             "index": 300,
             "text": "72",
             "text_offset": 363,
-            "start": 72.61000000000001
+            "start": 73.73
           },
           {
             "index": 301,
             "text": "人",
             "text_offset": 366,
-            "start": 72.75
+            "start": 73.95
           },
           {
             "index": 302,
             "text": "次",
             "text_offset": 367,
-            "start": 73.03
+            "start": 74.45
           },
           {
             "index": 303,
             "text": "收",
             "text_offset": 369,
-            "start": 73.47
+            "start": 74.69
           },
           {
             "index": 304,
             "text": "集",
             "text_offset": 370,
-            "start": 73.71000000000001
+            "start": 74.87
           },
           {
             "index": 305,
             "text": "意",
             "text_offset": 371,
-            "start": 73.83000000000001
+            "start": 75.05
           },
           {
             "index": 306,
             "text": "见",
             "text_offset": 372,
-            "start": 74.07000000000002
+            "start": 75.33
           },
           {
             "index": 307,
             "text": "建",
             "text_offset": 373,
-            "start": 74.27000000000001
+            "start": 75.59
           },
           {
             "index": 308,
             "text": "议",
             "text_offset": 374,
-            "start": 74.49000000000001
+            "start": 75.77
           },
           {
             "index": 309,
             "text": "30",
             "text_offset": 376,
-            "start": 74.69
+            "start": 76.01
           },
           {
             "index": 310,
             "text": "件",
             "text_offset": 379,
-            "start": 74.89000000000001
+            "start": 76.47
           },
           {
             "index": 311,
             "text": "推",
             "text_offset": 381,
-            "start": 75.07000000000002
+            "start": 76.61
           },
           {
             "index": 312,
             "text": "动",
             "text_offset": 382,
-            "start": 75.55000000000001
+            "start": 76.79
           },
           {
             "index": 313,
             "text": "解",
             "text_offset": 383,
-            "start": 75.73000000000002
+            "start": 77.03
           },
           {
             "index": 314,
             "text": "决",
             "text_offset": 384,
-            "start": 75.93
+            "start": 77.23
           },
           {
             "index": 315,
             "text": "实",
             "text_offset": 385,
-            "start": 76.11000000000001
+            "start": 77.41
           },
           {
             "index": 316,
             "text": "际",
             "text_offset": 386,
-            "start": 76.29000000000002
+            "start": 77.59
           },
           {
             "index": 317,
             "text": "问",
             "text_offset": 387,
-            "start": 76.59
+            "start": 77.77
           },
           {
             "index": 318,
             "text": "题",
             "text_offset": 388,
-            "start": 76.77000000000001
+            "start": 78.05
           },
           {
             "index": 319,
             "text": "28",
             "text_offset": 390,
-            "start": 76.95000000000002
+            "start": 78.19
           },
           {
             "index": 320,
             "text": "件",
             "text_offset": 393,
-            "start": 77.07000000000002
+            "start": 78.39
           },
           {
             "index": 321,
             "text": "代",
             "text_offset": 395,
-            "start": 77.27000000000001
+            "start": 78.61
           },
           {
             "index": 322,
             "text": "表",
             "text_offset": 396,
-            "start": 77.49000000000001
+            "start": 79.11
           },
           {
             "index": 323,
             "text": "提",
             "text_offset": 397,
-            "start": 77.99000000000001
+            "start": 79.29
           },
           {
             "index": 324,
             "text": "出",
             "text_offset": 398,
-            "start": 78.23000000000002
+            "start": 79.47
           },
           {
             "index": 325,
             "text": "15",
             "text_offset": 400,
-            "start": 78.39000000000001
+            "start": 79.69
           },
           {
             "index": 326,
             "text": "件",
             "text_offset": 403,
-            "start": 78.59
+            "start": 79.91
           },
           {
             "index": 327,
             "text": "高",
             "text_offset": 404,
-            "start": 78.79000000000002
+            "start": 80.15
           },
           {
             "index": 328,
             "text": "质",
             "text_offset": 405,
-            "start": 78.99000000000001
+            "start": 80.35
           },
           {
             "index": 329,
             "text": "量",
             "text_offset": 406,
-            "start": 79.17000000000002
+            "start": 80.57
           },
           {
             "index": 330,
             "text": "建",
             "text_offset": 407,
-            "start": 79.35000000000002
+            "start": 80.75
           },
           {
             "index": 331,
             "text": "议",
             "text_offset": 408,
-            "start": 79.57000000000002
+            "start": 80.93
           },
           {
             "index": 332,
             "text": "并",
             "text_offset": 409,
-            "start": 79.83000000000001
+            "start": 81.11
           },
           {
             "index": 333,
             "text": "全",
             "text_offset": 410,
-            "start": 80.01000000000002
+            "start": 81.33
           },
           {
             "index": 334,
             "text": "部",
             "text_offset": 411,
-            "start": 80.37
+            "start": 81.79
           },
           {
             "index": 335,
             "text": "办",
             "text_offset": 412,
-            "start": 80.63
+            "start": 82.07
           },
           {
             "index": 336,
             "text": "结",
             "text_offset": 413,
-            "start": 80.81
+            "start": 82.25
           },
           {
             "index": 337,
             "text": "落",
             "text_offset": 414,
-            "start": 80.99000000000001
+            "start": 82.43
           },
           {
             "index": 338,
             "text": "实",
             "text_offset": 415,
-            "start": 81.17000000000002
+            "start": 82.61
           },
           {
             "index": 339,
             "text": "在",
             "text_offset": 417,
-            "start": 81.35000000000002
+            "start": 82.85
           },
           {
             "index": 340,
             "text": "校",
             "text_offset": 418,
-            "start": 81.61000000000001
+            "start": 83.51
           },
           {
             "index": 341,
             "text": "企",
             "text_offset": 419,
-            "start": 82.13
+            "start": 83.81
           },
           {
             "index": 342,
             "text": "合",
             "text_offset": 420,
-            "start": 82.39000000000001
+            "start": 84.01
           },
           {
             "index": 343,
             "text": "作",
             "text_offset": 421,
-            "start": 82.59
+            "start": 84.19
           },
           {
             "index": 344,
             "text": "银",
             "text_offset": 423,
-            "start": 82.77000000000001
+            "start": 84.43
           },
           {
             "index": 345,
             "text": "企",
             "text_offset": 424,
-            "start": 82.99000000000001
+            "start": 84.79
           },
           {
             "index": 346,
             "text": "合",
             "text_offset": 425,
-            "start": 83.51000000000002
+            "start": 85.03
           },
           {
             "index": 347,
             "text": "作",
             "text_offset": 426,
-            "start": 83.73000000000002
+            "start": 85.21
           },
           {
             "index": 348,
             "text": "产",
             "text_offset": 428,
-            "start": 83.95000000000002
+            "start": 85.47
           },
           {
             "index": 349,
             "text": "业",
             "text_offset": 429,
-            "start": 84.39000000000001
+            "start": 85.95
           },
           {
             "index": 350,
             "text": "链",
             "text_offset": 430,
-            "start": 84.59
+            "start": 86.11
           },
           {
             "index": 351,
             "text": "协",
             "text_offset": 431,
-            "start": 84.71000000000001
+            "start": 86.29
           },
           {
             "index": 352,
             "text": "同",
             "text_offset": 432,
-            "start": 84.95000000000002
+            "start": 86.49
           },
           {
             "index": 353,
             "text": "等",
             "text_offset": 433,
-            "start": 85.13
+            "start": 86.67
           },
           {
             "index": 354,
             "text": "方",
             "text_offset": 434,
-            "start": 85.33000000000001
+            "start": 86.85
           },
           {
             "index": 355,
             "text": "面",
             "text_offset": 435,
-            "start": 85.51000000000002
+            "start": 87.05
           },
           {
             "index": 356,
             "text": "结",
             "text_offset": 436,
-            "start": 85.69
+            "start": 87.25
           },
           {
             "index": 357,
             "text": "出",
             "text_offset": 437,
-            "start": 85.95000000000002
+            "start": 87.57
           },
           {
             "index": 358,
             "text": "硕",
             "text_offset": 438,
-            "start": 86.13
+            "start": 87.77
           },
           {
             "index": 359,
             "text": "果",
             "text_offset": 439,
-            "start": 86.35000000000002
+            "start": 87.95
           }
         ],
         "plans": [
@@ -4636,12 +4770,116 @@
             "hold_s": 0.0
           }
         ],
-        "excluded": []
+        "excluded": [],
+        "resume_points": [
+          {
+            "text_offset": 0,
+            "start_s": 0.0,
+            "offset_s": 0.0,
+            "opening": "“一中心”党群服务中心，秉持“创新价值、引领未来”的发展理念，按照“党委领导、区域统筹、多方参与、共驻共建、服务企业、服务党员”的工作思路，聚焦基层党建强化、政企链接打通、服务功能提升，搭建开放式、集约化、共享性的党建工作平台，实现党建阵地、形象展示、企业服务、群众办事等功能一体融合。",
+            "kind": "segment_start",
+            "map_version": 2,
+            "sentence_id": "point_2:1:0",
+            "offset_samples": 0,
+            "source_pcm_sha256": "e749e02e4c712a1b300ab01e5fd53ccb224c3481b7272f52c583cb270d712fc5",
+            "selection_reason": "independent_segment_start"
+          },
+          {
+            "text_offset": 143,
+            "start_s": 29.539874999999995,
+            "offset_s": 29.297375000000002,
+            "opening": "服务范围覆盖园区入驻企业及员工，并辐射南屏科技生态城片区，切实以党建引领赋能产业发展；",
+            "quiet_start_s": 29.054874999999996,
+            "quiet_end_s": 29.539874999999995,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:1:143",
+            "offset_samples": 703137,
+            "source_pcm_sha256": "e749e02e4c712a1b300ab01e5fd53ccb224c3481b7272f52c583cb270d712fc5",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 186,
+            "start_s": 38.91987499999999,
+            "offset_s": 38.767375,
+            "opening": "园区会议区也为座谈研讨和党建人才活动提供了坚实阵地。",
+            "quiet_start_s": 38.614875,
+            "quiet_end_s": 38.91987499999999,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:1:186",
+            "offset_samples": 930417,
+            "source_pcm_sha256": "e749e02e4c712a1b300ab01e5fd53ccb224c3481b7272f52c583cb270d712fc5",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 212,
+            "start_s": 44.389875,
+            "offset_s": 44.194874999999996,
+            "opening": "“一站点”人大代表联络站，是全市首个深度嵌入现代化产业体系的代表联络站，于 2025 年 4 月 29 日正式启用。",
+            "quiet_start_s": 43.999875,
+            "quiet_end_s": 44.389875,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:1:212",
+            "offset_samples": 1060677,
+            "source_pcm_sha256": "e749e02e4c712a1b300ab01e5fd53ccb224c3481b7272f52c583cb270d712fc5",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 270,
+            "start_s": 54.589875000000006,
+            "offset_s": 54.377375,
+            "opening": "我们秉持“产业链上创新建站、产业一线深度履职”的理念，汇聚科技、教育、金融、法律等领域的 34 位五级人大代表，创新形成“企业家+专业人士”协同履职模式。",
+            "quiet_start_s": 54.164874999999995,
+            "quiet_end_s": 54.589875000000006,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:1:270",
+            "offset_samples": 1305057,
+            "source_pcm_sha256": "e749e02e4c712a1b300ab01e5fd53ccb224c3481b7272f52c583cb270d712fc5",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 347,
+            "start_s": 70.49487500000001,
+            "offset_s": 70.29987499999999,
+            "opening": "围绕“三个常态化”，已接待群众 72 人次，收集意见建议 30 件，推动解决实际问题 28 件；",
+            "quiet_start_s": 70.10487499999999,
+            "quiet_end_s": 70.49487500000001,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:1:347",
+            "offset_samples": 1687197,
+            "source_pcm_sha256": "e749e02e4c712a1b300ab01e5fd53ccb224c3481b7272f52c583cb270d712fc5",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 395,
+            "start_s": 79.10487499999999,
+            "offset_s": 78.92487499999999,
+            "opening": "代表提出 15 件高质量建议并全部办结落实，在校企合作、银企合作、产业链协同等方面结出硕果。",
+            "quiet_start_s": 78.74487500000001,
+            "quiet_end_s": 79.10487499999999,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:1:395",
+            "offset_samples": 1894197,
+            "source_pcm_sha256": "e749e02e4c712a1b300ab01e5fd53ccb224c3481b7272f52c583cb270d712fc5",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          }
+        ]
       }
     },
     {
-      "start_s": 161.84,
-      "end_s": 206.15999999999997,
+      "start_s": 164.40812499999998,
+      "end_s": 208.54699999999997,
       "prefix_s": 0.0,
       "suffix_s": 0.0,
       "prepared": {
@@ -4651,1087 +4889,1087 @@
             "index": 0,
             "text": "三",
             "text_offset": 1,
-            "start": 0.18999999999999773
+            "start": 0.33
           },
           {
             "index": 1,
             "text": "平",
             "text_offset": 2,
-            "start": 0.46999999999999886
+            "start": 0.63
           },
           {
             "index": 2,
             "text": "台",
             "text_offset": 3,
-            "start": 0.6899999999999977
+            "start": 1.17
           },
           {
             "index": 3,
             "text": "行",
             "text_offset": 5,
-            "start": 1.0500000000000114
+            "start": 1.43
           },
           {
             "index": 4,
             "text": "政",
             "text_offset": 6,
-            "start": 1.3100000000000023
+            "start": 1.85
           },
           {
             "index": 5,
             "text": "人",
             "text_offset": 8,
-            "start": 1.6699999999999875
+            "start": 2.15
           },
           {
             "index": 6,
             "text": "才",
             "text_offset": 9,
-            "start": 1.9499999999999886
+            "start": 2.57
           },
           {
             "index": 7,
             "text": "金",
             "text_offset": 11,
-            "start": 2.25
+            "start": 2.75
           },
           {
             "index": 8,
             "text": "融",
             "text_offset": 12,
-            "start": 2.469999999999999
+            "start": 2.93
           },
           {
             "index": 9,
             "text": "服",
             "text_offset": 13,
-            "start": 2.6100000000000136
+            "start": 3.05
           },
           {
             "index": 10,
             "text": "务",
             "text_offset": 14,
-            "start": 2.789999999999992
+            "start": 3.23
           },
           {
             "index": 11,
             "text": "平",
             "text_offset": 15,
-            "start": 2.969999999999999
+            "start": 3.47
           },
           {
             "index": 12,
             "text": "台",
             "text_offset": 16,
-            "start": 3.210000000000008
+            "start": 4.01
           },
           {
             "index": 13,
             "text": "与",
             "text_offset": 18,
-            "start": 3.75
+            "start": 4.27
           },
           {
             "index": 14,
             "text": "香",
             "text_offset": 20,
-            "start": 4.030000000000001
+            "start": 4.45
           },
           {
             "index": 15,
             "text": "企",
             "text_offset": 21,
-            "start": 4.22999999999999
+            "start": 4.63
           },
           {
             "index": 16,
             "text": "驿",
             "text_offset": 22,
-            "start": 4.449999999999989
+            "start": 4.85
           },
           {
             "index": 17,
             "text": "站",
             "text_offset": 23,
-            "start": 4.6699999999999875
+            "start": 5.09
           },
           {
             "index": 18,
             "text": "一",
             "text_offset": 25,
-            "start": 4.969999999999999
+            "start": 5.27
           },
           {
             "index": 19,
             "text": "体",
             "text_offset": 26,
-            "start": 5.1699999999999875
+            "start": 5.43
           },
           {
             "index": 20,
             "text": "运",
             "text_offset": 27,
-            "start": 5.389999999999986
+            "start": 5.69
           },
           {
             "index": 21,
             "text": "行",
             "text_offset": 28,
-            "start": 5.650000000000006
+            "start": 6.25
           },
           {
             "index": 22,
             "text": "覆",
             "text_offset": 30,
-            "start": 6.22999999999999
+            "start": 6.41
           },
           {
             "index": 23,
             "text": "盖",
             "text_offset": 31,
-            "start": 6.409999999999997
+            "start": 6.63
           },
           {
             "index": 24,
             "text": "企",
             "text_offset": 32,
-            "start": 6.710000000000008
+            "start": 6.85
           },
           {
             "index": 25,
             "text": "业",
             "text_offset": 33,
-            "start": 6.930000000000007
+            "start": 7.17
           },
           {
             "index": 26,
             "text": "全",
             "text_offset": 34,
-            "start": 7.189999999999998
+            "start": 7.41
           },
           {
             "index": 27,
             "text": "生",
             "text_offset": 35,
-            "start": 7.430000000000007
+            "start": 7.57
           },
           {
             "index": 28,
             "text": "命",
             "text_offset": 36,
-            "start": 7.610000000000014
+            "start": 7.75
           },
           {
             "index": 29,
             "text": "周",
             "text_offset": 37,
-            "start": 7.789999999999992
+            "start": 7.99
           },
           {
             "index": 30,
             "text": "期",
             "text_offset": 38,
-            "start": 8.009999999999991
+            "start": 8.61
           },
           {
             "index": 31,
             "text": "2025",
             "text_offset": 40,
-            "start": 8.869999999999976
+            "start": 8.73
           },
           {
             "index": 32,
             "text": "年",
             "text_offset": 45,
-            "start": 9.009999999999991
+            "start": 8.89
           },
           {
             "index": 33,
             "text": "以",
             "text_offset": 46,
-            "start": 9.20999999999998
+            "start": 9.03
           },
           {
             "index": 34,
             "text": "来",
             "text_offset": 47,
-            "start": 9.349999999999994
+            "start": 9.17
           },
           {
             "index": 35,
             "text": "园",
             "text_offset": 49,
-            "start": 9.48999999999998
+            "start": 9.33
           },
           {
             "index": 36,
             "text": "区",
             "text_offset": 50,
-            "start": 9.70999999999998
+            "start": 9.51
           },
           {
             "index": 37,
             "text": "累",
             "text_offset": 51,
-            "start": 10.20999999999998
+            "start": 9.97
           },
           {
             "index": 38,
             "text": "计",
             "text_offset": 52,
-            "start": 10.609999999999985
+            "start": 10.19
           },
           {
             "index": 39,
             "text": "举",
             "text_offset": 53,
-            "start": 10.810000000000002
+            "start": 10.43
           },
           {
             "index": 40,
             "text": "办",
             "text_offset": 54,
-            "start": 11.009999999999991
+            "start": 10.61
           },
           {
             "index": 41,
             "text": "产",
             "text_offset": 55,
-            "start": 11.22999999999999
+            "start": 10.79
           },
           {
             "index": 42,
             "text": "业",
             "text_offset": 56,
-            "start": 11.509999999999991
+            "start": 10.95
           },
           {
             "index": 43,
             "text": "赋",
             "text_offset": 57,
-            "start": 11.689999999999998
+            "start": 11.21
           },
           {
             "index": 44,
             "text": "能",
             "text_offset": 58,
-            "start": 11.889999999999986
+            "start": 11.39
           },
           {
             "index": 45,
             "text": "活",
             "text_offset": 59,
-            "start": 12.030000000000001
+            "start": 11.61
           },
           {
             "index": 46,
             "text": "动",
             "text_offset": 60,
-            "start": 12.329999999999984
+            "start": 11.79
           },
           {
             "index": 47,
             "text": "40",
             "text_offset": 62,
-            "start": 12.549999999999983
+            "start": 11.99
           },
           {
             "index": 48,
             "text": "余",
             "text_offset": 64,
-            "start": 12.75
+            "start": 12.23
           },
           {
             "index": 49,
             "text": "场",
             "text_offset": 65,
-            "start": 12.949999999999989
+            "start": 12.41
           },
           {
             "index": 50,
             "text": "组",
             "text_offset": 67,
-            "start": 13.129999999999995
+            "start": 12.57
           },
           {
             "index": 51,
             "text": "织",
             "text_offset": 68,
-            "start": 13.75
+            "start": 12.75
           },
           {
             "index": 52,
             "text": "20",
             "text_offset": 70,
-            "start": 13.969999999999999
+            "start": 13.31
           },
           {
             "index": 53,
             "text": "家",
             "text_offset": 73,
-            "start": 14.289999999999992
+            "start": 13.49
           },
           {
             "index": 54,
             "text": "企",
             "text_offset": 74,
-            "start": 14.469999999999999
+            "start": 13.71
           },
           {
             "index": 55,
             "text": "业",
             "text_offset": 75,
-            "start": 14.629999999999995
+            "start": 13.85
           },
           {
             "index": 56,
             "text": "完",
             "text_offset": 76,
-            "start": 14.789999999999992
+            "start": 14.03
           },
           {
             "index": 57,
             "text": "成",
             "text_offset": 77,
-            "start": 14.929999999999978
+            "start": 14.21
           },
           {
             "index": 58,
             "text": "签",
             "text_offset": 78,
-            "start": 15.109999999999985
+            "start": 14.45
           },
           {
             "index": 59,
             "text": "约",
             "text_offset": 79,
-            "start": 15.349999999999994
+            "start": 14.65
           },
           {
             "index": 60,
             "text": "行",
             "text_offset": 81,
-            "start": 16.110000000000014
+            "start": 14.87
           },
           {
             "index": 61,
             "text": "政",
             "text_offset": 82,
-            "start": 16.289999999999992
+            "start": 15.07
           },
           {
             "index": 62,
             "text": "服",
             "text_offset": 83,
-            "start": 16.409999999999997
+            "start": 15.29
           },
           {
             "index": 63,
             "text": "务",
             "text_offset": 84,
-            "start": 16.569999999999993
+            "start": 15.97
           },
           {
             "index": 64,
             "text": "上",
             "text_offset": 85,
-            "start": 16.77000000000001
+            "start": 16.149
           },
           {
             "index": 65,
             "text": "从",
             "text_offset": 87,
-            "start": 17.189999999999998
+            "start": 16.33
           },
           {
             "index": 66,
             "text": "注",
             "text_offset": 88,
-            "start": 17.430000000000007
+            "start": 16.49
           },
           {
             "index": 67,
             "text": "册",
             "text_offset": 89,
-            "start": 17.610000000000014
+            "start": 16.69
           },
           {
             "index": 68,
             "text": "登",
             "text_offset": 90,
-            "start": 17.789999999999992
+            "start": 17.23
           },
           {
             "index": 69,
             "text": "记",
             "text_offset": 91,
-            "start": 18.03
+            "start": 17.55
           },
           {
             "index": 70,
             "text": "政",
             "text_offset": 93,
-            "start": 18.44999999999999
+            "start": 17.71
           },
           {
             "index": 71,
             "text": "策",
             "text_offset": 94,
-            "start": 18.669999999999987
+            "start": 17.85
           },
           {
             "index": 72,
             "text": "咨",
             "text_offset": 95,
-            "start": 18.849999999999994
+            "start": 18.09
           },
           {
             "index": 73,
             "text": "询",
             "text_offset": 96,
-            "start": 19.090000000000003
+            "start": 18.45
           },
           {
             "index": 74,
             "text": "到",
             "text_offset": 97,
-            "start": 19.569999999999993
+            "start": 18.63
           },
           {
             "index": 75,
             "text": "政",
             "text_offset": 98,
-            "start": 19.810000000000002
+            "start": 18.81
           },
           {
             "index": 76,
             "text": "务",
             "text_offset": 99,
-            "start": 19.94999999999999
+            "start": 19.05
           },
           {
             "index": 77,
             "text": "便",
             "text_offset": 100,
-            "start": 20.129999999999995
+            "start": 19.37
           },
           {
             "index": 78,
             "text": "民",
             "text_offset": 101,
-            "start": 20.310000000000002
+            "start": 19.63
           },
           {
             "index": 79,
             "text": "业",
             "text_offset": 102,
-            "start": 20.49000000000001
+            "start": 19.77
           },
           {
             "index": 80,
             "text": "务",
             "text_offset": 103,
-            "start": 20.710000000000008
+            "start": 19.97
           },
           {
             "index": 81,
             "text": "现",
             "text_offset": 105,
-            "start": 21.25
+            "start": 20.15
           },
           {
             "index": 82,
             "text": "场",
             "text_offset": 106,
-            "start": 21.47
+            "start": 20.31
           },
           {
             "index": 83,
             "text": "配",
             "text_offset": 107,
-            "start": 21.650000000000006
+            "start": 20.51
           },
           {
             "index": 84,
             "text": "有",
             "text_offset": 108,
-            "start": 21.830000000000013
+            "start": 21.05
           },
           {
             "index": 85,
             "text": "政",
             "text_offset": 109,
-            "start": 21.97
+            "start": 21.27
           },
           {
             "index": 86,
             "text": "务",
             "text_offset": 110,
-            "start": 22.150000000000006
+            "start": 21.47
           },
           {
             "index": 87,
             "text": "机",
             "text_offset": 111,
-            "start": 22.349999999999994
+            "start": 21.65
           },
           {
             "index": 88,
             "text": "足",
             "text_offset": 113,
-            "start": 22.810000000000002
+            "start": 21.83
           },
           {
             "index": 89,
             "text": "不",
             "text_offset": 114,
-            "start": 22.99000000000001
+            "start": 22.01
           },
           {
             "index": 90,
             "text": "出",
             "text_offset": 115,
-            "start": 23.169999999999987
+            "start": 22.19
           },
           {
             "index": 91,
             "text": "园",
             "text_offset": 116,
-            "start": 23.349999999999994
+            "start": 22.77
           },
           {
             "index": 92,
             "text": "就",
             "text_offset": 117,
-            "start": 23.590000000000003
+            "start": 22.95
           },
           {
             "index": 93,
             "text": "能",
             "text_offset": 118,
-            "start": 23.710000000000008
+            "start": 23.15
           },
           {
             "index": 94,
             "text": "办",
             "text_offset": 119,
-            "start": 23.889999999999986
+            "start": 23.43
           },
           {
             "index": 95,
             "text": "成",
             "text_offset": 120,
-            "start": 24.069999999999993
+            "start": 23.57
           },
           {
             "index": 96,
             "text": "事",
             "text_offset": 121,
-            "start": 24.310000000000002
+            "start": 23.75
           },
           {
             "index": 97,
             "text": "人",
             "text_offset": 123,
-            "start": 25.150000000000006
+            "start": 23.93
           },
           {
             "index": 98,
             "text": "才",
             "text_offset": 124,
-            "start": 25.370000000000005
+            "start": 24.17
           },
           {
             "index": 99,
             "text": "服",
             "text_offset": 125,
-            "start": 25.50999999999999
+            "start": 24.77
           },
           {
             "index": 100,
             "text": "务",
             "text_offset": 126,
-            "start": 25.689999999999998
+            "start": 25.01
           },
           {
             "index": 101,
             "text": "上",
             "text_offset": 127,
-            "start": 25.909999999999997
+            "start": 25.13
           },
           {
             "index": 102,
             "text": "依",
             "text_offset": 129,
-            "start": 26.289999999999992
+            "start": 25.31
           },
           {
             "index": 103,
             "text": "托",
             "text_offset": 130,
-            "start": 26.49000000000001
+            "start": 25.49
           },
           {
             "index": 104,
             "text": "人",
             "text_offset": 131,
-            "start": 26.629999999999995
+            "start": 25.93
           },
           {
             "index": 105,
             "text": "才",
             "text_offset": 132,
-            "start": 26.870000000000005
+            "start": 26.15
           },
           {
             "index": 106,
             "text": "驿",
             "text_offset": 133,
-            "start": 26.99000000000001
+            "start": 26.35
           },
           {
             "index": 107,
             "text": "站",
             "text_offset": 134,
-            "start": 27.169999999999987
+            "start": 26.57
           },
           {
             "index": 108,
             "text": "体",
             "text_offset": 135,
-            "start": 27.349999999999994
+            "start": 26.71
           },
           {
             "index": 109,
             "text": "系",
             "text_offset": 136,
-            "start": 27.590000000000003
+            "start": 26.89
           },
           {
             "index": 110,
             "text": "与",
             "text_offset": 137,
-            "start": 27.830000000000013
+            "start": 27.07
           },
           {
             "index": 111,
             "text": "人",
             "text_offset": 138,
-            "start": 28.00999999999999
+            "start": 27.33
           },
           {
             "index": 112,
             "text": "才",
             "text_offset": 139,
-            "start": 28.189999999999998
+            "start": 27.61
           },
           {
             "index": 113,
             "text": "公",
             "text_offset": 140,
-            "start": 28.370000000000005
+            "start": 27.79
           },
           {
             "index": 114,
             "text": "寓",
             "text_offset": 141,
-            "start": 28.609999999999985
+            "start": 27.97
           },
           {
             "index": 115,
             "text": "链",
             "text_offset": 143,
-            "start": 29.150000000000006
+            "start": 28.17
           },
           {
             "index": 116,
             "text": "接",
             "text_offset": 144,
-            "start": 29.370000000000005
+            "start": 28.41
           },
           {
             "index": 117,
             "text": "招",
             "text_offset": 145,
-            "start": 29.569999999999993
+            "start": 28.89
           },
           {
             "index": 118,
             "text": "聘",
             "text_offset": 146,
-            "start": 29.810000000000002
+            "start": 29.13
           },
           {
             "index": 119,
             "text": "住",
             "text_offset": 148,
-            "start": 30.169999999999987
+            "start": 29.37
           },
           {
             "index": 120,
             "text": "房",
             "text_offset": 149,
-            "start": 30.390000000000015
+            "start": 29.63
           },
           {
             "index": 121,
             "text": "等",
             "text_offset": 150,
-            "start": 30.590000000000003
+            "start": 30.01
           },
           {
             "index": 122,
             "text": "需",
             "text_offset": 151,
-            "start": 30.77000000000001
+            "start": 30.21
           },
           {
             "index": 123,
             "text": "求",
             "text_offset": 152,
-            "start": 31.03
+            "start": 30.45
           },
           {
             "index": 124,
             "text": "金",
             "text_offset": 154,
-            "start": 31.669999999999987
+            "start": 30.63
           },
           {
             "index": 125,
             "text": "融",
             "text_offset": 155,
-            "start": 31.870000000000005
+            "start": 30.87
           },
           {
             "index": 126,
             "text": "服",
             "text_offset": 156,
-            "start": 32.00999999999999
+            "start": 31.45
           },
           {
             "index": 127,
             "text": "务",
             "text_offset": 157,
-            "start": 32.16999999999999
+            "start": 31.65
           },
           {
             "index": 128,
             "text": "上",
             "text_offset": 158,
-            "start": 32.370000000000005
+            "start": 31.79
           },
           {
             "index": 129,
             "text": "通",
             "text_offset": 160,
-            "start": 32.78999999999999
+            "start": 31.95
           },
           {
             "index": 130,
             "text": "过",
             "text_offset": 161,
-            "start": 33.00999999999999
+            "start": 32.15
           },
           {
             "index": 131,
             "text": "银",
             "text_offset": 162,
-            "start": 33.21000000000001
+            "start": 32.509
           },
           {
             "index": 132,
             "text": "企",
             "text_offset": 163,
-            "start": 33.43000000000001
+            "start": 32.75
           },
           {
             "index": 133,
             "text": "对",
             "text_offset": 164,
-            "start": 33.609999999999985
+            "start": 32.99
           },
           {
             "index": 134,
             "text": "接",
             "text_offset": 165,
-            "start": 33.849999999999994
+            "start": 33.17
           },
           {
             "index": 135,
             "text": "已",
             "text_offset": 167,
-            "start": 34.349999999999994
+            "start": 33.39
           },
           {
             "index": 136,
             "text": "为",
             "text_offset": 168,
-            "start": 34.53
+            "start": 33.61
           },
           {
             "index": 137,
             "text": "企",
             "text_offset": 169,
-            "start": 34.71000000000001
+            "start": 34.09
           },
           {
             "index": 138,
             "text": "业",
             "text_offset": 170,
-            "start": 34.93000000000001
+            "start": 34.27
           },
           {
             "index": 139,
             "text": "提",
             "text_offset": 171,
-            "start": 35.129999999999995
+            "start": 34.49
           },
           {
             "index": 140,
             "text": "供",
             "text_offset": 172,
-            "start": 35.31
+            "start": 34.73
           },
           {
             "index": 141,
             "text": "数",
             "text_offset": 173,
-            "start": 35.55000000000001
+            "start": 34.91
           },
           {
             "index": 142,
             "text": "百",
             "text_offset": 174,
-            "start": 35.72999999999999
+            "start": 35.15
           },
           {
             "index": 143,
             "text": "万",
             "text_offset": 175,
-            "start": 35.91
+            "start": 35.35
           },
           {
             "index": 144,
             "text": "元",
             "text_offset": 176,
-            "start": 36.129999999999995
+            "start": 35.55
           },
           {
             "index": 145,
             "text": "信",
             "text_offset": 177,
-            "start": 36.33000000000001
+            "start": 35.75
           },
           {
             "index": 146,
             "text": "用",
             "text_offset": 178,
-            "start": 36.49000000000001
+            "start": 35.99
           },
           {
             "index": 147,
             "text": "资",
             "text_offset": 179,
-            "start": 36.609999999999985
+            "start": 36.21
           },
           {
             "index": 148,
             "text": "金",
             "text_offset": 180,
-            "start": 36.78999999999999
+            "start": 36.35
           },
           {
             "index": 149,
             "text": "支",
             "text_offset": 181,
-            "start": 36.97
+            "start": 36.53
           },
           {
             "index": 150,
             "text": "持",
             "text_offset": 182,
-            "start": 37.22999999999999
+            "start": 36.71
           },
           {
             "index": 151,
             "text": "各",
             "text_offset": 184,
-            "start": 37.870000000000005
+            "start": 36.97
           },
           {
             "index": 152,
             "text": "位",
             "text_offset": 185,
-            "start": 37.98999999999998
+            "start": 37.63
           },
           {
             "index": 153,
             "text": "领",
             "text_offset": 186,
-            "start": 38.16999999999999
+            "start": 37.75
           },
           {
             "index": 154,
             "text": "导",
             "text_offset": 187,
-            "start": 38.370000000000005
+            "start": 37.87
           },
           {
             "index": 155,
             "text": "以",
             "text_offset": 189,
-            "start": 38.81
+            "start": 38.09
           },
           {
             "index": 156,
             "text": "上",
             "text_offset": 190,
-            "start": 39.04999999999998
+            "start": 38.47
           },
           {
             "index": 157,
             "text": "就",
             "text_offset": 191,
-            "start": 39.31
+            "start": 38.71
           },
           {
             "index": 158,
             "text": "是",
             "text_offset": 192,
-            "start": 39.50999999999999
+            "start": 38.89
           },
           {
             "index": 159,
             "text": "香",
             "text_offset": 193,
-            "start": 39.81
+            "start": 39.07
           },
           {
             "index": 160,
             "text": "洲",
             "text_offset": 194,
-            "start": 40.03
+            "start": 39.35
           },
           {
             "index": 161,
             "text": "创",
             "text_offset": 195,
-            "start": 40.26999999999998
+            "start": 39.57
           },
           {
             "index": 162,
             "text": "港",
             "text_offset": 196,
-            "start": 40.47
+            "start": 39.75
           },
           {
             "index": 163,
             "text": "中",
             "text_offset": 197,
-            "start": 40.629999999999995
+            "start": 39.93
           },
           {
             "index": 164,
             "text": "心",
             "text_offset": 198,
-            "start": 40.81
+            "start": 40.11
           },
           {
             "index": 165,
             "text": "的",
             "text_offset": 199,
-            "start": 40.94999999999999
+            "start": 40.29
           },
           {
             "index": 166,
             "text": "介",
             "text_offset": 200,
-            "start": 41.04999999999998
+            "start": 40.41
           },
           {
             "index": 167,
             "text": "绍",
             "text_offset": 201,
-            "start": 41.28999999999999
+            "start": 40.53
           },
           {
             "index": 168,
             "text": "感",
             "text_offset": 203,
-            "start": 41.78999999999999
+            "start": 40.73
           },
           {
             "index": 169,
             "text": "谢",
             "text_offset": 204,
-            "start": 41.94999999999999
+            "start": 41.19
           },
           {
             "index": 170,
             "text": "各",
             "text_offset": 205,
-            "start": 42.089999999999975
+            "start": 41.41
           },
           {
             "index": 171,
             "text": "位",
             "text_offset": 206,
-            "start": 42.18999999999997
+            "start": 41.55
           },
           {
             "index": 172,
             "text": "的",
             "text_offset": 207,
-            "start": 42.309999999999974
+            "start": 41.73
           },
           {
             "index": 173,
             "text": "聆",
             "text_offset": 208,
-            "start": 42.42999999999998
+            "start": 41.83
           },
           {
             "index": 174,
             "text": "听",
             "text_offset": 209,
-            "start": 42.64999999999998
+            "start": 41.99
           },
           {
             "index": 175,
             "text": "欢",
             "text_offset": 211,
-            "start": 43.12999999999997
+            "start": 42.21
           },
           {
             "index": 176,
             "text": "迎",
             "text_offset": 212,
-            "start": 43.309999999999974
+            "start": 42.61
           },
           {
             "index": 177,
             "text": "随",
             "text_offset": 213,
-            "start": 43.48999999999998
+            "start": 42.83
           },
           {
             "index": 178,
             "text": "时",
             "text_offset": 214,
-            "start": 43.64999999999998
+            "start": 43.07
           },
           {
             "index": 179,
             "text": "交",
             "text_offset": 215,
-            "start": 43.76999999999998
+            "start": 43.27
           },
           {
             "index": 180,
             "text": "流",
             "text_offset": 216,
-            "start": 44.00999999999999
+            "start": 43.43
           }
         ],
         "plans": [
@@ -5856,11 +6094,117 @@
             "hold_s": 0.0
           }
         ],
-        "excluded": []
+        "excluded": [],
+        "resume_points": [
+          {
+            "text_offset": 0,
+            "start_s": 0.0,
+            "offset_s": 0.0,
+            "opening": "“三平台”行政、人才、金融服务平台，与“香企驿站”一体运行，覆盖企业全生命周期。",
+            "kind": "segment_start",
+            "map_version": 2,
+            "sentence_id": "point_2:2:0",
+            "offset_samples": 0,
+            "source_pcm_sha256": "5954b07391b85bdb9b4bb4d7f0fda11f6a77b61c415e47f29b354d409a80432b",
+            "selection_reason": "independent_segment_start"
+          },
+          {
+            "text_offset": 40,
+            "start_s": 8.626874999999984,
+            "offset_s": 8.416874999999976,
+            "opening": "2025 年以来，园区累计举办产业赋能活动 40余场，组织 20 家企业完成签约。",
+            "quiet_start_s": 8.206874999999997,
+            "quiet_end_s": 8.626874999999984,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:2:40",
+            "offset_samples": 202005,
+            "source_pcm_sha256": "5954b07391b85bdb9b4bb4d7f0fda11f6a77b61c415e47f29b354d409a80432b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 81,
+            "start_s": 15.90187499999999,
+            "offset_s": 15.681874999999991,
+            "opening": "行政服务上，从注册登记、政策咨询到政务便民业务，现场配有政务机，足不出园就能办成事；",
+            "quiet_start_s": 15.461874999999992,
+            "quiet_end_s": 15.90187499999999,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:2:81",
+            "offset_samples": 376365,
+            "source_pcm_sha256": "5954b07391b85bdb9b4bb4d7f0fda11f6a77b61c415e47f29b354d409a80432b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 123,
+            "start_s": 24.80687499999999,
+            "offset_s": 24.626874999999984,
+            "opening": "人才服务上，依托人才驿站体系与人才公寓，链接招聘、住房等需求；",
+            "quiet_start_s": 24.446874999999977,
+            "quiet_end_s": 24.80687499999999,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:2:123",
+            "offset_samples": 591045,
+            "source_pcm_sha256": "5954b07391b85bdb9b4bb4d7f0fda11f6a77b61c415e47f29b354d409a80432b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 154,
+            "start_s": 31.406874999999985,
+            "offset_s": 31.249374999999986,
+            "opening": "金融服务上，通过银企对接，已为企业提供数百万元信用资金支持。",
+            "quiet_start_s": 31.091874999999987,
+            "quiet_end_s": 31.406874999999985,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:2:154",
+            "offset_samples": 749985,
+            "source_pcm_sha256": "5954b07391b85bdb9b4bb4d7f0fda11f6a77b61c415e47f29b354d409a80432b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 184,
+            "start_s": 37.66187499999998,
+            "offset_s": 37.439374999999984,
+            "opening": "各位领导，以上就是香洲创港中心的介绍。",
+            "quiet_start_s": 37.21687499999999,
+            "quiet_end_s": 37.66187499999998,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:2:184",
+            "offset_samples": 898545,
+            "source_pcm_sha256": "5954b07391b85bdb9b4bb4d7f0fda11f6a77b61c415e47f29b354d409a80432b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          },
+          {
+            "text_offset": 203,
+            "start_s": 41.171875,
+            "offset_s": 41.016875,
+            "opening": "感谢各位的聆听，欢迎随时交流。",
+            "quiet_start_s": 40.861875,
+            "quiet_end_s": 41.171875,
+            "kind": "acoustic_pause",
+            "review": "asr_prefix_cross_checked",
+            "map_version": 2,
+            "sentence_id": "point_2:2:203",
+            "offset_samples": 984405,
+            "source_pcm_sha256": "5954b07391b85bdb9b4bb4d7f0fda11f6a77b61c415e47f29b354d409a80432b",
+            "selection_reason": "acoustic_pause_and_exact_asr_prefix"
+          }
+        ]
       }
     }
   ],
   "notes": [
-    "接入已离线验证的51动作演练版本；保留音频与全局锚点，切点不跨动作窗口。"
+    "已确认的正式导览：完整逐句续讲切点。",
+    "46句均有独立切点，不缺句回退；重复打断保留当前续讲句。",
+    "原录音、动作和文字锚点保持；离线ASR核对仅用于切点审阅。"
   ]
 }

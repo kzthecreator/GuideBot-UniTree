@@ -1,3 +1,5 @@
+> 当前正式导览已使用豆包录音；此目录保留历史素材实验工具。正式注册使用 `test/tools/tour/prepare.py`，操作见 `docs/tour-versions.md`。
+
 # 导览词素材生成
 
 在GuideBot环境中运行。可复制`test/tools/tour/narration/narration.example.txt`到自己的目录编辑。手工编辑UTF-8 `.txt`，每次生成使用一个新的输出目录。此工具不播放音频，不连接机器人，不调用DeepSeek。
@@ -13,7 +15,7 @@ python test/tools/tour/narration/prepare.py align --audio /home/kwx/test/introdu
 
 默认使用统一配置的StepFun `stepaudio-3-tts`。密钥从环境或`GUIDEBOT_CONFIG_FILE`（默认`~/.config/guidebot/conversation.env`）读取；也可以`--config /home/kwx/test/.env`显式指定。支持`STEPFUN_API_KEY`及`STEP_API_KEY`，不会记录密钥。
 
-音色和语速统一读取`developer/tour/speech.json`，当前为`jingdiannvsheng`、`1.0`。`STEP_VOICE`不再覆盖；显式`--voice`或`--speed`与共享配置冲突时拒绝生成。没有复制测试脚本的情绪和特殊读音映射；本工具使用独立TTS接口，不能保证与实时会话服务默认声音完全相同。TTS会向StepFun发送所提供的文本。
+这些历史StepFun素材工具的音色和语速读取`developer/conversation/speech.json`，当前为`jingdiannvsheng`、`1.0`。`STEP_VOICE`不再覆盖；显式`--voice`或`--speed`与共享配置冲突时拒绝生成。没有复制测试脚本的情绪和特殊读音映射；本工具使用独立TTS接口，不能保证与实时会话服务默认声音完全相同。TTS会向StepFun发送所提供的文本。
 
 ## 输出
 

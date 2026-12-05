@@ -63,12 +63,13 @@ LLM只接收完整可见Prompt、后台动作表和原文段，流式返回动�
 
 ```bash
 python test/tools/tour/prepare.py --dry-run
-python test/tools/tour/prepare.py  # 调用StepFun TTS，只生成不播放
+python test/tools/tour/prepare.py  # 注册已确认的豆包录音与离线动作，不播放
 python main.py --service tour
 ```
 
-按Enter启动后，离线讲解时持续监听，插话问答播完后从当前片段开头续讲。
-当前只提供人工到达确认，不启动动作或真实导航。详见 [导览运行说明](docs/tour-service.md)。
+当前正式导览使用豆包同款音色、语速0和连续开场。真机完整语音/动作入口为
+`bash test/tools/tour/run.sh`；说“小创小创”打断，问答后按句续讲。
+只提供人工到达确认，不启动自主导航。详见 [当前导览说明](docs/tour-versions.md)。
 
 实验室地图与雷达定位使用[原仓库 RViz＋标准 AMCL](docs/rviz-navigation.md)，支持录制回放和按 Enter 启动实时定位。当前为只读定位验证，尚未接通自主行走。
 
@@ -165,3 +166,39 @@ StepFun仍提供端到端实时语音，音频16ms流水线留在隔离的Runtim
 ### 文本语义动作协议（DeepSeek）
 
 当前模型仅接收固定指令和至少10字的标点分段原文，返回动作与原文引用。本地完成时间戳匹配和固定截止规划，来不及则丢弃；动作模式自动加载时间戳，仍需 Enter 开始。实现、日志判断与验收见 [语义协议实施报告](test/experiments/reports/semantic-action-implementation-20261125.md)。
+
+### 豆包半双工普通问答
+
+使用 GuideBot 的 Python 3.8 环境启动，按 Enter 启用机器人音频，再说“小创小创”开始。
+播报期间麦克风只供本地唤醒检测，重复说唤醒词可停止旧回复并提问。
+回复实际播完后自动恢复收听。加上 `--gesture-backend unitree` 可走实时手势链路。
+
+```bash
+python main.py --service conversation --voice-provider doubao
+```
+
+在外部 `conversation.env` 配置 `SEEDUPLEX_API_KEY`，或配置
+`SEEDUPLEX_APP_ID` 和 `SEEDUPLEX_ACCESS_TOKEN`。模型放在
+`~/.local/share/guidebot/deps/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01`，
+也可用 `GUIDEBOT_WAKE_MODEL` 指定。唤醒词和热词在 `developer/config/doubao/`。
+普通语音交互默认阶跃，导览默认豆包。豆包普通问答和导览使用
+`developer/conversation/knowledge/` 中的园区资料。园区事实优先按资料回答，天气等实时问题使用已配置的联网搜索。
+
+豆包导览真机入口：
+
+正式导览已替换为豆包音色、语速0和连续开场，100个动作已对齐。
+2026-12-05已启用用户确认的46句独立续讲切点，取消固定前取0.25秒及缺句跨句回退。
+原StepFun导览及切回入口已移除。推荐 `bash test/tools/tour/run.sh`，
+也可在Python3.8环境中使用下面的入口。详见[当前导览说明](docs/tour-versions.md)。
+
+```bash
+python main.py --service tour --voice-provider doubao --gesture-backend unitree
+```
+
+按 Enter 启动，输入 `0`、`1` 或 `2` 可切换点位。讲解中说“小创小创”，
+等终端显示“正在听”再提问。回答播完后从被打断的句子的开头继续播报。
+播报中也可直接在启动终端按空回车，代替唤醒词打断；回答中回车可重新提问，
+收听中回车不会重复开轮。运行中输入 `stop` 并回车才是退出导览。
+开始收听后 10 秒无人开口，或回答播完后，从被打断的句子的开头续讲。豆包在回答前读取当前导览状态，并根据续讲开头衔接话题。输入 `stop` 并回车停止导览。
+
+真机联调时，使用 `GUIDEBOT_DOUBAO_GREETING=0` 可让“小创小创”唤醒后直接收听，用于排查额外的开场声音。启用手势时可用 `GUIDEBOT_DOUBAO_PLAYBACK_LEAD_MS=500` 对照测试，首包音频进入队列后最多预留 500 毫秒，再按播放器原有节奏提交。默认缓冲为 0。会话日志记录首帧上行、识别、首段回复文本、首包回复音频和播放事件。

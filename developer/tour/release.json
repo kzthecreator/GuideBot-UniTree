@@ -1,0 +1,46 @@
+{
+  "status": "active",
+  "provider": "doubao",
+  "bundle_id": "0f7fead111dbf835310fd4a3d8fb821317763369581ce48c009e842c80de2f55",
+  "speech": {
+    "model": "seeduplex-1.2.6.1",
+    "voice": "zh_female_vv_uranus_bigtts",
+    "speed": 0,
+    "sample_rate": 24000,
+    "response_format": "wav",
+    "max_segment_chars": 180
+  },
+  "points": [
+    {
+      "id": "point_0",
+      "segments": 1,
+      "actions": 6,
+      "duration_s": 14.515916666666667
+    },
+    {
+      "id": "point_1",
+      "segments": 7,
+      "actions": 43,
+      "duration_s": 193.77779166666667
+    },
+    {
+      "id": "point_2",
+      "segments": 3,
+      "actions": 51,
+      "duration_s": 208.54699999999997
+    }
+  ],
+  "wake_options": {
+    "threshold": 0.02,
+    "gain": 1.5
+  },
+  "asr_confirmation": false,
+  "resume": {
+    "version": 2,
+    "sentences": 46,
+    "complete_sentence_map": true,
+    "cross_sentence_fallback": false,
+    "approved_candidate_bundle_id": "c9e2e77b658abf6b87dbde8056dd3fb5c1d45884fe5d9777cebbe117fa0a1199",
+    "status": "user_confirmed_active"
+  }
+}

@@ -1,11 +1,11 @@
-"""Register tour scripts and pre-generate StepFun TTS; never starts hardware."""
+"""Register verified tour audio; never starts hardware or plays audio."""
 import argparse
 import json
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from GuideBot.tour.assets import CONFIG
+from GuideBot.tour.assets import CONFIG, plan
 from GuideBot.tour.registration import prepare
 
 
@@ -17,6 +17,8 @@ def main():
     args = parser.parse_args()
     if args.dry_run:
         result = prepare(args.config, dry_run=True)
+    elif plan(args.config)['speech']['model'] == 'seeduplex-1.2.6.1':
+        result = prepare(args.config)
     else:
         from GuideBot.conversation.knowledge import load_secret
         from GuideBot.conversation.stepfun_tts import StepFunTTS
@@ -26,6 +28,16 @@ def main():
         finally:
             client.close()
     if args.gestures and not args.dry_run:
+        if plan(args.config)['speech']['model'] == 'seeduplex-1.2.6.1':
+            from GuideBot.tour.assets import load_bundle
+            from GuideBot.tour.gestures import load_gestures
+            gestures = load_gestures(load_bundle(args.config))
+            if gestures is None:
+                raise ValueError('Imported tour has no prepared gestures')
+            result['gestures'] = dict(segments=len(gestures['segments']),
+                actions=sum(len(s['plans']) for s in gestures['segments'].values()))
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return
         from GuideBot.tour.assets import load_bundle
         from GuideBot.tour.gestures import prepare_gestures
         from GuideBot.gesture.catalog import Catalog
