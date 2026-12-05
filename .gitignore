@@ -176,3 +176,7 @@ node_modules/
 
 # Manually supplied audio-button recordings stay local.
 /assets/audio/*.mp3
+
+# Local motion recorder coordination files.
+/assets/motions/.recording-session.lock
+/assets/motions/.recording.lock

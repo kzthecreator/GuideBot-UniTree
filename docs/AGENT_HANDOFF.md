@@ -1,3 +1,207 @@
+# 当前状态与提交验证（2026-12-05）
+
+正式配置：`developer/tour/`；入口：`bash test/tools/tour/run.sh`。
+当前采用豆包音色、100动作、用户确认的46句独立续讲切点。资源恢复与启动说明见
+`docs/tour-versions.md`；动作编辑器操作和真机停止方式见 `test/tools/tour/editor/README.md`。
+
+本次提交前重新验证：Python3.8（GuideBot-timestamps-gpu）全量461项单元测试通过；
+编辑器8项无硬件测试、ROS管理生命周期5项隔离测试通过；正式11片段终端打断/续讲离线流程、46句及重复打断检查通过。
+`git diff --check`通过，改动文件的常见凭据模式扫描仅命中测试假密钥。
+本轮未启动真机、未做浏览器点击验收，也未重新验证历史网页链接。
+下方按时间记录历史过程，涉及候选或旧入口时，以本段及当前正式文档为准。
+
+---
+
+# 2026-12-05 新增动作及锚点
+
+8780编辑器新增“＋新增动作及到位锚点”表单，搜索动作库、选择姿态和原文到位词；新增ID point_N_new_加32位随机hex。原动作仍要求保留身份，新增动作纳入compile/native/rehearsal流程；不修改原文时间戳。现有动作允许添加多个递增姿态/关键词锚点，单姿态或本段末尾时提示无后续锚点。时间线按首锚点排序，未保存不再显示旧校验通过。8测试通过（包括新增动作进入原生演示包、冲突、重复身份、空/重复锚点、原执行流程），JS语法与Tailscale页面/状态200通过。未为验证启动真机；更新服务前确认原演示状态stopped。
+
+---
+
+# 2026-12-05 网页直接真机演示
+
+用户明确要求点击即执行，已以此覆盖本编辑器原终端Enter要求。8780网页增加红色真机启动、停止及日志轮询；显式/api/start重新prepare并校验，独立子进程通过editor/rehearse.py --robot --web-start调用原演示器；普通CLI仍保留Enter。执行中禁止保存/重准备，重复启动拒绝，停止SIGINT走既有finally释放。3个硬件隔离mock测试覆盖重复/停止/完成/失败/预检拒绝；HTTP页面和状态200、过期启动409验证。未触发实际真机。服务已重启。
+
+---
+
+# 2026-12-05 导览动作网页编辑器
+
+用户授权按22段制作动作编辑网页，后续交付必须使用Tailscale。入口 http://100.101.36.77:8780/ ，服务代码 test/tools/tour/editor/server.py，启动使用GuideBot环境；绑定Tailscale地址。已启动，日志在当前工具session。支持43+51动作、逐姿态到位词、库动作替换、删除恢复、本地撤销、带revision并发保护的草稿保存、前后动作窗口校验、相邻分段完整动作演示包和终端命令。保存目录 ~/.local/share/guidebot/tours/action-editor，正式配置未改。22包均过compile_intent/native_validate/既有rehearse.load_plan，删除与非法锚点/动作/陈旧源保护验证通过；HTTP页面、状态接口、单段WAV、演示WAV及准备接口成功；JS语法通过。未做浏览器自动点击验收或真机运行。真机由页面生成命令经editor/rehearse.py校验版本后调用既有rehearse，显式--robot并Enter。网页不启动硬件；人工确认不等于自动执行记录。当前不提供正式发布按钮，已确认草稿需按既有发布流程应用；动作预览链接到8778已有动作库页面。网页没有实时真机执行状态回传。
+
+---
+
+# 2026-12-05 用户确认完整逐句续讲版并正式启用
+
+用户：“这一版没问题了，采用这一版”。已将确认候选sentence-resume-complete-20261205的3个motion_plans导入developer/tour，全部prepared对象（含46句v2切点）及PCM与用户确认版严格相等；只把plan顶层notes改为正式说明。正式bundle 0f7fead111dbf835310fd4a3d8fb821317763369581ce48c009e842c80de2f55，release.json已更新resume.version=2。原启动 bash test/tools/tour/run.sh 现在默认使用此版；无需--tour-config。语速0、音色和100动作保持。运行时唤醒词仍0.02/gain1.5，终端回车打断有效，离线ASR没有接入唤醒判断。
+
+注册时仅本地裁切/封装既有音频缓存，未调用TTS或启动任何设备。正式57项tour测试通过、11片段完整回车打断/续讲Mock通过、46句逐句和再次打断/PCM/动作/日志检查通过，wrapper --check确认正式ID。此前候选的3点native轨迹检查可复用：正式prepared及原音频完全相同。未真机执行。前版配置保存在Git外migrations/promote-resume-complete-20261205/previous-config；迁移结果result.json。
+
+正式页 http://100.101.36.77:8778/tour-official-20261204/ ，确认试听页 http://100.101.36.77:8778/sentence-resume-complete-20261205/ 已标记正式启用。README、tour-versions.md、tour-service.md更新。历史候选记录以下保留，仅作为历史，不再代表默认运行配置。
+
+---
+
+# 2026-12-05 完整逐句续讲候选，取消缺句跨句回退（正式未替换）
+
+用户要求按诊断方案试做。独立候选 ~/.local/share/guidebot/tours/candidates/sentence-resume-complete-20261205/config，bundle c9e2e77b658abf6b87dbde8056dd3fb5c1d45884fe5d9777cebbe117fa0a1199。46句/46起点，7处原漏检全部补齐；原音频逐样本及100动作/原锚点不变，正式包仍20bedee...，生产文件哈希再验未变。七处企业段整段cut秒：6.535、105.0725、114.5425、130.1525、146.075、172.825、180.09。
+
+新增verify_resume_speech.py：下载官方Sherpa-ONNX Paraformer中文small int8（依赖目录，未改Python环境），35处段内候选分别识别6秒后缀，确认开头六个归一化字符；另8句界为已有独立播放片段起点。先前28个声学点一并交叉检查。明确同音字钛芯=泰新、量引=亮影、华音=华阴、同址=同指、两=二及两位数写法归一化，规则/每次尝试/模型SHA在speech-review.json。该模型无字时间戳，不能声称音素强制对齐或人工听验；未把ASR接入运行时打断。
+
+map_version=2增加sentence_id、源PCM SHA、整数采样位置及选择原因；校验强制每句全覆盖，缺点拒绝，禁止悄悄选择前句。老候选/正式无v2仍兼容原行为。Doubao捕获v2断点记录句ID、采样、源hash、播放进度估算方式及再次打断防后退原因；原估算仍不是硬件DAC反馈。重复打断保护沿用同句cue，不倒退。
+
+57项tour测试通过；11片段回车打断/问答续讲Mock流程通过；新增check_resume_sentences.py全46句实际capture/二次打断/PCM后缀/动作范围和日志检查通过；3点native轨迹校验通过。网页129短片逐样本相等、Tailscale页面与134资源GET200，JS语法与diff --check通过；无真实浏览器点击或机器人验收。
+
+网页 http://100.101.36.77:8778/sentence-resume-complete-20261205/ 。保留播放器、上下文波形/动作时间线、43边界列表、原7漏检黄色筛选、ASR文字/证据、46句日志、独立启动命令。正式未替换，不自动启设备。启动可用 bash test/tools/tour/run.sh --tour-config /home/kwx/.local/share/guidebot/tours/candidates/sentence-resume-complete-20261205/config，末尾CLI配置覆盖wrapper默认，不带该参数仍正式版。
+
+---
+
+# 2026-12-05 修复续讲对照网页长WAV跳转失败
+
+用户反馈对照大多从“各位领导”开头。原页面依赖长WAV currentTime跳转，当前简易HTTP服务器不可靠。已改renderer生成43边界×原/候选4秒独立PCM片段＋43上下文片段，共129个clips。前后对照播放器直接从短文件0秒播放，不再依赖长WAV定位；波形播放指针补回各clip的整段origin。7处fallback仍会有意从前一安全句首开始，页面保留明确标记，不与播放器跳转失败混淆。86个对照短片逐样本核对完全匹配原录音相应位置，43上下文片段有效；重点clip及页面HTTP200、JS语法通过。未做真实浏览器点击自动化。正式导览未改。
+
+链接 http://192.168.1.153:8778/sentence-resume-cuts-20261204/?v=20261205-clips 可避开旧页面缓存。renderer还修复了/tmp测试证据过期时报错：已有网页证据保留，临时文件存在才更新。未改候选切点或音频来源，仅生成网页试听摘录。
+
+---
+
+# 2026-12-04 按实际句间停顿选续讲切点：独立候选（正式未变）
+
+用户先同意“检查不足250ms停顿则补足”的独立候选，随后明确转向按实际停顿调整切点、避免重新生成。本轮最终实现只改切点：无TTS/ASR调用、不改音频、不补静音、100动作与文字锚点时间完全不变。候选根 ~/.local/share/guidebot/tours/candidates/sentence-resume-cuts-20261204，config子目录可独立load；bundle 178bd0ffa3ee3ebf0347469c53c20898293b7d4adca81a12c704b1e41e09d33f。正式仍20bedee368d5effaeede93ec78237df52684a9f5f2b102a0cd1fe989a32db669，JSON及原包全部文件哈希验证未变，当前默认仍原preroll算法。
+
+三段46个分句/43句间边界，保持现有11播放片段；生成39个缓存起点（11片段起点＋28个句间声学候选）。7处企业段没有找到可靠停顿，暂不记录该句新点、自然回退到此前已记录句首，会多复述：香洲创港中心锚定...、服务范围覆盖...、园区会议区...、我们秉持...、围绕三个常态化...、2025年以来...、行政服务上...。低能量区仅自动候选，不等于人工/独立ASR确认；扩展搜索位置需重点听首字。
+
+示例原20.605秒（“比如钛芯动力”）→候选21.1025秒、原26.240秒（“经纬天地”）→26.7525秒，位于观测低能量区中心。波形按5ms帧、RMS<=120 PCM16且peak<=700、连续>=40ms找候选；先找相邻字估计附近，再有限扩展，优先附近停顿而非更远长空隙。小数点数字（8.7等）不当句界。检测不到就回退，不在字中间硬切，不承诺自动检测的所有点已听验。
+
+新增GuideBot/tour/resume_points.py分句/metadata验证/缓存点选取；resume.sentence_start仅当显式传resume_points时走新分支，无metadata时原代码行为不变。DoubaoTourSession读取选中prepared的可选缓存点，连续两次打断若落在新点前的静音中，不得退回更早句首（该保护仅作用于候选）。remaining_gestures输出只供执行，剥离原始音频的resume_points，缓存原对象不变。validate_segment验证可选点在静音范围内、opening与文字偏移一致、时间和段内范围。正式prepared均无该字段，正式已知20.605原切点行为再次核对未变。
+
+离线工具test/tools/tour/narration/prepare_resume_cuts.py以正式包为输入，保存正式哈希快照；仅加候选metadata，注册单独包，验证11段PCM和WAV SHA与正式相等，所有原prepared除新增resume_points外深度相等，3点native --check-sequence通过；39起点及重定位后动作范围均验证。test/tools/tour/check_versions_flow.py新增--config选项，对候选11片段实际音频/动作配Mock I/O回车打断/句首恢复PCM/剩余动作检查通过。54项tour回归通过（含尾音复现、短停顿无需250ms、小数点、保守回退、metadata校验、重复打断不后退等）。未启动云端/收音/播放/机器人。
+
+网页 http://192.168.1.153:8778/sentence-resume-cuts-20261204/ ，Tailscale100.101.36.77同路径。具备原/候选4秒试听、完整音频播放器、上下文波形/低能量区/动作窗口/切点标记、43边界列表与7待核听筛选、自由试切和下载本页待复核建议JSON（不写候选/正式文件）。默认重点“比如钛芯动力”，提供“经纬天地”快捷按钮。renderer为test/tools/tour/narration/render_resume_cuts.py。两地址8报告资源GET200及3原音轨HEAD200，JS语法和diff --check通过；无浏览器自动化点击验收。docs/tour-versions.md及正式页标明候选未替换。
+
+本轮看到用户/其他工作产生的test/archive大批删除、UPSTREAM修改及artifacts/tour-backups文件；未碰这些无关改动。未提交推送。
+
+---
+
+# 2026-12-04 终端空回车代替唤醒词打断（已接入，未启动真机）
+
+用户要求提供终端回车作为唤醒词打断替代入口。已将激活后的导览空行（含仅空格）映射为wake命令，也支持显式wake；经原resources RPC→session.control→tour线程_handle_control→DoubaoSession.request_wake线程安全Event→transport _turns→_wake_tour→_begin_question进入同一套keyword流程。不依赖麦克风有声或KWS命中。启动前choose_start_point空回车仍从0起播；普通conversation空回车仍停止；导览用stop回车退出。
+
+同一个_wake_tour实现用于wake_word和terminal_enter。播报中回车保存播放器句首cue、取消语音和动作、重建豆包对话后显示“正在听”，之后原问答/衔接/句首续讲保持。回答中回车取消旧回复（含动作）后重新收听；已经listen时回车只提示已在听，不重复开轮或清掉问题。request_wake在未ready/停止/没有transport时拒绝，导览active前不能触发。唤醒词入口与0.02/gain1.5参数都未变；音频包ID仍20bedee368d5effaeede93ec78237df52684a9f5f2b102a0cd1fe989a32db669。
+
+新增test/unit/tour/test_terminal_wake.py覆盖空行映射/起播回车不变、控制路由、无KWS无麦克风帧时手动唤醒、回答音频和动作取消、listen重复请求、不就绪拒绝及两来源共用入口。46项tour回归和7项豆包/普通问答入口测试通过。test/tools/tour/check_versions_flow.py增加--terminal-wake，用当前11片段真实音频动作、Mock设备/网络通过_handle_control→_turns模拟终端请求，实际controller保存句首、恢复PCM及剩余动作逐段验证通过；未开云端/录音/播放/机器人。JS语法及diff --check通过；没有浏览器自动点击验收。
+
+操作：重启导览 bash test/tools/tour/run.sh，运行中在同一个启动终端空回车，等“正在听”后提问。日志source=terminal_enter，事件doubao.terminal_wake；物理唤醒仍是doubao.wake_detected/source=wake_word。主循环会打印“已请求回车唤醒；看到‘正在听’后请提问”。
+
+网页 http://192.168.1.153:8778/terminal-wake-20261204/ ，Tailscale100.101.36.77同路径；含使用说明、离线JSON/测试日志、三个点位播放器和逐片段句首续讲位置跳转/动作时间线链接。两地址页面/3证据资源HTTP200及3音轨HEAD200；正式导览页已加入回车说明/链接。README、docs/tour-versions.md、tour-service.md同步。未提交推送。
+
+---
+
+# 2026-12-04 用户确认正式替换并删除原StepFun导览（当前默认）
+
+用户明确ASR方案后续再选，当前将确认的豆包语音和动作替换原StepFun导览，原方案可删除。已把连续开场＋speed0沙盘/企业导入developer/tour/speech.json和motion_plans三个正式文件，points原文与确认稿一致。清理候选状态notes后注册正式bundle 20bedee368d5effaeede93ec78237df52684a9f5f2b102a0cd1fe989a32db669（3点位/11片段/100动作，14.515917/193.777792/208.547秒）。新正式包逐点PCM及每个prepared动作/锚点对象与此前已确认候选完全相等，改变的仅注册元数据notes；developer/tour/release.json记录当前状态。
+
+main.py选择tour后默认voice-provider=doubao，conversation仍默认stepfun。StepFun普通问答/素材工具策略从旧共用tour/speech.json拆到developer/conversation/speech.json，GuideBot/speech.py读取该独立文件，避免新导览原生speed0导致基类/普通问答校验失败。未删除普通StepFun问答或TTS通用客户端。默认导览prepare.py现只注册已导入录音；--gestures验证100已对齐动作，不调TTS/LLM。导览preflight凭据检查使用豆包。
+
+用户启动：cd /home/kwx/GuideBot-live-A && bash test/tools/tour/run.sh。使用GuideBot-timestamps-gpu Python3.8，选择点位Enter后启动。以前run_version.sh new兼容当前正式配置；original分支已退役，返回2并说明原方案已移除，不再读取/恢复备份。--tour-config仍可用于通用独立配置，但不再安装旧版本。prepare_versions.py已简化为当前默认包检查/注册，不创建版本备份。check_versions_flow.py验证当前11片段完整流程。
+
+用户授权清理已执行：6个manifest标记Step模型的旧bundles、68个只被旧包引用的cache、4个旧Step录音源目录、3个明确Step元数据的旧演练目录、original-before-duplex-20261204留档和developer/tour/variants/duplex-speed0重复配置。共83项约216.3MiB。清理前核对活动包不在删除列表、被保留包引用的cache不删；清理后Step导览bundle为0，剩2个SeedDuplex包（已确认候选＋正式）/22个均被引用的cache。清单与结果在 ~/.local/share/guidebot/tours/migrations/promote-duplex-20261204/。历史实验回放/审阅资料保留，不再是原方案运行入口。未触及其他工作区或动作库。
+
+39项tour测试、30项普通问答/连接/入口/资源生命周期测试通过；新增默认tour bootstrap不读StepFun凭据测试。实际当前11片段Mock I/O全流程（打断/state tool/旧事件隔离/句首PCM和动作/到达/完成/切点/暂停停止）通过，正常prepare --dry-run=to_generate0、--gestures=100、普通问答配置检查通过，git diff --check及shell语法通过。只做默认配置prepare，不启动云端会话/收音/播放/机器人。唤醒仍KWS 0.02/gain1.5，已知误命中调查及ASR选择均未改。
+
+当前网页 http://192.168.1.153:8778/tour-official-20261204/ ，Tailscale100.101.36.77同路径，含正式启动说明、播放器/时间线链接、release/清理/全流程与测试日志；两地址各13资源HTTP200、JS语法通过。旧tour-real-test页面跳转正式页；旧候选审阅页加正式启用提示，历史对照保留。README、docs/tour-versions.md已更新；docs/tour-service.md标明历史记录与当前正式配置。未提交推送。
+
+---
+
+# 2026-12-04 用户授权唤醒阈值降至0.02、增益1.5（已改，误触发未排除）
+
+用户明确只将导览阈值0.04→0.02，gain保持1.5，并核对漏检/误触发。已仅修改GuideBot/tour/doubao.py的wake_options一行；导览类共享参数，新版及原方案导览下次启动均采用0.02/1.5，普通问答参数不变。音频/动作包及两版bundleID均校验未变，未启动真机。
+
+离线逐20ms重放实际AEC+AGC输入37.92秒：新参数复现4候选命中12.96/28.16/33.12/36.80秒，原参数0；未人工标注真实唤醒次数，不能计算漏检率。新增阴性对照：不含唤醒词的现场播放参考37.8秒＋完整开场14.515917＋沙盘193.777792＋企业208.547，总454.640708秒（含重复内容，非独立样本）。直接送同KWS，gain均1.5，原0.04各2/1/3/3合9次误命中；当前0.02各2/1/3/4合10次。需要明确告诉用户：并未排除误触发，原阈值也有播报直输误命中；阴性样本未模拟扬声器→房间→麦克风→AEC链路，不能直接等同于现场误停次数。后续建议短测分纯播报和明确唤醒分别核对，不擅自改keywords_score/增益或阈值。
+
+15项相关唤醒/导览打断回归测试通过，两个版本缓存和bundleID检查通过。仅按用户要求改一项运行参数，保留新旧方案音频动作。未执行真机。网页 http://192.168.1.153:8778/wake-threshold-002-20261204/ ，Tailscale100.101.36.77同路径：现场候选与纯播报误命中对照、5路播放器选择/波形时间线/候选前1秒跳转、JSON和测试日志。两地址5资源HTTP200，4项外链播放音频HEAD200，JS语法通过。复现脚本已复制网页verify-current.py/verify-baseline.py；录音不进Git。旧wake-check页已加“当前改为0.02”链接，历史0.04数据保留。
+
+---
+
+# 2026-12-04 唤醒打断漏检核查（只诊断，未改参数）
+
+用户问新版为何唤醒打断不了、是否接入及参数。已确认DoubaoTourSession接入本地KWS→_begin_question→question_begin保存句首cue/停止播报动作→重连收听→QA→按句续讲；当前导览wake_options threshold=0.04、gain=1.5，WakeWord keywords_score=7.0、max_active_paths=24、num_threads=1，16k mono PCM16/20ms，关键词文件developer/config/doubao/wake_words.txt为“小创小创”。普通交互默认threshold=0.02/gain=2.0。AEC LocalVQE＋AGC2后送KWS，无mic_gate；vad_energy=4999只属StepFun请求字段，不控制当前豆包KWS。唤醒后初始开口timeout10s。
+
+最新真实会话foxy-31yg_0kq是new profile/start_point2，云端已连成功。37.92s麦克风音频，237包/202非零，wake_detected=0、uploaded_bytes=0，未进入question_begin/停止导览；这次不是识别后打断失效。之前foxy-vvadvien原方案存在6次wake→SDK stop真实记录，证明链路此前工作。此次alignment.error空message和gesture.error在末尾61.8秒另有出现，不把它直接当成此前唤醒零命中的原因。
+
+同一音频用当前原KWS实现离线逐20ms重放：AGC输入 threshold0.04/gain1.5→0；只降threshold到0.02/gain1.5→4次（12.96/28.16/33.12/36.80秒）；只提高gain2.0保留0.04→2次（28.00/32.96）；普通交互0.02/2.0→4次；原始麦克风0.04/1.5→1次（12.96）。有力线索是当前导览参数对本次经前端处理的语音偏严格；命中未逐个核听为真人唤醒，不能宣称准确率/无误触发。建议先仅对照0.02/1.5，未修改真机阈值，也未启动设备或云端。
+
+报告 http://192.168.1.153:8778/wake-check-20261204/ （Tailscale100.101.36.77同路径），含参数表、逐变量对照、实际录音播放器/波形时间线/命中前跳转，raw/AEC/AGC三路可比较。页面和4项数据/音频两地址HTTP200、JS语法通过。复现临时脚本/tmp/guidebot_wake_replay.py及_isolated.py，报告JSON在网页目录；录音不入Git。
+
+---
+
+# 2026-12-04 豆包握手超时定位及每阶段耗时（未重启真机）
+
+用户真机会话foxy-levjvjnd从point_1起播失败：语音会话13.31699秒对齐ready（warmup=1.468795秒），21.337秒WebSocket handshake超时，随后Voice failed to become ready、动作制动/归位/释放；没有开始导览。没有重新生成导览或重新规划100动作。用户追问启动时间，已解释本地前端/对齐工作进程模型加载/CUDA预热与后续8秒网络等待相加，现有日志不能精确拆分此前全部13秒。
+
+诊断确认包大小相关路径问题：默认TCP发往155.102.4.*有1460字节段反复重传、大数据未确认；默认TLS握手停滞。单独TLS1.2的小握手能通过但14KB会话配置仍超时，因此最终没有固定/降级到TLS1.2。仅对SeedDuplex socket在connect前设置TCP_MAXSEG=1200，默认TLS1.3协商、正常证书/主机名校验，即握手和完整会话恢复。未改系统MTU、DNS、路由或其他API连接。
+
+GuideBot/conversation/doubao.py新增async _connection_socket（DNS/TCP受握手总deadline约束、失败地址关闭socket）、_connected_dialog（最多3次临时网络重试，12s含DNS/TCP/TLS/WS＋8s会话配置，1/2s退避，权限类4xx不重试），失败/取消关闭连接、不重播已开始问答。runtime voiceworker按会话类startup_timeout_s调整豆包ready预算75s，其他保持25s；成功不等待上限。已准备好的连接断线仍走原tour恢复逻辑。未改动作/音频或原新旧入口。
+
+新增本地前端、timestamps加载/预热、gestures启动、网络握手、云端session、音频启动的startup阶段日志。只补计时，尚未改成本地/云端并行或常驻模型；不应宣称13秒本地初始化已消除。
+
+真实云端无设备检查：通用配置3次均成功6.658/1.050/0.721秒；按用户同一duplex-speed0 profile和start_point=1工具/上下文配置再测2次，0.748/0.657秒成功，全部TLS1.3。脚本 test/diagnostics/audio/probe_doubao_connection.py（可--tour-config... --start-point1 --count2），从不启收音/播放/ROS/动作，只创建并关闭cloudsession。没有替用户重启真机。
+
+30项连接/入口/资源生命周期测试、38项tour回归通过，版本缓存检查和diff --check通过。test/integration/runtime/test_ros_managed_lifecycle.py原fixture缺ipc目录而产生一次FileNotFoundError，已仅补fixture目录，与实际runtime目录一致后通过。新连接tests覆盖MSSsocket范围、证书校验、有限重试、权限不重试、setup关闭、取消和不重播active turn。
+
+解释/证据网页 http://192.168.1.153:8778/startup-handshake-20261204/ ，Tailscale100.101.36.77同路径，两地址各6资源HTTP200。probeJSON与测试日志已复制网页目录。重试真机入口仍 bash test/tools/tour/run_version.sh new；用户选择起播点位并回车后启动。
+
+---
+
+# 2026-12-04 双版本导览真机测试入口已准备（未启动硬件）
+
+用户确认连续开场候选，授权提供整套导览＋打断问答真机测试，同时保留原方案。已将连续开场14.515917秒与此前speed0沙盘193.777792秒、企业208.547秒导入独立profile developer/tour/variants/duplex-speed0，共1/7/3片段、6/43/51动作。新bundle 656c458889c5ffc11c14b3fdd3781de29604246fce173dbf6c960b03316bc419；注册后的各点位PCM与已确认候选逐字节一致，源语音未重生成。
+
+原默认developer/tour/speech.json、points.json、motion_plans及动作资源全部未改（候选前保存的原文件哈希再次通过）；原bundle a1f6b5ecc8d61107b5f99c56a8a062ae0a590d95a972fab7686b9de6f2e39676未删。额外留档 ~/.local/share/guidebot/tours/versions/original-before-duplex-20261204/config，与原默认加载同一bundle。保持普通main.py入口原默认；新脚本默认new，便于整套测试与切回。
+
+启动新版：cd /home/kwx/GuideBot-live-A && bash test/tools/tour/run_version.sh new。退出当前会话后切回：bash test/tools/tour/run_version.sh original。均固定GuideBot-timestamps-gpu Python3.8，选择点位并Enter启动，未自动启动真机；status/pause/resume/stop、0/1/2和arrived命令沿用现有入口。--check仅检查，不启硬件。
+
+代码增加--tour-config路由至launcher和worker准备，注册识别seeduplex-1.2.6.1（speed原生-50..100且必须全部为导入的已对齐音频）。manual speech_settings校验改为所选profile，避免误用全局StepFun配置。新profile实时问答绑定bundle的voice/speed，_open_dialog显式传speed=0；原会话未设置speed时保持原请求。未改唤醒、问答或续讲状态机。
+
+38项导览单元测试（含版本路由/独立音频配置与协议参数新测试）及7项豆包/入口测试通过。test/tools/tour/check_versions_flow.py对新版11段、原版15段的实际音频/动作数据使用Mock I/O逐段测试打断、状态tool、旧音频隔离、句首续讲PCM及动作、人工到达/完成、问答中切点和暂停/继续/停止，全部通过。两个profile完整startup prepare（仅准备不建会话）通过，缓存校验、shell/JS语法和git diff --check通过。未做本轮实际收音/云端问答/机器人执行。
+
+网页 http://192.168.1.153:8778/tour-real-test-20261204/ （Tailscale 100.101.36.77同路径），含启动/切回命令、三段播放器、动作时间线链接、bundle与离线流程结果；两地址各9HTTP资源200验证通过。详细 docs/tour-versions.md。音频、凭据、原方案留档在Git外；重建导入工具 test/tools/tour/prepare_versions.py，不调TTS不播放。
+
+---
+
+# 2026-12-04 开场五句连续生成、跨句动作准备（候选待确认）
+
+用户要求解决逐句开场停顿：五句连续生成、整体对齐动作，利用上句尾部提前准备，仅不足时补少量停顿。最新独立开场候选 ~/.local/share/guidebot/tours/candidates/opening-continuous-speed0-20261204，SeedDuplex 1.2.6.1 / zh_female_vv_uranus_bigtts / speed=0，一次提交完整五句原文生成00.wav（14.204917秒）。原6动作、frame、hold、文字锚点均保留，旧句内unit索引转换到全文unit；整体为1个候选播放片段，不改正式导览分段。
+
+全段重新GPU对齐，只有B_Open_Hold→R_Draw_In_Hold准备窗口缺0.191秒；在第2/3句之间已有静音4.83–5.01秒内，选4.921291667秒近零样本处（10ms窗口RMS2.56 PCM16）增加0.211秒缓冲，满足含20ms余量的deadline_guard。其余句间不新增静音，末尾0.1秒收尾。最终14.515917秒，上一版逐句16.769秒；按字级边界估计4处句间隔由1.034/1.725/1.267/0.289秒变为0.540/0.391/0.540/0.340秒。完全保留生成语音样本，逆向移除记录的静音后与原始PCM逐字节一致，无音频变速或截断。
+
+validate_segment、6动作全局无重叠/越界、native完整轨迹检查和累计时间<4ms检查均通过。formal-input-hashes.json覆盖配置和动作文件哈希均未改；正式导览和bundle未替换，未启硬件/播放。时间戳仍为给定文字的模型估计。point_1/point_2沿用此前duplex-speed0候选，后续切换时应组合本次连续开场与那两段，待用户确认。
+
+审阅页 http://192.168.1.153:8778/opening-continuous-speed0-20261204/ ，Tailscale http://100.101.36.77:8778/opening-continuous-speed0-20261204/ 。含新/旧开场播放器、动作文字时间线、四处停顿对比、下载及离线检查；两地址7资源HTTP200、JS语法检查通过；无浏览器自动化点击验收。生成/对齐/最小静音修复/最终校验/网页脚本保存在候选根目录，复现主流程为generate→align→refit_continuous→finalize→render。
+
+---
+
+# 2026-12-04 用户改选豆包交互音色语速0（新候选，待确认）
+
+最新选择覆盖上次-10：同款SeedDuplex zh_female_vv_uranus_bigtts / model 1.2.6.1，audio.output.speed=0。已重新合成全部15段并对齐三点位100动作，候选目录 ~/.local/share/guidebot/tours/candidates/duplex-speed0-20261204。保留原文本、所有action/frame/unit/hold；时长16.769 / 193.777792 / 208.547秒。0重叠/越界，3组native连续轨迹检查通过，native累计时间与计划结束差<4ms。
+
+point_2第1片段L_Side_Present在“量”字原估计发声窗口内后移120ms，清除前动作deadline_guard冲突；同字同帧，调整未超出字结束时间，详见timeline.json的anchor_window_adjustments。没有为此插入语音中间静音或变速。首次该片段保存在point_2/first-attempt，最终用第二次生成。每段原始语音PCM完整验证，仅片段首尾补动作静音。时间戳仍为给定文本对齐的估计，需用户试听/实机确认。GPU frontend/encoder沿用上次限定离线进程方案。
+
+用户明确要求确认后才替换，因此正式speech.json、motion_plans、bundle未发布/替换；formal-input-hashes.json覆盖的原配置和动作输入哈希全部未变。未启硬件或播放音频。
+
+审阅网页 http://192.168.1.153:8778/duplex-tour-speed0-20261204/ ，Tailscale http://100.101.36.77:8778/duplex-tour-speed0-20261204/ 。播放器/动作文字时间线/原正式音频对照齐全；两地址各14资源HTTP200通过，网页JS通过node --check；无浏览器自动化，未做真实浏览器点击验收。-10旧候选仍保留作历史比较，后续采用0候选，待用户确认再正式切换。
+
+---
+
+# 2026-12-04 豆包交互音色导览候选（待用户确认，未发布）
+
+用户选择当前导览打断问答同款音色 zh_female_vv_uranus_bigtts、语速 -10，明确先不要替换原正式导览。本次使用 SeedDuplex 原实时端点、模型 1.2.6.1、audio.output.speed=-10 和 speech_text_buffer.commit 生成15个原人工计划片段；未使用独立TTS2.0，未后期变速。独立候选根目录 ~/.local/share/guidebot/tours/candidates/duplex-minus10-20261204，保存原计划快照、原始PCM、合成参数/哈希、时间戳、候选计划和复现脚本。
+
+保留三点位原文、6/43/51共100动作和全部关键帧unit/hold，不重新选择动作。候选时长17.936875/214.510708/228.250625秒，0时间冲突；只在片段前后补动作准备/收尾静音，逐段验证原始语音PCM完整且未在句中增删样本。validate_segment、全局时序范围、三点位native完整连续轨迹离线检查通过；native累计结束时间与候选动作时间差均<4ms。未启动硬件/扬声器。时间戳是基于给定文本的FunASR估计，不代表独立ASR已核对读音。
+
+该NVIDIA Torch CPU fbank/encoder发现非有限值，候选脚本将frontend/encoder均放CUDA，限定离线候选进程，未修改业务后端或环境依赖。正式developer/tour/speech.json、motion_plans及bundle未修改；原计划与候选输入快照逐字节一致。用户确认后才可发布。
+
+网页 /home/kwx/guidebot-reports/duplex-tour-candidate-20261204/index.html，播放器、可点击文字/动作时间线、当前动作高亮、原版音频对照、下载及原生检查。局域网 http://192.168.1.153:8778/duplex-tour-candidate-20261204/ 与Tailscale http://100.101.36.77:8778/duplex-tour-candidate-20261204/ 的页面及14项资源HTTP200已验证。无可用浏览器自动化，本次未做真实浏览器点击验收。
+
+---
+
 # 2026-12-02 live-A 成果提交与 main 整合
 
 用户授权将当前 live-A 成果提交到 kzthecreator/GuideBot-UniTree 并合入 main。起点为 cf5b227，与执行前 GitHub main 一致。排除 assets/motions/.recording.lock 与 .recording-session.lock；未启动硬件。暂存文件常见密钥格式扫描与大文件检查通过。
