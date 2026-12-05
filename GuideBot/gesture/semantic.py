@@ -46,11 +46,13 @@ def instructions(catalog, prompt_path='actions/prompt.md'):
     from GuideBot.gesture.timing import phases
     actions = [dict(id=a['id'], description=descriptions[a['id']],
                     execution_timing=dict(zip(('transition_s', 'minimum_core_s', 'minimum_hold_s'),
-                                              phases(catalog.assets[a['id']]))),
+                                              phases(catalog.assets[a['id']],realtime=prompt_path=='actions/prompt.md'))),
                     keyframe_count=catalog.assets[a['id']]['frames'])
                for a in catalog.actions.values()
                if not (set(a['parameters']) - {'duration_s'})
                and not (os.getenv('GUIDEBOT_GESTURE_EXPERIMENT') == 'original-end' and a['id'] == 'B_Lateral_Beat')]
+    if prompt_path!='actions/prompt.md':
+        for a in actions:a['execution_timing'].update(transition_mode='adaptive_pose',transition_min_s=.5,transition_max_s=1.)
     prompt = read_prompt(prompt_path)
     # Only registry data is appended; every instruction lives in the visible file.
     return prompt + '\n' + json.dumps(actions, ensure_ascii=False, separators=(',', ':'))

@@ -8,7 +8,7 @@
   "description": "双肩同步外展-内收一次，roll轴±15°，双肘保持微屈。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 2,
+  "version": 3,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
@@ -17,7 +17,7 @@
   "notes": "",
   "sha256": "e59e7daf07423ca2054c00e67dd25f635695d3188810ce05aee5725c830b8534",
   "verified_by": "kwx",
-  "verified_at": "2026-11-26T09:23:38+08:00",
+  "verified_at": "2026-12-05T12:42:18+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -87,25 +87,27 @@
   "recording_task_id": "11",
   "timing_profile": {
     "phase_weights": {
-      "transition": 1,
-      "core": 2,
-      "hold": 1
+      "transition": 0.5,
+      "core": 0.401,
+      "hold": 0
     },
-    "minimum_total_ms": 801,
+    "minimum_total_ms": 901,
     "frame_weights": []
   },
   "preview_confirmation": {
     "sha256": "e59e7daf07423ca2054c00e67dd25f635695d3188810ce05aee5725c830b8534",
-    "version": 2,
+    "version": 3,
     "timing_profile": {
       "phase_weights": {
-        "transition": 1,
-        "core": 2,
-        "hold": 1
+        "transition": 0.5,
+        "core": 0.401,
+        "hold": 0
       },
-      "minimum_total_ms": 801,
+      "minimum_total_ms": 901,
       "frame_weights": []
     },
-    "total_ms": 801
-  }
+    "total_ms": 901
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 401
 }

@@ -31,6 +31,10 @@ def preview_server_args(args, socket_name):
 
 
 def preview_payload(args):
+    if getattr(args,"neutral_roundtrip",False):
+        if any(getattr(args,key,None) is not None for key in ('sequence_file','total_ms','timing_profile_json','hold_ms','weights_json','interpolation')):raise ValueError('中性往返试播只接受动作名与核心时长')
+        if args.duration_ms is None:raise ValueError("中性往返试播需要核心时长")
+        return {"中性往返试播":dict(name=args.name,core_ms=args.duration_ms,transition_ms=args.transition_ms if args.transition_ms is not None else 500,return_ms=getattr(args,'return_ms',None) if getattr(args,'return_ms',None) is not None else 500)}
     if args.sequence_file is not None:
         if any(value is not None for value in (args.total_ms, args.timing_profile_json,
                 args.duration_ms, args.hold_ms, args.transition_ms, args.weights_json, args.interpolation)):
@@ -213,6 +217,8 @@ def main():
     sequence.add_argument("--metadata", type=Path, default=ROOT / "metadata")
     preview = commands.add_parser("preview", help="单次试播或复查一个已录制动作")
     preview.add_argument("name", help="动作清单中的名称，如 neutral")
+    preview.add_argument("--return-ms",type=int,help="中性往返试播的返回时间500～1000ms")
+    preview.add_argument("--neutral-roundtrip",action="store_true",help="准备中性后，0.5秒入动作、核心、0.5秒回中性")
     preview.add_argument("--sequence-file", type=Path, help="组合试播的 Sequence JSON 文件；全组只接管和释放一次")
     preview_mode = preview.add_mutually_exclusive_group()
     preview_mode.add_argument("--check", action="store_true", help="只做离线校验，不连接机器人")

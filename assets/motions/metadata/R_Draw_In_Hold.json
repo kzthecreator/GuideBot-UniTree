@@ -8,7 +8,7 @@
   "description": "右臂肩roll外展约25°，右肘屈曲至约60°，右前臂收至胸前偏右侧。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 2,
+  "version": 4,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
@@ -17,7 +17,7 @@
   "notes": "",
   "sha256": "15ecc566cfbd9ac6befaf54a2aaaf12cdcf9a8560edf316821753dd70d6e24fd",
   "verified_by": "kwx",
-  "verified_at": "2026-11-25T23:16:35+08:00",
+  "verified_at": "2026-12-05T12:35:13+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -87,25 +87,27 @@
   "recording_task_id": "04",
   "timing_profile": {
     "phase_weights": {
-      "transition": 1,
-      "core": 2,
-      "hold": 1
+      "transition": 0.7,
+      "core": 0.501,
+      "hold": 0
     },
-    "minimum_total_ms": 901,
+    "minimum_total_ms": 1201,
     "frame_weights": []
   },
   "preview_confirmation": {
     "sha256": "15ecc566cfbd9ac6befaf54a2aaaf12cdcf9a8560edf316821753dd70d6e24fd",
-    "version": 2,
+    "version": 4,
     "timing_profile": {
       "phase_weights": {
-        "transition": 1,
-        "core": 2,
-        "hold": 1
+        "transition": 0.7,
+        "core": 0.501,
+        "hold": 0
       },
-      "minimum_total_ms": 901,
+      "minimum_total_ms": 1201,
       "frame_weights": []
     },
-    "total_ms": 901
-  }
+    "total_ms": 1201
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 501
 }

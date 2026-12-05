@@ -1,4 +1,5 @@
 import copy
+import shutil
 import json
 import sys
 import tempfile
@@ -37,7 +38,29 @@ class TimingProfileTest(unittest.TestCase):
         self.root_patch = patch.object(timing_ui, "ROOT", self.root)
         self.root_patch.start()
         self.addCleanup(self.root_patch.stop)
+        neutral_path=library.asset_path(self.entries['B_Neutral_Rest'],self.root/'motions',self.root/'poses')
+        neutral_path.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(library.asset_path(self.entries['B_Neutral_Rest'],ROOT/'motions',ROOT/'poses'),neutral_path)
+        shutil.copy2(ROOT/'metadata/B_Neutral_Rest.json',self.root/'metadata/B_Neutral_Rest.json')
         self.app = timing_ui.App()
+
+    def test_simple_preview_uses_neutral_roundtrip_without_hold(self):
+        detail=self.app.detail("B_Open_Hold")
+        payload=dict(name=detail['name'],sha256=detail['sha256'],version=detail['version'],minimum_core_ms=3000,offline=False)
+        with patch.object(self.app,'launch') as launch:
+            self.app.simple_preview(payload)
+        cmd,signature,offline=launch.call_args[0]
+        self.assertIn('--neutral-roundtrip',cmd)
+        self.assertEqual(cmd[cmd.index('--duration-ms')+1],'3000')
+        self.assertEqual(signature[3]['phase_weights']['hold'],0)
+        self.assertEqual(launch.call_args.kwargs['requested_core'],3.)
+        self.assertFalse(offline)
+
+    def test_simple_preview_rejects_stale_assets_before_launch(self):
+        detail=self.app.detail("B_Open_Hold")
+        with patch.object(self.app,'launch') as launch:
+            with self.assertRaises(ValueError):self.app.simple_preview(dict(name=detail['name'],sha256='stale',version=detail['version'],minimum_core_ms=3000))
+            launch.assert_not_called()
 
     def payload(self):
         detail = self.app.detail("B_Open_Hold")

@@ -11,11 +11,11 @@
   "motion_snapshot": {
     "R_Upright_Split": {
       "sha256": "dd9bb9c40d3b0af0724eb4007ae3edef13c45c958007c57cdec22aa801081c45",
-      "version": 5
+      "version": 6
     },
     "R_Draw_In_Hold": {
       "sha256": "15ecc566cfbd9ac6befaf54a2aaaf12cdcf9a8560edf316821753dd70d6e24fd",
-      "version": 2
+      "version": 4
     },
     "B_Open_Hold": {
       "sha256": "a8f2b0423b98a9e093bde29d95d9ef53004d29d3a240a2959881020b001cbaf1",
@@ -497,7 +497,8 @@
                 "unit": 8
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "B_Open_Hold",
@@ -507,7 +508,8 @@
                 "unit": 13
               }
             ],
-            "hold_s": 0.5
+            "hold_s": 0.5,
+            "transition_s": 1.0
           },
           {
             "action": "R_Draw_In_Hold",
@@ -517,7 +519,8 @@
                 "unit": 21
               }
             ],
-            "hold_s": 0.3
+            "hold_s": 0.3,
+            "transition_s": 0.678
           },
           {
             "action": "L_Forward_Point",
@@ -527,7 +530,8 @@
                 "unit": 29
               }
             ],
-            "hold_s": 0.5
+            "hold_s": 0.5,
+            "transition_s": 1.0
           },
           {
             "action": "R_Upright_Split",
@@ -541,7 +545,8 @@
                 "unit": 47
               }
             ],
-            "hold_s": 0.2
+            "hold_s": 0.2,
+            "transition_s": 1.0
           },
           {
             "action": "B_Open_Hold",
@@ -551,7 +556,8 @@
                 "unit": 56
               }
             ],
-            "hold_s": 1.37
+            "hold_s": 1.37,
+            "transition_s": 1.0
           }
         ],
         "excluded": [],
@@ -638,5 +644,14 @@
     "speed": 0,
     "sample_rate": 24000,
     "response_format": "wav"
+  },
+  "timing_contract": {
+    "version": 4,
+    "offline_transition": "pose_distance",
+    "minimum_hold_s": 0,
+    "realtime_transition_s": 0.7,
+    "offline_transition_min_s": 0.5,
+    "offline_transition_max_s": 1.0,
+    "offline_reference_speed_rad_s": 1.0
   }
 }

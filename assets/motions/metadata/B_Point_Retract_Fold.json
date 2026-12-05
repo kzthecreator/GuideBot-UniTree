@@ -8,7 +8,7 @@
   "description": "双肩pitch由前伸约45°收至约10°、双肘由伸直屈至约60°，双臂由前指位收回至胸前折叠位。描摹“收回/内敛”状态。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 6,
+  "version": 7,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
@@ -17,7 +17,7 @@
   "notes": "",
   "sha256": "39cdec397b80a043ba1312576fb3eeed7a9758e13403bfef70686292b29b4c58",
   "verified_by": "kwx",
-  "verified_at": "2026-12-02T18:08:24+08:00",
+  "verified_at": "2026-12-05T12:43:59+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -94,25 +94,27 @@
   "recording_task_id": "22",
   "timing_profile": {
     "phase_weights": {
-      "transition": 1,
-      "core": 2,
-      "hold": 1
+      "transition": 0.5,
+      "core": 0.5,
+      "hold": 0
     },
     "minimum_total_ms": 1000,
     "frame_weights": []
   },
   "preview_confirmation": {
     "sha256": "39cdec397b80a043ba1312576fb3eeed7a9758e13403bfef70686292b29b4c58",
-    "version": 6,
+    "version": 7,
     "timing_profile": {
       "phase_weights": {
-        "transition": 1,
-        "core": 2,
-        "hold": 1
+        "transition": 0.5,
+        "core": 0.5,
+        "hold": 0
       },
       "minimum_total_ms": 1000,
       "frame_weights": []
     },
     "total_ms": 1000
-  }
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 500
 }

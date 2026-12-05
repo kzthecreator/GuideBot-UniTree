@@ -64,6 +64,7 @@ class MotionNode(Node):
                          arrival_monotonic=goal.arrival_monotonic,
                          scheduler_managed=goal.scheduler_managed, timing_mode=goal.timing_mode,
                          core_s=goal.core_s, hold_s=goal.hold_s)
+            if getattr(goal,'frame_durations_s',[]):event['frame_durations_s']=list(goal.frame_durations_s)
             if goal.end_monotonic:
                 event['end_monotonic'] = goal.end_monotonic
             if goal.has_duration:

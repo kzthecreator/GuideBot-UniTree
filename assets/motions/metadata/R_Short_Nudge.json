@@ -8,7 +8,7 @@
   "description": "右臂肩pitch前送约10°，右肘微屈约15°，短促送出。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 3,
+  "version": 4,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
@@ -17,7 +17,7 @@
   "notes": "",
   "sha256": "51110d689107d8277c45d30029438582403b59f8a40e4ac9b0eb0bca5a41f698",
   "verified_by": "kwx",
-  "verified_at": "2026-11-25T23:17:31+08:00",
+  "verified_at": "2026-12-05T12:35:59+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -87,25 +87,27 @@
   "recording_task_id": "10",
   "timing_profile": {
     "phase_weights": {
-      "transition": 1,
-      "core": 2,
-      "hold": 1
+      "transition": 0.7,
+      "core": 0.401,
+      "hold": 0
     },
-    "minimum_total_ms": 901,
+    "minimum_total_ms": 1101,
     "frame_weights": []
   },
   "preview_confirmation": {
     "sha256": "51110d689107d8277c45d30029438582403b59f8a40e4ac9b0eb0bca5a41f698",
-    "version": 3,
+    "version": 4,
     "timing_profile": {
       "phase_weights": {
-        "transition": 1,
-        "core": 2,
-        "hold": 1
+        "transition": 0.7,
+        "core": 0.401,
+        "hold": 0
       },
-      "minimum_total_ms": 901,
+      "minimum_total_ms": 1101,
       "frame_weights": []
     },
-    "total_ms": 901
-  }
+    "total_ms": 1101
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 401
 }

@@ -122,6 +122,10 @@ def validate_metadata(path, entry, asset, points):
             validate_timing_profile(meta["timing_profile"], len(points))
         except ValueError as error:
             errors.append(str(error))
+    if meta.get('timing_policy')=='core_v2':
+        core=meta.get('minimum_core_ms')
+        if type(core) is not int or not 0<=core<=120000 or (len(points)>1 and core==0) or (len(points)==1 and core!=0):
+            errors.append('Invalid core-only minimum timing')
     schema = meta.get("schema_version")
     if schema not in (2, 3):
         errors.append("schema_version必须是2或3")

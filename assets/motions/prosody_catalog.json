@@ -85,5 +85,14 @@
       "llm_selectable": true,
       "selection_mode": "description"
     }
-  ]
+  ],
+  "timing_contract": {
+    "version": 4,
+    "realtime_transition_s": 0.7,
+    "offline_transition_min_s": 0.5,
+    "offline_transition_max_s": 1.0,
+    "offline_reference_speed_rad_s": 1.0,
+    "minimum_hold_s": 0,
+    "keyframes": "independent_keyword_anchors"
+  }
 }

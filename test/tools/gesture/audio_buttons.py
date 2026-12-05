@@ -23,7 +23,9 @@ def digest(value):
 
 def load_track(directory, name):
     import soundfile as sf
-    audio, text_path = directory/(name+'.mp3'), directory/(name+'.md')
+    audio=directory/(name+'.mp3')
+    if not audio.exists():audio=directory/(name+'.wav')
+    text_path=directory/(name+'.md')
     text = text_path.read_text(encoding='utf-8-sig').strip()
     if not text or len(text) > 12000:
         raise ValueError('Text must contain 1..12000 characters: '+str(text_path))
@@ -44,8 +46,9 @@ def load_track(directory, name):
 
 
 def catalog_signature(catalog):
-    return digest({name:dict(metadata=a['metadata'], points=a['points'])
-                   for name,a in sorted(catalog.assets.items())})
+    from GuideBot.gesture.core_timing import transition_policy
+    return digest(dict(timing_contract=4,transition_policy=transition_policy(),assets={name:dict(metadata=a['metadata'], points=a['points'])
+                   for name,a in sorted(catalog.assets.items())}))
 
 
 def packets_for(track, cached=False):
@@ -73,21 +76,27 @@ def prepared_timeline(commands, catalog):
         asset = catalog.assets[row['action']]
         frames = [(0, row['arrival_s'])]
         if asset['frames'] > 1:
-            frames.append((asset['frames']-1, row['arrival_s']+row['core_s']))
+            intervals=row.get('frame_durations_s')
+            if intervals:
+                if len(intervals)!=asset['frames']-1 or any(v<=0 for v in intervals) or abs(sum(intervals)-row['core_s'])>1e-6:raise ValueError('Invalid cached frame intervals')
+                at=row['arrival_s']
+                for frame,dt in enumerate(intervals,1):
+                    at+=dt;frames.append((frame,at))
+            else:frames.append((asset['frames']-1, row['arrival_s']+row['core_s']))
         keyframes = []
         for frame, at in frames:
             i = len(anchors)
             text += '动'
             anchors.append(dict(index=i, text='动', text_offset=i, start=at))
             keyframes.append(dict(frame=frame, unit=i))
-        plans.append(dict(action=row['action'], keyframes=keyframes, hold_s=row['hold_s']))
+        plans.append(dict(action=row['action'],keyframes=keyframes,hold_s=row['hold_s'],transition_s=round(row['arrival_s']-row['start_s'],6)))
     segment = dict(text=text, anchors=anchors, plans=plans)
     if not plans:
         raise ValueError('No successful live actions; cache not saved. Inspect the session logs.')
     validate_segment(segment, catalog)
     indexed = {a['index']: a for a in anchors}
     for row, plan in zip(commands, plans):
-        timing = compile_intent(catalog.assets[plan['action']], plan['keyframes'], indexed, plan['hold_s'])
+        timing = compile_intent(catalog.assets[plan['action']], plan['keyframes'], indexed,plan['hold_s'],transition_s=plan['transition_s'])
         for field, computed in [('start_s', 'start_s'), ('arrival_s', 'arrival_s'),
                                 ('end_s', 'deadline_s'), ('core_s', 'core_s'), ('hold_s', 'hold_s')]:
             if (type(row[field]) not in (int, float)
@@ -110,7 +119,7 @@ def cache_from_session(directory, track, catalog):
             continue
         commands[e['job_id']] = dict(action=e['action'],
             start_s=e['start_monotonic']-origin, arrival_s=e['arrival_monotonic']-origin,
-            end_s=e['end_monotonic']-origin, core_s=e['core_s'], hold_s=e['hold_s'])
+            end_s=e['end_monotonic']-origin, core_s=e['core_s'], hold_s=e['hold_s'],frame_durations_s=e.get('frame_durations_s'))
     rows = sorted(commands.values(), key=lambda r:r['start_s'])
     summary = json.loads((directory/'gesture-summary.json').read_text())
     response = next(r for r in summary['responses'] if r['response_id']==rid)
@@ -179,7 +188,7 @@ def plan_offline(track, anchors, rows, catalog, directory, inference):
             continue
         commands.append(dict(action=event['action'],start_s=event['start_monotonic'],
             arrival_s=event['arrival_monotonic'],end_s=event['end_monotonic'],
-            core_s=event['core_s'],hold_s=event['hold_s']))
+            core_s=event['core_s'],hold_s=event['hold_s'],frame_durations_s=event.get('frame_durations_s')))
     return dict(version=1,source=track['source'],catalog=catalog_signature(catalog),
         original_text=text,source_session=str(directory),duration_s=track['duration_s'],
         generation='offline_inference_virtual_schedule',physical_execution_verified=False,

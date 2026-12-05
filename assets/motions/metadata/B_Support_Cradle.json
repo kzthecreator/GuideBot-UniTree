@@ -8,7 +8,7 @@
   "description": "双臂保持双前臂向身体中线汇合、靠近但不接触的姿态，由体前较低位置同步向上抬升，形成向上承托的动态轨迹。两帧轨迹：关键帧0为低位汇合姿态，关键帧1为保持汇合关系的上抬姿态；过程中不向两侧展开，结束后可保持。描摹“支撑/依托/承托”。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 3,
+  "version": 4,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
@@ -17,7 +17,7 @@
   "notes": "",
   "sha256": "97c3e455f6796e70199484dcef3e1153d83bc76414896f950215b080a616e7eb",
   "verified_by": "kwx",
-  "verified_at": "2026-12-02T18:10:41+08:00",
+  "verified_at": "2026-12-05T12:45:19+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -91,25 +91,27 @@
   },
   "timing_profile": {
     "phase_weights": {
-      "transition": 1,
-      "core": 2,
-      "hold": 1
+      "transition": 0.5,
+      "core": 0.5,
+      "hold": 0
     },
     "minimum_total_ms": 1000,
     "frame_weights": []
   },
   "preview_confirmation": {
     "sha256": "97c3e455f6796e70199484dcef3e1153d83bc76414896f950215b080a616e7eb",
-    "version": 3,
+    "version": 4,
     "timing_profile": {
       "phase_weights": {
-        "transition": 1,
-        "core": 2,
-        "hold": 1
+        "transition": 0.5,
+        "core": 0.5,
+        "hold": 0
       },
       "minimum_total_ms": 1000,
       "frame_weights": []
     },
     "total_ms": 1000
-  }
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 500
 }

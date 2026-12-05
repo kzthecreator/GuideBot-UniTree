@@ -80,19 +80,38 @@
   "source": "teach_with_name",
   "status": "approved",
   "type": "motion",
-  "verified_at": "2026-11-17T17:33:37+08:00",
+  "verified_at": "2026-12-05T12:19:09+08:00",
   "verified_by": "kwx",
-  "version": 2,
+  "version": 3,
   "timing_profile": {
     "phase_weights": {
       "transition": 1,
-      "core": 2,
-      "hold": 1
+      "core": 0.301,
+      "hold": 0
     },
-    "minimum_total_ms": 2500,
+    "minimum_total_ms": 1301,
     "frame_weights": [
-      1,
-      1
+      1.0,
+      1.0
     ]
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 301,
+  "preview_confirmation": {
+    "sha256": "a2a3ceaea9d5f71ba2e27570eaafecac89c89b282de86176ca1b34580fdacb32",
+    "version": 3,
+    "timing_profile": {
+      "phase_weights": {
+        "transition": 1,
+        "core": 0.301,
+        "hold": 0
+      },
+      "minimum_total_ms": 1301,
+      "frame_weights": [
+        1.0,
+        1.0
+      ]
+    },
+    "total_ms": 1301
   }
 }

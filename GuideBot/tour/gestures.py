@@ -13,7 +13,9 @@ from GuideBot.tour.assets import digest, read_pcm
 
 
 def signature(bundle, catalog):
-    return digest(dict(version=1, bundle_id=bundle['definition']['bundle_id'],
+    version=4  # Realtime 700ms; offline pose-dependent 500..1000ms.
+    from GuideBot.gesture.core_timing import transition_policy
+    return digest(dict(version=version,transition_policy=transition_policy(), bundle_id=bundle['definition']['bundle_id'],
         audio=bundle['audio'], instructions=instructions(catalog, 'actions/preplan_prompt.md'),
         assets={name:dict(metadata=asset['metadata'], points=asset['points'])
                 for name,asset in sorted(catalog.assets.items())}))
@@ -48,7 +50,7 @@ def validate_segment(segment, catalog, duration=None):
         if 'keyframes' not in row:raise ValueError('Prepared plans require keyframes')
         plan=catalog.validate(row,range(len(units)),[])
         timing=compile_intent(catalog.assets[plan.action],plan.parameters['keyframes'],
-                              {a['index']:a for a in anchors},plan.parameters['hold_s'])
+                              {a['index']:a for a in anchors},plan.parameters['hold_s'],transition_s=plan.parameters.get('transition_s',.5))
         if timing['start_s'] < end or (duration is not None and timing['deadline_s'] > duration):
             raise ValueError('Prepared plan overlaps or exceeds audio')
         end=timing['deadline_s'];plans.append(plan)
@@ -60,21 +62,21 @@ def compile_segment(text, rows, timestamps, catalog):
                for i,(u,t) in enumerate(zip(units_for(text), timestamps))]
     if len(anchors) != len(units_for(text)) or len(timestamps) != len(anchors):
         raise ValueError('Incomplete offline alignment')
-    resolved=[]; excluded=[]
+    from GuideBot.gesture.core_timing import adaptive_transition
+    bound=[];excluded=[]
     for row in rows:
         try:
-            plan, source = bind_keyframes(catalog,row,Chunk(text,0,text))
-            timing=compile_intent(catalog.assets[plan.action], plan.parameters['keyframes'],
-                                  {a['index']:a for a in anchors},plan.parameters['hold_s'])
-            resolved.append(dict(plan=dict(action=plan.action, **plan.parameters), timing=timing))
-        except ValueError as error:
-            excluded.append(dict(action=row.get('action'),reason=str(error)))
-    accepted=[];end=0.
-    for item in sorted(resolved,key=lambda x:x['timing']['start_s']):
-        if item['timing']['start_s'] < end:
-            excluded.append(dict(action=item['plan']['action'],reason='semantic_window_conflict'))
-        else:
-            accepted.append(item['plan']);end=item['timing']['deadline_s']
+            plan,source=bind_keyframes(catalog,row,Chunk(text,0,text));bound.append(plan)
+        except ValueError as error:excluded.append(dict(action=row.get('action'),reason=str(error)))
+    accepted=[];end=0.;previous=catalog.assets['B_Neutral_Rest']['points'][-1][1]
+    for plan in sorted(bound,key=lambda p:p.parameters['keyframes'][0]['unit']):
+        try:
+            asset=catalog.assets[plan.action];entry=adaptive_transition(previous,asset)
+            timing=compile_intent(asset,plan.parameters['keyframes'],{a['index']:a for a in anchors},plan.parameters['hold_s'],transition_s=entry)
+            if timing['start_s']<end:raise ValueError('semantic_window_conflict')
+            accepted.append(dict(action=plan.action,**plan.parameters,transition_s=entry));end=timing['deadline_s'];previous=asset['points'][-1][1]
+        except ValueError as error:excluded.append(dict(action=plan.action,reason=str(error)))
+
     return dict(text=text, anchors=anchors, plans=accepted, excluded=excluded)
 
 
@@ -102,7 +104,7 @@ def prepare_gestures(bundle, planner, *, catalog=None, backend=None):
         safe=[]
         for plan in result['segments'][key]['plans']:
             anchors={a['index']:a for a in result['segments'][key]['anchors']}
-            timing=compile_intent(catalog.assets[plan['action']],plan['keyframes'],anchors,plan['hold_s'])
+            timing=compile_intent(catalog.assets[plan['action']],plan['keyframes'],anchors,plan['hold_s'],transition_s=plan.get('transition_s',.5))
             if timing['deadline_s'] <= duration:
                 safe.append(plan)
             else:result['segments'][key]['excluded'].append(dict(action=plan['action'],reason='beyond_audio_end'))

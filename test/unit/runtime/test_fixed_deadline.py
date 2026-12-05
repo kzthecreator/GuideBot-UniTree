@@ -73,7 +73,8 @@ class FixedDeadlineTests(unittest.TestCase):
         payload = executor.sequence(event)
         self.assertEqual(payload['end_monotonic'], 106.)
         self.assertEqual(payload['序列']['steps'][0]['duration_ms'],
-                         self.catalog.assets['B_Single_Emphasis']['metadata']['nominal_duration_ms'])
+                         round(self.catalog.execution_timing('B_Single_Emphasis')['recorded_core_s']*1000))
+        self.assertEqual(payload['序列']['steps'][0]['transition_ms'],700)
         self.now = 105.9
         with self.assertRaisesRegex(ValueError, 'deadline|remaining|Remaining|Insufficient'):
             executor.sequence(event)

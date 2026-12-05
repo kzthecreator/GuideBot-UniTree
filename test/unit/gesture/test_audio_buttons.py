@@ -20,9 +20,9 @@ class AudioButtonsTests(unittest.TestCase):
 
     def commands(self):
         core = phases(self.catalog.assets['R_Single_Arm_Beat'])[1] + .4
-        return [dict(action='R_Single_Arm_Beat', start_s=.5, arrival_s=1.5,
+        return [dict(action='R_Single_Arm_Beat', start_s=1., arrival_s=1.5,
                      end_s=1.5+core+.5+.1, core_s=core, hold_s=.5),
-                dict(action='L_Side_Present', start_s=4., arrival_s=5., end_s=5.6,
+                dict(action='L_Side_Present', start_s=4.5, arrival_s=5., end_s=5.6,
                      core_s=0., hold_s=.5)]
 
     def test_cache_preserves_dynamic_core_and_static_timing(self):
@@ -250,7 +250,7 @@ class AudioButtonsTests(unittest.TestCase):
                     if kind=='gesture.mode' and fields.get('reason')==reason:stopped.set()
                 planner=SimpleNamespace(semantic=True,model='test/cached-only')
                 service=GestureService(tmp,callback,catalog=self.catalog,planner=planner)
-                row=dict(action='L_Side_Present',start_s=.1,arrival_s=1.1,end_s=1.7,core_s=0.,hold_s=.5)
+                row=dict(action='L_Side_Present',start_s=.6,arrival_s=1.1,end_s=1.7,core_s=0.,hold_s=.5)
                 segment=prepared_timeline([row],self.catalog)
                 try:
                     service.start()

@@ -152,12 +152,17 @@ class Scheduler:
         self.base_pose_serial += 1
         job = Job(f'base_pose:{self.base_pose_serial}', Plan('B_Neutral_Rest', 0, 0, {}),
                   (), 0, status='committed')
-        # Leave transport margin above the native minimum 500ms transition.
-        arrival = now + 2.0
-        self.active = dict(rid='__scheduler__', job=job, end=None, busy_until=arrival)
+        from .core_timing import REALTIME_TRANSITION_S as TRANSITION_S
+        # Transport lead and deadline guard are separate from the 500ms movement.
+        start = now + .1
+        arrival = start + TRANSITION_S
+        deadline = arrival + .1
+        self.active = dict(rid='__scheduler__', job=job, end=None, busy_until=deadline)
         result = self.event('gesture.command', '__scheduler__', job_id=job.id,
                             action='B_Neutral_Rest', scheduler_managed=True, simulated=True,
-                            start_monotonic=now, arrival_monotonic=arrival,
+                            start_monotonic=start, arrival_monotonic=arrival, end_monotonic=deadline,
+                            timing_mode='semantic_keyframes',core_s=0.,hold_s=0.,
+                            transition_s=TRANSITION_S,frame_durations_s=[],
                             compressed=False, reason=reason)
         if isinstance(result, dict) and result.get('execution_error'):
             job.status = 'skipped'
@@ -303,12 +308,19 @@ class Scheduler:
                 try:
                     timing = compile_intent(self.catalog.assets[job.plan.action], frames,
                                             reply.anchors, job.plan.parameters['hold_s'],
-                                            allow_negative_start=reply.allow_anchor_grace)
+                                            allow_negative_start=reply.allow_anchor_grace,
+                                            transition_s=job.plan.parameters.get('transition_s',.7 if reply.allow_anchor_grace else .5))
                 except ValueError as error:
                     job.status = 'skipped'
                     job.reason = str(error)
                     self.event('gesture.skipped', rid, job_id=job.id, reason=job.reason)
                     continue
+                if (job.status=='scheduled' and getattr(job,'last_original_timing',None)==timing and job.timing):
+                    original_timing=timing
+                    timing=dict(job.timing)
+                else:
+                    original_timing=timing
+                job.last_original_timing=dict(original_timing)
                 if self.original_end_test:
                     if job.plan.action == 'B_Lateral_Beat':
                         job.status = 'skipped'
@@ -325,7 +337,7 @@ class Scheduler:
                     start = max(original['start_s'], earliest)
                     if start >= original['end_s']:
                         raise ValueError('original_end_expired')
-                    return dict(original, start_s=start, arrival_s=min(start+1., original['end_s']),
+                    return dict(original, start_s=start, arrival_s=min(start+original['transition_s'], original['end_s']),
                                 deadline_s=original['end_s'], alignment_mode='original_end_test',
                                 anchor_shift_s=0., original_start_s=original['start_s'],
                                 original_end_s=original['end_s'], cutoff_s=original['end_s'])
@@ -339,8 +351,8 @@ class Scheduler:
                 for other, reserved in sorted(originals, key=lambda row: row[1]['start_s']):
                     if (other is not job and reserved['start_s'] >= playhead-.05
                             and reserved['start_s'] > original['start_s']
-                            and timing['start_s'] < reserved['deadline_s']
-                            and reserved['start_s'] < timing['deadline_s']):
+                            and timing['start_s'] < reserved['deadline_s']-1e-9
+                            and reserved['start_s'] < timing['deadline_s']-1e-9):
                         timing = grace_timing(original, reserved['deadline_s'], scope_end,
                                               scope_complete=scope_complete, playhead_s=playhead)
                 return timing
@@ -353,7 +365,7 @@ class Scheduler:
             for job, original in originals:
                 timing = original
                 needs_grace = (original['start_s'] < 0 or playhead-original['start_s'] > .05
-                               or original['start_s'] < occupied_until)
+                               or original['start_s'] < occupied_until-1e-9)
                 if reply.allow_anchor_grace and needs_grace:
                     try:
                         timing = defer_timing(job, original,
@@ -371,7 +383,7 @@ class Scheduler:
                 candidates.append((timing['start_s'], job, timing))
             for start, job, timing in sorted(candidates, key=lambda row: row[0]):
                 # Resolve conflicts before submission; never cancel a running action.
-                if start < committed_end:
+                if start < committed_end-1e-9:
                     if not reply.allow_anchor_grace:
                         job.status = 'skipped'
                         job.reason = 'semantic_window_conflict'
@@ -425,7 +437,8 @@ class Scheduler:
                 result = self.event('gesture.command', rid, job_id=job.id, action=job.plan.action,
                     start_monotonic=wall, arrival_monotonic=reply.playback_origin+timing['arrival_s'],
                     end_monotonic=end, timing_mode='original_end_test' if self.original_end_test else 'semantic_keyframes', simulated=True,
-                    transition_s=1., core_s=timing['core_s'], hold_s=timing['hold_s'],
+                    transition_s=timing['transition_s'], core_s=timing['core_s'], hold_s=timing['hold_s'],
+                    frame_durations_s=timing.get('frame_durations_s'),
                     alignment_mode=timing.get('alignment_mode', 'word_aligned'),
                     anchor_shift_s=timing.get('anchor_shift_s', 0.))
                 if isinstance(result, dict) and result.get('execution_error'):

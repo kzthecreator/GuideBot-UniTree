@@ -49,20 +49,23 @@ class MotionExecutor:
             if action == 'B_Lateral_Beat' or not math.isfinite(end) or end <= max(now, start):
                 raise MotionTimingRejected('original_end_expired_or_disabled', end-max(now,start), 0.)
             from GuideBot.gesture.timing import phases
-            entry, core, hold = phases(asset)
+            entry, core, hold = phases(asset,realtime=True)
             step = dict(type=item['asset_type'], name=item['motion_name'],
-                        transition_ms=1000, hold_ms=round(hold*1000))
+                        transition_ms=round(entry*1000), hold_ms=round(hold*1000))
             if core:
                 step['duration_ms'] = round(core*1000)
             # The motion node stops this unaccelerated sequence at the original end.
             return {'序列': dict(sequence_name='cutoff_test_'+action,
                                 preserve_transition=True, steps=[step]), 'job_id': event['job_id']}
         if event.get('timing_mode') == 'semantic_keyframes':
+            from GuideBot.gesture.timing import phases
+            expected_entry=arrival-start
             if (not all(type(v) in (int,float) and math.isfinite(v) for v in (start,arrival,end))
-                    or abs(arrival-start-1.) > .001 or end <= arrival):
+                    or not .499<=expected_entry<=1.001 or end <= arrival):
                 raise ValueError('Invalid semantic wall timing')
             from GuideBot.gesture.timing import phases
-            entry, minimum, minimum_hold = phases(asset)
+            _, minimum, minimum_hold = phases(asset)
+            entry=expected_entry
             core, hold = event['core_s'], event['hold_s']
             if (any(type(v) not in (int,float) or not math.isfinite(v) for v in (core,hold))
                     or core < minimum or hold < minimum_hold or core > 600 or hold > 300):
@@ -71,9 +74,14 @@ class MotionExecutor:
             if end-max(now,start) < required+.05:
                 raise MotionTimingRejected('semantic_deadline_too_close', end-max(now,start), required+.05)
             step = dict(type=item['asset_type'], name=item['motion_name'],
-                        transition_ms=1000, hold_ms=round(hold*1000))
+                        transition_ms=round(entry*1000), hold_ms=round(hold*1000))
             if core:
                 step['duration_ms'] = round(core*1000)
+            intervals=event.get('frame_durations_s')
+            if intervals is not None:
+                if (len(intervals)!=asset['frames']-1 or any(type(v) not in (int,float) or not math.isfinite(v) or v<=0 for v in intervals) or abs(sum(intervals)-core)>.002):
+                    raise ValueError('Invalid independent keyframe durations')
+                if intervals:step['core_weights']=intervals
             return {'序列': dict(sequence_name='guidebot_'+action, preserve_transition=True, steps=[step]),
                     'end_monotonic': end, 'job_id': event['job_id']}
         if end:
@@ -83,42 +91,29 @@ class MotionExecutor:
             remaining = end-max(now, start)
             if remaining <= 0:
                 raise MotionTimingRejected('end_deadline_passed', remaining, timing['minimum_execution_s'])
-            # Never accelerate the recorded core. Reserve worst-case existing
-            # measured/commanded reconciliation (500ms) and IPC/tick margin.
-            core_ms = round(timing['recorded_core_s']*1000)
-            minimum_entry = timing['minimum_transition_s']*1000
-            available_ms = math.floor((end-max(now, start))*1000) - core_ms - 650
-            transition_ms = min(2000, available_ms)
-            if remaining < timing['minimum_execution_s'] or transition_ms < minimum_entry:
-                raise MotionTimingRejected('insufficient_remaining_time', remaining,
-                                           timing['minimum_execution_s'])
-            step = dict(type=item['asset_type'], name=item['motion_name'],
-                        transition_ms=transition_ms)
-            if core_ms:
-                step['duration_ms'] = core_ms
-            return {'序列': dict(sequence_name='guidebot_'+action, steps=[step]),
-                    'end_monotonic': end, 'job_id': event['job_id']}
+            from GuideBot.gesture.core_timing import REALTIME_TRANSITION_S
+            TRANSITION_MS=round(REALTIME_TRANSITION_S*1000)
+            if remaining < timing['minimum_execution_s']:
+                raise MotionTimingRejected('insufficient_remaining_time',remaining,timing['minimum_execution_s'])
+            step=dict(type=item['asset_type'],name=item['motion_name'],transition_ms=TRANSITION_MS,hold_ms=0)
+            if asset['frames']>1:
+                step.update(duration_ms=round(timing['recorded_core_s']*1000),core_weights=[1.]*(asset['frames']-1))
+            return {'序列':dict(sequence_name='guidebot_'+action,preserve_transition=True,steps=[step]),'end_monotonic':end,'job_id':event['job_id']}
         if now >= arrival:
             raise ValueError('Action arrival deadline passed')
         available_ms = round((arrival - max(now, start)) * 1000)
         if available_ms > 30000:
             raise ValueError('Transition exceeds Sequence limit')
-        profile = meta.get('timing_profile')
-        if profile:
-            weights = profile['phase_weights']
-            minimum_entry = profile['minimum_total_ms'] * weights['transition'] / sum(weights.values())
-        else:
-            minimum_entry = 500
-        if available_ms < minimum_entry:
-            raise ValueError('Insufficient transition time for saved motion profile')
-        step = {'type': item['asset_type'], 'name': item['motion_name'],
-                'transition_ms': available_ms}
-        if asset['frames'] > 1:
-            duration_ms = round(event['duration_s'] * 1000)
-            if duration_ms < meta['nominal_duration_ms']:
-                raise ValueError('Core duration shorter than recorded motion')
-            step['duration_ms'] = duration_ms
-        return {'序列': {'sequence_name': 'guidebot_' + action, 'steps': [step]}}
+        from GuideBot.gesture.core_timing import REALTIME_TRANSITION_S, minimum_core_ms
+        TRANSITION_MS=round(REALTIME_TRANSITION_S*1000)
+        if available_ms < TRANSITION_MS:
+            raise ValueError('Insufficient fixed transition time')
+        step=dict(type=item['asset_type'],name=item['motion_name'],transition_ms=TRANSITION_MS)
+        if asset['frames']>1:
+            duration_ms=round(event['duration_s']*1000)
+            if duration_ms<minimum_core_ms(meta,asset['frames']):raise ValueError('Core duration shorter than approved minimum')
+            step.update(duration_ms=duration_ms,core_weights=[1.]*(asset['frames']-1))
+        return {'序列':dict(sequence_name='guidebot_'+action,preserve_transition=True,steps=[step])}
 
     def handle(self, kind, event):
         if kind == 'gesture.command':

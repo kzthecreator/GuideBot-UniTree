@@ -29,6 +29,9 @@ def definition(config, point):
                     if k != 'max_segment_chars'}
         if value['speech_settings'] != expected:
             raise ValueError('Manual narration speech changed; regenerate: '+point['id'])
+    if value.get('timing_contract',{}).get('version')==4:
+        from GuideBot.gesture.core_timing import transition_policy
+        if any(value['timing_contract'].get(k)!=v for k,v in transition_policy().items()):raise ValueError('Transition policy changed; rebuild manual narration')
     result=[];offset=0
     for row in value['segments']:
         duration = row['end_s']-row['start_s']+row['prefix_s']+row['suffix_s']

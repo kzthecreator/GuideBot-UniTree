@@ -8,7 +8,7 @@
   "description": "双肩pitch前送约30°，双肘屈曲约45°，双前臂由体前斜向斜上方抬起，形成上扬臂线。描摹“上升/成绩/上扬”状态。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 6,
+  "version": 7,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
@@ -17,7 +17,7 @@
   "notes": "",
   "sha256": "bfc5c37a92442e9b349d28649536b017e822913074e290d3c858cc88693362a4",
   "verified_by": "kwx",
-  "verified_at": "2026-12-02T18:08:00+08:00",
+  "verified_at": "2026-12-05T12:43:40+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -94,25 +94,27 @@
   "recording_task_id": "21",
   "timing_profile": {
     "phase_weights": {
-      "transition": 1,
-      "core": 2,
-      "hold": 1
+      "transition": 0.5,
+      "core": 0.5,
+      "hold": 0
     },
     "minimum_total_ms": 1000,
     "frame_weights": []
   },
   "preview_confirmation": {
     "sha256": "bfc5c37a92442e9b349d28649536b017e822913074e290d3c858cc88693362a4",
-    "version": 6,
+    "version": 7,
     "timing_profile": {
       "phase_weights": {
-        "transition": 1,
-        "core": 2,
-        "hold": 1
+        "transition": 0.5,
+        "core": 0.5,
+        "hold": 0
       },
       "minimum_total_ms": 1000,
       "frame_weights": []
     },
     "total_ms": 1000
-  }
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 500
 }

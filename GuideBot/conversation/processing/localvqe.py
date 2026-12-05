@@ -36,6 +36,7 @@ class Processor:
             'localvqe_options_set_threads': ([handle, ctypes.c_int], ctypes.c_int),
             'localvqe_new_with_options': ([handle], handle),
             'localvqe_free': ([handle], None),
+            'localvqe_reset': ([handle], None),
             'localvqe_last_error': ([handle], ctypes.c_char_p),
             'localvqe_set_noise_gate': ([handle, ctypes.c_int, ctypes.c_float], ctypes.c_int),
             'localvqe_process_s16': ([handle, self.pointer, self.pointer, ctypes.c_int, self.pointer], ctypes.c_int),
@@ -80,6 +81,11 @@ class Processor:
             raise RuntimeError(f'LocalVQE processing failed ({code}): {message.decode() if message else "unknown"}')
         return output
 
+    def reset(self):
+        if not self.context:
+            raise RuntimeError('LocalVQE is closed')
+        self.lib.localvqe_reset(self.context)
+
     def close(self):
         if self.context:
             self.lib.localvqe_free(self.context)
@@ -95,16 +101,23 @@ class LocalVQEEcho:
         self.processor = Processor(model=model)
         self.delay = delay_ms/1000
         self.lock = threading.Lock()
+        self.process_lock = threading.Lock()
+        self.closed = False
         self.reference = deque()
         self.reference_until = 0.
         self.capture_until = None
         self.pending = bytearray()
         self.stats = {'frames': 0, 'reference_frames': 0, 'input_energy': 0., 'output_energy': 0.,
                       'processing_seconds': 0., 'max_hop_ms': 0., 'backend': 'LocalVQE',
-                      'model': str(self.processor.model)}
+                      'model': str(self.processor.model), 'reference_lock_wait_ms': 0.,
+                      'max_reference_lock_wait_ms': 0., 'slow_hops': 0, 'timeline_resets': 0}
 
     def add_reference(self, pcm, submitted_at):
+        began = time.monotonic()
         with self.lock:
+            waited = (time.monotonic()-began)*1000
+            self.stats['reference_lock_wait_ms'] += waited
+            self.stats['max_reference_lock_wait_ms'] = max(self.stats['max_reference_lock_wait_ms'], waited)
             start = max(submitted_at+self.delay, self.reference_until)
             samples = np.frombuffer(pcm, dtype='<i2').copy()
             self.reference.append((start, samples))
@@ -119,6 +132,13 @@ class LocalVQEEcho:
             self.reference_until = stopped_at
 
     def process(self, pcm, received_at):
+        # Serialize native state and shutdown, independently of playback reference.
+        with self.process_lock:
+            if self.closed:
+                raise RuntimeError('LocalVQE is closed')
+            return self._process(pcm, received_at)
+
+    def _process(self, pcm, received_at):
         with self.lock:
             observed = received_at-len(pcm)/(2*RATE)
             if self.capture_until is None or abs(observed-self.capture_until) > .25:
@@ -138,24 +158,35 @@ class LocalVQEEcho:
                 left, right = max(0, offset), min(len(recorded), offset+len(samples))
                 if left < right:
                     far[left:right] = samples[left-offset:right-offset]
-            output = []
-            for offset in range(0, len(recorded), 256):
-                near, ref = recorded[offset:offset+256], far[offset:offset+256]
-                began = time.monotonic()
-                result = self.processor.process(near, ref, streaming=True)
-                elapsed = time.monotonic()-began
-                self.stats['processing_seconds'] += elapsed
-                self.stats['max_hop_ms'] = max(self.stats['max_hop_ms'], elapsed*1000)
-                self.stats['frames'] += 1
-                if np.any(ref):
-                    self.stats['reference_frames'] += 1
-                    self.stats['input_energy'] += float(np.sum(near.astype(float)**2))
-                    self.stats['output_energy'] += float(np.sum(result.astype(float)**2))
-                output.append(result.tobytes())
             while self.reference and self.reference[0][0]+len(self.reference[0][1])/RATE < start-1:
                 self.reference.popleft()
-            return b''.join(output)
+        output = []
+        for offset in range(0, len(recorded), 256):
+            near, ref = recorded[offset:offset+256], far[offset:offset+256]
+            began = time.monotonic()
+            result = self.processor.process(near, ref, streaming=True)
+            elapsed = time.monotonic()-began
+            self.stats['processing_seconds'] += elapsed
+            self.stats['max_hop_ms'] = max(self.stats['max_hop_ms'], elapsed*1000)
+            self.stats['frames'] += 1
+            self.stats['slow_hops'] += int(elapsed > .016)
+            if np.any(ref):
+                self.stats['reference_frames'] += 1
+                self.stats['input_energy'] += float(np.sum(near.astype(float)**2))
+                self.stats['output_energy'] += float(np.sum(result.astype(float)**2))
+            output.append(result.tobytes())
+        return b''.join(output)
+
+    def reset_timeline(self):
+        with self.process_lock:
+            if self.closed:
+                return
+            self.processor.reset()
+            self.capture_until = None
+            self.pending.clear()
+            self.stats['timeline_resets'] += 1
 
     def close(self):
-        with self.lock:
+        with self.process_lock:
+            self.closed = True
             self.processor.close()

@@ -8,7 +8,7 @@
   "description": "双肘弯曲，双前臂大致平行朝前，双臂同步作前后方向的推拉变化。两帧轨迹：关键帧0为变化前的姿态，关键帧1为变化后的姿态；一次执行从第一姿态移到第二姿态，结束后可保持。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 5,
+  "version": 6,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
@@ -17,7 +17,7 @@
   "notes": "",
   "sha256": "df1631138d666092895790f535f3f9b046fc31525d3b7e830ed9c1af2c17a2ad",
   "verified_by": "kwx",
-  "verified_at": "2026-12-02T18:06:39+08:00",
+  "verified_at": "2026-12-05T12:43:04+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -94,25 +94,27 @@
   "recording_task_id": "12",
   "timing_profile": {
     "phase_weights": {
-      "transition": 1,
-      "core": 2,
-      "hold": 1
+      "transition": 0.5,
+      "core": 0.501,
+      "hold": 0
     },
-    "minimum_total_ms": 1000,
+    "minimum_total_ms": 1001,
     "frame_weights": []
   },
   "preview_confirmation": {
     "sha256": "df1631138d666092895790f535f3f9b046fc31525d3b7e830ed9c1af2c17a2ad",
-    "version": 5,
+    "version": 6,
     "timing_profile": {
       "phase_weights": {
-        "transition": 1,
-        "core": 2,
-        "hold": 1
+        "transition": 0.5,
+        "core": 0.501,
+        "hold": 0
       },
-      "minimum_total_ms": 1000,
+      "minimum_total_ms": 1001,
       "frame_weights": []
     },
-    "total_ms": 1000
-  }
+    "total_ms": 1001
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 501
 }

@@ -256,6 +256,8 @@ struct Command {
     double end_monotonic = 0.0;
     std::string job_id;
     bool combo_preview = false;
+    bool neutral_roundtrip = false;
+    double requested_core_seconds = 0.;
     Kind kind;
     action_sequence::Resolved action;
     sequence_library::Definition sequence;
@@ -417,6 +419,7 @@ double preview_core_seconds(const standing_motion::Plan& plan,
 
 double preview_core_seconds(const standing_motion::Plan& plan, const Command& command,
                             const motion_catalog::Library& library) {
+    if (command.neutral_roundtrip) return command.requested_core_seconds;
     if (command.combo_preview) return 0.0;
     const auto& step = command.sequence.steps.front();
     return preview_core_seconds(plan, step, library.load_asset(step.name, true, true));
@@ -426,6 +429,30 @@ Command parse_command(const nlohmann::json& input, const motion_catalog::Library
                       const std::string& limits_path, double initial_yaw) {
     if (!input.is_object()) throw std::runtime_error("command must be a JSON object");
     Command command{};
+    if (input.contains("中性往返试播")) {
+        if (input.size()!=1) throw std::runtime_error("neutral preview has extra fields");
+        const auto& request=input.at("中性往返试播");
+        if (!request.is_object() || (request.size()!=2 && request.size()!=4) || !request.contains("name") || !request.contains("core_ms"))
+            throw std::runtime_error("neutral preview needs name and core_ms");
+        for(auto it=request.begin();it!=request.end();++it)
+            if(it.key()!="name" && it.key()!="core_ms" && it.key()!="transition_ms" && it.key()!="return_ms") throw std::runtime_error("unknown roundtrip field");
+        const auto name=motion_catalog::required_string(request,"name");
+        const auto asset=library.load_asset(name,true,true);
+        const auto neutral=library.load_asset("B_Neutral_Rest",true,false);
+        const int core=sequence_library::integer_field(request,"core_ms",0,0,120000);
+        if ((asset.waypoints.size()>1 && core==0) || (asset.waypoints.size()==1 && core!=0))
+            throw std::runtime_error("invalid neutral preview core duration");
+        command.kind=Kind::Preview;command.combo_preview=true;command.neutral_roundtrip=true;
+        command.requested_core_seconds=core/1000.;
+        command.limits=sequence_library::JointLimits::for_preview(limits_path);
+        command.sequence.name="neutral_roundtrip_"+name;command.sequence.preserve_transition=true;
+        sequence_library::Step prepare;prepare.type=neutral.entry.type;prepare.name=neutral.entry.name;prepare.transition_ms=500;
+        sequence_library::Step action;action.type=asset.entry.type;action.name=name;action.transition_ms=sequence_library::integer_field(request,"transition_ms",500,500,1000);action.duration_ms=core;
+        action.preview_weights=std::vector<double>(asset.waypoints.size()-1,1.);
+        sequence_library::Step finish=prepare;finish.transition_ms=sequence_library::integer_field(request,"return_ms",500,500,1000);
+        command.sequence.steps={prepare,action,finish};
+        return command;
+    }
     if (input.contains("组合试播")) {
         if (input.size() != 1) throw std::runtime_error("combo preview has extra fields");
         command.kind = Kind::Preview;
@@ -736,6 +763,7 @@ bool control_loop(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
     bool preview_running = false;
     bool play_style_active = false;
     bool reverse_return_active = false;
+    bool neutral_return_active = false;
     bool owned = start_owned;
     motion_interrupt::Player player(session_initial.arm);
     double yaw_from = session_initial.yaw;
@@ -790,6 +818,7 @@ bool control_loop(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
                 player.reset_idle_pose(acquired.arm);
                 play_style_active = false;
                 reverse_return_active = false;
+                neutral_return_active = false;
                 arm_command = acquired.arm;
                 yaw_command = acquired.yaw;
                 yaw_from = yaw_to = saved_yaw_target = acquired.yaw;
@@ -880,7 +909,8 @@ bool control_loop(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
             arm_command = player.pose();
             const auto play_return = reverse_return_active ? player.preview_return_waypoints() :
                 std::vector<standing_motion::Waypoint>{};
-            if (!return_home(publisher, cmd, session_initial, arm_command, yaw_command,
+            const bool neutral_done = neutral_return_active && status.get().at("preview").value("state",std::string{})=="completed";
+            if (!neutral_done && !return_home(publisher, cmd, session_initial, arm_command, yaw_command,
                              !operator_preview, reverse_return_active ? &play_return : nullptr))
                 return false;
             ramp_down(publisher, cmd, session_initial, arm_command, yaw_command, weight);
@@ -944,6 +974,7 @@ bool control_loop(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
                     status.execution(queued, "running");
                     play_style_active = action.play_style_preview;
                     reverse_return_active = action.play_style_preview && !queued.combo_preview;
+                    neutral_return_active = queued.neutral_roundtrip;
                     wake = std::chrono::steady_clock::now();
                     previous = wake;
                     if (preview) {
@@ -1214,7 +1245,7 @@ int main(int argc, char** argv) {
             if (action.play_style_preview)
                 std::cout << "Play-style linear preview: 2 ms commands; requested timing, "
                              "no velocity/acceleration retiming; "
-                          << (command.combo_preview ? "return directly to startup pose.\n" :
+                          << (command.neutral_roundtrip ? "explicit adaptive 0.5..1 s return to B_Neutral_Rest, then release.\n" : command.combo_preview ? "return directly to startup pose.\n" :
                               "reverse the traversed path on return.\n");
             if (!command.limits.verified)
                 std::cout << "Warning: joint limits unverified; per-joint range was not checked.\n";

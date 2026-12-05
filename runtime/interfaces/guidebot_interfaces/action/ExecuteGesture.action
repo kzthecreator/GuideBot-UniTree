@@ -11,6 +11,7 @@ float64 duration_s
 string timing_mode
 float64 core_s
 float64 hold_s
+float64[] frame_durations_s
 bool scheduler_managed
 ---
 bool success

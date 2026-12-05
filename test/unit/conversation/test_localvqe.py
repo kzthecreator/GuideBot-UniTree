@@ -1,4 +1,5 @@
 import ctypes
+import threading
 from pathlib import Path
 import sys
 import unittest
@@ -18,6 +19,8 @@ class FakeProcessor:
     def process(self, near, ref, streaming=False):
         self.references.append(ref.copy())
         return near.copy()
+    def reset(self):
+        self.references.clear()
     def close(self):
         pass
 
@@ -53,6 +56,89 @@ class AdapterTests(unittest.TestCase):
         echo.add_reference(bytes(512), 1.2)
         self.assertAlmostEqual(echo.reference[-1][0], 1.3)
 
+    def test_reference_and_stop_do_not_wait_for_inference(self):
+        echo = LocalVQEEcho()
+        entered, release, updated = threading.Event(), threading.Event(), threading.Event()
+        original = echo.processor.process
+        def blocked(*args, **kwargs):
+            entered.set()
+            if not release.wait(3):
+                raise RuntimeError('test inference timed out')
+            return original(*args, **kwargs)
+        echo.processor.process = blocked
+        worker = threading.Thread(target=lambda: echo.process(bytes(512), 1.016))
+        worker.start()
+        def update():
+            echo.add_reference(bytes(6400), 1.1)
+            echo.stop_reference(1.2)
+            updated.set()
+        reference = threading.Thread(target=update)
+        try:
+            self.assertTrue(entered.wait(1))
+            reference.start()
+            self.assertTrue(updated.wait(1), 'playback reference blocked behind native inference')
+        finally:
+            release.set()
+            worker.join(3)
+            if reference.ident is not None:
+                reference.join(3)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(echo.stats['frames'], 1)
+
+    def test_speaker_continues_submitting_while_aec_is_blocked(self):
+        from GuideBot.conversation.playback import StreamingSpeaker
+        from unittest.mock import Mock
+        import time
+        echo = LocalVQEEcho()
+        entered, release, sent = threading.Event(), threading.Event(), threading.Event()
+        errors, calls = [], []
+        def blocked(near, ref, streaming=False):
+            entered.set()
+            release.wait(4)
+            return near.copy()
+        echo.processor.process = blocked
+        mic = threading.Thread(target=lambda: echo.process(bytes(512), time.monotonic()))
+        client = Mock()
+        client.SetVolume.return_value = 0
+        def play(*args):
+            calls.append(time.monotonic())
+            if len(calls) >= 3:
+                sent.set()
+            return 0, None
+        client.PlayStream.side_effect = play
+        speaker = StreamingSpeaker(threading.Event(), errors.append, chunk_ms=200,
+                                   on_reference=lambda pcm, at, **kw: echo.add_reference(pcm, at))
+        with patch('GuideBot.conversation.playback.load_audio_sdk', return_value=(Mock(), lambda: client)):
+            try:
+                mic.start()
+                self.assertTrue(entered.wait(1))
+                speaker.feed('test', bytes(48000))
+                speaker.finish('test')
+                self.assertTrue(speaker.start())
+                self.assertTrue(sent.wait(2), 'AEC blocked SDK audio submissions')
+                self.assertFalse(release.is_set())
+            finally:
+                release.set()
+                speaker.close()
+                mic.join(3)
+        self.assertEqual(errors, [])
+
+    def test_reset_discards_partial_capture_and_native_history(self):
+        echo = LocalVQEEcho()
+        echo.process(bytes(160), .005)
+        echo.reset_timeline()
+        self.assertIsNone(echo.capture_until)
+        self.assertEqual(echo.pending, b'')
+        self.assertEqual(echo.stats['timeline_resets'], 1)
+        self.assertEqual(echo.process(bytes(512), 2.016), bytes(512))
+
+    def test_close_waits_for_native_process(self):
+        echo = LocalVQEEcho()
+        echo.close()
+        echo.close()
+        with self.assertRaisesRegex(RuntimeError, 'closed'):
+            echo.process(bytes(512), 1.)
+
 
 class NativeTests(unittest.TestCase):
     def test_model_gate_disabled_shape_and_lifecycle(self):
@@ -71,6 +157,7 @@ class NativeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 processor.process(zero, zero[:100], streaming=True)
         finally:
+            processor.reset()
             processor.close()
             processor.close()
         with self.assertRaises(RuntimeError):

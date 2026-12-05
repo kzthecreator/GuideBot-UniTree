@@ -1,3 +1,121 @@
+# 2026-12-05 豆包普通对话关闭语音打断，终端wake打断
+
+用户要求普通实时对话也暂禁用“小创小创”打断，并避免与回车停止冲突。已改DoubaoSession默认voice_interrupt_enabled=False（构造参数True可恢复），普通对话启动后直接listen，不需先喊关键词；tour仍保持wake等待其导览控制，不改变tour回车语义。普通CLI：启动Enter激活；wake+Enter打断；空Enter或stop+Enter停止整个会话。StepFun无终端wake能力，显式提示，未切换默认语音供应商；当前豆包仍用--voice-provider doubao。
+
+launcher通过resources RPC op=conversation_interrupt，VoiceWorker校验session/generation、active、conversation和doubao，再调用线程安全request_wake。原tour专用request_wake已通用化，读线程仍只排队；传输线程负责response.cancel、音频/动作取消及重新listen，source=terminal_command。待模型回复时也可取消；纯收听时wake不重复开轮。普通话音频关键词检测完全跳过，假检测True测试覆盖；普通无固定关键词问候，初始恢复中性姿态。保留所有KWS文件与opt-in接口。
+
+验证：18目标测试、conversation全143、tour全58、runtime28、11段回车导览Mock流通过，无真机/麦克风/API调用。新增test/unit/conversation/test_terminal_interrupt.py，原有关键词正例测试显式启用该能力。使用说明docs/conversation-controls.md；启动提示已区分普通wake与tour回车。本轮不重启用户正在运行的会话，需退出后用原豆包命令重启生效。
+
+---
+
+# 2026-12-05 conversation语速只读诊断
+
+用户反馈实时讲话很慢。最近正式conversation是foxy-8i9cd512（StepFun），当前进程另有tour/doubao运行，本轮没有干预。result.json实际model=stepaudio-3-realtime-preview/voice=jingdiannvsheng，服务端回执无speed；客户端代码虽发speed=1.0，不能称实时已确认生效，已向用户纠正上条过强结论。官方https://platform.stepfun.com/docs/zh/api-reference/realtime/chat的session.update参数没有列speed，instructions可指导音频说话风格但不保证。采样率代码24k→16k，官方cookbook同样24k起点。
+
+两轮回复：35字符/23汉字/5.84秒；336字符/258汉字/63.54秒。云端PCM、提交扬声器PCM与软件估计播放时长分别完全一致（第二轮估计63.541秒），全部提交scheduling_gap_ms=0、RPC最大约25ms；没有发现软件等待动作或供音断续的证据，但软件估计不是独立物理扬声器测量。长回复包含Markdown多段罗列，远超Prompt通常1～3句，可解释体感拖沓的一部分；不能凭不同文本判定音色本身变慢。当前导览中文/秒约4.09～4.41，实时两轮约3.94/4.06（数字英文未展开），差异不等于受控语速对照。
+
+报告 http://100.101.36.77:8778/conversation-speech-pace-20261205/ ，含实际两轮回复音频、提交时间线及evidence.json。四资源GET200/TS地址复核。生成器test/tools/gesture/report_speech_pace.py，只读日志，未改Prompt、语音配置或运行中的会话，未调用语音API/真机。下一步应先短句口语化控制回复长度，并同文验证实时语音指令，而非盲改speed数值。
+
+---
+
+# 2026-12-05 导览暂时仅回车打断
+
+按用户要求，DoubaoTourSession默认voice_interrupt_enabled=False；传入同名布尔构造参数True可恢复，KWS模型/参数、_wake_tour及wake_word接口保留。DoubaoSession普通会话仍默认True。_turns在关闭时完全跳过wake.detect，回车仍独立走request_wake；收听提问和回答后的续讲保留。启动提示及正式文档已更新。测试覆盖强制检测器返回True也不打断（wake/reply两态），随后回车正常进入问题；11项相关测试、tour全套58项通过，diff check通过。需重启run.sh生效，无自动真机调用。
+
+---
+
+# 2026-12-05 积压清理超时模式回归已修复
+
+最新真机会话foxy-8ddyxp2t：最后microphone elapsed32.013，160.227错误timed out；此前播放提交继续正常，参考锁max0.029ms。发现本轮新增_discard_stale_microphone错误假设MSG_DONTWAIT绕开Python timeout socket等待；真实回环UDP timeout=.2复现空队列等待.2秒后TimeoutError。持续来包时清理会不断吃新包直到超时/上限，期间不给AEC及ASR交付输入。现改为单读者socket暂时setblocking(False)，finally恢复原timeout。新增真实timeout UDP排队/空队列及异常恢复测试，相关14项通过，diff check通过。未真机复测；下一次启动原run.sh加载修复。旧测试仅Mock BlockingIOError未覆盖真实timeout socket语义，是此次遗漏。
+
+---
+
+# 2026-12-05 正式实时对话测试页已就绪
+
+用户要测试正式实时对话规划，新增 http://100.101.36.77:8780/conversation 。明确开始按钮启动正式main.py --service conversation --gesture-backend unitree，Python3.8；不强行改voice-provider，正式默认StepFun+当前动作模型。沿用launcher默认original-end策略，真实麦克风/流式时间戳，非录音或离线预对齐。子进程stdin=PIPE，仅在用户点击开始后预送Enter授权，等待正式系统ready后自然消费；停止SIGINT沿正式finally清理。单实例锁与其他测试共用。页面显示会话初始化/active及session/gesture.jsonl的动作/回执时间线，相对首动作，明确截断成功回执不代表完整核心执行。
+
+核对时发现原截止执行分支仍phases(asset)默认0.5，与已约定实时0.7不一致；已向用户说明并修复为phases(asset,realtime=True)，保持截断策略不变，增加700ms断言。25原截止/宽限相关测试、16编辑/测试入口单测、17规划执行器测试通过，均mock不连硬件；JS语法、正式页面/状态API/配置HTTP200通过。语音/动作密钥只检查已配置，未打印值。本轮没有自动开启麦克风、启动真机或调用模型API。
+
+原8780进程157196处于completed，重启前保存API结果到~/.local/share/guidebot/tours/action-editor/last-before-conversation-restart.json，然后仅停止该空闲服务并启动新服务。当前GET /api/execution为idle，conversation_active字段已存在。用户刷新并点击开始后现场说话，结束按钮释放。录音实时页/realtime及离线编辑器保留。
+
+---
+
+# 2026-12-05 本机播放被AEC锁阻塞：修复及未验证范围
+
+用户真机开场反馈语音卡顿而动作继续。证据会话 ~/.local/state/guidebot/ros2/foxy-8is55vsi/session：SDK RPC在elapsed=21.550返回，chunk事件到27.490才完成；AEC max_hop_ms=1928.061。LocalVQEEcho.process原先持参考锁执行全部native推理，播放线程同步add_reference等同一把锁。现场没有逐函数耗时，不能把全部5.94秒严格归为锁等待。
+
+现已拆分process_lock（native/捕获状态/reset/close）与短参考锁，参考快照完成后释放再推理。故意阻塞推理的隔离测试验证add_reference/stop_reference及StreamingSpeaker连续SDK提交不受阻塞。微音UDP消费间隔>500ms时有界清空排队包只留最新包，计数并通过捕获线程reset_timeline调用localvqe_reset，清理局部待发PCM和重采样状态；最多1024包仍不清空则明确失败。500ms为保守初值，尚未现场校准。未更改麦克风上传队列的原2秒溢出失败策略。
+
+新增chunk rpc_ms/reference_callback_ms/post_rpc_ms/scheduling_gap_ms，音频索引echo_reference_ms，诊断写锁/写入最大耗时统计，AEC慢帧/参考锁等待/重置次数。未改动作时钟、导览录音、锚点或正式bundle。
+
+验证：GuideBot-timestamps-gpu Python3.8，conversation 136项、麦克风积压/SDK5项通过，git diff --check通过。现场2秒麦克风录音离线native AEC：125帧，总0.833秒，max_hop=9.24ms，native reset成功；空闲离线结果不代表现场负载下慢帧已解决。没有启动机器人、收音或云端API。原run.sh重启后生效，须真机复测播放卡顿及唤醒；音频异常时动作时钟继续推进的保护另行处理。
+
+---
+
+# 2026-12-05 现有录音实时规划测试入口已就绪
+
+用户明确选择“现有录音边播放边实时规划”。原assets/audio/audio1/2 MP3及全home同名文件均不存在，因此使用已存在正式录音：开场14.52秒、沙盘前定位+区位25.05秒；已告知用户。入口 http://100.101.36.77:8780/realtime ，两个红色按钮点击后直接真机测试，复用现有audio_buttons和play_recorded_stream工具；新增realtime.py包装明确web-start授权，--refresh强制每轮新DeepSeek动作，独立live-runs缓存，不走prepare-only/旧正式动作。字级时间戳播放前由GPU计算，模型选动作在播放时进行，实时过渡0.7秒。开场与短段从校验SHA的源WAV导出到本机用户数据目录，不改Git音频。audio_buttons.load_track新增WAV后备，已有MP3优先逻辑保留。
+
+网页保留输入录音播放器，运行日志、实际gesture.command/跳过/规划/执行回执时间线，复用/api/execution、/api/stop及演示单实例锁。结构化事件只读取本轮ros2/session日志并筛选字段，不暴露密钥。DeepSeek配置仅检查存在，值未打印。14编辑器/实时入口+13录音工具测试通过（mock启动，不连接机器人）；两个dry-run通过，不调用GPU/API/硬件。Tailscale页面、tracks API、2个WAV、execution API均GET200，WAV头验证，JS语法通过。尚未为本轮自动启动真机/调用模型；用户需点击红色按钮。
+
+重启8780时原工具session已退出而已有新进程占端口；确认现存服务已加载新/realtime路由和timeline字段，复用它，未杀其他进程。主程序当前无活动motion server。详细使用见test/tools/tour/editor/README.md。首次模型/GPU准备可能20秒，异常看网页日志。
+
+---
+
+# 2026-12-05 实时固定0.7秒，离线自适应0.5～1秒已发布
+
+用户要求实时先固定0.7，其余按前后姿态自适应，已完成。配置developer/config/robot/motion_timing.json：realtime=.7，offline范围.5～1，初始速度基准1rad/s。adaptive_transition按前一末帧到下一第0帧的最大关节差/速度基准限幅并取整毫秒；不使用LLM选择过渡值，不自动压短建议过渡赶关键词。速度基准尚未真机校准，不代表机器人速度上限。实时scheduler及回中性固定.7；offline plans持久化transition_s，Catalog/compile/strict prepared/resume/cache/ROS delta/native逐层保留。执行器接受.5～1而非硬编码.5；实时泛型路径仍固定.7。浮点边界容差修复，重复tick预约稳定。
+
+编辑器8780显示自动建议/实际采用值，提供手动.5～1秒覆盖，替换/删除/新增会重算相邻连接；非法覆盖及冲突禁止演示。演示首个上下文动作从中性准备姿态重新计算warmup入口。验收8781进入和回中性也按姿态估算，准备中性仍单独.5秒，CLI/native协议可携带500～1000ms进入和返回；UI展示建议进入/返回时间。核心下限、原词锚点和验收状态均保持。续讲第一处姿态未知时用1秒保守重接，准备窗口不足则跳过，不假定已完成被打断动作的末帧；不修改缓存原对象。
+
+正式bundle=3985f917fcfb18f5f172f8294d12d6bf483facadabbd97ce9fecc82d621f896f，旧67dff...已备份到~/.local/share/guidebot/tours/backups/adaptive-transition-20261205。100动作全保留，94个入口大于.5，范围覆盖.5～1；所有词/核心锚点、动作选择及11段音频SHA保持，3点位native序列通过。四份Prompt和动作库三个描述/注册入口已同步实时/离线区分；旧实时缓存签名升级以免继续使用.5。手工旧promote/report入口转向当前工具，历史网页加当前入口说明。
+
+最终验收时8778旧报告服务已退出，已恢复为绑定Tailscale的ThreadingHTTPServer（python -m http.server），随后报告及100音频全部HTTP200复验通过。链接 http://100.101.36.77:8778/adaptive-transition-20261205/ ，保留播放器、时间线及100个独立录音摘录；8780编辑演示、8781验收服务已idle重启。网页、100音频及证据HTTP200，JS语法通过，无浏览器点击自动验收。32个自适应验收native请求、22段演示包native+load_plan、11段回车打断/续讲Mock检查通过。单测：gesture153、tour57、runtime28、motion executor15、验收12、editor10（275次）均通过。无模型API/TTS/ASR/真机调用。本轮所有metadata逐字节比备份相同。已运行的正式/实时会话需重启，网页需刷新。
+
+---
+
+# 2026-12-05 全局正式0.5秒动作规划已发布
+
+本轮用户明确授权把所有动作规划（含实时）从1秒改为0.5秒，并同步动作库描述与模型Prompt，已完成正式升级，覆盖之前“仅候选、正式未改”的结论。core_timing.py现在是全局默认规则，enabled兼容函数始终True，无环境开关或资产标志分流；timing.py、Catalog.execution_timing、confirmed_timing、scheduler、executor共用500ms入口及批准核心下限，库级最低保持0，独立帧锚点默认启用。普通实时、严格导览、宽限顺延、回中性、缓存回放均已同步；回中性额外100ms提交提前与100ms截止余量不算动作过渡。重复tick的短轨迹预约漂移已修复，实时缓存保留独立frame_durations_s而非只存首末帧。
+
+四份developer/actions Prompt去掉1秒和统一比例约束，实际模型32动作输入均transition_s=0.5/minimum_hold_s=0。minimal_document同步输出每动作execution_timing及帧数；actions/prosody/prompt_descriptions三个注册文件新增共享timing_contract，物理姿态描述、所有metadata及验收回执均逐文件验证与本轮备份相同，未批量清空或伪造验收。默认native路径改为方案A源码构建build-live-a-core-v2，默认ROS安装改为foxy-core-v2/install，Goal数组字段验证通过。生产启动环境应使用GuideBot-timestamps-gpu Python3.8（GuideBot实际是3.10，部分ROS测试在它下面不适用）。
+
+正式发布bundle=67dffbfdd7e8a0b44568b62cb0e714f6f1607cb164ba9ca7d381bfdebe1029c3，原bundle=0f7fead111dbf835310fd4a3d8fb821317763369581ce48c009e842c80de2f55。新包100动作/11段、3点位完整native序列检查通过；全部音频SHA、原文、原prepared段落/词锚点/动作选择逐项一致，不调用TTS/ASR/模型API。只加全局策略版本及刷新当前已验收库快照。release.json已更新，正式load_bundle/load_gestures及11段回车打断续讲Mock流通过。旧会话需要重启加载新Prompt和新包，网页服务已在idle状态重启。
+
+交付：http://100.101.36.77:8778/global-transition-500ms-20261205/ ，含100行前后窗口、100个独立原录音摘录、播放器/时间线、evidence.json/verification.json及11段续讲验证数据。报告及100音频、8780编辑器、8781验收页均HTTP200，TS地址复查，JS语法通过，无浏览器自动点击验收。新规则下所有22段演示包native+runner通过；没有自动启动真机。实际模型API未调用。
+
+回归在Python3.8：gesture 148、tour 57、runtime 28、motion executor/runtime 15、验收UI 12、editor 8，合计268次测试通过；native sequence_library及默认ROS消息检查通过。本轮backup（正式包、配置、Prompt、库）位于~/.local/share/guidebot/tours/backups/global-transition-500ms-20261205。promote_global_timing.py负责离线验证后发布，report_global_transition.py生成网页。用户之前修改的18份metadata未触碰，git diff里仍显示它们，不要误认为本轮改动。
+
+---
+
+# 2026-12-05 新规则统一500ms过渡
+
+用户继续要求0.7改0.5：core_timing常量500ms，验收native中性准备/进入/返回500ms；规划与执行器通过共享常量同步。editor候选execution_policy/core-v2包名500ms，旧700ms包拒绝并要求重准备。网页说明已改。正式旧策略/包不替换，核心/锚点不改，无自动真机调用。57相关测试+8编辑器测试通过，22新包原生/runner检查，JS语法检查通过。验收演示=1秒+核心，含准备轨迹=1.5秒+核心。
+
+---
+
+# 2026-12-05 新规则统一700ms过渡
+
+用户要求把1秒统一改为0.7秒。core_v2验收中性准备、进入、返回均700ms；规划编译、scheduler事件、executor及新验收metadata confirmed_timing同步使用700ms。旧legacy正式策略仍1秒未替换正式包；当前8780编辑与演示明确启用core_v2。核心下限、锚点不改。新演示包execution_policy=core_v2_700ms，路径core-v2-700ms-r*，旧1秒候选包会拒绝，需重准备。核心常量在GuideBot/gesture/core_timing.py。动态检查避免与旧元数据入口比例冲突。特殊往返native三步总轨迹=2.1秒+核心（含准备0.7），验收演示=1.4秒+核心。57相关单测+8编辑器测试通过，32往返原生总时长逐一校验，22新演示包native+runner验证通过。报告重生成100动作起始时间改变（到位关键词不变）。无本轮真机调用。8780/8781两服务已在idle状态重启，Tailscale地址及HTTP200、草稿校验通过。
+
+---
+
+# 2026-12-05 验收中性往返（覆盖0.5秒观察保持方案）
+
+用户要求验收为中性→1秒进入目标→最短核心→1秒回中性。已改8781 simple_preview使用专用native“中性往返试播”及motion_ctl --neutral-roundtrip --duration-ms；原生显式三步：准备中性1秒（不计验收演示）、目标入口1秒+等分核心、回中性1秒，无末帧保持。成功后跳过原先返回启动姿态/倒放，直接ramp_down释放；取消/失败保留原清理。核心=0的单帧为入1秒回1秒。profile协议适配hold=0，真实回中性是单独姿态step，不把保持假充返回。UI注明准备与接管释放另计，planned_seconds轨迹包含准备=3+核心，演示=2+核心。32动作原生离线检查通过（逐一核对总时长），单帧全流程离线演练完成并released；20相关单测通过，无本轮真机调用。未改已有库元数据或正式导览。
+
+---
+
+# 2026-12-05 核心时长验收及独立帧锚点候选
+
+用户要求：验收只设最短核心时长；帧间等分；固定入口1秒；试播末帧观察0.5秒，不设库级最低保持；规划各帧可独立选关键词。已实现：GuideBot/gesture/core_timing.py新规则；legacy默认保留，env GUIDEBOT_MOTION_TIMING_POLICY=core_v2或metadata timing_policy=core_v2启用。验收UI移除总时长/比例，仅minimum_core_ms；内部timing_profile为兼容原生协议的试播适配，不再作为新规划的帧比例与保持约束。确认后记录新策略和核心下限；库元数据没有被批量改写，旧核心下限等效读取。新增多锚点独立插值，scheduler/executor/native及ROS逐层传递frame_durations_s/core_weights。独立原生构建 ~/.local/share/guidebot/deps/motion/build-live-a-core-v2，独立ROS安装 ~/.local/share/guidebot/ros2/foxy-core-v2/install。编辑器及rehearse入口启用候选；旧包要求重准备。正式release、3点motion_plans、所有metadata比备份验证未变，无TTS/ASR/真机调用。
+
+入口：验收 http://100.101.36.77:8781/ ，导览编辑 http://100.101.36.77:8780/ ，对照 http://100.101.36.77:8778/core-timing-v2/ 。Tailscale IPv4与页面HTTP200检查。32动作新验收请求原生离线检查通过；22候选演示包native+load_plan通过；55相关单测、8编辑器测试、原生sequence_library测试通过。候选ROS两包构建及新Goal数组roundtrip通过。非均匀区间[2,5]从compile到executor与原生解析分别测试，现有100动作新旧开始/核心/保持/结束及帧间时长均一致。无浏览器自动点击或真机验收。首次误调用共享build发现其源指向GuideBot-UniTree后中止，motion_library_server未重链；改用独立方案A构建。
+
+详细使用与规则见test/tools/tour/editor/README.md；报告生成器test/tools/tour/narration/report_core_timing.py。正式导览未发布候选。已新验收的动作会改变metadata版本，现有导览缓存需重新校验/生成，不能直接沿用旧验收签名。
+
+---
+
 # 当前状态与提交验证（2026-12-05）
 
 正式配置：`developer/tour/`；入口：`bash test/tools/tour/run.sh`。

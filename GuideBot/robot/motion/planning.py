@@ -40,8 +40,8 @@ def confirmed_timing(meta):
     weight_sum = sum(weights.values())
     if not math.isfinite(weight_sum) or weight_sum <= 0:
         raise ValueError('Invalid confirmed preview weights')
-    minimum = profile['minimum_total_ms']
-    return dict(preview_total_ms=total, minimum_total_ms=minimum,
-                transition_s=minimum/1000*weights['transition']/weight_sum,
-                core_s=minimum/1000*weights['core']/weight_sum,
-                hold_s=minimum/1000*weights['hold']/weight_sum)
+    from GuideBot.gesture.core_timing import TRANSITION_MS, TRANSITION_S, minimum_core_ms
+    frames=len(meta.get('keyframe_times_ms',[])) or (2 if weights['core'] else 1)
+    core=minimum_core_ms(meta,frames)
+    return dict(preview_total_ms=total,minimum_total_ms=TRANSITION_MS+core,
+                transition_s=TRANSITION_S,core_s=core/1000.,hold_s=0.)

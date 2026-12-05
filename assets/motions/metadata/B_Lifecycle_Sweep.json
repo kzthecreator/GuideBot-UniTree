@@ -8,7 +8,7 @@
   "description": "双肩前屈约20°、外展约15°，双肘屈曲约45°；双前臂保持相对间距，由身体左前侧向右前侧同步横向扫移一次。两帧轨迹：关键帧0为左前侧起始姿态，关键帧1为右前侧结束姿态，结束后可保持。描摹“全生命周期/全程覆盖”。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 6,
+  "version": 7,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
@@ -17,7 +17,7 @@
   "notes": "",
   "sha256": "5c3e09a0c2a6537282020416060d02aefd12ac15877816469f20c0ef843774c4",
   "verified_by": "kwx",
-  "verified_at": "2026-12-02T19:23:56+08:00",
+  "verified_at": "2026-12-05T12:44:57+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -94,25 +94,27 @@
   "recording_task_id": "24",
   "timing_profile": {
     "phase_weights": {
-      "transition": 1,
-      "core": 2,
-      "hold": 1
+      "transition": 0.5,
+      "core": 0.5,
+      "hold": 0
     },
     "minimum_total_ms": 1000,
     "frame_weights": []
   },
   "preview_confirmation": {
     "sha256": "5c3e09a0c2a6537282020416060d02aefd12ac15877816469f20c0ef843774c4",
-    "version": 6,
+    "version": 7,
     "timing_profile": {
       "phase_weights": {
-        "transition": 1,
-        "core": 2,
-        "hold": 1
+        "transition": 0.5,
+        "core": 0.5,
+        "hold": 0
       },
       "minimum_total_ms": 1000,
       "frame_weights": []
     },
     "total_ms": 1000
-  }
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 500
 }

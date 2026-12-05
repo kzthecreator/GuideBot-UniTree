@@ -77,6 +77,9 @@ class ROSMotionExecutor:
                       has_duration='duration_s' in event, duration_s=float(event.get('duration_s', 0)),
                       scheduler_managed=event.get('scheduler_managed', False),
             timing_mode=event.get('timing_mode',''), core_s=event.get('core_s',0.), hold_s=event.get('hold_s',0.))
+        if event.get('frame_durations_s'):
+            if not hasattr(request,'frame_durations_s'):raise ValueError('ROS interfaces need rebuilding for independent keyframes')
+            fields['frame_durations_s']=event['frame_durations_s']
         request = message(ExecuteGesture.Goal, fields)
         goal = wait(self.client.send_goal_async(request))
         if not goal.accepted:

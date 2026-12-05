@@ -25,6 +25,7 @@ import motion_library as library
 from test.tools.motion.descriptions import effective
 
 from GuideBot.robot.motion.paths import ASSETS as ROOT, BUILD, LIMITS
+from GuideBot.gesture.core_timing import minimum_core_ms, preview_profile, adaptive_transition
 PAGE = Path(__file__).with_suffix(".html")
 
 
@@ -78,7 +79,9 @@ class App:
         return {"name": name, "type": self.entries[name]["type"],
                 "category": self.entries[name]["category"], "status": meta["status"],
                 "sha256": meta["sha256"], "version": meta["version"], "frames": len(points),
+                "minimum_core_ms": minimum_core_ms(meta,len(points)), "timing_policy": meta.get("timing_policy","legacy"),
                 "timing_profile": profile, "profile_saved": "timing_profile" in meta,
+                "entry_pose": points[0][1], "exit_pose": points[-1][1],
                 "intervals_ms": intervals, "nominal_ms": sum(intervals),
                 "warnings": warnings, "label": meta.get("label", name),
                 "description": effective(ROOT,name,meta),
@@ -109,16 +112,33 @@ class App:
             profile["phase_weights"]["core"] / sum(profile["phase_weights"].values())
         self.launch(cmd, signature, offline, requested_core=requested_core)
 
+    def roundtrip_transition(self,detail):
+        neutral=self.detail('B_Neutral_Rest')
+        entry=adaptive_transition(neutral['exit_pose'],dict(points=[(0,detail['entry_pose'])]))
+        back=adaptive_transition(detail['exit_pose'],dict(points=[(0,neutral['entry_pose'])]))
+        return entry,back
+
     def simple_payload(self, payload):
         detail = self.detail(payload.get("name"))
-        # Keep the phase/frame distribution and the user-selected lower bound.
-        # Runtime may stretch it to fit the planned speech window.
-        profile = json.loads(json.dumps(detail["timing_profile"]))
-        profile["minimum_total_ms"] = self.check_int(payload.get("minimum_total_ms", profile["minimum_total_ms"]), 1, 600000, "最短总时长")
-        return dict(payload, timing_profile=profile)
+        core = self.check_int(payload.get("minimum_core_ms", detail["minimum_core_ms"]), 0 if detail["frames"]==1 else 1, 120000, "最短核心时长")
+        profile=preview_profile(core,detail["frames"])
+        entry,_=self.roundtrip_transition(detail)
+        profile["phase_weights"]["transition"]=entry
+        profile["minimum_total_ms"]=round(entry*1000)+(core if detail["frames"]>1 else 0)
+        return dict(payload,timing_profile=profile,total_ms=profile['minimum_total_ms'])
 
     def simple_preview(self, payload):
-        self.preview(self.simple_payload(payload))
+        payload=self.simple_payload(payload);detail=self.detail(payload.get('name'))
+        if payload.get('sha256')!=detail['sha256'] or payload.get('version')!=detail['version']:raise ValueError('动作或时间配置已变化，请重新载入')
+        offline=payload.get('offline',False)
+        if type(offline) is not bool:raise ValueError('离线选项无效')
+        core=round(payload['timing_profile']['phase_weights']['core']*1000)
+        cmd=[sys.executable,str(Path(__file__).with_name('motion_ctl.py')),'preview',detail['name'],'--no-confirm','--json-events','--neutral-roundtrip','--duration-ms',str(core)]
+        entry,back=self.roundtrip_transition(detail)
+        cmd+=['--transition-ms',str(round(entry*1000)),'--return-ms',str(round(back*1000))]
+        if offline:cmd.append('--offline')
+        signature=(detail['name'],detail['sha256'],detail['version'],payload['timing_profile'],payload['total_ms'])
+        self.launch(cmd,signature,offline,requested_core=core/1000.,mode="neutral_roundtrip")
 
     def save_description(self, payload):
         name=payload.get('name')
@@ -149,7 +169,7 @@ class App:
             actual_total = max(total, profile["minimum_total_ms"])
             from test.tools.motion.confirm_motion import confirm
             meta = confirm(ROOT, self.entries, name, payload.get("sha256"),
-                           payload.get("version"), saved_profile, actual_total, getpass.getuser())
+                           payload.get("version"), saved_profile, actual_total, getpass.getuser(), timing_policy='core_v2')
             self.tested = None
             self.state["eligible"] = False
         return {"confirmed": True, "enabled": True, "status": meta["status"],
@@ -335,7 +355,9 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path == "/api/motions":
                 self.reply(200, {"items": APP.inventory()})
             elif url.path == "/api/motion":
-                self.reply(200, APP.detail(parse_qs(url.query).get("name", [""])[0]))
+                detail=APP.detail(parse_qs(url.query).get("name", [""])[0])
+                entry,back=APP.roundtrip_transition(detail)
+                self.reply(200,dict(detail,preview_entry_s=entry,preview_return_s=back))
             elif url.path == "/api/status":
                 with APP.lock:
                     self.reply(200, dict(APP.state))
@@ -397,9 +419,10 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description="本机动作试播与确认窗口")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--host",default="127.0.0.1")
     args = parser.parse_args()
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+        server = ThreadingHTTPServer((args.host, args.port), Handler)
     except OSError as error:
         if error.errno != errno.EADDRINUSE:
             raise
@@ -413,7 +436,7 @@ def main():
         except (OSError, ValueError, urllib.error.URLError):
             pass
         parser.error(f"端口 {args.port} 已被其他程序占用；可用 --port 指定其他端口")
-    print(f"Motion timing editor: http://127.0.0.1:{server.server_port}", flush=True)
+    print(f"Motion timing editor: http://{args.host}:{server.server_port}", flush=True)
     previous_handlers = {}
     def stop_on_signal(signum, _frame):
         raise KeyboardInterrupt

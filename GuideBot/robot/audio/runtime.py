@@ -35,6 +35,31 @@ def load_audio_sdk():
     from unitree_sdk2py.g1.audio.g1_audio_client import AudioClient
     return channel.ChannelFactoryInitialize, AudioClient
 
+def _discard_stale_microphone(sock, data, stats):
+    """After a consumer stall, keep only the newest queued datagram."""
+    dropped = 0
+    # MSG_DONTWAIT alone does not bypass Python's timeout-mode select().
+    # This socket has one reader: temporarily disable timeout mode as well.
+    timeout = sock.gettimeout()
+    try:
+        sock.setblocking(False)
+        for _ in range(1024):
+            try:
+                latest, _ = sock.recvfrom(65535, socket.MSG_DONTWAIT)
+            except BlockingIOError:
+                break
+            dropped += 1
+            data = latest
+        else:
+            raise RuntimeError('Microphone backlog could not be drained within 1024 packets')
+    finally:
+        sock.settimeout(timeout)
+    stats['microphone_stale_packets_dropped'] = stats.get('microphone_stale_packets_dropped', 0)+dropped
+    if dropped:
+        stats['microphone_backlog_resets'] = stats.get('microphone_backlog_resets', 0)+1
+    return data
+
+
 def microphone_packets(stopping, stats):
     """Continuously capture the accepted multicast stream; caller owns triggering."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
@@ -53,6 +78,10 @@ def microphone_packets(stopping, stats):
                 if time.monotonic() - last_packet > 5:
                     raise RuntimeError("No G1 microphone packets for 5s; check the official wake-up mode")
                 continue
+            # The generator is resumed only after downstream AEC/upload work.
+            # A >500ms consumer stall makes buffered UDP input unsuitable for live ASR.
+            if time.monotonic()-last_packet > .5:
+                data = _discard_stale_microphone(sock, data, stats)
             if not data or len(data) % 2:
                 raise RuntimeError("Invalid microphone PCM16 packet")
             last_packet = time.monotonic()

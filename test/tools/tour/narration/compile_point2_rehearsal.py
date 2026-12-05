@@ -27,7 +27,7 @@ def main():
  steps=[dict(type=catalog.assets['B_Neutral_Rest']['entry']['type'],name='B_Neutral_Rest',transition_ms=1,hold_ms=round(actions[0]['start_s']*1000)-1)]
  for i,action in enumerate(actions):
   nxt=actions[i+1]['start_s'] if i+1<len(actions) else action['end_s'];hold=round((nxt-action['start_s']-action['transition_s']-action['core_s'])*1000);assert hold>=0
-  step=dict(type=catalog.assets[action['action']]['entry']['type'],name=action['action'],transition_ms=1000,hold_ms=hold)
+  step=dict(type=catalog.assets[action['action']]['entry']['type'],name=action['action'],transition_ms=round(action['transition_s']*1000),hold_ms=hold)
   if action['core_s']:step['duration_ms']=round(action['core_s']*1000)
   steps.append(step)
  sequence=dict(sequence_name='point_2_review_continuous',preserve_transition=True,steps=steps);check=native_validate(sequence,out);duration=float(re.search(r'([0-9.]+) s from first entry pose',check).group(1));assert abs(duration-actions[-1]['end_s'])<.004

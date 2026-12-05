@@ -33,12 +33,12 @@ class AnchorGraceTests(unittest.TestCase):
         cmd = next(v for k, v in events if k == 'gesture.command')
         self.assertEqual(cmd['alignment_mode'], 'sentence_grace')
         self.assertGreater(cmd['anchor_shift_s'], 0)
-        self.assertEqual(cmd['transition_s'], 1.)
+        self.assertEqual(cmd['transition_s'], .7)
         self.assertEqual(cmd['core_s'], phases(self.catalog.assets[cmd['action']])[1])
         self.assertLess(job.timing['start_s'], job.timing['scope_end_s'])
         self.assertAlmostEqual(job.timing['start_s']-job.timing['original_start_s'], cmd['anchor_shift_s'])
         sequence = MotionExecutor(self.catalog, clock=lambda:now[0]).sequence(cmd)
-        self.assertEqual(sequence['序列']['steps'][0]['transition_ms'], 1000)
+        self.assertEqual(sequence['序列']['steps'][0]['transition_ms'], 700)
 
     def test_sentence_grace_accepts_more_than_one_and_half_seconds(self):
         scheduler, now, events, job = self.setup_reply()
@@ -135,11 +135,12 @@ class AnchorGraceTests(unittest.TestCase):
             dict(frame=0,unit=2),dict(frame=1,unit=6)],hold_s=0),range(len(reply.units)),[])
         reply.jobs.clear()
         multi=scheduler.add('r',plan,reply.units)
+        now[0]+=.2  # Arrive after the shorter 500ms entry's original start.
         scheduler.tick()
         self.assertEqual(multi.status,'committed')
         self.assertEqual(multi.timing['alignment_mode'],'sentence_grace')
         self.assertAlmostEqual(multi.timing['core_s'],1.2)
-        self.assertEqual(multi.timing['transition_s'],1.)
+        self.assertEqual(multi.timing['transition_s'],.7)
 
     def test_waiting_unknown_boundary_cannot_survive_playback_limit(self):
         scheduler, now, events, job=self.setup_reply(text='今天欢迎大家参观我们的机器人技术展示区')
@@ -164,14 +165,14 @@ class AnchorGraceTests(unittest.TestCase):
     def test_grace_preserves_a_future_on_time_reservation(self):
         scheduler,now,events,job=self.setup_reply()
         reply=scheduler.replies['r']
-        # Earlier late beat occupies ~1.45s; future static point starts .8s.
-        row=dict(action='R_Forward_Point',keyframes=[dict(frame=0,quote=dict(text='参观',occurrence=1))])
+        # The late full trajectory still overlaps the nearby future reservation.
+        row=dict(action='R_Forward_Point',keyframes=[dict(frame=0,quote=dict(text='大家',occurrence=1))])
         plan,source=bind_keyframes(self.catalog,row,Chunk(reply.text,0,reply.text))
         future=scheduler.add('r',plan,source)
         scheduler.tick()
         self.assertEqual(job.status,'scheduled')
         self.assertEqual(future.status,'scheduled')
-        self.assertGreaterEqual(job.timing['start_s'], future.timing['deadline_s'])
+        self.assertGreaterEqual(job.timing['start_s']+1e-9, future.timing['deadline_s'])
         self.assertFalse(any(k=='gesture.command' for k,_ in events))
 
     def test_same_batch_collisions_defer_all_intact_trajectories(self):
@@ -185,7 +186,7 @@ class AnchorGraceTests(unittest.TestCase):
             jobs.append(scheduler.add('r', plan, source))
         originals = [compile_intent(self.catalog.assets[j.plan.action],
                      j.plan.parameters['keyframes'], reply.anchors,
-                     j.plan.parameters['hold_s'], allow_negative_start=True) for j in jobs]
+                     j.plan.parameters['hold_s'], allow_negative_start=True,transition_s=.7) for j in jobs]
         scheduler.tick()
         ordered = sorted(jobs, key=lambda j: j.timing['start_s'])
         self.assertEqual(sum(j.status == 'committed' for j in jobs), 1)

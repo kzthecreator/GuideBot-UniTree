@@ -8,7 +8,7 @@
   "description": "双肩前屈约10°，双肘屈曲约70°；双前臂由体前两侧同步向身体中线收拢，形成靠近但不接触的汇合姿态。两帧轨迹：关键帧0为两侧分开的起始姿态，关键帧1为向中线汇合后的姿态，结束后可保持。描摹“汇合/连接/联合打造”。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 3,
+  "version": 4,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
@@ -17,7 +17,7 @@
   "notes": "",
   "sha256": "9f0f60ddb5d56491f3dbfec760166dec0b2335284a6affe109fd7195f593ab52",
   "verified_by": "kwx",
-  "verified_at": "2026-12-02T18:08:52+08:00",
+  "verified_at": "2026-12-05T12:44:21+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -91,25 +91,27 @@
   },
   "timing_profile": {
     "phase_weights": {
-      "transition": 1,
-      "core": 2,
-      "hold": 1
+      "transition": 0.5,
+      "core": 0.5,
+      "hold": 0
     },
     "minimum_total_ms": 1000,
     "frame_weights": []
   },
   "preview_confirmation": {
     "sha256": "9f0f60ddb5d56491f3dbfec760166dec0b2335284a6affe109fd7195f593ab52",
-    "version": 3,
+    "version": 4,
     "timing_profile": {
       "phase_weights": {
-        "transition": 1,
-        "core": 2,
-        "hold": 1
+        "transition": 0.5,
+        "core": 0.5,
+        "hold": 0
       },
       "minimum_total_ms": 1000,
       "frame_weights": []
     },
     "total_ms": 1000
-  }
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 500
 }

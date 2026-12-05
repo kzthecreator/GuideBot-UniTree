@@ -7,7 +7,7 @@ import sysconfig
 
 REPO = Path(__file__).resolve().parents[2]
 FOXY = Path('/opt/ros/foxy')
-DEFAULT_INSTALL = Path.home()/'.local/share/guidebot/ros2/foxy/install'
+DEFAULT_INSTALL = Path.home()/'.local/share/guidebot/ros2/foxy-core-v2/install'
 
 
 def _clean_ros_base():

@@ -39,6 +39,10 @@ class VoiceWorker:
             session = self.session
             return dict(active=self.state == 'active', state=self.state,
                         failed=self.state == 'fault' or bool(session and session.stopping.is_set()))
+        if op=='conversation_interrupt':
+            if (self.state!='active' or self.options.get('service')!='conversation' or self.options.get('voice_provider')!='doubao' or self.session is None):raise ValueError('豆包实时对话未启动')
+            self.session.request_wake()
+            return dict(accepted=True)
         if op == 'tour':
             if (self.state != 'active' or self.options.get('service') != 'tour'
                     or self.session is None):

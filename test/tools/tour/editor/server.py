@@ -3,8 +3,10 @@ import copy, hashlib, json, sys, threading, wave, shlex, subprocess, signal, tim
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 ROOT=Path(__file__).resolve().parents[4]; sys.path.insert(0,str(ROOT)); sys.path.insert(0,str(ROOT/'test/experiments/gesture_from_audio'))
+os.environ['GUIDEBOT_MOTION_BUILD_DIR']=str(Path.home()/'.local/share/guidebot/deps/motion/build-live-a-core-v2')
 from GuideBot.gesture.catalog import Catalog
 from GuideBot.gesture.timing import compile_intent
+from GuideBot.gesture.core_timing import adaptive_transition
 from complete_plan import native_validate
 STATE=Path.home()/'.local/share/guidebot/tours/action-editor'; STATE.mkdir(parents=True,exist_ok=True)
 LOCK=threading.Lock()
@@ -37,7 +39,8 @@ def validate(d):
   if len(ids)!=len(set(ids)) or not original.issubset(ids):raise ValueError('动作ID重复或原动作丢失；请使用删除标记')
   if any(x not in original and not re.fullmatch(pid+r'_new_[a-f0-9]{32}',x) for x in ids):raise ValueError('新增动作ID无效')
   aa={i:dict(start=a['start']) for i,a in enumerate(p['anchors'])}; rows=[]
-  for a in p['actions']:
+  previous=cat.assets['B_Neutral_Rest']['points'][-1][1]
+  for a in sorted(p['actions'],key=lambda x:x['keyframes'][0]['offset'] if x['keyframes'] else -1):
    if a['deleted']:continue
    try:
     if a['action'] not in cat.actions:raise ValueError('动作未启用')
@@ -51,7 +54,9 @@ def validate(d):
     keys=[]
     for k in a['keyframes']:
      unit=next(i for i,x in enumerate(p['anchors']) if x['offset']==k['offset']);keys.append(dict(frame=k['frame'],unit=unit))
-    t=compile_intent(cat.assets[a['action']],keys,aa,a['hold_s']); rows.append(dict(a,**t))
+    asset=cat.assets[a['action']];recommended=adaptive_transition(previous,asset)
+    entry=adaptive_transition(previous,asset,a.get('transition_override_s'))
+    t=compile_intent(asset,keys,aa,a['hold_s'],transition_s=entry);rows.append(dict(a,**t,recommended_transition_s=recommended,transition_source='manual' if a.get('transition_override_s') is not None else 'pose_distance'));previous=asset['points'][-1][1]
    except (ValueError,KeyError,StopIteration,IndexError) as e:issues.append(a['id']+': '+str(e))
   rows.sort(key=lambda a:a['start_s'])
   for prev,nxt in zip(rows,rows[1:]):
@@ -67,8 +72,10 @@ def prepare(d,pid,sid):
  if not chosen:raise ValueError('此范围无动作可演示')
  # Include full neighbouring actions, never truncate motion at a review boundary.
  actions=copy.deepcopy(allrows[max(0,min(chosen)-1):min(len(allrows),max(chosen)+2)])
+ first=actions[0];warmup=adaptive_transition(Catalog().assets['B_Neutral_Rest']['points'][-1][1],Catalog().assets[first['action']],first.get('transition_override_s'))
+ first.update(transition_s=warmup,start_s=first['arrival_s']-warmup)
  p=d['points'][pid]; anchors=p['anchors']; begin=max(0,actions[0]['start_s']-1.5);shift=1.-begin
- out=STATE/'rehearsals'/('r%d-%s'%(d['revision'],sid));out.mkdir(parents=True,exist_ok=True)
+ out=STATE/'rehearsals'/('adaptive-v4-r%d-%s'%(d['revision'],sid));out.mkdir(parents=True,exist_ok=True)
  cat=Catalog(); start=actions[0]['start_s']+shift
  steps=[dict(type=cat.assets['B_Neutral_Rest']['entry']['type'],name='B_Neutral_Rest',transition_ms=1,hold_ms=round(start*1000)-1)]
  for i,a in enumerate(actions):
@@ -76,8 +83,9 @@ def prepare(d,pid,sid):
   a['dispatch_s']=a['start_s'];a['start_unit']=a['arrival_unit']=0
   nxt=actions[i+1]['start_s']+shift if i+1<len(actions) else a['end_s']
   hold=round((nxt-a['start_s']-a['transition_s']-a['core_s'])*1000)
-  step=dict(type=cat.assets[a['action']]['entry']['type'],name=a['action'],transition_ms=1000,hold_ms=max(0,hold))
+  step=dict(type=cat.assets[a['action']]['entry']['type'],name=a['action'],transition_ms=round(a['transition_s']*1000),hold_ms=max(0,hold))
   if a['core_s']:step['duration_ms']=round(a['core_s']*1000)
+  if a.get('frame_durations_s'):step['core_weights']=a['frame_durations_s']
   steps.append(step)
  sequence=dict(sequence_name='editor_'+sid,preserve_transition=True,steps=steps);native=native_validate(sequence,out)
  import re
@@ -88,19 +96,63 @@ def prepare(d,pid,sid):
   clip+=b'\0'*max(0,needed-len(clip))
  with wave.open(str(out/'audio.wav'),'wb') as w:w.setparams(params);w.writeframes(clip)
  duration=len(clip)/(rate*size)
- summary=dict(editor_revision=d['revision'],editor_source_hash=d['source_hash'],mode='complete',replay_ready=True,action_limit=None,initial_pose='B_Neutral_Rest',audio_file='audio.wav',text=p['text'],timestamps=[dict(text=x['text'],start=x['start']+shift,text_offset=x['offset']) for x in anchors],actions=actions,sequence=sequence,trajectory_seconds=trajectory,validation=dict(audio_sha256=hashlib.sha256((out/'audio.wav').read_bytes()).hexdigest(),duration_seconds=duration),native_offline_checks=dict(status='passed',note=native),physical_execution_verified=False)
+ summary=dict(execution_policy='adaptive_v4',editor_revision=d['revision'],editor_source_hash=d['source_hash'],mode='complete',replay_ready=True,action_limit=None,initial_pose='B_Neutral_Rest',audio_file='audio.wav',text=p['text'],timestamps=[dict(text=x['text'],start=x['start']+shift,text_offset=x['offset']) for x in anchors],actions=actions,sequence=sequence,trajectory_seconds=trajectory,validation=dict(audio_sha256=hashlib.sha256((out/'audio.wav').read_bytes()).hexdigest(),duration_seconds=duration),native_offline_checks=dict(status='passed',note=native),physical_execution_verified=False)
  (out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2));(out/'motion-snapshot.json').write_text(json.dumps({n:{k:cat.assets[n]['metadata'][k] for k in ('sha256','version')} for n in {'B_Neutral_Rest',*(a['action'] for a in actions)}}))
  from rehearse import load_plan
  load_plan(out,cat)
  command=shlex.join(['/home/kwx/.conda/envs/GuideBot/bin/python',str(ROOT/'test/tools/tour/editor/rehearse.py'),'--result',str(out),'--robot'])
  return dict(command=command,path=str(out),revision=d['revision'],status='离线检查通过，等待在终端按 Enter；尚未执行真机',audio='/rehearsals/'+out.name+'/audio.wav')
 RUN = {'process': None, 'state': 'idle', 'log': None, 'segment': None, 'revision': None}
+def live_timeline(log_text):
+ match=re.search(r'实机回放日志：([^\r\n]+)',log_text)
+ if not match:return []
+ directory=Path(match.group(1).strip()).resolve()
+ try:directory.relative_to(Path.home()/'.local/state/guidebot/ros2')
+ except ValueError:return []
+ path=directory/'recorded-playback.jsonl'
+ if not path.exists():return []
+ events=[];origin=None
+ for line in path.read_text(errors='replace').splitlines():
+  try:e=json.loads(line)
+  except ValueError:continue
+  if e.get('kind')=='playback.started':origin=e['monotonic'];break
+ for line in path.read_text(errors='replace').splitlines():
+  try:e=json.loads(line)
+  except ValueError:continue
+  if e.get('kind') not in {'gesture.command','gesture.skipped','gesture.planner_started','gesture.planner_result','gesture.execution_result'}:continue
+  row={k:e[k] for k in ('kind','action','reason','success','job_id') if k in e}
+  if origin is not None:
+   row['at_s']=e['monotonic']-origin
+   for src,dst in [('start_monotonic','start_s'),('arrival_monotonic','arrival_s'),('end_monotonic','end_s')]:
+    if src in e:row[dst]=e[src]-origin
+  events.append(row)
+ return events[-300:]
+def conversation_timeline(log_text):
+ match=re.search(r'Session logs: ([^\r\n]+)',log_text)
+ if not match:return []
+ directory=Path(match.group(1).strip()).resolve()
+ try:directory.relative_to(Path.home()/'.local/state/guidebot/ros2')
+ except ValueError:return []
+ path=directory/'gesture.jsonl'
+ if not path.exists():return []
+ events=[];origin=None
+ for line in path.read_text(errors='replace').splitlines():
+  try:e=json.loads(line)
+  except ValueError:continue
+  if e.get('kind') not in {'gesture.command','gesture.skipped','gesture.execution_result','gesture.error','gesture.planner_result'}:continue
+  if origin is None:origin=e.get('start_monotonic',e.get('monotonic',0.))
+  row={k:e[k] for k in ('kind','action','reason','success','job_id','response_id','outcome') if k in e}
+  for src,dst in [('start_monotonic','start_s'),('arrival_monotonic','arrival_s'),('end_monotonic','end_s')]:
+   if src in e:row[dst]=e[src]-origin
+  events.append(row)
+ return events[-300:]
 def run_status():
  proc=RUN['process']
  if proc is not None and proc.poll() is not None and RUN['state'] in ('running','stopping'):
   RUN['state']='stopped' if RUN['state']=='stopping' else ('completed' if proc.returncode==0 else 'failed')
  log=RUN['log']
- return dict(state=RUN['state'],segment=RUN['segment'],revision=RUN['revision'],returncode=proc.poll() if proc else None,log=Path(log).read_text(errors='replace')[-14000:] if log and Path(log).exists() else '')
+ log_text=Path(log).read_text(errors='replace') if log and Path(log).exists() else ''
+ return dict(state=RUN['state'],segment=RUN['segment'],revision=RUN['revision'],returncode=proc.poll() if proc else None,log=log_text[-14000:],timeline=conversation_timeline(log_text) if RUN['segment']=='正式实时对话' else live_timeline(log_text) if str(RUN['segment']).startswith('实时规划') else [],conversation_active='ROS2 session active.' in log_text)
 def start_robot(d,pid,sid):
  if run_status()['state'] in ('running','stopping'):raise ValueError('已有真机演示在执行，请先停止或等待结束')
  package=prepare(d,pid,sid)
@@ -111,6 +163,28 @@ def start_robot(d,pid,sid):
   proc=subprocess.Popen(command,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT,cwd=str(ROOT),start_new_session=True)
  RUN.update(process=proc,state='running',log=str(log),segment=sid,revision=d['revision'])
  return dict(package=package,execution=run_status())
+def start_realtime(d,track_id):
+ if run_status()['state'] in ('running','stopping'):raise ValueError('已有演示在执行，请先停止或等待结束')
+ from realtime import tracks
+ if track_id not in {t['id'] for t in tracks()}:raise ValueError('未知录音')
+ log=STATE/('realtime-%s.log'%time.time_ns())
+ command=['/home/kwx/.conda/envs/GuideBot-timestamps-gpu/bin/python','-u',str(ROOT/'test/tools/tour/editor/realtime.py'),'--track',track_id,'--web-start']
+ with log.open('w') as f:
+  proc=subprocess.Popen(command,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT,cwd=str(ROOT),start_new_session=True)
+ RUN.update(process=proc,state='running',log=str(log),segment='实时规划 '+track_id,revision=d['revision'])
+ return run_status()
+def start_conversation(d):
+ if run_status()['state'] in ('running','stopping'):raise ValueError('已有测试在执行，请先停止或等待结束')
+ log=STATE/('conversation-%s.log'%time.time_ns())
+ command=['/home/kwx/.conda/envs/GuideBot-timestamps-gpu/bin/python','-u',str(ROOT/'main.py'),'--service','conversation','--gesture-backend','unitree']
+ # The browser button replaces only Enter authorization; official launcher settings are retained.
+ env=dict(os.environ);env.pop('GUIDEBOT_GESTURE_EXPERIMENT',None)
+ with log.open('w') as f:
+  proc=subprocess.Popen(command,stdin=subprocess.PIPE,text=True,stdout=f,stderr=subprocess.STDOUT,cwd=str(ROOT),start_new_session=True,env=env)
+ RUN.update(process=proc,state='running',log=str(log),segment='正式实时对话',revision=d['revision'])
+ try:proc.stdin.write('\n');proc.stdin.flush()
+ except BrokenPipeError:pass
+ return run_status()
 def stop_robot():
  proc=RUN['process']
  if proc and proc.poll() is None:
@@ -122,6 +196,15 @@ class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   try:
    path=self.path.split('?')[0]
+   if path=='/api/realtime-tracks':
+    from realtime import tracks
+    return self.send([dict(t,directory=None) for t in tracks()])
+   if path.startswith('/live-audio/'):
+    from realtime import tracks
+    t=next(x for x in tracks() if x['id']+'.wav'==Path(path).name)
+    return self.send((Path(t['directory'])/(t['id']+'.wav')).read_bytes(),kind='audio/wav')
+   if path=='/conversation':return self.send((Path(__file__).parent/'conversation.html').read_bytes(),kind='text/html')
+   if path=='/realtime':return self.send((Path(__file__).parent/'realtime.html').read_bytes(),kind='text/html')
    if path=='/api/execution':
     with LOCK:return self.send(run_status())
    if path=='/api/state':
@@ -146,6 +229,8 @@ class Handler(BaseHTTPRequestHandler):
     d=read()
     if self.path=='/api/stop':return self.send(stop_robot())
     if body['revision']!=d['revision']:return self.send({'error':'草稿已在其他页面更新，请刷新'},409)
+    if self.path=='/api/start-conversation':return self.send(start_conversation(d))
+    if self.path=='/api/start-realtime':return self.send(start_realtime(d,body['track']))
     if self.path=='/api/start':return self.send(start_robot(d,body['point'],body['segment']))
     if run_status()['state'] in ('running','stopping'):raise ValueError('演示执行中，结束或停止后才能更改草稿或重新准备')
     if self.path=='/api/save':

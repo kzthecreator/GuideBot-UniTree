@@ -117,6 +117,18 @@ int main() {
     require(std::abs(weighted_action.waypoints[1].requested_duration - 1.0) < 1e-9);
     require(std::abs(weighted_action.waypoints[2].requested_duration - 3.0) < 1e-9);
 
+    // Runtime (not preview) must preserve independently planned frame intervals.
+    auto independent = sequence_library::parse(nlohmann::json::parse(R"({
+      "sequence_name":"independent_keywords", "preserve_transition":true,
+      "steps":[{"type":"motion","name":"B_Open_Hold","transition_ms":1000,
+                "duration_ms":4000,"core_weights":[1,3]}]
+    })"));
+    const auto independent_action = sequence_library::resolve(independent, library, limits, actual, actual, false);
+    require(independent_action.waypoints.size()==3);
+    require(std::abs(independent_action.waypoints[0].requested_duration-1.)<1e-9);
+    require(std::abs(independent_action.waypoints[1].requested_duration-1.)<1e-9);
+    require(std::abs(independent_action.waypoints[2].requested_duration-3.)<1e-9);
+
     auto profiled = weighted;
     auto& timed = profiled.steps.front();
     timed.duration_ms = 0;

@@ -23,5 +23,16 @@ class AddedActionTests(unittest.TestCase):
  def test_duplicate_identity_rejected(self):
   a=self.added();self.draft['points']['point_1']['actions'].append(copy.deepcopy(a))
   with self.assertRaises(ValueError):server.validate(self.draft)
+ def test_manual_transition_is_preserved_and_out_of_range_is_rejected(self):
+  a=self.draft['points']['point_1']['actions'][0];a['transition_override_s']=.8
+  row=next(x for x in server.validate(self.draft)['timelines']['point_1'] if x['id']==a['id'])
+  self.assertEqual(row['transition_s'],.8);self.assertEqual(row['transition_source'],'manual')
+  a['transition_override_s']=.49;self.assertFalse(server.validate(self.draft)['ok'])
+ def test_replacement_recomputes_next_pose_connection(self):
+  rows=server.validate(self.draft)['timelines']['point_1'];cat=server.Catalog()
+  pair=next((a,b) for a,b in zip(rows,rows[1:]) if cat.assets[a['action']]['frames']==1 and cat.assets[b['action']]['frames']==1 and b['recommended_transition_s']>.5)
+  a,b=pair;changed=next(x for x in self.draft['points']['point_1']['actions'] if x['id']==a['id']);changed['action']=b['action']
+  after=next(x for x in server.validate(self.draft)['timelines']['point_1'] if x['id']==b['id'])
+  self.assertEqual(after['recommended_transition_s'],.5)
  def test_baseline_preserved(self):self.assertTrue(server.validate(self.draft)['ok'])
 if __name__=='__main__':unittest.main()

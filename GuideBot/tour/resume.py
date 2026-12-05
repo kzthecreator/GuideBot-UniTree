@@ -38,9 +38,13 @@ def sentence_start(text, anchors, played_s, pcm=None, *, resume_points=None):
 def remaining_gestures(segment, offset_s, catalog):
     anchors = {anchor['index']: anchor for anchor in segment['anchors']}
     plans = []
-    for plan in segment['plans']:
+    for original in segment['plans']:
+        plan=original
+        if offset_s>0 and not plans:
+            # A question may end in a different pose; do not assume the interrupted exit frame.
+            plan=dict(original,transition_s=1.)
         timing = compile_intent(catalog.assets[plan['action']], plan['keyframes'],
-                                anchors, plan.get('hold_s', 0.0))
+                                anchors, plan.get('hold_s', 0.0),transition_s=plan.get('transition_s',.5))
         if timing['start_s'] >= offset_s:
             plans.append(plan)
     shifted = [dict(anchor, start=max(0.0, anchor['start'] - offset_s))

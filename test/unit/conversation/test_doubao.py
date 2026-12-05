@@ -15,6 +15,7 @@ class DoubaoTurnTests(unittest.TestCase):
 
     async def exercise(self):
         session = DoubaoSession.__new__(DoubaoSession)
+        session.voice_interrupt_enabled = True
         session.gesture_enabled = True
         session.gestures = Mock()
         session.doubao = {'greeting': True}

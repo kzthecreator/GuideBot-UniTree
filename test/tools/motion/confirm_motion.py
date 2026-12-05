@@ -6,7 +6,7 @@ from GuideBot.robot.motion.planning import description_action
 from test.tools.motion.register_recording import commit, document, encoded
 
 
-def confirm(root, entries, name, sha256, version, profile, total, verified_by):
+def confirm(root, entries, name, sha256, version, profile, total, verified_by, timing_policy=None):
     with (root/'.recording.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         result, errors, _ = inspect(name, entries, root/'motions', root/'poses', root/'metadata')
@@ -20,6 +20,8 @@ def confirm(root, entries, name, sha256, version, profile, total, verified_by):
         meta = dict(old, timing_profile=profile, version=version+1, status='approved',
                     verified_by=verified_by,
                     verified_at=datetime.now().astimezone().isoformat(timespec='seconds'))
+        if timing_policy=='core_v2':
+            meta.update(timing_policy='core_v2',minimum_core_ms=round(profile['phase_weights']['core']*1000))
         meta['preview_confirmation'] = dict(sha256=sha256, version=meta['version'],
                                            timing_profile=profile, total_ms=total)
         group = meta.get('gesture_group', 'prosody' if entries[name]['category']=='prosody' else 'semantic')

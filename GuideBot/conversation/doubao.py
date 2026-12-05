@@ -116,6 +116,7 @@ class WakeWord:
 class DoubaoSession(ServiceRealtimeSession):
     input_rate = 16000
     wake_options = {}
+    voice_interrupt_enabled = False
     connect_attempts = 3
     handshake_timeout_s = 12
     dialog_timeout_s = 8
@@ -124,6 +125,8 @@ class DoubaoSession(ServiceRealtimeSession):
     tcp_maxseg = 1200
 
     def __init__(self, *args, doubao, **kwargs):
+        self.voice_interrupt_enabled=kwargs.pop('voice_interrupt_enabled',getattr(self,'voice_interrupt_enabled',False))
+        if type(self.voice_interrupt_enabled) is not bool:raise ValueError('voice_interrupt_enabled must be boolean')
         super().__init__(*args, **kwargs)
         self.doubao = doubao
         if self.gesture_enabled:
@@ -135,7 +138,7 @@ class DoubaoSession(ServiceRealtimeSession):
         self.loop = self.transport_task = None
 
     def _request_initial_base_pose(self):
-        if not (self.gesture_enabled and self.doubao['greeting']):
+        if not (self.voice_interrupt_enabled and self.gesture_enabled and self.doubao['greeting']):
             super()._request_initial_base_pose()
 
     def _prepare_greeting_gesture(self, rid):
@@ -249,11 +252,19 @@ class DoubaoSession(ServiceRealtimeSession):
         finally:
             await ws.close()
 
+    def _ready_message(self):
+        if self.voice_interrupt_enabled:return f'豆包已就绪，请说{self.doubao["wake_hint"]}。'
+        if self.idle_after_reply:return '豆包已就绪，语音打断已关闭；按回车打断并提问。'
+        return '豆包已就绪，语音唤醒/打断已关闭；直接提问，输入 wake 再回车可打断，空回车停止会话。'
+
+    def _initial_dialog_state(self):
+        return 'listen' if not self.idle_after_reply and not self.voice_interrupt_enabled else 'wake'
+
     async def _dialogue(self):
         self.loop = asyncio.get_running_loop()
         self.transport_task = asyncio.current_task()
         try:
-            next_state = 'wake'
+            next_state = self._initial_dialog_state()
             while not self.stopping.is_set():
                 self.microphone_suspended.set()
                 self._discard_microphone()
@@ -265,7 +276,7 @@ class DoubaoSession(ServiceRealtimeSession):
                                 return
                             self.report('startup.audio', '本地收音与播放初始化完成。',
                                         duration_s=time.monotonic()-started)
-                            self.report('ready', f'豆包已就绪，请说{self.doubao["wake_hint"]}。')
+                            self.report('ready', self._ready_message())
                             await self._transport_ready()
                         self.microphone_suspended.clear()
                         next_state = await self._turns(ws, next_state)
@@ -355,8 +366,6 @@ class DoubaoSession(ServiceRealtimeSession):
 
     def request_wake(self):
         """Queue a terminal wake; transport owns cancellation and question setup."""
-        if not self.idle_after_reply:
-            raise ValueError('终端唤醒仅用于豆包导览')
         if self.stopping.is_set() or not self.ready.is_set() or self.loop is None:
             raise ValueError('豆包尚未就绪，不能开始提问')
         self.terminal_wake.set()
@@ -369,7 +378,7 @@ class DoubaoSession(ServiceRealtimeSession):
         await self._begin_question(source=source)
 
     async def _begin_question(self, source='wake_word'):
-        pass
+        if source=='terminal_command':self.report('doubao.terminal_interrupt','已收到终端 wake，正在准备收音。',source=source)
 
     def _resume_transition(self, reply_text):
         return None
@@ -383,6 +392,7 @@ class DoubaoSession(ServiceRealtimeSession):
     async def _turns(self, ws, state):
         rid = None
         heard_audio = heard_text = uploaded = False
+        awaiting_reply = False
         greeting = transition = False
         reply_parts = []
         resume_at = None
@@ -399,10 +409,10 @@ class DoubaoSession(ServiceRealtimeSession):
                 terminal_wake = getattr(self, 'terminal_wake', None)
                 if terminal_wake is not None and terminal_wake.is_set():
                     terminal_wake.clear()
-                    if state == 'listen':
+                    if state == 'listen' and not awaiting_reply:
                         self.report('doubao.already_listening', '当前已在收听，请直接提问。')
                     else:
-                        await self._wake_tour(ws, state, rid, 'terminal_enter')
+                        await self._wake_tour(ws,state,rid,'terminal_enter' if self.idle_after_reply else 'terminal_command')
                         return 'listen'
                 if state != 'wake' and self._question_cancelled():
                     self._interrupt(rid, 'tour_control')
@@ -425,6 +435,7 @@ class DoubaoSession(ServiceRealtimeSession):
                             self.report('doubao.asr_empty', '豆包返回空识别，重新开放收听。', response_id=rid)
                             await self._finish_question()
                             return 'wake' if self.idle_after_reply else 'listen'
+                        awaiting_reply = True
                         self.current_turn += 1
                         self.committed_turn = self.current_turn
                         if rid is not None:
@@ -518,7 +529,7 @@ class DoubaoSession(ServiceRealtimeSession):
                         uploaded = True
                         self.report('doubao.first_uplink', '已发送本轮首帧麦克风音频。',
                                     turn=self.current_turn + 1)
-                elif self.wake.detect(pcm):
+                elif self.voice_interrupt_enabled and self.wake.detect(pcm):
                     if self.idle_after_reply:
                         await self._wake_tour(ws, state, rid, 'wake_word')
                         return 'listen'
@@ -545,6 +556,7 @@ class DoubaoSession(ServiceRealtimeSession):
 
     def _interrupt(self, rid, reason):
         if rid is not None:
+            if reason=='terminal_command' and self.gesture_enabled and self.gestures is not None:self.gestures.submit('cancel',rid,reason='conversation_answer_interrupted')
             self.discarded.add(rid)
             self.speaker.cancel(rid, reason)
             self.on_event(dict(type='response.done', response={'id': rid, 'status': 'cancelled'}))

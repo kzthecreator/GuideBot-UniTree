@@ -185,23 +185,12 @@ class Catalog:
     def execution_timing(self, action):
         asset = self.assets[action]
         meta = asset['metadata']
-        from GuideBot.robot.motion.planning import confirmed_timing
-        confirmed = confirmed_timing(meta)
-        if confirmed:
-            return dict(recorded_core_s=confirmed['core_s'],
-                        minimum_transition_s=confirmed['transition_s'],
-                        reserved_overhead_s=EXECUTION_COORDINATION_RESERVE_S,
-                        minimum_remaining_s=.5,
-                        minimum_total_ms=confirmed['minimum_total_ms'], minimum_execution_s=confirmed['minimum_total_ms']/1000+.65)
-        core = meta['nominal_duration_ms']/1000. if asset['frames'] > 1 else 0.
-        transition = .5
-        profile = meta.get('timing_profile')
-        if profile:
-            weights = profile['phase_weights']
-            transition = max(transition, profile['minimum_total_ms']/1000. *
-                             weights['transition']/sum(weights.values()))
-        return dict(recorded_core_s=core, minimum_transition_s=transition,
-                    reserved_overhead_s=.65, minimum_remaining_s=.5, minimum_execution_s=core+transition+.65)
+        from GuideBot.gesture.core_timing import minimum_core_ms, REALTIME_TRANSITION_S as TRANSITION_S
+        core=minimum_core_ms(meta,asset['frames'])/1000.
+        return dict(recorded_core_s=core,minimum_transition_s=TRANSITION_S,
+                    reserved_overhead_s=.1,minimum_remaining_s=TRANSITION_S,
+                    minimum_total_ms=round((TRANSITION_S+core)*1000),
+                    minimum_execution_s=TRANSITION_S+core+.1)
 
     @staticmethod
     def context_allows(item, context):
@@ -213,7 +202,7 @@ class Catalog:
             raise ValueError('Unknown or disabled action')
         item = self.actions[row['action']]
         if 'keyframes' in row:
-            if set(row) - {'action', 'keyframes', 'hold_s'}:
+            if set(row) - {'action', 'keyframes', 'hold_s', 'transition_s'}:
                 raise ValueError('Unknown semantic intent fields')
             frames = row['keyframes']
             asset = self.assets[row['action']]
@@ -229,8 +218,12 @@ class Catalog:
             hold = row.get('hold_s', 0.)
             if type(hold) not in (int,float) or not math.isfinite(hold) or not 0 <= hold <= 30:
                 raise ValueError('Invalid semantic hold')
-            return Plan(row['action'], frames[0]['unit'], frames[-1]['unit'],
-                        dict(keyframes=frames, hold_s=hold))
+            params=dict(keyframes=frames,hold_s=hold)
+            if 'transition_s' in row:
+                entry=row['transition_s']
+                if type(entry) not in (int,float) or not math.isfinite(entry) or not .5<=entry<=1.:raise ValueError('Invalid transition duration')
+                params['transition_s']=entry
+            return Plan(row['action'],frames[0]['unit'],frames[-1]['unit'],params)
         if enforce_context and not self.context_allows(item, interaction_context):
             raise ValueError('Trusted interaction context does not satisfy action trigger source')
         base = {'action', 'start_unit', 'arrival_unit'}
@@ -276,7 +269,7 @@ def make_input(response_id, text, targets=(), existing=(), eligible=None, comple
                 interaction_context=interaction_context or {'stage': 'unspecified', 'history': []})
 
 
-def minimal_document(catalog):
+def minimal_document(catalog, *, realtime=False):
     """Expose only identity, physical description and the actual duration floor."""
     path = MOTION_ROOT / 'prompt_descriptions.json'
     overrides = strict_json(path.read_text(encoding='utf-8')) if path.is_file() else dict(version=1, actions={})
@@ -295,8 +288,14 @@ def minimal_document(catalog):
         minimum = timing.get('minimum_total_ms', max(0., timing['minimum_remaining_s'] - timing['reserved_overhead_s'])*1000)/1000
         # Round upward to milliseconds, without exposing floating point noise.
         minimum = math.ceil(minimum*1000 - 1e-7)/1000
-        actions.append(dict(id=name, description=description, minimum_duration_s=minimum))
-    return dict(actions=actions)
+        from .timing import phases
+        entry,core,hold=phases(catalog.assets[name],realtime=realtime)
+        minimum=round(entry+core+hold,3)
+        actions.append(dict(id=name, description=description, minimum_duration_s=minimum,
+                            execution_timing=dict(transition_s=entry,minimum_core_s=core,minimum_hold_s=hold),
+                            keyframe_count=catalog.assets[name]['frames']))
+    from .core_timing import TRANSITION_S
+    return dict(timing_contract=dict(transition_s=.7 if realtime else .5,transition_mode='fixed_realtime' if realtime else 'adaptive_pose',transition_min_s=.7 if realtime else .5,transition_max_s=.7 if realtime else 1.,minimum_hold_s=0.,keyframes='independent_keyword_anchors'),actions=actions)
 
 
 def messages(catalog, payload, examples_path=EXAMPLES, *, prompt_variant=None):
@@ -305,9 +304,10 @@ def messages(catalog, payload, examples_path=EXAMPLES, *, prompt_variant=None):
         raise ValueError('Only the minimal prompt variant is supported; original has been removed')
     if payload.get('timing_contract') == 'semantic_keyframes':
         from .timing import phases
-        document = minimal_document(catalog)
+        realtime=payload.get('planning_mode')!='whole_text_preplan'
+        document = minimal_document(catalog,realtime=realtime)
         for row in document['actions']:
-            row['minimum_duration_s'] = round(sum(phases(catalog.assets[row['id']])), 3)
+            row['minimum_duration_s'] = round(sum(phases(catalog.assets[row['id']],realtime=realtime)), 3)
         prompt_file = 'reference_preplan_prompt.md' if payload.get('planning_mode') == 'whole_text_preplan' else 'reference_stream_prompt.md'
         from GuideBot.configuration import read_prompt
         system = read_prompt('actions/'+prompt_file).replace(

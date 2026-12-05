@@ -8,7 +8,7 @@
   "description": "右臂向身体右侧抬起并屈肘，右前臂在两个方位之间切换；左臂相对稳定。三帧轨迹：关键帧0为第一个方位，关键帧1为切换中间过渡方位，关键帧2为切换后的第二个方位，由肩肘配合完成，结束后可保持。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 5,
+  "version": 6,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
@@ -17,7 +17,7 @@
   "notes": "",
   "sha256": "dd9bb9c40d3b0af0724eb4007ae3edef13c45c958007c57cdec22aa801081c45",
   "verified_by": "kwx",
-  "verified_at": "2026-12-02T15:56:34+08:00",
+  "verified_at": "2026-12-05T12:41:57+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -95,11 +95,11 @@
   "recording_task_id": "08",
   "timing_profile": {
     "phase_weights": {
-      "transition": 1,
-      "core": 2,
-      "hold": 1
+      "transition": 0.5,
+      "core": 0.701,
+      "hold": 0
     },
-    "minimum_total_ms": 1000,
+    "minimum_total_ms": 1201,
     "frame_weights": [
       1.0,
       1.0
@@ -107,19 +107,21 @@
   },
   "preview_confirmation": {
     "sha256": "dd9bb9c40d3b0af0724eb4007ae3edef13c45c958007c57cdec22aa801081c45",
-    "version": 5,
+    "version": 6,
     "timing_profile": {
       "phase_weights": {
-        "transition": 1,
-        "core": 2,
-        "hold": 1
+        "transition": 0.5,
+        "core": 0.701,
+        "hold": 0
       },
-      "minimum_total_ms": 1000,
+      "minimum_total_ms": 1201,
       "frame_weights": [
         1.0,
         1.0
       ]
     },
-    "total_ms": 1000
-  }
+    "total_ms": 1201
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 701
 }

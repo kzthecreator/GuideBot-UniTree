@@ -8,7 +8,7 @@
   "description": "左臂作一次短促下压，右臂相对稳定。两帧轨迹：关键帧0为下压前的姿态，关键帧1为下压后的姿态，结束于下压位置。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 5,
+  "version": 6,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
@@ -17,7 +17,7 @@
   "notes": "",
   "sha256": "35ca940e57e1caad7458cc674c37df98ff158e7f1841b275cf2b1a4e83a33172",
   "verified_by": "kwx",
-  "verified_at": "2026-12-02T18:07:06+08:00",
+  "verified_at": "2026-12-05T12:43:22+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -94,25 +94,27 @@
   "recording_task_id": "13",
   "timing_profile": {
     "phase_weights": {
-      "transition": 1,
-      "core": 2,
-      "hold": 1
+      "transition": 0.5,
+      "core": 0.5,
+      "hold": 0
     },
     "minimum_total_ms": 1000,
     "frame_weights": []
   },
   "preview_confirmation": {
     "sha256": "35ca940e57e1caad7458cc674c37df98ff158e7f1841b275cf2b1a4e83a33172",
-    "version": 5,
+    "version": 6,
     "timing_profile": {
       "phase_weights": {
-        "transition": 1,
-        "core": 2,
-        "hold": 1
+        "transition": 0.5,
+        "core": 0.5,
+        "hold": 0
       },
       "minimum_total_ms": 1000,
       "frame_weights": []
     },
     "total_ms": 1000
-  }
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 500
 }

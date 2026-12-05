@@ -129,5 +129,14 @@
       "description": "双臂保持双前臂向身体中线汇合、靠近但不接触的姿态，由体前较低位置同步向上抬升，形成向上承托的动态轨迹。两帧轨迹：关键帧0为低位汇合姿态，关键帧1为保持汇合关系的上抬姿态；过程中不向两侧展开，结束后可保持。描摹“支撑/依托/承托”。",
       "sha256": "97c3e455f6796e70199484dcef3e1153d83bc76414896f950215b080a616e7eb"
     }
+  },
+  "timing_contract": {
+    "version": 4,
+    "realtime_transition_s": 0.7,
+    "offline_transition_min_s": 0.5,
+    "offline_transition_max_s": 1.0,
+    "offline_reference_speed_rad_s": 1.0,
+    "minimum_hold_s": 0,
+    "keyframes": "independent_keyword_anchors"
   }
 }

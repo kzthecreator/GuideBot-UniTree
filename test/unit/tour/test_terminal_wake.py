@@ -32,6 +32,30 @@ class TerminalWakeTests(unittest.TestCase):
         s._listen = AsyncMock()
         return s
 
+    def test_false_keyword_cannot_interrupt_but_enter_still_can(self):
+        async def exercise(state):
+            s = self.session()
+            self.assertFalse(s.voice_interrupt_enabled)
+            s.wake.detect.return_value = True
+            async def receive():
+                await asyncio.Future()
+            task = asyncio.create_task(s._turns(SimpleNamespace(send=AsyncMock(), recv=receive), state))
+            try:
+                await asyncio.sleep(0)
+                s.input_queue.put_nowait(b'false-positive')
+                await asyncio.sleep(.03)
+                self.assertFalse(task.done())
+                s.wake.detect.assert_not_called()
+                s._begin_question.assert_not_awaited()
+                s.request_wake()
+                self.assertEqual(await asyncio.wait_for(task, 1), 'listen')
+                s._begin_question.assert_awaited_once_with(source='terminal_enter')
+            finally:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+        for state in ('wake', 'reply'):
+            asyncio.run(exercise(state))
+
     def test_blank_enter_maps_to_wake_without_changing_start_point_enter(self):
         self.assertEqual(tour_command(''), {'command': 'wake'})
         self.assertEqual(tour_command('   '), {'command': 'wake'})

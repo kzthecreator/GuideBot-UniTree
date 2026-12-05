@@ -118,8 +118,16 @@ inline Definition parse(const nlohmann::json& input) {
         for (auto it = item.begin(); it != item.end(); ++it)
             if (it.key() != "type" && it.key() != "name" && it.key() != "duration_ms" &&
                 it.key() != "hold_ms" && it.key() != "transition_ms" && it.key() != "repeat" &&
-                it.key() != "total_ms")
+                it.key() != "total_ms" && it.key() != "core_weights")
                 throw std::runtime_error("unknown sequence step field: " + it.key());
+        if (item.contains("core_weights")) {
+            if (!item.at("core_weights").is_array()) throw std::runtime_error("core_weights must be array");
+            for (const auto& w : item.at("core_weights")) {
+                if (!w.is_number() || !std::isfinite(w.get<double>()) || w.get<double>() <= 0)
+                    throw std::runtime_error("invalid core_weights");
+                step.preview_weights.push_back(w.get<double>());
+            }
+        }
         step.duration_ms = integer_field(item, "duration_ms", 0, 0, 120000);
         step.hold_ms = integer_field(item, "hold_ms", 0, 0, 60000);
         step.transition_ms = integer_field(item, "transition_ms", 500, 0, 30000);

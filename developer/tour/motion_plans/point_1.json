@@ -13,7 +13,7 @@
   "motion_snapshot": {
     "B_Single_Emphasis": {
       "sha256": "a2a3ceaea9d5f71ba2e27570eaafecac89c89b282de86176ca1b34580fdacb32",
-      "version": 2
+      "version": 3
     },
     "B_Upright_Pair": {
       "sha256": "a8639c8ff865bff0f66c020d41599c06f692710bef428c7eb1d7ee1761dcc0be",
@@ -25,7 +25,7 @@
     },
     "R_Short_Nudge": {
       "sha256": "51110d689107d8277c45d30029438582403b59f8a40e4ac9b0eb0bca5a41f698",
-      "version": 3
+      "version": 4
     },
     "B_Open_Hold": {
       "sha256": "a8f2b0423b98a9e093bde29d95d9ef53004d29d3a240a2959881020b001cbaf1",
@@ -33,11 +33,11 @@
     },
     "B_Lifecycle_Sweep": {
       "sha256": "5c3e09a0c2a6537282020416060d02aefd12ac15877816469f20c0ef843774c4",
-      "version": 6
+      "version": 7
     },
     "B_Support_Cradle": {
       "sha256": "97c3e455f6796e70199484dcef3e1153d83bc76414896f950215b080a616e7eb",
-      "version": 3
+      "version": 4
     },
     "R_Single_Arm_Beat": {
       "sha256": "d97c41c0e85be5e39aa11a37497fa67b3458600c12e615872102fbd82c5185bc",
@@ -49,7 +49,7 @@
     },
     "B_Forearm_Slant_Up": {
       "sha256": "bfc5c37a92442e9b349d28649536b017e822913074e290d3c858cc88693362a4",
-      "version": 6
+      "version": 7
     },
     "R_Center_Present": {
       "sha256": "ef9faeac3b099e88ef47f3606b7767609c6060733ac18ead7eba44d369795fea",
@@ -61,11 +61,11 @@
     },
     "B_Forearm_Converge": {
       "sha256": "9f0f60ddb5d56491f3dbfec760166dec0b2335284a6affe109fd7195f593ab52",
-      "version": 3
+      "version": 4
     },
     "L_Single_Arm_Beat": {
       "sha256": "35ca940e57e1caad7458cc674c37df98ff158e7f1841b275cf2b1a4e83a33172",
-      "version": 5
+      "version": 6
     },
     "B_Neutral_Rest": {
       "sha256": "7ac7579a561dc6b93e4c9041fdf6fc7e75c4b0e9652f7d44045e85f112c32684",
@@ -385,7 +385,8 @@
                 "unit": 11
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.988
           },
           {
             "action": "B_Open_Hold",
@@ -395,7 +396,8 @@
                 "unit": 24
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.944
           }
         ],
         "excluded": [],
@@ -895,7 +897,8 @@
                 "unit": 6
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.944
           },
           {
             "action": "B_Upright_Pair",
@@ -905,7 +908,8 @@
                 "unit": 14
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "R_Short_Nudge",
@@ -915,7 +919,8 @@
                 "unit": 31
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.866
           },
           {
             "action": "R_Short_Nudge",
@@ -925,7 +930,8 @@
                 "unit": 41
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.5
           },
           {
             "action": "B_Forearm_Slant_Up",
@@ -935,7 +941,8 @@
                 "unit": 64
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.983
           }
         ],
         "excluded": [],
@@ -1533,7 +1540,8 @@
                 "unit": 19
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "B_Single_Emphasis",
@@ -1543,7 +1551,8 @@
                 "unit": 29
               }
             ],
-            "hold_s": 0.25
+            "hold_s": 0.25,
+            "transition_s": 1.0
           },
           {
             "action": "B_Lifecycle_Sweep",
@@ -1553,7 +1562,8 @@
                 "unit": 53
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "B_Open_Hold",
@@ -1563,7 +1573,8 @@
                 "unit": 64
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.807
           },
           {
             "action": "B_Forearm_Slant_Up",
@@ -1573,7 +1584,8 @@
                 "unit": 78
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.669
           }
         ],
         "excluded": [],
@@ -1898,7 +1910,8 @@
                 "unit": 15
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.932
           },
           {
             "action": "B_Support_Cradle",
@@ -1908,7 +1921,8 @@
                 "unit": 29
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.741
           }
         ],
         "excluded": [],
@@ -3430,7 +3444,8 @@
                 "unit": 7
               }
             ],
-            "hold_s": 0.25
+            "hold_s": 0.25,
+            "transition_s": 0.517
           },
           {
             "action": "B_Tier_Stack",
@@ -3440,7 +3455,8 @@
                 "unit": 25
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "B_Lifecycle_Sweep",
@@ -3450,7 +3466,8 @@
                 "unit": 41
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "L_Side_Present",
@@ -3460,7 +3477,8 @@
                 "unit": 52
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "B_Single_Emphasis",
@@ -3470,7 +3488,8 @@
                 "unit": 76
               }
             ],
-            "hold_s": 0.25
+            "hold_s": 0.25,
+            "transition_s": 1.0
           },
           {
             "action": "R_Side_Present",
@@ -3480,7 +3499,8 @@
                 "unit": 101
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "B_Forearm_Slant_Up",
@@ -3490,7 +3510,8 @@
                 "unit": 126
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.983
           },
           {
             "action": "B_Single_Emphasis",
@@ -3500,7 +3521,8 @@
                 "unit": 136
               }
             ],
-            "hold_s": 0.25
+            "hold_s": 0.25,
+            "transition_s": 1.0
           },
           {
             "action": "B_Upright_Pair",
@@ -3510,7 +3532,8 @@
                 "unit": 149
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.964
           },
           {
             "action": "B_Single_Emphasis",
@@ -3520,7 +3543,8 @@
                 "unit": 161
               }
             ],
-            "hold_s": 0.25
+            "hold_s": 0.25,
+            "transition_s": 1.0
           },
           {
             "action": "L_Side_Present",
@@ -3530,7 +3554,8 @@
                 "unit": 172
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "B_Forearm_Converge",
@@ -3540,7 +3565,8 @@
                 "unit": 188
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.748
           },
           {
             "action": "B_Support_Cradle",
@@ -3550,7 +3576,8 @@
                 "unit": 210
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           }
         ],
         "excluded": [],
@@ -5594,7 +5621,8 @@
                 "unit": 30
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.821
           },
           {
             "action": "L_Single_Arm_Beat",
@@ -5604,7 +5632,8 @@
                 "unit": 39
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "R_Single_Arm_Beat",
@@ -5614,7 +5643,8 @@
                 "unit": 109
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "B_Forearm_Converge",
@@ -5624,7 +5654,8 @@
                 "unit": 142
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.59
           },
           {
             "action": "L_Single_Arm_Beat",
@@ -5634,7 +5665,8 @@
                 "unit": 154
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.75
           },
           {
             "action": "B_Tier_Stack",
@@ -5644,7 +5676,8 @@
                 "unit": 160
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "R_Single_Arm_Beat",
@@ -5654,7 +5687,8 @@
                 "unit": 201
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "L_Single_Arm_Beat",
@@ -5664,7 +5698,8 @@
                 "unit": 227
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "B_Open_Hold",
@@ -5674,7 +5709,8 @@
                 "unit": 254
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           }
         ],
         "excluded": [],
@@ -6626,7 +6662,8 @@
                 "unit": 7
               }
             ],
-            "hold_s": 0.25
+            "hold_s": 0.25,
+            "transition_s": 1.0
           },
           {
             "action": "B_Upright_Pair",
@@ -6636,7 +6673,8 @@
                 "unit": 26
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.964
           },
           {
             "action": "B_Single_Emphasis",
@@ -6646,7 +6684,8 @@
                 "unit": 44
               }
             ],
-            "hold_s": 0.25
+            "hold_s": 0.25,
+            "transition_s": 1.0
           },
           {
             "action": "B_Forearm_Slant_Up",
@@ -6656,7 +6695,8 @@
                 "unit": 69
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "B_Forearm_Converge",
@@ -6666,7 +6706,8 @@
                 "unit": 87
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 1.0
           },
           {
             "action": "R_Short_Nudge",
@@ -6676,7 +6717,8 @@
                 "unit": 106
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.747
           },
           {
             "action": "R_Center_Present",
@@ -6686,7 +6728,8 @@
                 "unit": 115
               }
             ],
-            "hold_s": 0.0
+            "hold_s": 0.0,
+            "transition_s": 0.5
           }
         ],
         "excluded": [],
@@ -6756,5 +6799,14 @@
     "已确认的正式导览：完整逐句续讲切点。",
     "46句均有独立切点，不缺句回退；重复打断保留当前续讲句。",
     "原录音、动作和文字锚点保持；离线ASR核对仅用于切点审阅。"
-  ]
+  ],
+  "timing_contract": {
+    "version": 4,
+    "offline_transition": "pose_distance",
+    "minimum_hold_s": 0,
+    "realtime_transition_s": 0.7,
+    "offline_transition_min_s": 0.5,
+    "offline_transition_max_s": 1.0,
+    "offline_reference_speed_rad_s": 1.0
+  }
 }

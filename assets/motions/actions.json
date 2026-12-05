@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "hardware": "Unitree G1 EDU+，已录制并完成真机验收的上肢动作库。一个物理动作可以表达多种语义；机器人不具备手指精确指向或抓握能力。",
+  "hardware": "Unitree G1 EDU+，已录制并完成真机验收的上肢动作库。一个物理动作可以表达多种语义；机器人不具备手指精确指向或抓握能力。 实时固定0.7秒进入下一动作第0帧；离线按前一末姿态到下一首姿态差异取0.5～1秒；核心总时长不低于验收下限，各姿态可独立对齐关键词；无库级最低末帧保持，空档保持末姿态。",
   "actions": [
     {
       "id": "B_Neutral_Rest",
@@ -296,8 +296,8 @@
       "parameters": {
         "duration_s": {
           "type": "number",
-          "minimum": 1.0,
-          "maximum": 5.0
+          "minimum": 0.1,
+          "maximum": 600
         }
       },
       "required": [
@@ -313,7 +313,9 @@
       "hold_policy": "trajectory_duration_then_scheduler_decides",
       "post_action_policy": "scheduler_decides_no_automatic_neutral",
       "verified": true,
-      "enabled": true
+      "enabled": true,
+      "selection_mode": "description",
+      "gesture_group": "semantic"
     },
     {
       "id": "R_Center_Present",
@@ -749,8 +751,8 @@
       "parameters": {
         "duration_s": {
           "type": "number",
-          "minimum": 1.0,
-          "maximum": 4.0
+          "minimum": 0.1,
+          "maximum": 600
         }
       },
       "required": [
@@ -764,7 +766,9 @@
       "hold_policy": "trajectory_duration_then_scheduler_decides",
       "post_action_policy": "scheduler_decides_no_automatic_neutral",
       "verified": true,
-      "enabled": true
+      "enabled": true,
+      "selection_mode": "description",
+      "gesture_group": "semantic"
     },
     {
       "id": "L_Draw_In_Hold",
@@ -1281,5 +1285,14 @@
       "selection_mode": "description",
       "gesture_group": "semantic"
     }
-  ]
+  ],
+  "timing_contract": {
+    "version": 4,
+    "realtime_transition_s": 0.7,
+    "offline_transition_min_s": 0.5,
+    "offline_transition_max_s": 1.0,
+    "offline_reference_speed_rad_s": 1.0,
+    "minimum_hold_s": 0,
+    "keyframes": "independent_keyword_anchors"
+  }
 }

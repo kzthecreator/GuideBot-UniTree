@@ -184,12 +184,15 @@ class RealtimeSession:
         self.report(kind, message, **report_details)
 
     def _speaker_reference(self, pcm, started_at, **details):
+        began = time.monotonic()
         if self.echo is not None and details.get("code") == 0:
             self.echo.add_reference(pcm, started_at)
+        details['echo_reference_ms'] = (time.monotonic()-began)*1000
         if self.audio_diagnostic is not None:
             finished = details.pop("rpc_finished")
             self.audio_diagnostic.write("speaker", pcm, started_at,
                                         rpc_finished_elapsed=finished - self.started_at, **details)
+            self.stats["audio_diagnostic_timing"] = dict(self.audio_diagnostic.stats)
 
     def _write_log(self, kind, **details):
         if self.log is not None and not self.log.closed:
@@ -397,9 +400,19 @@ class RealtimeSession:
     def _capture(self):
         state = None
         pending = bytearray()
+        backlog_resets = self.stats.get("microphone_backlog_resets", 0)
         try:
             for pcm in microphone_packets(self.stopping, self.stats):
                 received_at = time.monotonic()
+                resets = self.stats.get('microphone_backlog_resets', 0)
+                if resets != backlog_resets:
+                    backlog_resets = resets
+                    state = None
+                    pending.clear()
+                    if self.echo is not None:
+                        self.echo.reset_timeline()
+                    self.report('audio.capture_backlog_reset', '已丢弃积压麦克风输入并重置AEC时间线。',
+                                dropped_packets=self.stats.get('microphone_stale_packets_dropped', 0))
                 if self.audio_diagnostic is not None:
                     self.audio_diagnostic.write("microphone", pcm, received_at)
                 if self.echo is not None:

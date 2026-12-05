@@ -184,8 +184,8 @@ class SemanticTests(unittest.TestCase):
                 self.assertEqual(latest.status, 'committed')
                 self.assertEqual(latest.plan.end_s, 4.)
 
-    def test_uniform_half_second_admission_boundary(self):
-        for duration, admitted in [(.499, False), (.5, True)]:
+    def test_realtime_seven_tenths_admission_boundary(self):
+        for duration, admitted in [(.699, False), (.7, True)]:
             with tempfile.TemporaryDirectory() as directory:
                 service = GestureService(directory, planner=type('Fake', (), {'semantic':True})())
                 service.scheduler.text('r', TEXT)

@@ -48,6 +48,12 @@ def choose_service():
         print('请输入 1 或 2。', flush=True)
 
 
+def conversation_command(line):
+    if not line.strip() or line.strip().lower()=='stop':return 'stop'
+    if line.strip().lower()=='wake':return 'interrupt'
+    raise ValueError('输入 wake 并回车打断，空回车或 stop 停止会话')
+
+
 def tour_command(line):
     parts = line.split()
     if not parts:
@@ -187,7 +193,7 @@ def main(argv=None):
         if args.service == 'tour':
             print('空回车打断提问，看到“正在听”后开口；stop 回车退出。', flush=True)
         else:
-            print('Press Enter to stop.', flush=True)
+            print('输入 wake 并回车打断并提问；空回车或 stop 停止会话。' if args.voice_provider=='doubao' else 'Press Enter to stop.',flush=True)
         while True:
             if child.poll() is not None:
                 raise RuntimeError('Host worker exited')
@@ -204,9 +210,19 @@ def main(argv=None):
                 if args.service == 'tour' and line.lower() == 'stop':
                     stop_reason = 'terminal_stop_command'
                     break
-                if not line and args.service != 'tour':
-                    stop_reason = 'terminal_enter'
-                    break
+                if args.service!='tour':
+                    try:command=conversation_command(line)
+                    except ValueError as error:
+                        print(str(error),flush=True);continue
+                    if command=='stop':
+                        stop_reason='terminal_enter' if not line else 'terminal_stop_command';break
+                    if args.voice_provider!='doubao':
+                        print('终端wake打断仅用于豆包；空回车停止会话。',flush=True);continue
+                    try:
+                        call(runtime.root/'ipc/resources.sock',dict(op='conversation_interrupt',session_id=session_id,generation=1),5)
+                        print('已请求打断；看到“正在听”后开口。',flush=True)
+                    except (ValueError,RuntimeError) as error:print('打断未执行：'+str(error),flush=True)
+                    continue
                 if args.service == 'tour':
                     try:
                         request = tour_command(line)

@@ -54,7 +54,7 @@ class KeyframeRefsTests(unittest.TestCase):
         self.assertAlmostEqual(command['arrival_monotonic']+command['core_s'],100+self.anchors[self.plan.arrival_unit]['start'])
         sequence=MotionExecutor(self.catalog,clock=lambda:now[0]).sequence(command)
         self.assertTrue(sequence['序列']['preserve_transition'])
-        self.assertEqual(sequence['序列']['steps'][0]['transition_ms'],1000)
+        self.assertEqual(sequence['序列']['steps'][0]['transition_ms'],700)
 
     def test_late_action_is_skipped_not_rebased(self):
         scheduler,now,events=self.scheduler()

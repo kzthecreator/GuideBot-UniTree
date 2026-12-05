@@ -13,10 +13,15 @@ from GuideBot.tour.resume import remaining_gestures, sentence_start, transition_
 
 class DoubaoTourSession(TourSession, DoubaoSession):
     idle_after_reply = True
+    voice_interrupt_enabled = False
     question_timeout_s = 10
     wake_options = {"threshold": 0.02, "gain": 1.5}
 
     def __init__(self, *args, **kwargs):
+        # Keep a programmatic opt-in while the tour defaults to Enter only.
+        self.voice_interrupt_enabled = kwargs.pop('voice_interrupt_enabled', False)
+        if type(self.voice_interrupt_enabled) is not bool:
+            raise ValueError('voice_interrupt_enabled must be boolean')
         super().__init__(*args, **kwargs)
         self.resume_point = None
         self.resume_catalog = None

@@ -272,6 +272,7 @@ class StreamingSpeaker:
                             self.condition.wait(entry.start_after - now)
                             continue
                         if len(entry.data) >= self.chunk_bytes or (entry.done and entry.data):
+                            scheduling_gap_ms = max(0., now-playback_until)*1000 if playback_until else 0.
                             chunk = entry.data.take(self.chunk_bytes)
                             self.buffered_bytes -= len(chunk)
                             stream_id = entry.stream_id
@@ -312,9 +313,11 @@ class StreamingSpeaker:
                     code, _ = client.PlayStream(self.app_name, stream_id, chunk)
                     rpc_finished = time.monotonic()
                     submitted = True
+                    reference_started = time.monotonic()
                     if self.on_reference is not None:
                         self.on_reference(chunk, rpc_started, response_id=entry.response_id,
                                           rpc_finished=rpc_finished, code=code)
+                    reference_finished = time.monotonic()
                     if code != 0:
                         raise RuntimeError(f"G1 PlayStream failed (code={code})")
                     first_chunk = entry.submitted_bytes == 0
@@ -327,7 +330,11 @@ class StreamingSpeaker:
                         self._submitting = False
                     if first_chunk:
                         self._emit("playback.started", entry)
-                    self._emit("playback.chunk_submitted", entry, chunk_bytes=len(chunk))
+                    self._emit("playback.chunk_submitted", entry, chunk_bytes=len(chunk),
+                               scheduling_gap_ms=scheduling_gap_ms,
+                               rpc_ms=(rpc_finished-rpc_started)*1000,
+                               reference_callback_ms=(reference_finished-reference_started)*1000,
+                               post_rpc_ms=(time.monotonic()-rpc_finished)*1000)
         except Exception as error:
             self.on_error(error)
         finally:

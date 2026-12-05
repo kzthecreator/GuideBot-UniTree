@@ -8,7 +8,7 @@
   "description": "双臂于体侧做缓慢小幅前后交替摆动：左臂肩pitch前10°时右臂后-5°，随后互换。",
   "robot_model": "G1-7DOF",
   "source": "teach_with_name",
-  "version": 2,
+  "version": 3,
   "status": "approved",
   "movement_context": "stationary",
   "scenes": [
@@ -17,7 +17,7 @@
   "notes": "",
   "sha256": "aa1706f351757b124e7f76802eee3488e967d66b9cd3f8fe17ba347bff3f0d41",
   "verified_by": "kwx",
-  "verified_at": "2026-11-25T23:20:28+08:00",
+  "verified_at": "2026-12-05T12:40:39+08:00",
   "joint_count": 14,
   "joint_names": [
     "left_shoulder_pitch",
@@ -87,25 +87,27 @@
   "recording_task_id": "06",
   "timing_profile": {
     "phase_weights": {
-      "transition": 1,
-      "core": 2,
-      "hold": 1
+      "transition": 0.5,
+      "core": 0.501,
+      "hold": 0
     },
-    "minimum_total_ms": 801,
+    "minimum_total_ms": 1001,
     "frame_weights": []
   },
   "preview_confirmation": {
     "sha256": "aa1706f351757b124e7f76802eee3488e967d66b9cd3f8fe17ba347bff3f0d41",
-    "version": 2,
+    "version": 3,
     "timing_profile": {
       "phase_weights": {
-        "transition": 1,
-        "core": 2,
-        "hold": 1
+        "transition": 0.5,
+        "core": 0.501,
+        "hold": 0
       },
-      "minimum_total_ms": 801,
+      "minimum_total_ms": 1001,
       "frame_weights": []
     },
-    "total_ms": 801
-  }
+    "total_ms": 1001
+  },
+  "timing_policy": "core_v2",
+  "minimum_core_ms": 501
 }

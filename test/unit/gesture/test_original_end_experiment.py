@@ -21,6 +21,7 @@ class OriginalEndTests(unittest.TestCase):
         self.assertEqual(cmd['timing_mode'],'original_end_test')
         payload=MotionExecutor(s.catalog,clock=lambda:now[0]).sequence(cmd)
         self.assertNotIn('end_monotonic',payload) # cutoff owned by ROS motion node
+        self.assertEqual(payload['序列']['steps'][0]['transition_ms'],700)
         now[0]=cmd['end_monotonic']
         with self.assertRaises(MotionTimingRejected):MotionExecutor(s.catalog,clock=lambda:now[0]).sequence(cmd)
     def test_expired_skips(self):
