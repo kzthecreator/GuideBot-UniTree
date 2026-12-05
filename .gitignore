@@ -180,3 +180,6 @@ node_modules/
 # Local motion recorder coordination files.
 /assets/motions/.recording-session.lock
 /assets/motions/.recording.lock
+
+# Confirmed, reproducible tour source recordings only.
+!/assets/audio/tour/*.wav

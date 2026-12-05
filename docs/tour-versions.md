@@ -89,14 +89,11 @@ bash test/tools/tour/run_version.sh --check
 
 ## 克隆仓库后的资源恢复
 
-Git 仅保存配置、动作计划和发布清单，不包含已确认录音、生成音频包、模型和凭据。
-新机器需向维护者获取与 `developer/tour/release.json` 的 bundle_id 对应的正式资源备份，
-不要通过重新调用 TTS 代替已确认录音。原始录音路径及 SHA256 记录在
-`developer/tour/motion_plans/point_*.json` 的 source_audio/source_sha256 字段中；
-恢复时保留配置要求的路径，或在维护者指导下更新路径并重新注册、核对新 bundle_id。
-已注册包保存在 `${XDG_DATA_HOME:-~/.local/share}/guidebot/tours/`，复制时保留目录结构。
-使用上面的 `prepare.py --dry-run` 检查配置，`prepare.py --gestures` 校验源录音哈希并注册资源，
-再运行 `check_versions_flow.py` 验证音频和动作。缺少资源时不能视为部署完成。
+Git包含配置、动作规划、发布清单及`assets/audio/tour/`中的3份正式原录音；生成音频包、模型、凭据和现场录音不提交。
+克隆后执行`python test/tools/tour/prepare.py --gestures`，从已确认原录音离线生成11段播放资源并校验动作，不调用TTS。
+规划中的原机器路径不存在时，自动按source_sha256从仓库音频清单查找，保持音频字节与已发布bundle身份。
+随后运行`python test/tools/tour/check_versions_flow.py`验证；输出仍在`${XDG_DATA_HOME:-~/.local/share}/guidebot/tours/`。
+详见`assets/audio/README.md`。
 唤醒模型、凭据的外部位置见根 README；主机依赖安装见 `docs/setup.md`。
 
 编辑器草稿位于 `~/.local/share/guidebot/tours/action-editor/`，不会自动写入正式配置。

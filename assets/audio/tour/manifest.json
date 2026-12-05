@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "f11d1245e97fe73b6694faf40d23b8d6d44045c48e59854649b8337b9d6b32ab": {
+      "file": "point_0.wav",
+      "point_id": "point_0",
+      "bytes": 696808
+    },
+    "1370e70d81fa0f592fc3c349e086816d4bc0959a3b855828d520a220dec5c5eb": {
+      "file": "point_1.wav",
+      "point_id": "point_1",
+      "bytes": 9301378
+    },
+    "5eaec021432e7de0deefe52b3762ba2085ee8d3c46bbfa2455f45228cfb2d162": {
+      "file": "point_2.wav",
+      "point_id": "point_2",
+      "bytes": 10010300
+    }
+  }
+}

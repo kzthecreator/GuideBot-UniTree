@@ -44,8 +44,26 @@ def definition(config, point):
     return result
 
 
+def source_audio_path(row):
+    """Keep published plan identities; use versioned audio on another machine."""
+    original = Path(row['source_audio']).expanduser()
+    if original.is_file():
+        return original
+    directory = Path(__file__).resolve().parents[2]/'assets/audio/tour'
+    manifest = read_json(directory/'manifest.json')
+    if manifest.get('schema_version') != 1:
+        raise ValueError('Unsupported tour audio source manifest')
+    entry = manifest['sources'].get(row['source_sha256'])
+    if entry is None:
+        raise FileNotFoundError('Confirmed tour source audio unavailable: '+row['source_sha256'])
+    path = (directory/entry['file']).resolve()
+    if path.parent != directory.resolve() or path.suffix != '.wav':
+        raise ValueError('Invalid tour audio source path')
+    return path
+
+
 def render(segment):
-    row=segment['manual'];data=Path(row['source_audio']).expanduser().read_bytes()
+    row=segment['manual'];data=source_audio_path(row).read_bytes()
     if hashlib.sha256(data).hexdigest()!=row['source_sha256']:
         raise ValueError('Manual narration source audio changed')
     with wave.open(io.BytesIO(data),'rb') as source:
