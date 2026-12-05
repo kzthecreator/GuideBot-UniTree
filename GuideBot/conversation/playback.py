@@ -67,6 +67,7 @@ class _ResponseAudio:
     done: bool = False
     received_bytes: int = 0
     submitted_bytes: int = 0
+    start_after: float = 0.0
 
 class StreamingSpeaker:
     """Serialize SDK calls and discard interrupted responses, including PC1's FIFO."""
@@ -80,6 +81,7 @@ class StreamingSpeaker:
         self.on_reference = on_reference
         self.chunk_bytes = RATE * 2 * chunk_ms // 1000
         self.gain = gain
+        self.initial_delay_s = 0.0
         self.condition = threading.Condition()
         self.pending = deque()
         self.responses = {}
@@ -100,6 +102,14 @@ class StreamingSpeaker:
             # Include the in-flight RPC and a small allowance for PC1 buffering.
             return self._submitting or (self._playback_until > 0 and
                                        time.monotonic() < self._playback_until + .2)
+
+    def estimated_played_seconds(self, response_id):
+        with self.condition:
+            entry = self.responses.get(response_id)
+            if entry is None or self._playback_generation != self.generation:
+                return 0.0
+            queued = max(0.0, self._playback_until - time.monotonic())
+            return max(0.0, entry.submitted_bytes / (RATE * 2) - queued)
 
     def pending_response_ids(self):
         """Cloud completion does not mean locally queued audio has drained."""
@@ -131,7 +141,7 @@ class StreamingSpeaker:
         with self.condition:
             entry = self.responses.get(response_id)
             if entry is None:
-                entry = _ResponseAudio(response_id)
+                entry = _ResponseAudio(response_id, start_after=time.monotonic() + self.initial_delay_s)
                 self.pending.append(entry)
                 self.responses[response_id] = entry
             converted, entry.resample_state = audioop.ratecv(
@@ -257,6 +267,9 @@ class StreamingSpeaker:
                         # Keep at most roughly one chunk queued on PC1.
                         if playback_until > now + 0.2:
                             self.condition.wait(min(0.2, playback_until - now - 0.2))
+                            continue
+                        if now < entry.start_after:
+                            self.condition.wait(entry.start_after - now)
                             continue
                         if len(entry.data) >= self.chunk_bytes or (entry.done and entry.data):
                             chunk = entry.data.take(self.chunk_bytes)

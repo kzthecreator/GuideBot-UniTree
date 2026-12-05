@@ -25,10 +25,15 @@ EXTENSIONS = {".txt", ".md", ".pdf", ".doc", ".docx", ".xls", ".xlsx",
               ".ppt", ".pptx", ".csv", ".html", ".htm", ".xml"}
 
 
-def load_secret():
+def load_environment():
     base = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
     config = Path(os.environ.get("GUIDEBOT_CONFIG_FILE", base / "guidebot/conversation.env"))
     load_dotenv(config, override=False, interpolate=False)
+    return config
+
+
+def load_secret():
+    config = load_environment()
     secret = os.environ.get("STEP_SECRET") or os.environ.get("STEP_API_KEY")
     if not secret:
         raise ValueError(f"Set STEP_SECRET in {config}")

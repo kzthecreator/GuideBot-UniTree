@@ -9,11 +9,14 @@ STANDARD_AEC_MODEL = Path(os.environ.get('LOCALVQE_MODEL', Path.home()/'.local/s
 
 
 def prepare(options):
-    secret = load_secret()
     gestures = options.get('gestures', False) or options.get('gesture_backend') is not None
     if gestures:
         from GuideBot.gesture.provider import validate_configuration
         validate_configuration()
+    if options.get("voice_provider") == "doubao":
+        from GuideBot.conversation.doubao import settings
+        return settings()
+    secret = load_secret()
     directory = Path(USER_CONFIG_DIRECTORY)
     knowledge_directory = directory/'conversation'/'knowledge'
     if options.get('sync_knowledge_before_start'):
@@ -24,7 +27,11 @@ def prepare(options):
 
 
 def build_session(options, directory, prepared, gesture_service_factory):
-    return RealtimeSession(prepared['secret'], directory,
+    session_type, extra = RealtimeSession, {}
+    if options.get('voice_provider') == 'doubao':
+        from GuideBot.conversation.doubao import DoubaoSession
+        session_type, extra = DoubaoSession, {'doubao': prepared}
+    return session_type(prepared['secret'], directory,
         options.get('voice'),
         int(os.environ.get('G1_PLAY_CHUNK_MS', '1000')), float(os.environ.get('G1_SPEAKER_GAIN', '1.5')),
         vector_store_id=prepared['vector_store_id'], instructions=prepared['instructions'],
@@ -32,4 +39,4 @@ def build_session(options, directory, prepared, gesture_service_factory):
         aec=True, aec_model=STANDARD_AEC_MODEL, aec_delay_ms=0, mic_gate_dbfs=None, agc=True,
         timestamps=options.get('timestamps', False),
         gestures=options.get('gestures', False) or options.get('gesture_backend') is not None,
-        gesture_backend=options.get('gesture_backend') or 'simulated', gesture_service_factory=gesture_service_factory)
+        gesture_backend=options.get('gesture_backend') or 'simulated', gesture_service_factory=gesture_service_factory, **extra)

@@ -35,6 +35,7 @@ def make_event(kind, **fields):
 
 class RealtimeSession:
     requires_knowledge = True
+    input_rate = CLOUD_RATE
 
     def __init__(self, secret, directory, voice=None, chunk_ms=1000, gain=1.5,
                  diagnose_audio=DEFAULT_DIAGNOSE_AUDIO, vad_energy=DEFAULT_VAD_ENERGY,
@@ -258,6 +259,7 @@ class RealtimeSession:
             raise ValueError("A successfully synchronized knowledge base is required")
         self.started_at = time.monotonic()
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        frontend_started = time.monotonic()
         if self.aec_enabled:
             self.echo = (LocalVQEEcho(self.aec_delay_ms, model=self.aec_model)
                          if self.aec_model is not None else LocalVQEEcho(self.aec_delay_ms))
@@ -267,10 +269,15 @@ class RealtimeSession:
                                                     gated=self.gate is not None,
                                                     agc=self.agc is not None)
         self.log = (self.directory / "events.jsonl").open("w", encoding="utf-8")
+        self.report('startup.frontend', '本地回声处理与诊断准备完成。',
+                    duration_s=time.monotonic()-frontend_started)
         if self.timestamps is not None:
             self.timestamp_log = (self.directory / "alignment.jsonl").open("w", encoding="utf-8")
             try:
+                stage_started = time.monotonic()
                 self.timestamps.start()
+                self.report('startup.timestamps', '本地对齐模型加载与预热完成。',
+                            duration_s=time.monotonic()-stage_started)
             except Exception as error:
                 outcome = 'gesture session cannot start' if self.gesture_enabled else 'audio continues'
                 self._alignment_event("alignment.error", message=f"Timestamp worker disabled: {error}; {outcome}")
@@ -278,7 +285,10 @@ class RealtimeSession:
                     raise RuntimeError('Gesture timestamps failed to initialize; session not started') from error
         if self.gestures is not None:
             try:
+                stage_started = time.monotonic()
                 self.gestures.start()
+                self.report('startup.gestures', '动作服务准备完成。',
+                            duration_s=time.monotonic()-stage_started)
                 self.gesture_startup_status = 'ready' if self.gesture_enabled else 'not_requested'
             except Exception as error:
                 self.gesture_startup_status = 'failed'
@@ -295,6 +305,9 @@ class RealtimeSession:
                 if self.managed_transport or self.gesture_backend == 'unitree':
                     self.errors.append(message)
                     raise RuntimeError(message + '; ROS-managed session aborted before voice connection') from error
+        self._start_transport()
+
+    def _start_transport(self):
         websocket.setdefaulttimeout(5)
         self.ws = websocket.WebSocketApp(
             "wss://api.stepfun.com/v1/realtime?" + urlencode({"model": MODEL}),
@@ -401,16 +414,34 @@ class RealtimeSession:
                     pcm = self.agc.process(pcm)
                     if self.audio_diagnostic is not None:
                         self.audio_diagnostic.write("microphone-agc", pcm, received_at)
-                converted, state = audioop.ratecv(pcm, 2, 1, RATE, CLOUD_RATE, state)
+                converted, state = audioop.ratecv(pcm, 2, 1, RATE, self.input_rate, state)
                 pending.extend(converted)
-                while len(pending) >= 960 and not self.stopping.is_set():
-                    self.input_queue.put_nowait(bytes(pending[:960]))
-                    del pending[:960]
+                packet_bytes = self.input_rate * 2 // 50
+                while len(pending) >= packet_bytes and not self.stopping.is_set():
+                    self._queue_microphone(bytes(pending[:packet_bytes]))
+                    del pending[:packet_bytes]
         except queue.Full:
             self.fail(RuntimeError("Microphone upload queue exceeds 2s; stopping instead of sending stale audio"))
         except Exception as error:
             if not self.stopping.is_set():
                 self.fail(error)
+
+    def _queue_microphone(self, pcm):
+        self.input_queue.put_nowait(pcm)
+
+    def _start_audio(self, upload=None):
+        with self.lifecycle:
+            if self.stopping.is_set() or not self.speaker.start() or self.stopping.is_set():
+                return False
+            targets = [(self._capture, "g1-microphone")]
+            if upload is not None:
+                targets.append((upload, "stepfun-upload"))
+            self.workers = [threading.Thread(target=target, name=name, daemon=True)
+                            for target, name in targets]
+            for worker in self.workers:
+                worker.start()
+            self.ready.set()
+            return True
 
     def _send_microphone(self):
         try:
@@ -485,17 +516,8 @@ class RealtimeSession:
                                == self.vector_store_id for tool in tools):
                         raise RuntimeError("Server did not confirm the retrieval knowledge base; "
                                            "microphone was not started")
-                with self.lifecycle:
-                    if self.stopping.is_set():
-                        return
-                    if not self.speaker.start() or self.stopping.is_set():
-                        return
-                    self.workers = [threading.Thread(target=target, name=name, daemon=True)
-                                    for target, name in [(self._capture, "g1-microphone"),
-                                                         (self._send_microphone, "stepfun-upload")]]
-                    for worker in self.workers:
-                        worker.start()
-                    self.ready.set()
+                if not self._start_audio(self._send_microphone):
+                    return
                 actual_vad = self.session.get("turn_detection") or {}
                 self.report("ready", f"{MODEL} 已就绪。可以说话，按 Enter 结束。"
                             f" VAD 门槛={actual_vad.get('energy_awakeness_threshold', '未回显')}；等待确认事件后打断。")
