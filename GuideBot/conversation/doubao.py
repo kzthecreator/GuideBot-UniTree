@@ -305,12 +305,24 @@ class DoubaoSession(ServiceRealtimeSession):
     async def _send_event(ws, kind, **fields):
         await ws.send(json.dumps(dict(type=kind, **fields), ensure_ascii=False))
 
-    @staticmethod
-    def _decode(message):
+    def _decode(self, message):
         event = json.loads(message)
         if event['type'] == 'error':
             detail = event.get('error') or event
-            raise RuntimeError('SeedDuplex 服务错误 ' + str(detail.get('code', detail.get('status_code', 'unknown'))))
+            code = str(detail.get('code', detail.get('status_code', 'unknown')))
+            description = str(detail.get('message') or detail.get('msg') or '')
+            # Do not dump the event: it can include request/authentication data.
+            for value in getattr(self, 'doubao', {}).get('headers', {}).values():
+                if value:
+                    description = description.replace(str(value), '[redacted]')
+            secret = getattr(self, 'secret', None)
+            if secret:
+                description = description.replace(secret, '[redacted]')
+            description = ' '.join(description.split())[:1500]
+            reason = 'SeedDuplex 服务错误 ' + code
+            if description:
+                reason += ': ' + description
+            raise RuntimeError(reason)
         if event['type'] == 'session.closed':
             raise RuntimeError('SeedDuplex 会话已结束')
         return event

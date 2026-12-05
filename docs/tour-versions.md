@@ -17,7 +17,7 @@ bash test/tools/tour/run.sh
 
 脚本使用命名环境 `GuideBot-timestamps-gpu` 的Python3.8。选择起播点位并回车启动，
 直接回车从开场开始。旧命令 `bash test/tools/tour/run_version.sh new` 兼容指向当前正式导览。
-普通 `main.py --service tour` 也默认选择豆包；普通语音交互仍保留其原有服务选择。
+普通 `main.py --service tour` 也默认选择豆包；普通实时对话也默认选择豆包，显式`--voice-provider stepfun`仍可选择StepFun。
 
 ## 播放、打断与续讲
 

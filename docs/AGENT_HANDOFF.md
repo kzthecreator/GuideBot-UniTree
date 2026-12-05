@@ -1,3 +1,17 @@
+# 2026-12-05 正式实时对话默认豆包
+
+按用户要求，runtime/app/services.py统一默认voice_provider=doubao，conversation与tour均生效，显式stepfun仍保留。launcher帮助、conversation-controls启动命令及tour-versions同步。正式CLI、菜单及未指定供应商的网页子进程沿用同一默认解析；未重启任何运行中会话，未调用云端或真机。路由测试覆盖conversation/tour/空options默认及显式stepfun。conversation145、tour60、runtime28测试通过，diff check通过。后续启动main.py --service conversation --gesture-backend unitree即可使用豆包，仍需Python3.8。此前tokens_lifetime额度问题未在本轮复测，不能声称已恢复。
+
+---
+
+# 2026-12-05 豆包45000292：累计Token额度触顶
+
+用户会话foxy-nt_6lxlt在TLS成功后session.create失败。原_decode只保留code，丢失message。现保留服务端message/msg（单行、最长1500字符），用当前headers及secret脱敏，不记录原始事件。新增2项原因保留/凭证脱敏/无message兼容测试，conversation全145项通过。
+
+使用Python3.8仅构造DoubaoSession.__new__、settings、_connected_dialog做一次独立云端建会话检查，没有构造音频/动作运行时，没有麦克风/扬声器/真机调用。实测TLS成功，服务端明确返回：SeedDuplex 服务错误 45000292: quota exceeded for types: tokens_lifetime。当前凭证对应服务累计Token额度触顶，非本轮终端wake修改造成；未确认是免费试用额度还是其他套餐上限，须控制台核查对应豆包实时语音服务额度/开通状态。未购买、充值、切换凭证或改云配置，业务仍受额度阻塞，不能称已恢复。
+
+---
+
 # 2026-12-05 豆包普通对话关闭语音打断，终端wake打断
 
 用户要求普通实时对话也暂禁用“小创小创”打断，并避免与回车停止冲突。已改DoubaoSession默认voice_interrupt_enabled=False（构造参数True可恢复），普通对话启动后直接listen，不需先喊关键词；tour仍保持wake等待其导览控制，不改变tour回车语义。普通CLI：启动Enter激活；wake+Enter打断；空Enter或stop+Enter停止整个会话。StepFun无终端wake能力，显式提示，未切换默认语音供应商；当前豆包仍用--voice-provider doubao。

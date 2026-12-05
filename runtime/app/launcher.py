@@ -31,7 +31,7 @@ def parser():
     result.add_argument('--voice')
     boolean_option(result, 'timestamps', default=None)
     result.add_argument('--voice-provider', choices=('stepfun', 'doubao'),
-                        help='Defaults to doubao for tours, stepfun for conversation')
+                        help='Defaults to doubao for both tours and conversation')
     result.add_argument('--gestures', action='store_true', help='Enable simulated gesture planning')
     result.add_argument('--gesture-backend', choices=('simulated','unitree'))
     return result

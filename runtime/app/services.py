@@ -6,7 +6,7 @@ from GuideBot.configuration import read_prompt
 
 
 def voice_provider(options):
-    return options.get('voice_provider') or ('doubao' if options.get('service') == 'tour' else 'stepfun')
+    return options.get('voice_provider') or 'doubao'
 
 
 def validate_options(options):

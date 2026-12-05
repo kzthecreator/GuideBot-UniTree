@@ -10,6 +10,25 @@ from GuideBot.conversation.doubao import DoubaoSession, GREETING
 
 
 class DoubaoTurnTests(unittest.TestCase):
+    def test_service_error_preserves_reason_and_redacts_credentials(self):
+        session = DoubaoSession.__new__(DoubaoSession)
+        session.secret = 'test-api-secret'
+        session.doubao = {'headers': {'X-Api-Access-Key': 'test-access-secret'}}
+        event = {'type': 'error', 'error': {'code': 45000292, 'message':
+                 'quota exceeded for types: concurrency\n test-api-secret test-access-secret'}}
+        with self.assertRaises(RuntimeError) as caught:
+            session._decode(json.dumps(event))
+        message = str(caught.exception)
+        self.assertIn('45000292: quota exceeded for types: concurrency', message)
+        self.assertNotIn('test-api-secret', message)
+        self.assertNotIn('test-access-secret', message)
+        self.assertNotIn('\n', message)
+
+    def test_service_error_without_message_keeps_code(self):
+        session = DoubaoSession.__new__(DoubaoSession)
+        with self.assertRaisesRegex(RuntimeError, 'SeedDuplex 服务错误 45000292$'):
+            session._decode(json.dumps({'type': 'error', 'status_code': 45000292}))
+
     def test_wake_during_reply_mutes_upload_and_cancels_old_response(self):
         asyncio.run(self.exercise())
 
