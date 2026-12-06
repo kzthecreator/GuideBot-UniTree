@@ -58,7 +58,7 @@ class EntryTests(unittest.TestCase):
                  patch('GuideBot.gesture.provider.validate_configuration'), \
                  patch('runtime.app.launcher.LocalRuntime', side_effect=RuntimeError('runtime not started')):
                 with self.assertRaisesRegex(RuntimeError, 'runtime not started'):
-                    main(['--service','conversation','--gesture-backend','unitree'])
+                    main(['--service','conversation','--voice-provider','stepfun','--gesture-backend','unitree'])
             self.assertEqual(os.environ['GUIDEBOT_GESTURE_EXPERIMENT'], 'original-end')
             self.assertEqual(ros_environment()['GUIDEBOT_GESTURE_EXPERIMENT'], 'original-end')
             self.assertNotIn('B_Lateral_Beat', instructions(Catalog()))

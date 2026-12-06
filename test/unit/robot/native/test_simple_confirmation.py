@@ -24,18 +24,22 @@ class ConfirmationTests(unittest.TestCase):
         self.source.write_text('3\n14\n'+('0.3 '+' '.join(['0']*14)+'\n')*3)
         for name,group in [('Custom','semantic'),('Beat','prosody')]:
             register(self.root,self.source,name,group,description='双臂抬起后落下',label='测试动作')
+        neutral = self.root/'neutral.dat'
+        neutral.write_text('1\n14\n0.3 '+' '.join(['0']*14)+'\n')
+        register(self.root,neutral,'B_Neutral_Rest','semantic',
+                 description='中性参考姿态',label='中性参考')
         self.root_patch=patch.object(ui,'ROOT',self.root)
         self.root_patch.start();self.addCleanup(self.root_patch.stop)
         self.app=ui.App()
 
     def payload(self,name='Custom'):
         detail=self.app.detail(name)
-        return dict(name=name,sha256=detail['sha256'],version=detail['version'],total_ms=4000,minimum_total_ms=2000,offline=False)
+        return dict(name=name,sha256=detail['sha256'],version=detail['version'],minimum_core_ms=1500,offline=False)
 
     def finished_preview(self,payload,offline=False,phase='completed',code=0):
         # Exercise real watcher completion, using a fake process rather than hardware.
         prepared=self.app.simple_payload(payload)
-        signature=(payload['name'],payload['sha256'],payload['version'],prepared['timing_profile'],payload['total_ms'])
+        signature=(payload['name'],payload['sha256'],payload['version'],prepared['timing_profile'],prepared['total_ms'])
         class Finished:
             stdout=[json.dumps(dict(event='preview',preview=dict(state=phase,planned_seconds=4)))]
             def wait(self):return code
@@ -48,9 +52,10 @@ class ConfirmationTests(unittest.TestCase):
         with patch.object(self.app,'launch') as launch:
             self.app.simple_preview(p)
         cmd=launch.call_args.args[0]
-        profile=json.loads(cmd[cmd.index('--timing-profile-json')+1])
-        self.assertEqual(profile['minimum_total_ms'],2000)
-        self.assertEqual(cmd[cmd.index('--total-ms')+1],'4000')
+        self.assertEqual(cmd[cmd.index('--duration-ms')+1],'1500')
+        self.assertEqual(cmd[cmd.index('--transition-ms')+1],'500')
+        self.assertEqual(cmd[cmd.index('--return-ms')+1],'500')
+        self.assertIn('--neutral-roundtrip',cmd)
         self.assertEqual((self.root/'metadata/Custom.json').read_bytes(),before)
 
     def test_real_success_confirmation_enables_both_groups_and_preserves_trajectory(self):
@@ -67,17 +72,17 @@ class ConfirmationTests(unittest.TestCase):
             self.assertEqual(catalog.actions[name]['interaction_functions'],[])
             self.assertEqual(path.read_bytes(),original)
             timing=catalog.execution_timing(name)
-            self.assertEqual(timing['minimum_total_ms'],2000)
-            self.assertEqual(timing['minimum_total_ms']/1000,2.0)
-            self.assertEqual(timing['recorded_core_s'],1.0)
+            self.assertEqual(timing['minimum_total_ms'],2200)
+            self.assertEqual(timing['minimum_total_ms']/1000,2.2)
+            self.assertEqual(timing['recorded_core_s'],1.5)
             event=dict(action=name,start_monotonic=100,arrival_monotonic=101,
-                       end_monotonic=102.1,job_id='test',timing_mode='semantic_keyframes',core_s=1.,hold_s=0.)
+                       end_monotonic=102.6,job_id='test',timing_mode='semantic_keyframes',core_s=1.5,hold_s=0.)
             executor=MotionExecutor(catalog,clock=lambda:100)
             step=executor.sequence(event)['序列']['steps'][0]
-            self.assertEqual(step,dict(type='motion',name=name,transition_ms=1000,duration_ms=1000,hold_ms=0))
+            self.assertEqual(step,dict(type='motion',name=name,transition_ms=1000,duration_ms=1500,hold_ms=0))
             self.assertTrue(executor.sequence(event)['序列']['preserve_transition'])
             with self.assertRaises(MotionTimingRejected):
-                executor.sequence(dict(event,end_monotonic=101.99))
+                executor.sequence(dict(event,end_monotonic=102.49))
             payload=make_input('r','这里介绍机器人',complete=True)
             payload['timing_contract']='semantic_keyframes'
             prompt=messages(catalog,payload)
@@ -97,8 +102,8 @@ class ConfirmationTests(unittest.TestCase):
 
     def test_changed_duration_or_revision_cannot_reuse_confirmation(self):
         p=self.payload();self.finished_preview(p)
-        with self.assertRaises(ValueError):self.app.confirm_available(dict(p,total_ms=5000))
-        with self.assertRaises(ValueError):self.app.confirm_available(dict(p,minimum_total_ms=1000))
+        with self.assertRaises(ValueError):self.app.confirm_available(dict(p,minimum_core_ms=2500))
+        with self.assertRaises(ValueError):self.app.confirm_available(dict(p,minimum_core_ms=1000))
         meta_path=self.root/'metadata/Custom.json'
         meta=json.loads(meta_path.read_text());meta['version']+=1
         meta_path.write_text(json.dumps(meta))
@@ -150,13 +155,13 @@ class ConfirmationTests(unittest.TestCase):
         self.assertFalse(self.app.state['eligible'])
 
     def test_preview_below_minimum_and_changed_minimum(self):
-        p=dict(self.payload(),total_ms=1000,minimum_total_ms=5000)
+        p=dict(self.payload(),minimum_core_ms=4500)
         self.finished_preview(p)
         self.app.confirm_available(p)
         catalog=Catalog(path=self.root/'actions.json',motion_root=self.root)
         meta=catalog.assets['Custom']['metadata']
         self.assertEqual(meta['preview_confirmation']['total_ms'],5000)
-        self.assertEqual(catalog.execution_timing('Custom')['minimum_total_ms']/1000,5.0)
+        self.assertEqual(catalog.execution_timing('Custom')['minimum_total_ms']/1000,5.2)
 
     def test_rerecord_requires_new_confirmation_and_auto_disables(self):
         p=self.payload('Beat');self.finished_preview(p);self.app.confirm_available(p)

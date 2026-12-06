@@ -221,6 +221,8 @@ class RealtimeSession:
         self.gestures.submit('cancel', rid, reason='playback.drained_estimated')
 
     def _playback_event(self, kind, **details):
+        if kind == 'playback.drained_estimated':
+            self.speaker.mark_drained(details.get('response_id'))
         if kind == 'playback.ready' and self.gestures is not None:
             self._request_initial_base_pose()
         if kind == "playback.stopped" and self.echo is not None:
@@ -270,7 +272,8 @@ class RealtimeSession:
             self.audio_diagnostic = AudioDiagnostic(self.directory, self.started_at,
                                                     processed=self.aec_enabled,
                                                     gated=self.gate is not None,
-                                                    agc=self.agc is not None)
+                                                    agc=self.agc is not None,
+                                                    extra=getattr(self, 'diagnostic_tracks', ()))
         self.log = (self.directory / "events.jsonl").open("w", encoding="utf-8")
         self.report('startup.frontend', '本地回声处理与诊断准备完成。',
                     duration_s=time.monotonic()-frontend_started)

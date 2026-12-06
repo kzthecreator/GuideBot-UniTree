@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
-python_bin="${GUIDEBOT_PYTHON:-$HOME/.conda/envs/GuideBot-timestamps-gpu/bin/python}"
+python_bin="${GUIDEBOT_PYTHON:-$HOME/.conda/envs/GuideBot/bin/python}"
 version="${1:-current}"
 if (( $# )); then shift; fi
 case "$version" in

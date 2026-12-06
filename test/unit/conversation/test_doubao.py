@@ -35,6 +35,8 @@ class DoubaoTurnTests(unittest.TestCase):
     async def exercise(self):
         session = DoubaoSession.__new__(DoubaoSession)
         session.voice_interrupt_enabled = True
+        session.idle_after_reply = True
+        session.microphone_suspended = threading.Event()
         session.gesture_enabled = True
         session.gestures = Mock()
         session.doubao = {'greeting': True}
@@ -42,7 +44,7 @@ class DoubaoTurnTests(unittest.TestCase):
         session.stopping = threading.Event()
         session.input_queue = queue.Queue()
         session.wake = Mock()
-        session.wake.detect.side_effect = [True, True]
+        session.wake.detect.return_value = True
         session.speaker = Mock()
         session.report = Mock()
         session.on_event = Mock()
@@ -53,7 +55,7 @@ class DoubaoTurnTests(unittest.TestCase):
         async def send(message):
             event = json.loads(message)
             sent.append(event['type'])
-            if event['type'] == 'speech_text_buffer.commit':
+            if event['type'] == 'input_audio_unmute.commit':
                 events.put_nowait(json.dumps(dict(type='response.output_audio.delta', delta='AAA=')))
 
         def on_event(event):
@@ -62,28 +64,20 @@ class DoubaoTurnTests(unittest.TestCase):
 
         session.on_event.side_effect = on_event
         ws = SimpleNamespace(send=send, recv=events.get)
-        task = asyncio.create_task(session._turns(ws, 'wake'))
+        session._begin_question = Mock(side_effect=self.noop)
+        session._question_cancelled = Mock(return_value=False)
+        task = asyncio.create_task(session._turns(ws, 'listen'))
         await asyncio.sleep(0)
-        session.input_queue.put_nowait(b'wake')
         self.assertEqual(await asyncio.wait_for(task, 1), 'listen')
-        self.assertEqual(sent, ['speech_text_buffer.commit', 'response.cancel'])
-        created, audio, cancelled = [call.args[0] for call in session.on_event.call_args_list]
-        rid = created['response']['id']
-        prepared = session.gestures.submit.call_args
-        self.assertEqual(prepared.args, ('prepared', rid))
-        from GuideBot.gesture.catalog import Catalog
-        from GuideBot.tour.gestures import validate_segment
-        payload = json.loads(prepared.kwargs['text'])
-        units, plans = validate_segment(payload, Catalog())
-        self.assertEqual(payload['text'], GREETING)
-        self.assertEqual(plans[0].action, 'B_Open_Hold')
-        cue = payload['plans'][0]['keyframes'][0]['unit']
-        self.assertEqual(units[cue]['text'], '请')
-        self.assertEqual(audio['response_id'], rid)
-        self.assertEqual(cancelled['response']['id'], rid)
+        self.assertEqual(sent, ['input_audio_unmute.commit', 'input_audio_mute.commit', 'response.cancel'])
         session.speaker.cancel.assert_called_once()
-        last_event = session.on_event.call_args.args[0]
-        self.assertEqual(last_event['response']['status'], 'cancelled')
+        rows = [call.args[0] for call in session.on_event.call_args_list]
+        self.assertEqual(rows[0]['response']['id'], rows[-1]['response']['id'])
+        self.assertEqual(rows[-1]['response']['status'], 'cancelled')
+        session._begin_question.assert_called_once_with(source='wake_word')
+
+    async def noop(self, *args, **kwargs):
+        pass
 
     def test_tour_resumes_after_playback_drains(self):
         asyncio.run(self.exercise_resume())

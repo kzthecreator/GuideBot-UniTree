@@ -21,7 +21,6 @@ from GuideBot.configuration import USER_CONFIG_DIRECTORY
 from GuideBot.conversation.realtime import ServiceRealtimeSession
 
 URL = 'wss://openspeech.bytedance.com/api/v3/duplex/realtime/dialogue'
-MODEL_DIR = 'sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01'
 GREETING = '您好，请问有什么可以帮您？'
 CONFIG = Path(__file__).resolve().parents[2] / 'developer/config/doubao'
 
@@ -54,18 +53,8 @@ def settings():
                    'X-Api-Resource-Id': 'volc.speech.dialog', 'X-Api-App-Key': 'PlgvMymc7f3tQnJ6'}
     else:
         raise ValueError('Configure SEEDUPLEX_API_KEY or SEEDUPLEX_APP_ID and SEEDUPLEX_ACCESS_TOKEN')
-    model = Path(os.getenv('GUIDEBOT_WAKE_MODEL', Path.home()/'.local/share/guidebot/deps'/MODEL_DIR))
-    files = {part: str(model/(part+'-epoch-12-avg-2-chunk-16-left-64.onnx'))
-             for part in ('encoder', 'decoder', 'joiner')}
-    files['tokens'] = str(model/'tokens.txt')
-    files['keywords_file'] = os.getenv('GUIDEBOT_WAKE_WORDS', str(CONFIG/'wake_words.txt'))
-    for path in files.values():
-        if not Path(path).is_file():
-            raise ValueError(f'Wake word resource missing: {path}')
-    wake_labels = [line.split('@', 1)[1].split()[0]
-                   for line in Path(files['keywords_file']).read_text(encoding='utf-8-sig').splitlines()
-                   if '@' in line and line.split('@', 1)[1].strip()]
-    wake_hint = '、'.join(f'“{label}”' for label in wake_labels) or '配置的唤醒词'
+    audio = audio_settings()
+    wake_hint = '“小创”'
     hotwords = Path(os.getenv('GUIDEBOT_DOUBAO_HOTWORDS', str(CONFIG/'hotwords.txt')))
     words = list(dict.fromkeys(line.strip() for line in hotwords.read_text(encoding='utf-8-sig').splitlines()
                               if line.strip() and not line.lstrip().startswith('#')))
@@ -83,40 +72,61 @@ def settings():
             search['location'] = json.loads(location)
     knowledge = park_knowledge()
     return dict(knowledge=knowledge, search=search, lead_ms=lead_ms, greeting=os.getenv('GUIDEBOT_DOUBAO_GREETING', '1') != '0',
-                secret=key, headers=headers, wake_files=files, wake_hint=wake_hint, hotwords=words,
+                secret=key, headers=headers, audio=audio, wake_hint=wake_hint, hotwords=words,
                 voice=os.getenv('SEEDUPLEX_VOICE', 'zh_female_vv_uranus_bigtts'),
                 instructions=read_conversation_prompt() + '\n\n' + knowledge, vector_store_id=None)
 
 
+def audio_settings():
+    values = json.loads((CONFIG/'audio.json').read_text(encoding='utf-8'))
+    if type(values.get('aec_threads')) is not int or not 1 <= values['aec_threads'] <= 32:
+        raise ValueError('aec_threads must be an integer in 1..32')
+    for key, variable in [('listen_denoise', 'GUIDEBOT_DOUBAO_LISTEN_DENOISE'),
+                          ('listen_agc', 'GUIDEBOT_DOUBAO_LISTEN_AGC')]:
+        value = os.getenv(variable)
+        if value is not None:
+            if value not in {'0', '1'}:
+                raise ValueError(variable + ' must be 0 or 1')
+            values[key] = value == '1'
+        if type(values.get(key)) is not bool:
+            raise ValueError(key + ' must be boolean')
+    deps = Path.home()/'.local/share/guidebot/deps'
+    values['asr_model'] = os.getenv('GUIDEBOT_DOUBAO_ASR_MODEL', str(deps/'SeACo'))
+    values['denoise_model'] = os.getenv('GUIDEBOT_DOUBAO_DENOISE_MODEL', str(deps/'DPDFNet/dpdfnet2_48khz_hr.onnx'))
+    labels = (CONFIG/'wake_words.txt').read_text(encoding='utf-8-sig').splitlines()
+    values['wake_words'] = [line.strip() for line in labels if line.strip() and not line.lstrip().startswith('#')]
+    if not values['wake_words'] or any('@' in word for word in values['wake_words']):
+        raise ValueError('wake_words.txt must contain ASR text keywords, not KWS phonemes')
+    values['serial'] = os.getenv('GUIDEBOT_M260C_SERIAL')
+    values['data_serial'] = os.getenv('GUIDEBOT_M260C_DATA_SERIAL')
+    for path in [Path(values['asr_model'])/'model.pt', Path(values['denoise_model'])]:
+        if not path.is_file():
+            raise ValueError('Voice frontend resource missing: ' + str(path))
+    return values
+
+
 class WakeWord:
-    def __init__(self, files, *, threshold=0.02, gain=2.0):
-        import sherpa_onnx
-        self.spotter = sherpa_onnx.KeywordSpotter(
-            **files, keywords_threshold=threshold, keywords_score=7.0,
-            max_active_paths=24, num_threads=1)
-        self.gain = gain
-        self.reset()
+    """SeACo fixed windows; no KWS or VAD gate."""
+    def __init__(self, options):
+        from GuideBot.conversation.processing.wake import ASRWakeDetector
+        self.detector = ASRWakeDetector(Path(options['asr_model']), keywords=options.get('wake_words', ['小创']))
 
     def reset(self):
-        self.stream = self.spotter.create_stream()
+        self.detector.reset()
 
     def detect(self, pcm):
         import numpy as np
-        samples = np.frombuffer(pcm, dtype='<i2').astype(np.float32)
-        samples = np.trunc(samples * (self.gain / 2.0)) / 16384
-        self.stream.accept_waveform(16000, np.clip(samples, -1.0, 1.0))
-        while self.spotter.is_ready(self.stream):
-            self.spotter.decode_stream(self.stream)
-            if self.spotter.get_result(self.stream):
-                self.reset()
-                return True
-        return False
+        return self.detector.detect(np.frombuffer(pcm, '<i2'))
+
+    def close(self):
+        self.detector.close()
 
 
 class DoubaoSession(ServiceRealtimeSession):
     input_rate = 16000
-    wake_options = {}
     voice_interrupt_enabled = False
+    diagnostic_tracks = ('microphone-denoise', 'microphone-aec', 'microphone-agc',
+                         'aec-reference', 'wake-input', 'microphone-uploaded')
     connect_attempts = 3
     handshake_timeout_s = 12
     dialog_timeout_s = 8
@@ -125,20 +135,30 @@ class DoubaoSession(ServiceRealtimeSession):
     tcp_maxseg = 1200
 
     def __init__(self, *args, doubao, **kwargs):
-        self.voice_interrupt_enabled=kwargs.pop('voice_interrupt_enabled',getattr(self,'voice_interrupt_enabled',False))
-        if type(self.voice_interrupt_enabled) is not bool:raise ValueError('voice_interrupt_enabled must be boolean')
-        super().__init__(*args, **kwargs)
+        kwargs.pop('voice_interrupt_enabled', None)
+        # Do not construct the inherited all-time StepFun AEC/AGC chain.
+        kwargs.update(aec=False, agc=False, mic_gate_dbfs=None)
+        self.frontend = None
+        self.audio_mode = 'off'
+        self.audio_options = doubao.get('audio') or audio_settings()
+        # Torch must load before the other native frontend libraries on Jetson.
+        self.wake = WakeWord(self.audio_options)
+        try:
+            super().__init__(*args, **kwargs)
+        except BaseException:
+            self.wake.close()
+            raise
         self.doubao = doubao
+        self.speaker.on_reference = self._speaker_reference
         if self.gesture_enabled:
             self.speaker.initial_delay_s = doubao['lead_ms']/1000
-        self.wake = WakeWord(doubao['wake_files'], **self.wake_options)
         self.dialog_id = None
         self.microphone_suspended = threading.Event()
         self.terminal_wake = threading.Event()
         self.loop = self.transport_task = None
 
     def _request_initial_base_pose(self):
-        if not (self.voice_interrupt_enabled and self.gesture_enabled and self.doubao['greeting']):
+        if not (not self.idle_after_reply and self.gesture_enabled and self.doubao['greeting']):
             super()._request_initial_base_pose()
 
     def _prepare_greeting_gesture(self, rid):
@@ -253,12 +273,105 @@ class DoubaoSession(ServiceRealtimeSession):
             await ws.close()
 
     def _ready_message(self):
-        if self.voice_interrupt_enabled:return f'豆包已就绪，请说{self.doubao["wake_hint"]}。'
-        if self.idle_after_reply:return '豆包已就绪，语音打断已关闭；按回车打断并提问。'
-        return '豆包已就绪，语音唤醒/打断已关闭；直接提问，输入 wake 再回车可打断，空回车停止会话。'
+        if self.idle_after_reply:
+            return '豆包已就绪，导览播放中可说“小创”或按回车打断提问。'
+        return '豆包已就绪，请说“小创”唤醒；普通对话不打断，空回车停止会话。'
 
     def _initial_dialog_state(self):
-        return 'listen' if not self.idle_after_reply and not self.voice_interrupt_enabled else 'wake'
+        return 'wake'
+
+    def _set_audio_mode(self, mode):
+        self.audio_mode = mode
+        frontend = getattr(self, 'frontend', None)
+        if frontend is not None:
+            frontend.set_mode(mode)
+
+    def _audio_trace(self, event, at=None, **details):
+        with self.log_lock:
+            self._write_log(event, observed_at=at, **details)
+
+    def _record_frontend(self, track, pcm):
+        if self.audio_diagnostic is not None:
+            self.audio_diagnostic.write(track, pcm, time.monotonic(), mode=self.audio_mode)
+
+    def _start_audio(self, upload=None):
+        from GuideBot.conversation.processing.frontend import Frontend
+        if self.frontend is None:
+            self.wake.detector.trace = self._audio_trace
+            self.frontend = Frontend(self.audio_options, tour=self.idle_after_reply,
+                                     wake=self.wake, trace=self._audio_trace,
+                                     record=self._record_frontend)
+            self.frontend.set_mode(self.audio_mode)
+            self.stats['frontend_options'] = {k: self.audio_options[k]
+                                             for k in ('listen_denoise', 'listen_agc', 'aec_threads')}
+            self.report('frontend.ready', 'M260C语音前端就绪；收听降噪{}，AGC{}。'.format(
+                '开启' if self.audio_options['listen_denoise'] else '关闭',
+                '开启' if self.audio_options['listen_agc'] else '关闭'),
+                options=self.stats['frontend_options'])
+        return super()._start_audio(upload)
+
+    def _speaker_reference(self, pcm, started_at, **details):
+        if self.frontend is not None:
+            self.frontend.add_reference(pcm, started_at, **details)
+        return super()._speaker_reference(pcm, started_at, **details)
+
+    def _capture(self):
+        from GuideBot.robot.audio.m260c.capture import microphone_packets
+        from GuideBot.robot.audio.m260c.array import mix_microphones
+        expected = 0
+        try:
+            for seq, block, received_at in microphone_packets(
+                    self.stopping, self.stats, control=self.audio_options.get('serial'),
+                    data=self.audio_options.get('data_serial'), trace=self._audio_trace):
+                if seq != expected:
+                    self.frontend.reset_capture()
+                    self._audio_trace('capture.gap', expected_seq=expected, actual_seq=seq)
+                expected = seq + 1
+                pcm = mix_microphones(block).tobytes()
+                self.stats['microphone_packets'] += 1
+                self.stats['nonzero_packets'] += int(any(pcm))
+                if self.audio_diagnostic is not None:
+                    self.audio_diagnostic.write('microphone', pcm, received_at, seq=seq)
+                token = self.speaker.processing_token()
+                for frame in self.frontend.process(pcm, received_at, token):
+                    if not self.frontend.current(frame, self.speaker.processing_token()):
+                        continue
+                    frame.capture_seq = seq
+                    frame.capture_received_at = received_at
+                    self._queue_microphone(frame)
+        except Exception as error:
+            if not self.stopping.is_set():
+                self.fail(error)
+
+    def _detect_wake(self, pcm):
+        frontend = getattr(self, 'frontend', None)
+        if frontend is not None:
+            return frontend.detect(pcm, self.speaker.processing_token())
+        return self.wake.detect(pcm)  # Transport-only adapters used in protocol tests.
+
+    def close(self):
+        self.stopping.set()
+        self._close_socket()
+        # Serial shutdown can require a read timeout and the firmware's final
+        # disable acknowledgement. Join capture before releasing native DSP.
+        for worker in self.workers:
+            if worker is not threading.current_thread():
+                worker.join(timeout=12)
+        try:
+            result = super().close()
+        finally:
+            frontend = getattr(self, 'frontend', None)
+            if frontend is not None:
+                frontend.close()
+            else:
+                self.wake.close()
+        result.update(model='seeduplex-1.2.6.1', cloud_rate=16000,
+                      microphone_backend='m260c', frontend=(frontend.stats if frontend else None),
+                      aec=self.idle_after_reply, aec_scope='tour_interrupt_playback_only',
+                      aec_stats=frontend.stats.get('aec') if frontend else None,
+                      agc2_enabled=self.audio_options['listen_agc'],
+                      agc2_stats=frontend.stats.get('agc') if frontend else None)
+        return result
 
     async def _dialogue(self):
         self.loop = asyncio.get_running_loop()
@@ -368,6 +481,7 @@ class DoubaoSession(ServiceRealtimeSession):
                 return
 
     async def _listen(self, ws):
+        self._set_audio_mode('listen')
         self._discard_microphone()
         self.wake.reset()
         await self._send_event(ws, 'input_audio_unmute.commit')
@@ -378,11 +492,14 @@ class DoubaoSession(ServiceRealtimeSession):
 
     def request_wake(self):
         """Queue a terminal wake; transport owns cancellation and question setup."""
+        if not self.idle_after_reply:
+            raise ValueError('普通对话不支持打断；空回车停止会话')
         if self.stopping.is_set() or not self.ready.is_set() or self.loop is None:
             raise ValueError('豆包尚未就绪，不能开始提问')
         self.terminal_wake.set()
 
     async def _wake_tour(self, ws, state, rid, source):
+        self._set_audio_mode('off')
         self.microphone_suspended.set()
         if state != 'wake':
             self._interrupt(rid, source)
@@ -411,6 +528,8 @@ class DoubaoSession(ServiceRealtimeSession):
         next_upload = 0.0
         deadline = None
         self._discard_microphone()
+        if state != 'listen':
+            self._set_audio_mode('tour_playback' if self.idle_after_reply else 'wake')
         if state == 'listen':
             await self._listen(ws)
             if self.question_timeout_s is not None:
@@ -448,6 +567,7 @@ class DoubaoSession(ServiceRealtimeSession):
                             await self._finish_question()
                             return 'wake' if self.idle_after_reply else 'listen'
                         awaiting_reply = True
+                        self._set_audio_mode('off')
                         self.current_turn += 1
                         self.committed_turn = self.current_turn
                         if rid is not None:
@@ -464,6 +584,7 @@ class DoubaoSession(ServiceRealtimeSession):
                             if rid is None:
                                 await self._send_event(ws, 'input_audio_mute.commit')
                                 state = 'reply'
+                                self._set_audio_mode('tour_playback' if self.idle_after_reply else 'off')
                                 rid = uuid.uuid4().hex
                                 self.on_event(dict(type='response.created', response={'id': rid}))
                             if kind == 'response.output_audio.delta' and event.get('delta'):
@@ -515,6 +636,7 @@ class DoubaoSession(ServiceRealtimeSession):
                 if state == 'narration_pause' and self.loop.time() >= resume_at:
                     await self._finish_question()
                     state, transition = 'wake', False
+                    self._set_audio_mode('tour_playback')
                     reply_parts.clear()
                     self.wake.reset()
                     self._discard_microphone()
@@ -533,21 +655,31 @@ class DoubaoSession(ServiceRealtimeSession):
                 except queue.Empty:
                     await asyncio.sleep(.01)
                     continue
-                if state == 'listen':
+                frontend = getattr(self, 'frontend', None)
+                if frontend is not None and not frontend.current(pcm, self.speaker.processing_token()):
+                    continue
+                if state == 'listen' and not awaiting_reply:
                     await self._send_event(ws, 'input_audio_buffer.append', audio=base64.b64encode(pcm).decode('ascii'))
                     self.stats['uploaded_bytes'] += len(pcm)
+                    if getattr(self, 'audio_diagnostic', None) is not None:
+                        self.audio_diagnostic.write('microphone-uploaded', pcm, time.monotonic(),
+                            capture_seq=getattr(pcm, 'capture_seq', None),
+                            capture_received_at=getattr(pcm, 'capture_received_at', None),
+                            frontend_epoch=getattr(pcm, 'epoch', None))
                     next_upload = max(next_upload + .02, self.loop.time() + .01)
                     if not uploaded:
                         uploaded = True
                         self.report('doubao.first_uplink', '已发送本轮首帧麦克风音频。',
                                     turn=self.current_turn + 1)
-                elif self.voice_interrupt_enabled and self.wake.detect(pcm):
+                elif (state == 'wake' or (self.idle_after_reply and self.voice_interrupt_enabled
+                                          and state in {'reply', 'drain'})) and self._detect_wake(pcm):
                     if self.idle_after_reply:
                         await self._wake_tour(ws, state, rid, 'wake_word')
                         return 'listen'
                     if state == 'wake':
                         if self.doubao['greeting']:
                             state, greeting = 'reply', True
+                            self._set_audio_mode('off')
                             deadline = self.loop.time() + 12
                             rid = uuid.uuid4().hex
                             self.on_event(dict(type='response.created', response={'id': rid}))
@@ -563,6 +695,7 @@ class DoubaoSession(ServiceRealtimeSession):
                         await self._send_event(ws, 'response.cancel')
                         return 'listen'
         finally:
+            self._set_audio_mode('off')
             receiver.cancel()
             await asyncio.gather(receiver, return_exceptions=True)
 

@@ -13,6 +13,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--dependencies-only', action='store_true',
                     help='Check installation without API keys or knowledge synchronization state')
 parser.add_argument('--service', choices=('conversation','tour'), default='conversation')
+parser.add_argument('--voice-provider', choices=('doubao','stepfun'), default='doubao')
 args = parser.parse_args()
 
 
@@ -26,18 +27,16 @@ def check(name, operation):
 
 
 for module in ('numpy', 'soundfile', 'websocket', 'dotenv', 'requests', 'torch',
-               'torchaudio', 'funasr'):
+               'torchaudio', 'funasr', 'onnxruntime', 'websockets'):
     check(module, lambda module=module: getattr(importlib.import_module(module), '__version__', 'import OK'))
 
 
 def credentials():
     import os
-    if args.service == 'tour':
-        from GuideBot.tour.assets import plan
-        if plan()['speech']['model'] == 'seeduplex-1.2.6.1':
-            from GuideBot.conversation.doubao import settings
-            settings()
-            return 'SeedDuplex credentials configured; imported tour audio'
+    if args.voice_provider == 'doubao':
+        from GuideBot.conversation.doubao import settings
+        settings()
+        return 'SeedDuplex credentials and M260C frontend resources configured'
     from GuideBot.conversation.knowledge import load_secret
     load_secret()
     if args.service == 'tour':
@@ -110,6 +109,9 @@ if not args.dependencies_only:
     check('credentials', credentials)
 checks = [('ROS2 import', ros), ('Unitree SDK import', sdk),
           ('LocalVQE initialization', aec), ('AGC2 initialization', agc)]
+if args.voice_provider == 'doubao':
+    from GuideBot.conversation.doubao import audio_settings
+    checks += [('M260C frontend resources', audio_settings)]
 if args.service == 'conversation':
     checks += [('timestamp model', aligner), ('action registry', library), ('motion server binary', server)]
 for name, operation in checks:

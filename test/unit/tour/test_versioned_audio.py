@@ -9,6 +9,19 @@ from GuideBot.tour.assets import CONFIG, load_bundle
 from GuideBot.tour.registration import prepare
 
 class VersionedAudioTests(unittest.TestCase):
+    def test_unreadable_source_machine_path_uses_versioned_audio(self):
+        directory = Path(__file__).resolve().parents[3]/'assets/audio/tour'
+        manifest = json.loads((directory/'manifest.json').read_text())
+        digest, entry = next(iter(manifest['sources'].items()))
+        original = Path.is_file
+        def denied(path):
+            if str(path) == '/inaccessible/source.wav':
+                raise PermissionError('source belongs to another account')
+            return original(path)
+        with patch.object(Path, 'is_file', denied):
+            result = manual.source_audio_path(dict(source_audio='/inaccessible/source.wav', source_sha256=digest))
+        self.assertEqual(result, (directory/entry['file']).resolve())
+
     def test_clean_cache_without_original_machine_recordings(self):
         original = manual.source_audio_path
         def portable(row):

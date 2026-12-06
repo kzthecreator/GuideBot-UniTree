@@ -1,7 +1,7 @@
 # GuideBot-UniTree
 
-宇树 G1 导览机器人：StepFun 实时语音、G1 SDK 音频播放、单通道麦克风、
-LocalVQE 与 AGC2 增强、知识检索，以及可选的文字时间戳、动作规划和真实上肢执行。
+宇树 G1 导览机器人：默认豆包实时语音、M260C 六麦、G1 SDK 播放，以及统一的动作与导览。
+静息语音唤醒、可选问题降噪/AGC、导览播放期 LocalVQE v1.4。显式 StepFun 仍保留。
 
 ```bash
 conda activate GuideBot
@@ -12,8 +12,8 @@ python main.py --no-diagnose-audio
 python main.py --gestures
 ```
 
-按 Enter 开始，再按 Enter 结束。正常入口仅使用 StepFun。
-启动需要本机 Foxy、SDK、模型、Python3.8 GuideBot 环境和已同步知识库，不是全新机器的一键安装器。
+普通对话按 Enter 开始、说“小创”唤醒；空回车停止。导览选点位并回车启动，讲解/回答中说“小创”或空回车打断，stop回车退出。
+需要本机 Foxy、SDK、外部模型和 Python3.8 GuideBot 环境。豆包使用本地园区资料；StepFun仍需其知识库同步。当前工作分支的迁移与验收见 [豆包M260C验收](docs/doubao-m260c-acceptance.md)。
 
 ## 本机其他账户首次安装
 
@@ -42,7 +42,7 @@ python main.py --gesture-backend unitree
 按 Enter 后自动启动运动子进程、接管上肢并连接语音；再次 Enter 停止并释放。
 实时对话默认使用已验收的原结束时间截断策略：已过原动作结束时刻则跳过，否则仅执行剩余窗口，到原结束时刻发停止请求，不后延。B_Lateral_Beat从实时规划可见库排除。停止仍含IPC和制动延迟。
 不要同时手动运行运动服务。原 `--skip-joint-limits` 参数已移除，使用 fork 的 URDF 范围审计配置。
-需配置 `STEP_SECRET`；动作默认使用 DeepSeek API，另需 `DEEPSEEK_API_KEY`。可选本地 Qwen 的安装见 docs/setup.md。默认录音保留。
+豆包需配置 `SEEDUPLEX_API_KEY` 或应用凭据；动作默认使用 DeepSeek API，另需 `DEEPSEEK_API_KEY`。可选本地 Qwen 的安装见 docs/setup.md。默认录音保留。
 动作库已迁入 feature/streaming-gesture-narration 的资产与验收元数据，当前24个动作可供选择。
 LLM只接收完整可见Prompt、后台动作表和原文段，流式返回动作、真实帧号及原文引用。
 本地GPU标点窗提供时间戳，编译为1秒入口、批准核心与保持；音频不等规划或时间戳。
@@ -73,17 +73,17 @@ python main.py --service tour
 
 实验室地图与雷达定位使用[原仓库 RViz＋标准 AMCL](docs/rviz-navigation.md)，支持录制回放和按 Enter 启动实时定位。当前为只读定位验证，尚未接通自主行走。
 
-## 固定语音前端
+## 豆包语音前端
 
-正式入口固定为 LocalVQE v1.2（AEC + NS + 去混响）→ WebRTC AGC2。
-关闭 RMS gate，参考延迟 0 ms，音频在 AGC 后重采样至 StepFun 所需的 24 kHz。
-AGC2：增益变化上限 3 dB/s，初始饱和余量 24 dB，噪声增益约束 -50 dBFS，
-量化前峰值上限 -1 dBFS。这不等于所有人声 RMS 达标，也不保证分离旁人交谈。
+唯一正式入口为根目录 `main.py`。普通对话静息时固定 DPDFNet → SeACo，两秒窗、一秒步长，不加VAD门控或AGC；唤醒并问候后开始聆听。普通对话回复期间不打断、不运行AEC。
 
-正式入口不提供 provider、AEC/AGC/gate 开关或参考延迟实验参数。
-`LOCALVQE_MODEL` 不改变正式入口选用的 v1.2 权重；实验模型通过 test/tools/ 驱动工具对比。
-模型、AGC/gate 与时序对照工具保留在 `test/diagnostics/audio/`、`test/experiments/timestamps/`。
-AGC2 动态库可用 `GUIDEBOT_AGC2_LIBRARY` 指定；构建入口为 `test/tools/deployment/build_agc2.sh`。
+聆听问题使用原声 → 可选DPDFNet → 可选AGC2 → 豆包云端判停。默认降噪关闭、AGC开启，各自独立控制。没有本地VAD/SenseVoice校验，没有校验缓存大首包；按豆包分支20ms/640字节分包。导览被打断后的提问使用同一路径；等待回答时关闭麦克风处理与上传，不额外运行语音唤醒。
+
+导览实际播放时，混音与成功提交的播放参考进入LocalVQE v1.4，再送SeACo。此分支不加降噪、AGC或VAD门控。异步参考队列和逐轮相关校准保留，相关系数达到0.30才应用估计。静息唤醒与导览AEC不受问题降噪/AGC开关影响。
+
+配置默认值见 `developer/config/doubao/audio.json`。启动时可用 `GUIDEBOT_DOUBAO_LISTEN_DENOISE=0/1` 和 `GUIDEBOT_DOUBAO_LISTEN_AGC=0/1` 覆盖。模型、SDK、凭据和录音在Git外。`workspace`正式对话入口已撤下，旧代码可从保存分支恢复。
+
+显式 `--voice-provider stepfun` 仍使用其原有独立前端、云端协议与采样率。新M260C策略只用于豆包。
 
 ## 可调参数与配置
 
@@ -98,10 +98,10 @@ AGC2 动态库可用 `GUIDEBOT_AGC2_LIBRARY` 指定；构建入口为 `test/tool
 | `--gestures` | 动作规划；模拟执行，同样经ROS2管理 |
 | `--gesture-backend simulated/unitree` | 模拟/真实动作 |
 
-密钥读取 `~/.config/guidebot/conversation.env` 中的 `STEP_SECRET`；
+豆包密钥读取 `~/.config/guidebot/conversation.env` 中的 `SEEDUPLEX_API_KEY`，或 `SEEDUPLEX_APP_ID`＋`SEEDUPLEX_ACCESS_TOKEN`；显式StepFun读取 `STEP_SECRET`。
 可通过 `GUIDEBOT_CONFIG_FILE` 指定配置文件。现有环境变量 `STEP_VOICE`、
 `G1_PLAY_CHUNK_MS`（默认 1000）、`G1_SPEAKER_GAIN`（默认 1.5）继续支持。
-不改动本机既有密钥文件。当前模型为 `stepaudio-3-realtime-preview`。
+不改动本机既有密钥文件。显式StepFun模型为 `stepaudio-3-realtime-preview`；默认豆包为 `seeduplex-1.2.6.1`。
 
 ## 音频与日志
 

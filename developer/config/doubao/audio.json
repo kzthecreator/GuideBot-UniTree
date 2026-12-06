@@ -1,0 +1,5 @@
+{
+  "listen_denoise": false,
+  "listen_agc": true,
+  "aec_threads": 1
+}

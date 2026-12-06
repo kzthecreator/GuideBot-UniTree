@@ -2,6 +2,7 @@
 import audioop
 import hashlib
 import io
+import os
 import wave
 from pathlib import Path
 
@@ -50,8 +51,13 @@ def definition(config, point):
 def source_audio_path(row):
     """Keep published plan identities; use versioned audio on another machine."""
     original = Path(row['source_audio']).expanduser()
-    if original.is_file():
-        return original
+    try:
+        if original.is_file() and os.access(str(original), os.R_OK):
+            return original
+    except OSError:
+        # Published plans retain their source-machine path. Another account
+        # may not even have permission to stat it; use the versioned source.
+        pass
     directory = Path(__file__).resolve().parents[2]/'assets/audio/tour'
     manifest = read_json(directory/'manifest.json')
     if manifest.get('schema_version') != 1:

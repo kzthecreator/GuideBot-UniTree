@@ -50,8 +50,7 @@ def choose_service():
 
 def conversation_command(line):
     if not line.strip() or line.strip().lower()=='stop':return 'stop'
-    if line.strip().lower()=='wake':return 'interrupt'
-    raise ValueError('输入 wake 并回车打断，空回车或 stop 停止会话')
+    raise ValueError('普通对话不支持打断；空回车或stop停止会话')
 
 
 def tour_command(line):
@@ -121,7 +120,7 @@ def main(argv=None):
     args = parser().parse_args(argv)
     if sys.version_info[:2] != (3, 8):
         raise RuntimeError('ROS2 Foxy requires Python 3.8; current: '+sys.version.split()[0]+
-                           '. Use /home/kwx/.conda/envs/GuideBot-timestamps-gpu/bin/python main.py')
+                           '. Activate the GuideBot Python 3.8 environment before running main.py')
     if args.service is None:
         args.service = choose_service()
     from runtime.app.services import validate_options, voice_provider
@@ -175,7 +174,8 @@ def main(argv=None):
                 raise TimeoutError('Host worker preparation timed out')
             time.sleep(.1)
         print(f'ROS2 system ready (standby). Session logs: {runtime.root}/session', flush=True)
-        print(f'{args.voice_provider} · LocalVQE v1.2 → AGC2 · Mode: {mode}', flush=True)
+        print(('豆包 · M260C · 聆听可选降噪/AGC · 导览播放期LocalVQE v1.4'
+               if args.voice_provider == 'doubao' else 'StepFun · LocalVQE v1.2 → AGC2') + ' · Mode: '+mode, flush=True)
         if args.service == 'tour':
             print('播放中空回车可打断并提问，输入点位编号切换，输入 stop 并回车停止。', flush=True)
         else:
@@ -193,7 +193,7 @@ def main(argv=None):
         if args.service == 'tour':
             print('空回车打断提问，看到“正在听”后开口；stop 回车退出。', flush=True)
         else:
-            print('输入 wake 并回车打断并提问；空回车或 stop 停止会话。' if args.voice_provider=='doubao' else 'Press Enter to stop.',flush=True)
+            print('请说“小创”唤醒；普通对话不打断，空回车或stop停止会话。' if args.voice_provider=='doubao' else 'Press Enter to stop.',flush=True)
         while True:
             if child.poll() is not None:
                 raise RuntimeError('Host worker exited')
@@ -216,13 +216,6 @@ def main(argv=None):
                         print(str(error),flush=True);continue
                     if command=='stop':
                         stop_reason='terminal_enter' if not line else 'terminal_stop_command';break
-                    if args.voice_provider!='doubao':
-                        print('终端wake打断仅用于豆包；空回车停止会话。',flush=True);continue
-                    try:
-                        call(runtime.root/'ipc/resources.sock',dict(op='conversation_interrupt',session_id=session_id,generation=1),5)
-                        print('已请求打断；看到“正在听”后开口。',flush=True)
-                    except (ValueError,RuntimeError) as error:print('打断未执行：'+str(error),flush=True)
-                    continue
                 if args.service == 'tour':
                     try:
                         request = tour_command(line)

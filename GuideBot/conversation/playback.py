@@ -93,6 +93,8 @@ class StreamingSpeaker:
         self._playback_until = 0.0
         self._submitting = False
         self._playback_generation = self.generation
+        self._processing_stream_id = None
+        self._processing_active = False
         self.app_name = f"guidebot-live-{time.time_ns()}"
 
     def is_playing(self):
@@ -102,6 +104,19 @@ class StreamingSpeaker:
             # Include the in-flight RPC and a small allowance for PC1 buffering.
             return self._submitting or (self._playback_until > 0 and
                                        time.monotonic() < self._playback_until + .2)
+
+    def processing_token(self):
+        with self.condition:
+            return ((self.generation, self._processing_stream_id)
+                    if self._processing_active and self.is_playing()
+                    and self._processing_stream_id is not None else None)
+
+    def mark_drained(self, response_id):
+        with self.condition:
+            if self._processing_stream_id in (None, response_id):
+                # AEC ends at the estimated drain. Keep the existing is_playing
+                # tail allowance used by cloud-listening/tour state transitions.
+                self._processing_active = False
 
     def estimated_played_seconds(self, response_id):
         with self.condition:
@@ -308,6 +323,8 @@ class StreamingSpeaker:
                         if generation != self.generation:
                             continue
                         self._playback_generation = generation
+                        self._processing_stream_id = entry.response_id
+                        self._processing_active = True
                         self._submitting = True
                     rpc_started = time.monotonic()
                     code, _ = client.PlayStream(self.app_name, stream_id, chunk)

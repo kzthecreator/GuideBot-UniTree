@@ -183,3 +183,9 @@ node_modules/
 
 # Confirmed, reproducible tour source recordings only.
 !/assets/audio/tour/*.wav
+
+# Retained private workspace configuration and recordings from the retired prototype.
+/workspace/
+
+# Local user-supplied test recordings.
+/assets/audio/*.m4a

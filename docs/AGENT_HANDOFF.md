@@ -1,3 +1,19 @@
+# 2026-12-06 M260C语音模块接入豆包主框架（当前状态）
+
+用户要求立即统一入口，以远端豆包d53ab0f为底座，只替换语音模块与策略。本机原代码先保存为19641a0（codex/local-before-doubao-unification-20261206），完整工作目录备份在Git外 ~/.local/state/guidebot/backups/doubao-unification-20261206/（含私有配置，目录700）。当前工作分支codex/doubao-m260c-unified，正式入口根目录main.py，旧workspace与m260c_adapter不再作为正式入口；原型代码可从保存分支恢复。
+
+最终规则覆盖此前workspace的VAD/SenseVoice与16ms上传方案：普通对话Enter授权后，DPDFNet→SeACo两秒窗一秒步长等待“小创”，无VAD门控/AGC；问候后持续问答。收听问题无本地VAD/SenseVoice，原声→可选DPDFNet→可选AGC→豆包云端判停，16kHz/20ms/640字节，沿用远端上传，无校验大首包。收听降噪默认关闭、AGC默认开启，独立启动开关GUIDEBOT_DOUBAO_LISTEN_DENOISE与GUIDEBOT_DOUBAO_LISTEN_AGC；不影响静息DPDFNet或导览AEC。
+
+普通对话播放期不打断，不运行AEC，空回车或stop退出；旧终端wake打断命令与RPC不再可用。导览选点位并回车启动，实际播放讲解/回答时可说“小创”或空回车打断，AEC仅此时运行LocalVQE v1.4→SeACo，无额外降噪/AGC/VAD。导览被打断后与普通对话使用同一收听路径；云端确认问题、等待回答时前端off，无另一条语音唤醒或AEC，仅回车可取消等待。原导览句首恢复、动作取消与剩余动作裁剪保留。普通首次唤醒与播放打断已解耦。AEC的有效播放token结束不缩短远端is_playing的尾音等待。
+
+硬件代码位于GuideBot/robot/audio/m260c；语音状态、分帧和策略在conversation/processing/frontend.py，SeACo在wake.py、DPDFNet在denoise.py、异步参考与逐轮校准在reference.py，底层LocalVQE兼容本机回调与远端锁/关闭保护。私有workspace/config.json认证字段已无覆盖迁入~/.config/guidebot/conversation.env，保留既有字段和环境变量优先级，未打印密钥。正式配置为developer/config/doubao/audio.json及远端env体系；不再依赖KWS模型或旧拼音格式。
+
+本机已编译foxy-core-v2/install和motion/build-live-a-core-v2/motion_library_server，离线注册远端11段音频/100动作。修复源机器/home/kwx路径无权限stat时回退仓库确认音源的问题。未修改assets/motions或developer/actions。远端两组旧测试在未修改d53ab0f中复现11项失败，已补中性姿态夹具并更新到当前0.7秒/核心时长参数；未为迁就旧测试修改生产动作策略。
+
+全仓单元、真实模型离线串联与只读预检已执行，最终数量和日志见Git外 ~/.local/state/guidebot/experiments/doubao-unification-20261206/。真实模型离线输入为iyzifod4原始混音和参考，仅验证加载/分帧/模式运行，不是效果排名。云端、串口、扬声器及机器人均未自动启动；需用户手动Enter验收。已知17/29秒唤醒漏检未宣称修复。验收入口与四种开关组合见 docs/doubao-m260c-acceptance.md；架构见 docs/plans/doubao-m260c-unification.md。未推送远端。
+
+---
+
 # 2026-12-05 正式实时对话默认豆包
 
 按用户要求，runtime/app/services.py统一默认voice_provider=doubao，conversation与tour均生效，显式stepfun仍保留。launcher帮助、conversation-controls启动命令及tour-versions同步。正式CLI、菜单及未指定供应商的网页子进程沿用同一默认解析；未重启任何运行中会话，未调用云端或真机。路由测试覆盖conversation/tour/空options默认及显式stepfun。conversation145、tour60、runtime28测试通过，diff check通过。后续启动main.py --service conversation --gesture-backend unitree即可使用豆包，仍需Python3.8。此前tokens_lifetime额度问题未在本轮复测，不能声称已恢复。

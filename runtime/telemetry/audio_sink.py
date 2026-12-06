@@ -8,7 +8,7 @@ RATE = 16000
 class AudioDiagnostic:
     """Store sample offsets and arrival/RPC times; these are not DAC timestamps."""
 
-    def __init__(self, directory, started_at, processed=False, gated=False, uploaded=False, agc=False):
+    def __init__(self, directory, started_at, processed=False, gated=False, uploaded=False, agc=False, extra=None):
         self.lock = threading.Lock()
         self.stats = {"max_lock_wait_ms": 0., "max_write_ms": 0.}
         self.started_at = started_at
@@ -22,6 +22,7 @@ class AudioDiagnostic:
             self.offsets["microphone-uploaded"] = 0
         if agc:
             self.offsets["microphone-agc"] = 0
+        self.offsets.update({name: 0 for name in (extra or ())})
         self.tracks = {}
         for name in self.offsets:
             track = wave.open(str(directory / f"{name}-16k.wav"), "wb")

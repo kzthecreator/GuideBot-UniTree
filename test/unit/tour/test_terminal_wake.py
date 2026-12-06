@@ -35,8 +35,8 @@ class TerminalWakeTests(unittest.TestCase):
     def test_false_keyword_cannot_interrupt_but_enter_still_can(self):
         async def exercise(state):
             s = self.session()
-            self.assertFalse(s.voice_interrupt_enabled)
-            s.wake.detect.return_value = True
+            self.assertTrue(s.voice_interrupt_enabled)
+            s.wake.detect.return_value = False
             async def receive():
                 await asyncio.Future()
             task = asyncio.create_task(s._turns(SimpleNamespace(send=AsyncMock(), recv=receive), state))
@@ -45,7 +45,7 @@ class TerminalWakeTests(unittest.TestCase):
                 s.input_queue.put_nowait(b'false-positive')
                 await asyncio.sleep(.03)
                 self.assertFalse(task.done())
-                s.wake.detect.assert_not_called()
+                self.assertGreaterEqual(s.wake.detect.call_count, 1)
                 s._begin_question.assert_not_awaited()
                 s.request_wake()
                 self.assertEqual(await asyncio.wait_for(task, 1), 'listen')
@@ -102,6 +102,28 @@ class TerminalWakeTests(unittest.TestCase):
             types = [json.loads(c.args[0])['type'] for c in ws.send.call_args_list]
             self.assertIn('response.cancel', types)
             s._begin_question.assert_awaited_once_with(source='terminal_enter')
+        asyncio.run(exercise())
+
+    def test_waiting_for_cloud_answer_disables_voice_processing_but_enter_cancels(self):
+        async def exercise():
+            s = self.session()
+            s.current_turn = 0; s.response_turns = {}; s.user_turns = {}
+            events = asyncio.Queue()
+            events.put_nowait(json.dumps(dict(type='conversation.item.input_audio_transcription.completed', text='问题')))
+            ws = SimpleNamespace(send=AsyncMock(), recv=events.get)
+            task = asyncio.create_task(s._turns(ws, 'listen'))
+            try:
+                await asyncio.sleep(.03)
+                self.assertEqual(s.audio_mode, 'off')
+                s.input_queue.put_nowait(b'not-another-wake')
+                await asyncio.sleep(.03)
+                s.wake.detect.assert_not_called()
+                s.request_wake()
+                self.assertEqual(await asyncio.wait_for(task, 1), 'listen')
+                types = [json.loads(c.args[0])['type'] for c in ws.send.call_args_list]
+                self.assertIn('response.cancel', types)
+            finally:
+                task.cancel(); await asyncio.gather(task, return_exceptions=True)
         asyncio.run(exercise())
 
     def test_enter_while_listening_does_not_restart_question(self):

@@ -1,10 +1,11 @@
-"""Replay the 20.92s real reply's rejected timing, without hardware or API."""
+"""Current timing rejection survives the host boundary, without hardware/API."""
 import json
 import unittest
 from types import SimpleNamespace
 from GuideBot.gesture.catalog import Catalog, make_input
 from test.archive.anchor_planner.prompts import messages
 from GuideBot.gesture.scheduler import Scheduler
+from GuideBot.gesture.core_timing import REALTIME_TRANSITION_S
 from runtime.ipc.transport import ROSGestureService
 from runtime.app.workers.motion_executor import MotionExecutor
 
@@ -19,13 +20,16 @@ class TimingFeedbackTests(unittest.TestCase):
         host.running = True
         host.failed = SimpleNamespace(is_set=lambda:False)
         host.executor = MotionExecutor(self.catalog, clock=lambda:1993.828887712)
+        now = 1993.828887712
+        timing = self.catalog.execution_timing('L_Front_Hold')
+        remaining = timing['minimum_execution_s'] - .05
         result = host._host(dict(session_id='test', generation=1, op='execute', event=dict(
-            action='L_Front_Hold', job_id='long:0', start_monotonic=1993.123479232,
-            arrival_monotonic=1995.123479232, end_monotonic=1995.123479232)))
+            action='L_Front_Hold', job_id='long:0', start_monotonic=now,
+            arrival_monotonic=now+REALTIME_TRANSITION_S, end_monotonic=now+remaining)))
         self.assertFalse(result['accepted'])
         self.assertEqual(result['reason'], 'insufficient_remaining_time')
-        self.assertAlmostEqual(result['remaining_s'], 1.29459152)
-        self.assertEqual(result['minimum_required_s'], 1.65)
+        self.assertAlmostEqual(result['remaining_s'], remaining)
+        self.assertAlmostEqual(result['minimum_required_s'], timing['minimum_execution_s'])
 
     def test_fixed_prompt_exposes_real_budget_and_failure_status(self):
         rows = []
@@ -45,12 +49,13 @@ class TimingFeedbackTests(unittest.TestCase):
         prompt = messages(self.catalog, payload)
         self.assertIn('minimum_remaining_s', prompt[0]['content'])
         self.assertIn('insufficient_remaining_time', prompt[-1]['content'])
-        self.assertEqual(self.catalog.execution_timing('L_Front_Hold')['minimum_remaining_s'], .5)
-        self.assertEqual(self.catalog.execution_timing('L_Front_Hold')['minimum_execution_s'], 1.65)
+        self.assertEqual(self.catalog.execution_timing('L_Front_Hold')['minimum_remaining_s'], REALTIME_TRANSITION_S)
+        timing = self.catalog.execution_timing('L_Front_Hold')
+        self.assertAlmostEqual(timing['minimum_execution_s'], timing['recorded_core_s'] + REALTIME_TRANSITION_S + timing['reserved_overhead_s'])
 
-    def test_all_actions_admit_half_second_windows_without_retiming_recorded_motion(self):
+    def test_all_actions_use_current_transition_without_retiming_recorded_motion(self):
         for action in self.catalog.actions:
             timing = self.catalog.execution_timing(action)
-            self.assertEqual(timing['minimum_remaining_s'], .5)
+            self.assertEqual(timing['minimum_remaining_s'], REALTIME_TRANSITION_S)
             self.assertGreaterEqual(timing['minimum_execution_s'],
                                     timing['recorded_core_s']+timing['minimum_transition_s'])

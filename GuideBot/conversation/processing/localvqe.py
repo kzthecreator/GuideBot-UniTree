@@ -4,6 +4,7 @@ from collections import deque
 import ctypes
 import os
 from pathlib import Path
+import resource
 import threading
 import time
 
@@ -36,7 +37,6 @@ class Processor:
             'localvqe_options_set_threads': ([handle, ctypes.c_int], ctypes.c_int),
             'localvqe_new_with_options': ([handle], handle),
             'localvqe_free': ([handle], None),
-            'localvqe_reset': ([handle], None),
             'localvqe_last_error': ([handle], ctypes.c_char_p),
             'localvqe_set_noise_gate': ([handle, ctypes.c_int, ctypes.c_float], ctypes.c_int),
             'localvqe_process_s16': ([handle, self.pointer, self.pointer, ctypes.c_int, self.pointer], ctypes.c_int),
@@ -63,7 +63,7 @@ class Processor:
             self.close()
             raise RuntimeError('Could not disable LocalVQE output gate')
 
-    def process(self, microphone, reference, streaming=False):
+    def process(self, microphone, reference, streaming=False, on_native=None):
         if not self.context:
             raise RuntimeError('LocalVQE is closed')
         mic = np.ascontiguousarray(microphone, dtype='<i2')
@@ -74,31 +74,49 @@ class Processor:
             raise ValueError('LocalVQE requires 256 samples per streaming hop or >=512 per clip')
         output = np.empty_like(mic)
         function = self.lib.localvqe_process_frame_s16 if streaming else self.lib.localvqe_process_s16
+        if on_native is not None:
+            usage_before = resource.getrusage(resource.RUSAGE_THREAD)
+            process_before = time.process_time()
+            started = time.monotonic()
+            cpu_started = time.thread_time()
         code = function(self.context, mic.ctypes.data_as(self.pointer), ref.ctypes.data_as(self.pointer),
                         len(mic), output.ctypes.data_as(self.pointer))
+        if on_native is not None:
+            wall_ms = (time.monotonic()-started)*1000
+            thread_cpu_ms = (time.thread_time()-cpu_started)*1000
+            process_cpu_ms = (time.process_time()-process_before)*1000
+            usage_after = resource.getrusage(resource.RUSAGE_THREAD)
+            on_native(started, wall_ms, thread_cpu_ms, code,
+                      native_thread_id=threading.get_native_id(),
+                      process_cpu_ms=process_cpu_ms,
+                      voluntary_switches=usage_after.ru_nvcsw-usage_before.ru_nvcsw,
+                      involuntary_switches=usage_after.ru_nivcsw-usage_before.ru_nivcsw,
+                      minor_faults=usage_after.ru_minflt-usage_before.ru_minflt,
+                      major_faults=usage_after.ru_majflt-usage_before.ru_majflt)
         if code:
             message = self.lib.localvqe_last_error(self.context)
             raise RuntimeError(f'LocalVQE processing failed ({code}): {message.decode() if message else "unknown"}')
         return output
-
-    def reset(self):
-        if not self.context:
-            raise RuntimeError('LocalVQE is closed')
-        self.lib.localvqe_reset(self.context)
 
     def close(self):
         if self.context:
             self.lib.localvqe_free(self.context)
             self.context = 0
 
+    def reset(self):
+        reset = self.lib.localvqe_reset
+        reset.argtypes = [ctypes.c_size_t]
+        reset.restype = None
+        reset(self.context)
+
 
 class LocalVQEEcho:
     frame_samples = 256
 
-    def __init__(self, delay_ms=0, model=None):
+    def __init__(self, delay_ms=0, model=None, *, threads=None):
         if not 0 <= delay_ms <= 1000:
             raise ValueError('Reference delay must be 0..1000 ms')
-        self.processor = Processor(model=model)
+        self.processor = Processor(model=model) if threads is None else Processor(model=model, threads=threads)
         self.delay = delay_ms/1000
         self.lock = threading.Lock()
         self.process_lock = threading.Lock()
@@ -109,21 +127,17 @@ class LocalVQEEcho:
         self.pending = bytearray()
         self.stats = {'frames': 0, 'reference_frames': 0, 'input_energy': 0., 'output_energy': 0.,
                       'processing_seconds': 0., 'max_hop_ms': 0., 'backend': 'LocalVQE',
-                      'model': str(self.processor.model), 'reference_lock_wait_ms': 0.,
-                      'max_reference_lock_wait_ms': 0., 'slow_hops': 0, 'timeline_resets': 0}
+                      'model': str(self.processor.model), 'timeline_resets': 0, 'slow_hops': 0}
 
     def add_reference(self, pcm, submitted_at):
-        began = time.monotonic()
         with self.lock:
-            waited = (time.monotonic()-began)*1000
-            self.stats['reference_lock_wait_ms'] += waited
-            self.stats['max_reference_lock_wait_ms'] = max(self.stats['max_reference_lock_wait_ms'], waited)
             start = max(submitted_at+self.delay, self.reference_until)
             samples = np.frombuffer(pcm, dtype='<i2').copy()
             self.reference.append((start, samples))
             self.reference_until = start+len(samples)/RATE
             while self.reference and self.reference[0][0] < submitted_at-4:
                 self.reference.popleft()
+            return start
 
     def stop_reference(self, stopped_at):
         with self.lock:
@@ -131,17 +145,20 @@ class LocalVQEEcho:
                                    for start, samples in self.reference if start < stopped_at)
             self.reference_until = stopped_at
 
-    def process(self, pcm, received_at):
-        # Serialize native state and shutdown, independently of playback reference.
+    def process(self, pcm, received_at, *, trace=None, on_far=None, observe=None):
         with self.process_lock:
             if self.closed:
                 raise RuntimeError('LocalVQE is closed')
-            return self._process(pcm, received_at)
+            return self._process(pcm, received_at, trace=trace, on_far=on_far, observe=observe)
 
-    def _process(self, pcm, received_at):
+    def _process(self, pcm, received_at, *, trace=None, on_far=None, observe=None):
+        lock_requested = time.monotonic()
         with self.lock:
+            lock_acquired = time.monotonic()
             observed = received_at-len(pcm)/(2*RATE)
-            if self.capture_until is None or abs(observed-self.capture_until) > .25:
+            clock_error = None if self.capture_until is None else observed-self.capture_until
+            reset_clock = clock_error is None or abs(clock_error) > .25
+            if reset_clock:
                 self.capture_until = observed
                 self.pending.clear()
             # Keep a continuous sample clock between discontinuities. Packet
@@ -161,10 +178,26 @@ class LocalVQEEcho:
             while self.reference and self.reference[0][0]+len(self.reference[0][1])/RATE < start-1:
                 self.reference.popleft()
         output = []
+        if trace is not None:
+            trace('aec.input', lock_requested, lock_wait_ms=(lock_acquired-lock_requested)*1000,
+                  received_at=received_at, capture_start=start, clock_error_s=clock_error,
+                  clock_reset=reset_clock, samples=len(recorded),
+                  reference_samples=int(np.count_nonzero(far)), reference_blocks=len(self.reference))
+        if on_far is not None:
+            on_far(far.tobytes())
+        if observe is not None:
+            observe(recorded, far, reset_clock)
+
+        def native(at, wall_ms, thread_cpu_ms, code, **details):
+            trace('aec.native', at, wall_ms=wall_ms, thread_cpu_ms=thread_cpu_ms, code=code, **details)
+
         for offset in range(0, len(recorded), 256):
             near, ref = recorded[offset:offset+256], far[offset:offset+256]
             began = time.monotonic()
-            result = self.processor.process(near, ref, streaming=True)
+            if trace is None:
+                result = self.processor.process(near, ref, streaming=True)
+            else:
+                result = self.processor.process(near, ref, streaming=True, on_native=native)
             elapsed = time.monotonic()-began
             self.stats['processing_seconds'] += elapsed
             self.stats['max_hop_ms'] = max(self.stats['max_hop_ms'], elapsed*1000)
@@ -177,16 +210,25 @@ class LocalVQEEcho:
             output.append(result.tobytes())
         return b''.join(output)
 
+    def discard_pending(self):
+        """Do not carry a partial microphone hop across processing modes."""
+        with self.process_lock:
+            with self.lock:
+                self.pending.clear()
+                self.capture_until = None
+
     def reset_timeline(self):
         with self.process_lock:
             if self.closed:
                 return
             self.processor.reset()
-            self.capture_until = None
-            self.pending.clear()
             self.stats['timeline_resets'] += 1
+            with self.lock:
+                self.pending.clear()
+                self.capture_until = None
 
     def close(self):
         with self.process_lock:
-            self.closed = True
-            self.processor.close()
+            if not self.closed:
+                self.closed = True
+                self.processor.close()
