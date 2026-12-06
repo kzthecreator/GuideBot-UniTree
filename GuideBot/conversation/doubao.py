@@ -349,7 +349,7 @@ class DoubaoSession(ServiceRealtimeSession):
             return frontend.detect(pcm, self.speaker.processing_token())
         return self.wake.detect(pcm)  # Transport-only adapters used in protocol tests.
 
-    def close(self):
+    def stop(self):
         self.stopping.set()
         self._close_socket()
         # Serial shutdown can require a read timeout and the firmware's final
@@ -358,7 +358,7 @@ class DoubaoSession(ServiceRealtimeSession):
             if worker is not threading.current_thread():
                 worker.join(timeout=12)
         try:
-            result = super().close()
+            result = super().stop()
         finally:
             frontend = getattr(self, 'frontend', None)
             if frontend is not None:

@@ -50,8 +50,11 @@ def serial_frames(port, buffer, timeout, trace=None):
 def serial_device(serial_path, pattern, description):
     if serial_path is None:
         candidates = sorted(Path("/dev/serial/by-id").glob(pattern))
-        if len(candidates) != 1:
-            raise ValueError(f"无法唯一识别{description}，请指定设备路径。")
+        if not candidates:
+            raise ValueError(f"未检测到{description}；请检查M260C的USB数据连接和供电。")
+        if len(candidates) > 1:
+            choices = ', '.join(str(path) for path in candidates)
+            raise ValueError(f"检测到多个{description}：{choices}；请指定设备路径。")
         serial_path = str(candidates[0].resolve())
     if not os.access(serial_path, os.R_OK | os.W_OK):
         raise PermissionError(f"无法读写串口 {serial_path}，请检查设备权限。")

@@ -37,3 +37,18 @@ class CaptureTests(unittest.TestCase):
         with patch('GuideBot.robot.audio.m260c.capture.raw_audio',side_effect=ValueError('missing control serial')):
             with self.assertRaisesRegex(RuntimeError,'missing control serial'):
                 next(microphone_packets(stop,{}))
+
+
+class DiscoveryTests(unittest.TestCase):
+    def test_no_device_is_reported_as_missing_not_ambiguous(self):
+        from GuideBot.robot.audio.m260c.serial import control_device
+        with patch('pathlib.Path.glob',return_value=[]),patch('subprocess.run') as configure:
+            with self.assertRaisesRegex(ValueError,'未检测到CH9102'):control_device(None)
+        configure.assert_not_called()
+
+    def test_ambiguous_devices_list_candidates_without_configuring_ports(self):
+        from pathlib import Path
+        from GuideBot.robot.audio.m260c.serial import control_device
+        with patch('pathlib.Path.glob',return_value=[Path('/fake/one'),Path('/fake/two')]),patch('subprocess.run') as configure:
+            with self.assertRaisesRegex(ValueError,'检测到多个CH9102.*one.*two'):control_device(None)
+        configure.assert_not_called()

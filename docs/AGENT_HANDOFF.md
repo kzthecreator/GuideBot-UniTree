@@ -1,3 +1,11 @@
+# 2026-12-06 o33p7tmi启动失败与stop生命周期修复
+
+用户实机日志显示豆包TLS/会话、SeACo与扬声器准备成功，但M260C控制串口识别失败，microphone_packets=0。本机只读检查/dev/serial/by-id与by-path均不存在，无ttyUSB/ttyACM，sysfs USB仅主控制器、Hub和Realtek网卡，没有CH9102/ListenGo，当前需要恢复M260C的USB数据连接或供电，不应凭空指定ttyUSB0。未打开串口、录放音或重启硬件。
+
+排查同时发现本轮整合清理钩子写成DoubaoSession.close，实际VoiceWorker调用stop。已改为stop并调用super().stop，确保前端/ASR线程池释放及结果标识为seeduplex/16kHz/M260C；原o33p7tmi结果的StepFun模型标识是该缺陷导致，不能据此认定用错云端，原始日志未修改。新增两项stop回归先红后绿；串口检测增加缺失/多设备两类明确提示和两项只读回归。全仓517项通过，日志/tmp/guidebot-serial-stop-regression.log；无真实设备操作。新证据保存在 ~/.local/state/guidebot/experiments/m260c-startup-o33p7tmi/。
+
+---
+
 # 2026-12-06 M260C语音模块接入豆包主框架（当前状态）
 
 用户要求立即统一入口，以远端豆包d53ab0f为底座，只替换语音模块与策略。本机原代码先保存为19641a0（codex/local-before-doubao-unification-20261206），完整工作目录备份在Git外 ~/.local/state/guidebot/backups/doubao-unification-20261206/（含私有配置，目录700）。当前工作分支codex/doubao-m260c-unified，正式入口根目录main.py，旧workspace与m260c_adapter不再作为正式入口；原型代码可从保存分支恢复。
