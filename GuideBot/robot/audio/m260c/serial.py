@@ -30,7 +30,7 @@ def serial_frames(port, buffer, timeout, trace=None):
                     trace('serial.checksum_error', message_id=message_id, bytes=frame_size)
                 continue
             if trace is not None:
-                trace('serial.frame', message_id=message_id, kind=kind, bytes=size)
+                trace('serial.frame', message_id=message_id, frame_kind=kind, bytes=size)
             yield kind, message_id, frame[7:-1]
         started = time.monotonic() if trace is not None else None
         if not select.select([port], [], [], max(0, deadline - time.monotonic()))[0]:

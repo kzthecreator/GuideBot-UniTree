@@ -1,3 +1,9 @@
+# 2026-12-06 vkppmeih串口诊断字段修复
+
+用户第二次实机进入串口读帧后失败：serial.frame事件传kind字段，DoubaoSession._audio_trace再传入_write_log(kind, **details)，发生参数重名。已把串口元数据命名为frame_kind，不改固件解析。新增真实合法协议帧→真实session诊断回调的回归，先复现TypeError再通过；全仓518项通过，日志/tmp/guidebot-serial-trace-all.log。未启动实机/录放音。证据保存在 ~/.local/state/guidebot/experiments/m260c-startup-vkppmeih/。用户需重跑根目录main.py普通对话命令。
+
+---
+
 # 2026-12-06 o33p7tmi启动失败与stop生命周期修复
 
 用户实机日志显示豆包TLS/会话、SeACo与扬声器准备成功，但M260C控制串口识别失败，microphone_packets=0。本机只读检查/dev/serial/by-id与by-path均不存在，无ttyUSB/ttyACM，sysfs USB仅主控制器、Hub和Realtek网卡，没有CH9102/ListenGo，当前需要恢复M260C的USB数据连接或供电，不应凭空指定ttyUSB0。未打开串口、录放音或重启硬件。
