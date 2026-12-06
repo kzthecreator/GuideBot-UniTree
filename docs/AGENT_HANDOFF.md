@@ -1,3 +1,11 @@
+# 2026-12-06 jyzm7hkx普通对话第二轮未上传修复
+
+实机音轨审计：本次listen_denoise=False、listen_agc=True，实际发送轨microphone-uploaded-16k.wav为19.02秒/951包，每包320样本；AGC轨66.17秒，静息降噪轨10.72秒，原混音96.144秒。上传只发生在会话19.09–38.13秒；第二次52.99秒提示listen后直到100.08秒采集结束无上传。原因是第一轮ASR完成后awaiting_reply=True，在回复排空后重新进入listen时未清除，而新增上行门控要求not awaiting_reply，导致后续音频被客户端丢弃。
+
+已在普通对话回复排空转listen处清除awaiting_reply和上传时钟；新增同一连接连续两轮ASR/回复/上传回归，先复现第二轮超时、修复后通过。全仓519项通过，日志/tmp/guidebot-consecutive-all.log。未调用云端或重启设备；原会话文件未修改。诊断和测试证据保存在Git外 ~/.local/state/guidebot/experiments/foxy-jyzm7hkx-audit/。该会话另记录31包采集丢失，主要发生于唤醒阶段，不将其误当第二轮整体未上传的原因；采集压力仍待分项分析。
+
+---
+
 # 2026-12-06 vkppmeih串口诊断字段修复
 
 用户第二次实机进入串口读帧后失败：serial.frame事件传kind字段，DoubaoSession._audio_trace再传入_write_log(kind, **details)，发生参数重名。已把串口元数据命名为frame_kind，不改固件解析。新增真实合法协议帧→真实session诊断回调的回归，先复现TypeError再通过；全仓518项通过，日志/tmp/guidebot-serial-trace-all.log。未启动实机/录放音。证据保存在 ~/.local/state/guidebot/experiments/m260c-startup-vkppmeih/。用户需重跑根目录main.py普通对话命令。

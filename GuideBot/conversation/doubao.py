@@ -631,6 +631,8 @@ class DoubaoSession(ServiceRealtimeSession):
                         resume_at = self.loop.time() + 1.0
                     else:
                         reply_parts.clear()
+                        awaiting_reply = False
+                        next_upload = 0.0
                         state = 'listen'
                         await self._listen(ws)
                 if state == 'narration_pause' and self.loop.time() >= resume_at:

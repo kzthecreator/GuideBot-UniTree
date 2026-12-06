@@ -138,7 +138,7 @@ GUIDEBOT_DOUBAO_LISTEN_DENOISE=1 GUIDEBOT_DOUBAO_LISTEN_AGC=1 python main.py --s
 
 ## 已完成检查与仍待验证
 
-已完成518项全仓单元回归、四种收听开关组合、真实模型离线串联、ROS接口检查和原生运动程序编译。导览11段音频与100个动作已离线注册并核验，没有重新调用TTS或动作模型。
+已完成519项全仓单元回归、四种收听开关组合、真实模型离线串联、ROS接口检查和原生运动程序编译。导览11段音频与100个动作已离线注册并核验，没有重新调用TTS或动作模型。
 
 完整证据保存在 Git 外的 `~/.local/state/guidebot/experiments/doubao-unification-20261206/`。未修改远端已确认的动作轨迹或动作提示词。
 
