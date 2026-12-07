@@ -254,7 +254,7 @@ class AdapterTests(unittest.TestCase):
         with patch('GuideBot.conversation.session.build_session') as factory:
             build_session(dict(service='conversation'),Path('/tmp'),{},None)
             factory.assert_called_once()
-        with patch('GuideBot.tour.session.TourSession') as factory:
+        with patch('GuideBot.tour.stepfun.StepFunTourSession') as factory:
             data = dict(secret='test',prompt='tour-only',context_template='visible',bundle={
                 'definition':{'speech':{'voice':'cixingnansheng'}}})
             build_session(dict(service='tour',voice_provider='stepfun'),Path('/tmp'),data,MagicMock())

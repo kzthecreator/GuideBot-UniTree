@@ -10,9 +10,10 @@ from GuideBot.tour.registration import prepare
 
 class VersionedAudioTests(unittest.TestCase):
     def test_unreadable_source_machine_path_uses_versioned_audio(self):
-        directory = Path(__file__).resolve().parents[3]/'assets/audio/tour'
-        manifest = json.loads((directory/'manifest.json').read_text())
-        digest, entry = next(iter(manifest['sources'].items()))
+        directory = Path(__file__).resolve().parents[3]/'assets/audio'
+        import hashlib
+        digest = hashlib.sha256((directory/'point_0.wav').read_bytes()).hexdigest()
+        entry = {'file':'point_0.wav'}
         original = Path.is_file
         def denied(path):
             if str(path) == '/inaccessible/source.wav':

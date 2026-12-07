@@ -1,7 +1,7 @@
 # GuideBot-UniTree
 
-宇树 G1 导览机器人：默认豆包实时语音、M260C 六麦、G1 SDK 播放，以及统一的动作与导览。
-静息语音唤醒、可选问题降噪/AGC、导览播放期 LocalVQE v1.4。显式 StepFun 仍保留。
+宇树 G1 导览机器人：普通对话与导览均默认Qwen，M260C 六麦、G1 SDK 播放，以及统一的动作与导览。
+静息语音唤醒，聆听DPDFNet→AGC→Qwen smart_turn_v2自动判停，使用Qwen原生联网搜索；导览播放期LocalVQE v1.4用于打断。
 
 ```bash
 conda activate GuideBot
@@ -12,8 +12,8 @@ python main.py --no-diagnose-audio
 python main.py --gestures
 ```
 
-普通对话按 Enter 开始、说“小创”唤醒；空回车停止。导览选点位并回车启动，讲解/回答中说“小创”或空回车打断，stop回车退出。
-需要本机 Foxy、SDK、外部模型和 Python3.8 GuideBot 环境。豆包使用本地园区资料；StepFun仍需其知识库同步。当前工作分支的迁移与验收见 [豆包M260C验收](docs/doubao-m260c-acceptance.md)。
+普通对话按 Enter 开始、说“小创”唤醒；聆听时空回车仅标记发言开始/结束，stop或Ctrl+C停止。导览选点位并回车启动，讲解/回答中说“小创”或空回车打断，stop回车退出。
+需要本机 Foxy、SDK、外部模型和 Python3.8 GuideBot 环境。普通StepFun对话与豆包均直接使用本地园区资料；StepFun不再强制依赖旧知识库同步缓存。当前默认链路的测试命令见 [Qwen现场验收与语速配置](docs/qwen-default-acceptance.md)。
 
 ## 本机其他账户首次安装
 
@@ -73,23 +73,27 @@ python main.py --service tour
 
 实验室地图与雷达定位使用[原仓库 RViz＋标准 AMCL](docs/rviz-navigation.md)，支持录制回放和按 Enter 启动实时定位。当前为只读定位验证，尚未接通自主行走。
 
-## 豆包语音前端
+## 共享M260C语音前端
 
 唯一正式入口为根目录 `main.py`。普通对话静息时固定 DPDFNet → SeACo，两秒窗、一秒步长，不加VAD门控或AGC；唤醒并问候后开始聆听。普通对话回复期间不打断、不运行AEC。
 
-聆听问题使用原声 → 可选DPDFNet → 可选AGC2 → 豆包云端判停。默认降噪关闭、AGC开启，各自独立控制。没有本地VAD/SenseVoice校验，没有校验缓存大首包；按豆包分支20ms/640字节分包。导览被打断后的提问使用同一路径；等待回答时关闭麦克风处理与上传，不额外运行语音唤醒。
+聆听问题默认DPDFNet→AGC2→Qwen云端自动判停，普通对话与导览被打断后的提问使用同一M260C前端。固定20ms/640字节处理与分包，Qwen原生16kHz上传、24kHz回复（播放前正确重采样）。StepFun备用入口上行连续重采样24kHz。没有SenseVoice校验或本地VAD强制提交；默认`--no-force-submit`。等待回答时关闭麦克风处理与上传，不额外运行语音唤醒。
 
-导览实际播放时，混音与成功提交的播放参考进入LocalVQE v1.4，再送SeACo。此分支不加降噪、AGC或VAD门控。异步参考队列和逐轮相关校准保留，相关系数达到0.30才应用估计。静息唤醒与导览AEC不受问题降噪/AGC开关影响。
+导览实际播放时，成功提交的播放参考进入LocalVQE v1.4，再送SeACo识别“小创”；空回车也可打断。播放打断分支不加降噪、AGC或VAD门控。问答结束由本地控制器续讲，预录讲解不重新生成，动作/点位/片段续播逻辑保留。
 
-配置默认值见 `developer/config/doubao/audio.json`。启动时可用 `GUIDEBOT_DOUBAO_LISTEN_DENOISE=0/1` 和 `GUIDEBOT_DOUBAO_LISTEN_AGC=0/1` 覆盖。模型、SDK、凭据和录音在Git外。`workspace`正式对话入口已撤下，旧代码可从保存分支恢复。
+普通对话与导览均默认`--voice-provider qwen`。Qwen使用原生联网搜索；显式`--voice-provider stepfun`保留用户新版web_research。Qwen音色、语速、判停和搜索开关见`developer/config/qwen/realtime.json`，语速`speech_rate`为0.5—2.0，改后重启会话；不改变已录制导览讲稿。显式`--voice-provider doubao`仍保留豆包原声聆听；AEC线程配置仍见`developer/config/doubao/audio.json`。模型、SDK、凭据与录音在Git外。现场命令与验收见[默认链路验收](docs/qwen-default-acceptance.md)。
 
-显式 `--voice-provider stepfun` 仍使用其原有独立前端、云端协议与采样率。新M260C策略只用于豆包。
+实时测试显式提交：`python main.py --service conversation --voice-provider stepfun --force-submit`。按Enter授权、说“小创”，问候播完再提问。前端处理后的音频实时上传，本地Silero VAD检测到人声后连续约500ms静音提交；StepFun关闭server_vad，依次发送`input_audio_buffer.commit`、`response.create`。**回车始终只作发言标记，不控制提交**。用`--no-force-submit`回到云端自动判停（默认）。豆包开启时仅发送commit，不发送response.create，也不关闭其云端判停；不能保证强制出答。
+
+本地VAD使用已有sherpa-onnx与外部模型`~/.local/share/guidebot/deps/seed-duplex-models/silero_vad.onnx`，可用`GUIDEBOT_VAD_MODEL`覆盖；缺失时明确报错，不自动下载。阈值0.5、最短人声250ms、静音500ms、连续人声最长30s分段。弱语音可能漏检；旧7段默认阈值离线片段测试漏掉#5，之前已知句尾的7/7回复不能当作实时VAD成功率。
 
 ## 可调参数与配置
 
 | 参数 | 用途 |
 | --- | --- |
 | `--service conversation/tour` | 自由语音交互或离线讲解＋在线问答；省略时显示菜单 |
+| `--voice-provider qwen/stepfun/doubao` | 云端服务商；普通对话与导览均默认Qwen |
+| `--force-submit` / `--no-force-submit` | 本地VAD判停后显式提交／云端自动判停，默认关闭；回车仍只记日志 |
 | `--vad-energy 0..5000` | StepFun 服务端 VAD 能量阈值，默认 4999 |
 | `--voice NAME` | StepFun 音色，未指定时沿用 STEP_VOICE 或服务默认 |
 | `--sync-knowledge` | 启动前同步知识库 |
@@ -98,16 +102,16 @@ python main.py --service tour
 | `--gestures` | 动作规划；模拟执行，同样经ROS2管理 |
 | `--gesture-backend simulated/unitree` | 模拟/真实动作 |
 
-豆包密钥读取 `~/.config/guidebot/conversation.env` 中的 `SEEDUPLEX_API_KEY`，或 `SEEDUPLEX_APP_ID`＋`SEEDUPLEX_ACCESS_TOKEN`；显式StepFun读取 `STEP_SECRET`。
+豆包密钥读取 `~/.config/guidebot/conversation.env` 中的 `SEEDUPLEX_API_KEY`，或 `SEEDUPLEX_APP_ID`＋`SEEDUPLEX_ACCESS_TOKEN`；普通StepFun读取 `STEP_SECRET`。
 可通过 `GUIDEBOT_CONFIG_FILE` 指定配置文件。现有环境变量 `STEP_VOICE`、
 `G1_PLAY_CHUNK_MS`（默认 1000）、`G1_SPEAKER_GAIN`（默认 1.5）继续支持。
-不改动本机既有密钥文件。显式StepFun模型为 `stepaudio-3-realtime-preview`；默认豆包为 `seeduplex-1.2.6.1`。
+不改动本机既有密钥文件。普通对话StepFun模型为 `stepaudio-3-realtime-preview`；导览豆包为 `seeduplex-1.2.6.1`。
 
 ## 音频与日志
 
 会话输出位于 `~/.local/state/guidebot/ros2/foxy-*/session`。
-默认保存原始麦克风、LocalVQE 后、AGC 后及扬声器提交参考音频。
-各轨按样本拼接；精确收包/SDK 提交时间见 `audio-index.jsonl`。
+豆包默认保存原始麦克风、静息降噪、导览播放期AEC、实际上传原声及扬声器提交音轨。未运行的处理轨可能为空；聆听不再产生AGC输出。
+各轨按样本拼接；精确收包/SDK 提交时间见 `audio-index.jsonl`。采集小缺口（≤64ms）补等长静音，大缺口重建窗口；补入时长见 `capture.gap` 事件。上传轨包含这些静音，原始采集轨不伪造缺失录音。StepFun的实际线上PCM见microphone-uploaded-24k.wav及stepfun-uplink-index.jsonl；原16k上传轨表示重采样前输入。
 扬声器参考可能含中断时尚未实际播出的部分，不能视为实际声学输出。
 
 `--no-diagnose-audio` 禁用音频轨和音频索引，仍保存 `events.jsonl`、`result.json`；
@@ -178,9 +182,7 @@ python main.py --service conversation --voice-provider doubao
 ```
 
 在外部 `conversation.env` 配置 `SEEDUPLEX_API_KEY`，或配置
-`SEEDUPLEX_APP_ID` 和 `SEEDUPLEX_ACCESS_TOKEN`。模型放在
-`~/.local/share/guidebot/deps/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01`，
-也可用 `GUIDEBOT_WAKE_MODEL` 指定。唤醒词和热词在 `developer/config/doubao/`。
+`SEEDUPLEX_APP_ID` 和 `SEEDUPLEX_ACCESS_TOKEN`。静息识别使用外部SeACo模型及DPDFNet；模型目录和唤醒词见共享M260C前端说明。唤醒词和热词在 `developer/config/doubao/`。
 普通语音交互默认阶跃，导览默认豆包。豆包普通问答和导览使用
 `developer/conversation/knowledge/` 中的园区资料。园区事实优先按资料回答，天气等实时问题使用已配置的联网搜索。
 

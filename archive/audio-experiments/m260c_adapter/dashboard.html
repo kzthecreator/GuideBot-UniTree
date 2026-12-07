@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M260C 声学实验</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #10171a; color: #e3eae7; }
+  body { margin: 0; }
+  main { max-width: 720px; padding: 28px 20px; margin: auto; }
+  h1 { font-weight: 650; margin: 0; }
+  p { color: #a5b8b4; }
+  canvas { width: 100%; max-width: 560px; display: block; margin: auto; }
+  section { padding: 16px; border: 1px solid #405357; border-radius: 12px; }
+  #values { font-variant-numeric: tabular-nums; display: flex; gap: 20px; flex-wrap: wrap; }
+  #source { color: #f6ab6d; }
+  #beam { color: #77e5cc; }
+  audio { width: 100%; margin-top: 12px; }
+  select { padding: 6px; margin-left: 8px; }
+  form { margin-bottom: 12px; }
+  fieldset { display: grid; gap: 10px; border: 0; padding: 0; }
+  input, button { padding: 6px; }
+  #replay-link { color: #77e5cc; }
+</style>
+<main>
+  <h1 id="title">M260C 声学实验</h1>
+  <p id="status" aria-live="polite"></p>
+  <section id="console" hidden>
+    <form id="experiment">
+      <fieldset id="settings">
+        <label>实验模式 <select id="mode"></select></label>
+        <label id="angle-field" hidden>固定角度 <input id="angle" type="number" value="35.5" step="any" min="0"> °</label>
+        <label id="null-angle-field" hidden>干扰角度 <input id="null-angle" type="number" value="215.5" step="any" min="0"> °</label>
+        <label>录音时长 <input id="seconds" type="number" value="10" min="1" max="600" placeholder="自动"> 秒</label>
+        <label id="echo-backend-field" hidden>回声消除 <select id="echo-backend"><option value="speex">SpeexDSP</option><option value="localvqe">LocalVQE v1.2 / v1.3 / v1.4 对比</option></select></label>
+        <label id="speaker-volume-field" hidden>扬声器音量 <input id="speaker-volume" type="range" min="0" max="100" value="50" step="1"> <output id="speaker-volume-value" for="speaker-volume">50%</output></label>
+        <label id="reference-delay-field" hidden>AEC 参考延迟 (ms) <input id="reference-delay" type="number" min="0" max="2000" step="any" value="140"></label>
+        <label id="source-field" hidden>播放文件 <input id="play-source" value="assets/audio/audio2.mp3" size="32"></label>
+        <label id="wake-field"><input id="wake" type="checkbox"> 等待「小创小创」唤醒</label>
+        <label id="denoise-field"><input id="denoise" type="checkbox"> 生成降噪音轨</label>
+      </fieldset>
+      <button id="start" type="submit">开始实验</button>
+      <button id="stop" type="button" disabled>停止实验</button>
+    </form>
+    <output id="form-error" aria-live="polite"></output>
+    <a id="replay-link" target="_blank" rel="noopener" hidden>打开同步回放</a>
+  </section>
+  <canvas id="ring" width="560" height="560" aria-label="麦克风阵列、声源点与波束方向"></canvas>
+  <section>
+    <div id="values"><span id="time"></span><span id="source"></span><span id="beam"></span><span id="scan-value"></span></div>
+    <div id="replay" hidden>
+      <p><label>试听音轨<select id="tracks"></select></label></p>
+      <p id="timing" hidden></p>
+      <div id="transcripts" hidden></div>
+      <audio id="audio" controls preload="metadata"></audio>
+    </div>
+  </section>
+</main>
+<script>
+const config = __DASHBOARD_CONFIG__;
+const element = id => document.getElementById(id);
+const ctx = element('ring').getContext('2d');
+const radians = degrees => (degrees - 90) * Math.PI / 180;
+const point = (angle, radius) => [280 + radius * Math.cos(radians(angle)), 280 + radius * Math.sin(radians(angle))];
+const format = angle => angle == null ? '—' : `${angle.toFixed(1)}°`;
+const zeroRadius = 195;
+let scan = [];
+let hoverAngle = null;
+element('title').textContent = config.title;
+
+function showScanValue() {
+  element('scan-value').textContent = hoverAngle == null || !scan.length
+    ? '' : `${hoverAngle}° · 分数 ${scan[hoverAngle].toFixed(2)}`;
+}
+
+element('ring').addEventListener('pointermove', event => {
+  const rect = event.currentTarget.getBoundingClientRect();
+  const horizontal = (event.clientX - rect.left) / rect.width - 0.5;
+  const vertical = (event.clientY - rect.top) / rect.height - 0.5;
+  hoverAngle = (Math.round(Math.atan2(horizontal, -vertical) * 180 / Math.PI) + 360) % 360;
+  showScanValue();
+});
+element('ring').addEventListener('pointerleave', () => {
+  hoverAngle = null;
+  showScanValue();
+});
+
+function circle(x, y, radius, color, fill) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, 2 * Math.PI);
+  if (fill) { ctx.fillStyle = color; ctx.fill(); }
+  else { ctx.strokeStyle = color; ctx.stroke(); }
+}
+
+function render([seconds, source, beam, secondary = [], scores = []]) {
+  scan = scores;
+  const peakScore = Math.max(0, ...scores);
+  const radiusFor = angle => zeroRadius + (peakScore ? 50 * scores[angle] / peakScore : 0);
+  const markerRadius = angle => radiusFor(Math.round(angle) % 360);
+  ctx.clearRect(0, 0, 560, 560);
+  for (const radius of [75, 125, zeroRadius]) circle(280, 280, radius, '#385054', false);
+  if (beam != null) {
+    const edge = point(beam, 215);
+    const gradient = ctx.createLinearGradient(280, 280, ...edge);
+    gradient.addColorStop(0, '#77e5cc88');
+    gradient.addColorStop(1, '#77e5cc24');
+    ctx.beginPath();
+    ctx.moveTo(280, 280);
+    ctx.arc(280, 280, 213, radians(beam - 12), radians(beam + 12));
+    ctx.closePath();
+    ctx.fillStyle = gradient;
+    ctx.fill();
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '16px system-ui';
+  for (const angle of [0, 90, 180, 270]) {
+    ctx.fillStyle = '#a5b8b4';
+    ctx.fillText(`${angle}°`, ...point(angle, 263));
+  }
+  for (const [channel, angle] of config.microphones) {
+    circle(...point(angle, 75), 5, '#b4c8c6', true);
+    ctx.fillStyle = '#b4c8c6';
+    ctx.fillText(`ch${channel}`, ...point(angle, 103));
+  }
+  if (peakScore) {
+    ctx.beginPath();
+    ctx.moveTo(...point(0, radiusFor(0)));
+    for (let angle = 1; angle < scores.length; angle++) ctx.lineTo(...point(angle, radiusFor(angle)));
+    ctx.closePath();
+    ctx.strokeStyle = '#77e5cc';
+    ctx.stroke();
+  }
+  for (const angle of secondary) circle(...point(angle, markerRadius(angle)), 6, '#9ab5f4', true);
+  if (source != null) circle(...point(source, markerRadius(source)), 9, '#f6ab6d', true);
+  showScanValue();
+  element('time').textContent = `${seconds.toFixed(2)} s`;
+  element('source').textContent = `最强声源 ${format(source)}${secondary.length ? ` · 其他候选 ${secondary.map(format).join('、')}` : ''}`;
+  element('beam').textContent = `波束 ${format(beam)}`;
+}
+
+function replay() {
+  element('replay').hidden = false;
+  element('status').textContent = '录音回放';
+  const audio = element('audio');
+  const tracks = element('tracks');
+  for (const [filename, label] of config.tracks) tracks.add(new Option(label, filename));
+  if (config.timing) {
+    const t = config.timing;
+    const timing = element('timing');
+    timing.textContent = `16 ms 一包 · ${t.packets} 包 · 计算超预算 ${t.over_budget} 包 · 迟到 ${t.late} 包 · 平均 ${t.mean_ms} ms · P99 ${t.p99_ms} ms · 最大 ${t.max_ms} ms · 最大开工延迟 ${t.max_start_lag_ms} ms · P99 计算余量 ${t.p99_headroom_ms} ms`;
+    if (t.wake_events) {
+      timing.textContent += ' · 唤醒 ' + t.wake_events.length + ' 次';
+      if (t.wake_events.length) timing.textContent += '（秒） ' + t.wake_events.join('、');
+    }
+    timing.hidden = false;
+  }
+  const transcripts = element('transcripts');
+  for (const [filename, label] of config.tracks) {
+    if (!config.transcripts?.[filename]) continue;
+    const line = document.createElement('p');
+    line.textContent = label + ' · ' + config.transcripts[filename];
+    transcripts.append(line);
+    transcripts.hidden = false;
+  }
+  audio.src = tracks.value;
+  tracks.addEventListener('change', () => {
+    const position = audio.currentTime;
+    const playing = !audio.paused;
+    audio.onloadedmetadata = () => {
+      audio.currentTime = Math.min(position, audio.duration);
+      if (playing) audio.play().catch(() => {});
+    };
+    audio.src = tracks.value;
+  });
+  function draw() {
+    const seconds = audio.currentTime;
+    let low = 0;
+    const timeline = config.trackTimelines?.[tracks.value] ?? config.timeline;
+    let high = timeline.length;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (timeline[middle][0] <= seconds) low = middle + 1;
+      else high = middle;
+    }
+    const entry = timeline[low - 1] || [0, null, null];
+    render([seconds, ...entry.slice(1)]);
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+async function live() {
+  try {
+    const response = await fetch('/state', {cache: 'no-store'});
+    if (!response.ok) throw new Error('state');
+    const state = await response.json();
+    element('status').textContent = state.status;
+    render(state.frame);
+    element('settings').disabled = state.running;
+    element('start').disabled = state.running;
+    element('stop').disabled = !state.running;
+    element('replay-link').hidden = !state.replay;
+    if (state.replay) element('replay-link').href = state.replay;
+  } catch {
+    element('status').textContent = '实时连接已结束。请从终端打开回放网页。';
+  }
+  setTimeout(live, 100);
+}
+
+function controls() {
+  element('console').hidden = false;
+  const mode = element('mode');
+  for (const [value, label] of Object.entries(config.modes)) mode.add(new Option(label, value));
+  const echoMode = value => ['aec', 'dynamic-aec', 'parallel-aec', 'wake-replay', 'asr-replay'].includes(value);
+  function fields() {
+    if (config.xvf3800) {
+      element('angle-field').hidden = mode.value !== 'beam';
+      element('source-field').hidden = !['wake', 'factory-aec'].includes(mode.value);
+      element('wake-field').hidden = true;
+      element('denoise-field').hidden = true;
+      return;
+    }
+    const echo = echoMode(mode.value);
+    element('angle-field').hidden = !['beam', 'superdirective', 'lcmv'].includes(mode.value);
+    element('null-angle-field').hidden = mode.value !== 'lcmv';
+    element('echo-backend-field').hidden = !echo || ['parallel-aec', 'wake-replay', 'asr-replay'].includes(mode.value);
+    element('source-field').hidden = !echo;
+    element('reference-delay-field').hidden = !echo;
+    element('reference-delay').readOnly = ['wake-replay', 'asr-replay'].includes(mode.value);
+    if (['wake-replay', 'asr-replay'].includes(mode.value)) element('reference-delay').value = '140';
+    element('speaker-volume-field').hidden = !echo;
+    element('wake-field').hidden = !['localize', 'dynamic'].includes(mode.value);
+    element('denoise-field').hidden = ['factory-beam0', 'compare-mics', 'parallel-aec', 'wake-replay', 'asr-replay', 'wake-tone', 'factory-wake'].includes(mode.value);
+  }
+  const volume = element('speaker-volume');
+  volume.addEventListener('input', () => {
+    element('speaker-volume-value').textContent = volume.value + '%';
+  });
+  let previousMode = mode.value;
+  mode.addEventListener('change', () => {
+    if (echoMode(previousMode) !== echoMode(mode.value)) {
+      element('seconds').value = echoMode(mode.value) || ['wake-tone', 'factory-wake'].includes(mode.value) ? '' : '10';
+    }
+    previousMode = mode.value;
+    fields();
+  });
+  async function send(action, settings) {
+    element('form-error').textContent = '';
+    try {
+      const response = await fetch(action, {
+        method: 'POST', headers: {'Content-Type': 'application/json', 'X-M260C-Token': config.token},
+        body: JSON.stringify(settings)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || '请求失败');
+    } catch (error) {
+      element('form-error').textContent = error.message;
+    }
+  }
+  element('experiment').addEventListener('submit', event => {
+    event.preventDefault();
+    send('/start', {
+      mode: mode.value, seconds: element('seconds').valueAsNumber || null,
+      angle: element('angle').valueAsNumber,
+      nullAngle: element('null-angle').valueAsNumber,
+      echoBackend: element('echo-backend').value,
+      referenceDelayMs: element('reference-delay').valueAsNumber,
+      speakerVolume: volume.valueAsNumber,
+      source: element('play-source').value, wake: element('wake').checked,
+      denoise: element('denoise').checked
+    });
+  });
+  element('stop').addEventListener('click', () => send('/stop', {}));
+  if (config.xvf3800) {
+    element('seconds').value = config.seconds;
+    element('angle').value = config.angle;
+    element('play-source').value = config.playback;
+    element('play-source').placeholder = '可选，Jetson 上的音频文件';
+  } else {
+    mode.value = 'asr-replay';
+    element('seconds').value = '';
+  }
+  previousMode = mode.value;
+  fields();
+}
+
+render([0, null, null]);
+if (config.timeline) replay();
+else { controls(); live(); }
+</script>

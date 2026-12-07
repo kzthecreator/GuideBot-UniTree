@@ -141,7 +141,7 @@ class ASRWakeDetector:
             if self.trace is not None:
                 self.trace('asr.submitted', sample_offset=self.pending_start, samples=self.window)
             self.job = self.pool.submit(
-                self._recognize_window, self.pending[:self.window], self.pending_start, apply_agc,
+                self._recognize_window, self.pending[:self.window].copy(), self.pending_start, apply_agc,
             )
             self.pending = self.pending[self.hop:]
             self.pending_start += self.hop
@@ -163,6 +163,22 @@ class ASRWakeDetector:
         self.reset()
         self.last_hits_ms = flushed
         return hits
+
+    def discontinuity(self, missing_samples):
+        """Start a new window, retaining the complete job before this boundary.
+
+        Called in audio queue order on the detection thread. Every submitted
+        job owns a complete copy of audio preceding this boundary. Clearing
+        pending overlap prevents any later window from crossing the gap.
+        Mode/playback transitions still use reset(), which cancels eligibility.
+        """
+        self.pending_start += len(self.pending) + missing_samples
+        self.pending = self.pending[:0]
+        self.last_hits_ms = []
+        self.window_submitted = False
+        if self.trace is not None:
+            self.trace('asr.discontinuity', sample_offset=self.pending_start,
+                       missing_samples=missing_samples, retained_job=self.job is not None)
 
     def reset(self):
         self.pending_start += len(self.pending)

@@ -14,26 +14,25 @@ from test.unit.tour.test_tour_registration import config
 
 
 class VersionRoutingTests(unittest.TestCase):
-    def test_cli_defaults_to_doubao_and_preserves_explicit_provider(self):
+    def test_cli_defaults_to_qwen_conversation_and_tour(self):
         self.assertIsNone(parser().parse_args(['--service', 'tour']).tour_config)
-        self.assertEqual(voice_provider(vars(parser().parse_args(['--service', 'tour']))), 'doubao')
-        self.assertEqual(voice_provider(vars(parser().parse_args(['--service', 'conversation']))), 'doubao')
-        self.assertEqual(voice_provider({}), 'doubao')
+        self.assertEqual(voice_provider(vars(parser().parse_args(['--service', 'tour']))), 'qwen')
+        self.assertEqual(voice_provider(vars(parser().parse_args(['--service', 'conversation']))), 'qwen')
+        self.assertEqual(voice_provider({}), 'qwen')
         self.assertEqual(voice_provider(dict(service='conversation', voice_provider='stepfun')), 'stepfun')
         args = parser().parse_args(['--service', 'tour', '--tour-config', '/tmp/new-tour'])
         self.assertEqual(args.tour_config, '/tmp/new-tour')
         with self.assertRaisesRegex(ValueError, 'requires the tour service'):
             validate_options(dict(service='conversation', tour_config='/tmp/new-tour'))
 
-    def test_default_tour_bootstrap_does_not_load_stepfun_credentials(self):
+    def test_default_tour_bootstrap_loads_qwen_without_doubao_auth(self):
         from runtime.app.launcher import main
-        with patch('GuideBot.tour.assets.load_bundle', return_value={'definition': {'points': []}}), \
-             patch('GuideBot.conversation.doubao.settings') as settings, \
-             patch('GuideBot.conversation.knowledge.load_secret', side_effect=AssertionError('StepFun credentials requested')), \
-             patch('runtime.app.launcher.LocalRuntime', side_effect=RuntimeError('standby test boundary')):
-            with self.assertRaisesRegex(RuntimeError, 'standby test boundary'):
-                main(['--service', 'tour'])
-            settings.assert_called_once()
+        with patch('GuideBot.tour.assets.load_bundle',return_value={'definition':{'points':[]}}), \
+             patch('GuideBot.conversation.qwen_m260c.settings',return_value={'secret':'qwen'}) as secret, \
+             patch('GuideBot.conversation.doubao.settings',side_effect=AssertionError('Doubao auth requested')), \
+             patch('runtime.app.launcher.LocalRuntime',side_effect=RuntimeError('standby test boundary')):
+            with self.assertRaisesRegex(RuntimeError,'standby test boundary'):main(['--service','tour'])
+            secret.assert_called_once()
 
     def test_selected_profile_is_loaded_and_overrides_live_voice_from_same_bundle(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -49,8 +48,10 @@ class VersionRoutingTests(unittest.TestCase):
             load.assert_called_once_with('/tmp/new-tour')
             self.assertEqual(data['doubao']['voice'], 'same-as-narration')
             self.assertEqual(data['doubao']['speed'], 0)
-            with self.assertRaisesRegex(ValueError, 'requires --voice-provider doubao'):
-                prepare(dict(service='tour', voice_provider='stepfun', tour_config='/tmp/new-tour'))
+            with patch('GuideBot.conversation.stepfun_m260c.settings',return_value={'secret':'step','voice':'step-voice'}) as step:
+                selected=prepare(dict(service='tour',voice_provider='stepfun',tour_config='/tmp/new-tour'))
+                self.assertEqual(selected['stepfun']['voice'],'step-voice')
+                self.assertEqual(selected['bundle']['definition']['speech']['voice'],'same-as-narration')
             self.assertEqual(settings.call_count, 1)
 
     def test_default_tour_loads_config_without_requiring_a_profile_override(self):

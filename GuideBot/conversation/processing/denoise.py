@@ -19,8 +19,12 @@ class DPDFNet:
         if not model.is_file():
             raise ValueError(f'找不到 DPDFNet2 48 kHz HR 模型：{model}')
         options = ort.SessionOptions()
-        options.intra_op_num_threads = 2
+        # Small streaming hops share this CPU with serial, ASR and ROS health RPCs.
+        # One non-spinning worker avoids contention without changing DSP/model state.
+        options.intra_op_num_threads = 1
         options.inter_op_num_threads = 1
+        options.add_session_config_entry('session.intra_op.allow_spinning', '0')
+        options.add_session_config_entry('session.inter_op.allow_spinning', '0')
         self.session = ort.InferenceSession(str(model), options, providers=['CPUExecutionProvider'])
         metadata = self.session.get_modelmeta().custom_metadata_map
         if (metadata.get('profile'), metadata.get('hop_length')) != ('dpdfnet2_48khz_hr', '480'):

@@ -1,0 +1,6 @@
+{
+  "voice": "longanqian_v3.1",
+  "speech_rate": 1.0,
+  "turn_mode": "smart_turn_v2",
+  "enable_search": true
+}

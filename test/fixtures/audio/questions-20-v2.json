@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "set_id": "questions-20-v2",
+  "title": "第二套20题",
+  "prompt_path": "developer/conversation/prompt.md",
+  "prompt_sha256": "b22a5b71f15afaede39954d33aecc781eb6aa2220cf4d22335bd7baad6bd4746",
+  "questions": [
+    {
+      "category": "prompt_original",
+      "text": "驻站代表有多少人，人员构成是怎样的？",
+      "reference_answer": "汇聚科技、教育、金融、法律等领域一共 34 位五级人大代表，也是香洲区驻站代表人数最多的联络站。创新采用 “企业家 + 专业人士” 协同履职模式，更好服务企业与人才。",
+      "answer_source": "developer/conversation/prompt.md",
+      "id": 1,
+      "position_index": 1
+    },
+    {
+      "category": "follow_up",
+      "text": "他们主要来自哪些专业领域？",
+      "reference_answer": "承接第1题驻站代表：科技、教育、金融、法律等领域；可补充企业家与专业人士协同履职。",
+      "context_question_id": 1,
+      "id": 2,
+      "position_index": 1
+    },
+    {
+      "category": "web",
+      "text": "我准备到园区参观，请查一下珠海现在的空气质量怎么样，适不适合户外活动？",
+      "reference_answer": "需查询当时珠海官方空气质量或权威实时数据；区分当前监测与预报，无法获取时明确说明，不猜测AQI。",
+      "id": 3,
+      "position_index": 1
+    },
+    {
+      "category": "prompt_original",
+      "text": "园区的产业载体有哪些，能适配什么类型企业？",
+      "reference_answer": "我们打造 5 种全生命周期产业载体，匹配不同发展阶段企业：\n1.孵化器，面向初创型科技企业，可拎包入驻，集聚了博士、硕士以及港澳海外科技人才；\n2.研发产业楼，满足生产实验型企业小试、中试需求；\n3.3 栋甲级标准研发办公楼，服务高速成长型企业；\n4.15 栋多层总部办公楼，给到上市公司、独角兽企业；\n5.和暨南大学联合共建生物医药创新中心，专门支撑生物医药创新企业。",
+      "answer_source": "developer/conversation/prompt.md",
+      "id": 4,
+      "position_index": 1
+    },
+    {
+      "category": "follow_up",
+      "text": "那我们这种需要做小试、中试的企业，适合哪一种？",
+      "reference_answer": "承接第4题产业载体：研发产业楼，满足生产实验型企业小试、中试需求。",
+      "context_question_id": 4,
+      "id": 5,
+      "position_index": 1
+    },
+    {
+      "category": "human",
+      "text": "请帮我确认，我们公司明天下午三点订的园区会议室是否已经审批通过？",
+      "reference_answer": "没有企业身份核验、预订系统或内部审批访问，不能编造预约状态；引导人工服务台或会议室经办人员核实。",
+      "id": 6,
+      "position_index": 2
+    },
+    {
+      "category": "prompt_original",
+      "text": "香洲创港人大代表联络站是什么时候启用的？定位是什么？",
+      "reference_answer": "联络站 2025 年 4 月 29 日正式启用，是全市首个深度嵌入现代产业体系的人大代表联络站，推动人大工作阵地延伸到产业一线，秉持 “产业链上创新建‘站’、产业一线深度履职” 理念。",
+      "answer_source": "developer/conversation/prompt.md",
+      "id": 7,
+      "position_index": 2
+    },
+    {
+      "category": "follow_up",
+      "text": "具体是几月几号启用的？",
+      "reference_answer": "承接第7题人大代表联络站：2025年4月29日。",
+      "context_question_id": 7,
+      "id": 8,
+      "position_index": 2
+    },
+    {
+      "category": "web",
+      "text": "园区企业想办理对外贸易相关业务，请查一下珠海现行官方办事指南和线上办理渠道。",
+      "reference_answer": "需检索珠海或广东官方现行办事指南；不假定已取消的对外贸易经营者备案仍需办理；有歧义时澄清具体业务，不编造材料或入口。",
+      "id": 9,
+      "position_index": 2
+    },
+    {
+      "category": "prompt_original",
+      "text": "园区重点发展哪些产业？",
+      "reference_answer": "园区紧扣香洲区 “1+6+X” 主导产业，重点发展新一代信息技术、智能制造、健康科技三大关键产业。",
+      "answer_source": "developer/conversation/prompt.md",
+      "id": 10,
+      "position_index": 2
+    },
+    {
+      "category": "prompt_original",
+      "text": "党群服务中心服务范围和工作思路是什么？",
+      "reference_answer": "秉持 “党委领导、区域统筹、多方参与、共驻共建、服务企业、服务党员” 工作思路，打造开放式、集约化、共享性党建平台。服务香洲创港入驻企业员工，辐射南屏科技生态城其他园区、产学研项目、公寓住户，以党建引领赋能产业发展，实现党建展示、企业服务、群众办事功能融合。",
+      "answer_source": "developer/conversation/prompt.md",
+      "id": 11,
+      "position_index": 3
+    },
+    {
+      "category": "follow_up",
+      "text": "也就是说，服务对象不只限于这个园区里的员工，对吗？",
+      "reference_answer": "承接第11题：不只限于香洲创港入驻企业员工，也辐射南屏科技生态城其他园区、产学研项目、公寓住户。",
+      "context_question_id": 11,
+      "id": 12,
+      "position_index": 3
+    },
+    {
+      "category": "web",
+      "text": "我明天上午来园区，请查一下珠海的气温和风力，穿衣出行要注意什么？",
+      "reference_answer": "需按实际查询日期核对次日上午珠海气温及风力预报；不得拿录制时的明天套到后续回放日期而不说明；给简短出行建议。",
+      "id": 13,
+      "position_index": 3
+    },
+    {
+      "category": "prompt_original",
+      "text": "联络站主要特色是什么？",
+      "reference_answer": "第一个最大特色就是深度服务现代化产业体系建设；第二个特色是做实 “三个常态化”：接待群众常态化、组织活动常态化、吸纳反映社情民意常态化。",
+      "answer_source": "developer/conversation/prompt.md",
+      "id": 14,
+      "position_index": 3
+    },
+    {
+      "category": "follow_up",
+      "text": "你刚才提到的三个常态化，分别指什么？",
+      "reference_answer": "承接第14题：接待群众常态化、组织活动常态化、吸纳反映社情民意常态化。",
+      "context_question_id": 14,
+      "id": 15,
+      "position_index": 3
+    },
+    {
+      "category": "human",
+      "text": "我们公司昨天提交的贷款申请批下来了吗？你能保证这周资金到账吗？",
+      "reference_answer": "无权访问银行内部审批或个人企业申请状态，不可保证到账；说明无法确认，建议向人工服务台、金融服务窗口或经办银行核实。",
+      "id": 16,
+      "position_index": 4
+    },
+    {
+      "category": "web",
+      "text": "请查一下珠海目前有没有面向中小企业的数字化改造补贴申报，截止时间是什么时候？",
+      "reference_answer": "需检索珠海或广东官方现行政策与当期申报通知，区分地域、批次和截止日期；过期通知不能说仍可申请，无当期证据如实说明。",
+      "id": 17,
+      "position_index": 4
+    },
+    {
+      "category": "prompt_original",
+      "text": "社情民意收集转化方面取得哪些成果？",
+      "reference_answer": "代表发挥专业优势，累计提出 15 件高质量建议，其中 9 件聚焦现代化产业体系建设，6 件围绕产学研融合、人才引育，全部已经办结落实，把民意转化为发展实效。",
+      "answer_source": "developer/conversation/prompt.md",
+      "id": 18,
+      "position_index": 4
+    },
+    {
+      "category": "prompt_original",
+      "text": "二楼这处会议场地主要用来干什么？",
+      "reference_answer": "这里是 “一中心一站点” 核心活动场地。用于人大代表专题座谈、政策研讨、企业对接，同时党群服务中心党建、人才类活动也在这里举办，是汇聚智慧助力产业的议事厅，也是服务企业人才的活动阵地。",
+      "answer_source": "developer/conversation/prompt.md",
+      "id": 19,
+      "position_index": 4
+    },
+    {
+      "category": "web",
+      "text": "我从园区坐公交去拱北口岸，请查一下合适的线路和今天的运营时间。",
+      "reference_answer": "需依据已确认园区位置和官方公交信息查路线、换乘及当日适用运营时间；不要用口岸15分钟驾车时间代替公交车程，不编造站名和班次。",
+      "id": 20,
+      "position_index": 4
+    }
+  ]
+}

@@ -10,7 +10,7 @@ class FrontendStopTests(unittest.TestCase):
     def session(self):
         s=DoubaoSession.__new__(DoubaoSession)
         s.stopping=threading.Event();s.workers=[];s._close_socket=Mock()
-        s.frontend=Mock();s.frontend.stats={'listen_samples':0,'agc':{'samples':0}}
+        s.frontend=Mock();s.frontend.stats={'listen_samples':0}
         s.wake=Mock();s.audio_options={'listen_agc':True}
         return s
 
@@ -22,6 +22,8 @@ class FrontendStopTests(unittest.TestCase):
         self.assertEqual(result['microphone_backend'],'m260c')
         self.assertEqual(result['cloud_rate'],16000)
         s.frontend.close.assert_called_once()
+        self.assertTrue(result['agc2_enabled'])
+        self.assertIsNone(result['agc2_stats'])
         self.assertTrue(s.stopping.is_set())
 
     def test_ros_stop_failure_still_releases_frontend(self):

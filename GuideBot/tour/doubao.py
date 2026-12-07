@@ -125,6 +125,7 @@ class DoubaoTourSession(TourSession, DoubaoSession):
         return transition_text(state['当前点位'], state['续讲开头'])
 
     async def _finish_question(self):
+        self._finish_speech_marks('question_finished_without_reply')
         await self._tour_event('question_finish')
 
     def _interrupt(self, rid, reason):

@@ -16,6 +16,12 @@ def prepare(options):
     if options.get("voice_provider") == "doubao":
         from GuideBot.conversation.doubao import settings
         return settings()
+    if options.get('voice_provider') == 'stepfun':
+        from GuideBot.conversation.stepfun_m260c import settings
+        return settings(options)
+    if options.get('voice_provider') == 'qwen':
+        from GuideBot.conversation.qwen_m260c import settings
+        return settings(options)
     secret = load_secret()
     directory = Path(USER_CONFIG_DIRECTORY)
     knowledge_directory = directory/'conversation'/'knowledge'
@@ -31,6 +37,14 @@ def build_session(options, directory, prepared, gesture_service_factory):
     if options.get('voice_provider') == 'doubao':
         from GuideBot.conversation.doubao import DoubaoSession
         session_type, extra = DoubaoSession, {'doubao': prepared}
+    elif options.get('voice_provider') == 'stepfun':
+        from GuideBot.conversation.stepfun_m260c import StepFunM260CSession
+        session_type, extra = StepFunM260CSession, {'stepfun': prepared}
+    elif options.get('voice_provider') == 'qwen':
+        from GuideBot.conversation.qwen_m260c import QwenM260CSession
+        session_type, extra = QwenM260CSession, {'qwen': prepared}
+    if extra:
+        extra['force_submit'] = options.get('force_submit', False)
     return session_type(prepared['secret'], directory,
         options.get('voice'),
         int(os.environ.get('G1_PLAY_CHUNK_MS', '1000')), float(os.environ.get('G1_SPEAKER_GAIN', '1.5')),

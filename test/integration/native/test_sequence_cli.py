@@ -8,6 +8,7 @@ import sys
 import tempfile
 import time
 import unittest
+import uuid
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -28,6 +29,7 @@ class SequenceCliTest(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+        self.socket_name = "guidebot_test_" + uuid.uuid4().hex
         self.catalog = ROOT / "config" / "motion_catalog.json"
         self.motions = self.root / "motions"
         self.poses = self.root / "poses"
@@ -410,6 +412,7 @@ class SequenceCliTest(unittest.TestCase):
     def test_offline_socket_sequence_interrupt_resume(self):
         process = subprocess.Popen([
             str(BUILD / "motion_library_server"), "--offline-server",
+            "--socket-name", self.socket_name,
             "--limits", str(self.limits), "--catalog", str(self.catalog),
             "--dir", str(self.motions), "--poses", str(self.poses),
             "--metadata", str(self.metadata),
@@ -425,7 +428,7 @@ class SequenceCliTest(unittest.TestCase):
         def send(payload):
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
                 client.settimeout(1)
-                client.connect("\0g1_arm_motion_library")
+                client.connect("\0" + self.socket_name)
                 client.sendall((json.dumps(payload, ensure_ascii=False) + "\n").encode())
                 client.shutdown(socket.SHUT_WR)
                 return json.loads(client.makefile().readline())
@@ -489,6 +492,7 @@ class SequenceCliTest(unittest.TestCase):
         self.limits.write_text(json.dumps(profile))
         process = subprocess.Popen([
             str(BUILD / "motion_library_server"), "--offline-server",
+            "--socket-name", self.socket_name,
             "--allow-preview", "--limits", str(self.limits),
             "--catalog", str(self.catalog), "--dir", str(self.motions),
             "--poses", str(self.poses), "--metadata", str(self.metadata),
@@ -504,7 +508,7 @@ class SequenceCliTest(unittest.TestCase):
         def send(payload):
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
                 client.settimeout(1)
-                client.connect("\0g1_arm_motion_library")
+                client.connect("\0" + self.socket_name)
                 client.sendall((json.dumps(payload, ensure_ascii=False) + "\n").encode())
                 client.shutdown(socket.SHUT_WR)
                 return json.loads(client.makefile().readline())

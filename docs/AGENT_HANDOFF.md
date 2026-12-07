@@ -1,3 +1,422 @@
+# 2026-12-07 foxy-h98nlpr_实际标记问答不响应分析，豆包权限阻断
+
+用户要求查Qwen实际标记问题无回应，并问豆包能否回复。原session5个mark、4轮问答音频加问候，errors=[]、health无超时。mark1(9.408—11.465)明天下不下雨，实际上传31360samples，两本地ASR在4阶段均转正确，但无独立云端speech_started/commit；直到mark2今天天气怎么样(17.302—19.345)才于19.076首次speech_started、22.061commit、24.149首音频，却回复明天天气。reply日志把[1,2]都关联，不能计两题均回应。mark3/4疑似香企驿站（原话待确认），Qwen转相相形离的/相统一的，回复身份/转人工；原声本地识别已不稳，DSP后更差。mark5饭店问题Qwen识别正确，但provider原始回复确为重复首轮天气，且无本轮搜索，不是终端串错文本。问题分别为首次云端未及时起轮、专名识别不稳、已识别却答非所问，不能泛称全程无声或ROS超时。
+
+5mark×4阶段原声/DN/AGC/uplink共20片段用SeACo及sherpa SenseVoice离线各转录一次，未再调用Qwen。mark1上传片段全窗RMS-44.7dBFS，但含静音/背景，不能当纯语音RMS或单一根因。保持prompt与业务代码不变。
+
+已按用户语义授权尝试1次豆包自动连续回放相同实际上传30s PCM，不再次DSP、不按标记提交，使用原Qwen instructions快照。连接即HTTP403，source_cursor0、无音频上传。另1次纯握手诊断得到code45000030 requested resource not granted。是请求资源权限未授予/应用资源不匹配，不能据此判断豆包对音频是否回复。未输出密钥/改凭据/自动换资源，未因内容不满意重跑。
+
+证据~/.local/state/guidebot/experiments/qwen-h98nlpr-audit/：report.md、20WAV、transcripts.json/csv、qwen-original-replies.json、prompt-snapshot.md、manifest源hash、doubao-auto-once结果和doubao-handshake-diagnostic.json。需用户核对豆包实时对话资源权限后才有条件补相同PCM验证；Qwen现场下一步应分开验证VAD起轮、专名/降噪保真和错答，不混同一个指标。未启动设备/ROS/动作，未修改正式配置。
+
+---
+
+# 2026-12-07 新增第二套20题录音题库
+
+用户想换另一位说话人重录20题，随后要求另出一套题。新增test/fixtures/audio/questions-20-v2.json，保留8当前prompt原问原答/5紧邻且同位置上下文追问/5联网/2人工业务不可确认题，四位置各5题，20题文本均不与原题库重复。prompt源哈希、完整参考答案与前题关联均保存。collect_questions.py增加--questions选项，默认仍旧题；新命令python test/diagnostics/audio/collect_questions.py --questions test/fixtures/audio/questions-20-v2.json，输出仍新随机目录不覆盖旧录音，首次Enter授权、每题先按Enter看题再说、说完再按Enter。docs/questions-20-v2.md给完整题单与命令。
+
+校验20题唯一性、8/5/5/2分类、5个追问同位置紧邻原题通过；13项原录音及wake采集回归通过，--list实际输出20题，git diff --check通过。未采音、未模型API/联网查询、未改第一套题。此前StepFun ValueError任务用户已自行修改并取消，未改用户speech.json或凭据。
+
+---
+
+# 2026-12-07 验收的无校准AEC+SeACo已接入正式tour
+
+用户现场试只打印检测后反馈“不错，接入tour链路”。Frontend默认tour echo从CalibratedEcho(calibrate=True)改为PlaybackEcho，后者直接继承LocalVQEEcho，仅添加reference/near/far诊断及begin_playback接口，不估计延时、不移动参考、不在分段切换重置DSP。明确delay_ms=0、v1.4-aec-200K、默认aec_threads1；SeACo仍2秒窗1秒步、当前文件小波/热词小波小波，不加播放期DN/AGC。匹配后仍走现有_wake_tour停播/收听/问答/续讲，普通聆听DPDFNet→AGC→Qwen不变。默认tour与--tour-resume-planner共用前端都生效。启动新增frontend.tour_wake日志，结果AEC stats注明adapter=PlaybackEcho/calibration_enabled=false/reference_delay_ms=0。
+
+发现用户此前删除的assets/audio/tour整个目录使默认load_bundle失败。为让授权的tour接入可用，manual.source_audio_path增加assets/audio/point_*.wav按SHA256寻找（保留旧原路径/legacy manifest兼容），使用用户已恢复的3份完整源音频离线prepare.py --gestures重建相同ID3985f...正式11段/100原动作，未调用TTS/API或重规划动作，也未恢复用户删除的旧3源WAV/manifest。正常tour prepare及实验prepare均成功；实际Qwen两session+Mock扬声器controller打断/续讲验证通过。
+
+46项定向回归通过(/tmp/tour-wake-integration-focused.log)，涵盖直接echo、参考/采样顺序、Frontend模式/缺口、源音频重建、规划器、Qwen协议及live monitor。首次更宽范围多1条旧NativeTests受用户developer/conversation/speech.json speed1.1与旧StepFun固定1.0校验冲突失败；未修改用户语速，本次用无关旧测试以外的定向集合通过，未宣称全套通过。原录音前16.176秒实际Frontend与裸LocalVQEEcho全样本相同（258816 samples，SHA aa0fe4dc0a63dcc79ad4743adae085c0b0136f3fa40762929b2e08fb565f8fae），日志/tmp/tour-wake-frontend-parity.log。git diff --check通过。
+
+未启动现场收音/播放/ROS/动作或云端API。用户运行python main.py --service tour（旧本地恢复），或追加--tour-resume-planner（同函数规划续讲）并Enter现场验收。docs/qwen-default-acceptance及conversation-controls更新。后续若反馈现场性能，核对AEC时序、asr.skipped及真正停播/收听体验，不能直接把旧录音53/53推广所有环境。
+
+---
+
+# 2026-12-07 实时最佳唤醒方案只打印的验收开关
+
+用户要求试实时识别，命中提示词只终端打印。已在独立collect_wake_during_tour.py加--detect-wake，完整播放point_1不打断；首次Enter授权后加载模型，使用LocalVQEEcho v1.4 200K、threads1、delay0（不启用CalibratedEcho）、六麦混音→AEC→SeACo2秒窗/1秒步、固定小波/热词小波小波，不加DN/AGC/云端。LiveWakeMonitor独立有界队列处理实际麦克风帧，SDK reference回调实时送AEC；打印和wake.detected仅观察，不触发播放控制。Enter继续仅标记，播放排空自动收尾。
+
+保留原8ch/rawmono/SDKreference轨道，新增microphone-aec-16k.wav、aec-index.jsonl、ASR时戳/跳窗/推理耗时及metadata.live_wake统计。队列满显式失败，不静默丢ASR音频。小采集缺口补零，大缺口重建AEC时间轴并保持旧完整ASR任务；序号倒退硬重置。收尾先停扬声器/捕获再flush ASR、关闭诊断文件。纯录音默认行为保留。
+
+16项无硬件单元回归通过，含模型授权取消不加载、不取消播放、真实帧/参考回调、gap处理、旧录音测试。另用原录音前17秒的8通道与SDKref按真实时间喂入实际AEC+ASR同时处理，识别3次、无错误，日志/tmp/live-wake-observer-verify.log，产物Git外live-wake-observer-offline-日期时间。此验证未访问设备/调用云端，现场仍由用户运行python test/diagnostics/audio/collect_wake_during_tour.py --detect-wake并Enter开始。docs/wake-point1-recording.md更新验收命令和产物；git diff --check通过。未改正式tour默认链路。
+
+---
+
+# 2026-12-07 小波关键词优化goal按第1条件完成
+
+用户显式/goal优化wake-point1-20261207-063108-9618c6，停止任一：>=95%；满1小时>=90%；满2小时一次不优于最佳。开始北京时间06:41:50。原195.168秒/53次Enter，0capturegap，所有53入分母。原声六麦→SeACo严格小波仅1/53；LocalVQEEcho v1.4-aec-200K threads1 delay0→SeACo CUDA、hotword小波/小波小波、2s窗1s步、无额外DN/AGC，整段因果处理+固定全局窗（不使用标记选窗）53/53、54检测事件其中1标记外。达到第1条件后停止新模型调参，仅冻结复核。原有ASRWakeDetector以真实16ms节奏读因果AEC缓存，53/53、1标记外、0skipped、额外节奏迟滞p95 .094ms；相对Enter中位检测延迟1.184s，未人工标注词结束，不当作词结束后延迟。
+
+原始音频未改，source hashes全量复核。唯一标记外事件原声时间87.61—88.35s，尚未独立听验，不直接称真正误唤醒；85—91s raw/AEC复盘片段已导出。标签是53次用户意图，未独立人工逐字标注；这是同一录音开发/测试召回，不外推通用95%。正式Frontend使用CalibratedEcho，本次LocalVQEEcho不保证与其字节一致；未改正式供应商、麦克风或唤醒代码。实时复核是ASR读预先因果AEC缓存，非在线AEC+ASR全链路硬件测试；AEC平均RTF .306单hop最大32.19ms是在与ASR并发时测得，不保证每hop16ms按时。
+
+另下载官方k2-fsa/sherpa-onnx kws-models发布的WenetSpeech Zipformer3.3M到Git外deps（已有sherpa-onnx，无依赖修改），默认threshold.25/score1/paths4/epoch12，实际15次到达均匹配意图。首次把KWS段内token时戳当文件绝对时间导致0/53错误评分已明确metrics_valid=false；按实际到达时钟重评分15/53、无标记外，口径不同不作为严格对比排名。未继续调参（已达停止条件）。无云端API/现场设备启动。
+
+全部脚本/逐窗转录/因果AEC完整WAV/106试听片段/逐标记CSV/模型与源hash/最佳配置/报告在~/.local/state/guidebot/experiments/wake-opt-20261207-064150。report.md和best-config.json给复现命令；manifest存stop_condition1。下一步按用户意愿人工试听标记外事件或单独授权推广校准/调度参数，不扩大本轮搜索。
+
+---
+
+# 2026-12-07 新增point_1不停播+Enter唤醒词起点标记的录音实验
+
+用户要求完整播放point_1，不被打断；每次Enter表示即将说一个短唤醒词，不标结束；播放结束自动结束，用于后续打断效果对比。新增test/diagnostics/audio/collect_wake_during_tour.py，直接运行后首次Enter才启动M260C采集与G1扬声器，默认193.78秒point_1。不开ASR/AEC/DN/AGC或云端，不启动ROS/导航/动作。播放中Enter仅追加wake.mark，绝不暂停/取消。等StreamingSpeaker drain事件及is_playing尾部排空后自动收尾，stop/Ctrl+C可提前结束。
+
+复用Recorder采集8ch原声与0—5六麦混音，完整录音保留seqgap/接收/消费索引；增加SDK实际提交的16k参考及参考索引、24k源WAV快照/hash、session.json wake_markers（按键相对时间/麦克风样本偏移/估计playhead）。标记不是实测语音起始，也不伪造终点或片段；后续离线以原声找实际词起点，按capture-index处理缺口。默认输出~/.local/state/guidebot/experiments/wake-point1-日期时间-随机号，自动打印绝对路径。串口--control/--data，gain默认1.5/SDK音量100。docs/wake-point1-recording.md给命令与产物语义。
+
+13项无硬件回归通过(/tmp/wake-point1-tests.log)，含不切换结束标记、不触发interrupt、播放排空自动完成、授权取消不创建设备和旧录音回归。git diff --check通过。未启动真实录音/播放/模型API/机器人，需用户运行命令并Enter开始。
+
+---
+
+# 2026-12-07 Qwen同函数查询上下文/规划续播独立现场实验完成
+
+用户要求为assets/audio/point_0/1/2离线生成字级时间戳，打断后云端先通过同一function查询本点位开头至打断字上下文、答复自然衔接并提交标点边界续播位置，音频回复结束本地立即续播。用户明确选择独立现场实验（唤醒词或Enter打断真实向Qwen提问）。新增--tour-resume-planner，只允许tour+qwen，无动作；普通入口不启用实验。命令python main.py --service tour --voice-provider qwen --tour-resume-planner；依旧用户Enter授权，未自动设备/API。
+
+新增point_0/1/2.timestamps.json，64/841/873单元。首先尝试现有FunASR MonotonicBackend重新推理，CPU/GPU都因frontend产生NaN导致无有效边界；没有用失败输出或均匀伪时间戳。最终test/tools/tour/align_point_audio.py按音频SHA256逐份匹配已有确认的developer/tour/motion_plans字起始锚点，扣除prefix_s并加原crop.start_s换算完整WAV时间轴，校验文本/数量/偏移/单调性，明确标注复用已验证离线缓存、并非新推理、没有word-end。播放游标依然估算。临时排查脚本与log均在/tmp，无业务模型修改/依赖安装。
+
+GuideBot/tour/resume_planner.py实现tour_resume(action=context/plan)，冻结interruption_id和前缀，标点边界以point+text_offset唯一ID返回；不接受任意时间/字偏移、过期token或未context就plan。GuideBot/tour/qwen_resume_experiment.py复用本地M260C/DPDFNet→AGC/LocalVQE打断和controller，直接播放三个完整point.wav（每点1段），独立prompt developer/tour/resume_planner_prompt.md。不依赖旧11段包（用户现已删除assets/audio/tour目录，未恢复）。wav_info新增显式max_duration_s，正式仍120，实验仅本地600，speaker原300秒buffer足以容纳最长208.55秒。原正式asset_root不动。
+
+Qwen协议新增可选tools/tool_handler，多事件同call去重，工具轮done不作为回答结束，函数事件扩展等待；终结plan在已有答复音频后不再response.create多说口头确认。新Qwen工具hooks默认None，旧普通对话不启用。通用续播停顿用可选resume_pause_s默认1秒、实验0；实验关闭固定过渡语，模型自然衔接。缺有效计划则通过controller暂停后question_finish，防旧偏移静默恢复；切点/新打断使旧计划失效。
+
+20项定向无设备回归通过（工具/边界/去重/终结plan/无plan暂停/旧Qwen及health）；真实三个源WAV prepare/read_pcm成功；实际Qwen实验构造+Mock扬声器/controller从start→question_begin→context→plan→question_finish恢复选定偏移及切点旧token拒绝通过。git diff --check通过。docs/qwen-tour-resume-experiment.md给命令、完整逻辑和4个真实关键词/秒数打断例子。尚未Qwen真实工具调用/现场试听，不宣称模型调用遵从或切点音质已实测。未新发API/重新合成/启动硬件/提交推送。用户下一步按Enter验收，现场日志关键tour.planner.interrupted/function/no_plan和tour.narrating.offset_s。
+
+---
+
+# 2026-12-07 当前正式导览包迁入仓库assets/audio
+
+用户要求迁移当前讲稿目录到/home/fk/GuideBot-UniTree/assets/audio。已将唯一当前包3985f917fcfb18f5f172f8294d12d6bf483facadabbd97ce9fecc82d621f896f从~/.local/share/guidebot/tours/bundles移至assets/audio/tour/bundles/同ID；保留audio/11WAV、manifest.json、gestures.json共13文件，逐文件SHA256迁移前后一致。旧目录此包已移走，其它历史包/实验未动。GuideBot/tour/assets.asset_root改仓库assets/audio/tour，load_bundle和registration共用；XDG_DATA_HOME不再决定导览包根目录。.gitignore排除bundles/cache/candidates/prepare.lock，发布包不入Git。实际load_bundle验证11WAV，load_gestures验证11段，runtime.services.prepare(tour)成功且路径为新目录。没有播放、API、设备或重新生成音频。
+
+迁移证据~/.local/state/guidebot/migrations/tour-assets-20261207-053221/migration.json。注意用户在本轮开始前已删除assets/audio原README、audio1/2文本及tour三份源录音/manifest（git status显示D），未恢复或覆盖这些用户删除。test_versioned_audio中2项因这些源文件缺失/迁移中尚未移动文件而失败，后用正式新目录真实加载及完整性验证成功；不能声称旧源音频回归通过。现成发布包播放不依赖原三份源录音，但从零重建需要恢复相应来源。首次临时迁移命令误用系统Python因audioop缺失未执行，已用GuideBot Python3.8完成。git diff --check通过。
+
+---
+
+# 2026-12-07 修复Qwen启动日志参数冲突
+
+现场foxy-j8hfneh_握手后_audio_trace() got multiple values for argument event。QwenDialogue.observe同时以位置传事件名和event=传原始云端事件，正式DoubaoSession._audio_trace(self,event,...)重复绑定；旧实验回调/无trace测试未捕获。改原始载荷键为provider_event，保留脱敏，不改共享日志接口。新增真实运行时_audio_trace回调握手+response回归，修复前明确复现同一TypeError，修复后通过。9项定向离线测试通过，git diff --check通过；不调用API或设备。扩展导览测试发现当前用户共享speech.json不满足旧固定speed1.0校验，12项导览相关测试受该独立配置影响；未覆盖用户配置或扩大本次修复。正式Qwen语速仍使用独立qwen/realtime.json。下一步用户重启现场验收。
+
+---
+
+# 2026-12-07 Qwen已提升为正式默认，原生语速可配置
+
+用户要求将刚完成唯一20题回放的Qwen作为默认供应商并配置语速。runtime/app/services与launcher现默认qwen，conversation/tour均显式构造QwenM260CSession/QwenTourSession；StepFun和豆包保留显式备用入口，旧程序直接调用conversation.session无provider的兼容分支未改。Qwen凭据仍Git外~/.config/guidebot/qwen.env，未输出密钥。新developer/config/qwen/realtime.json配置voice、speech_rate(默认1.0，有限数0.5—2.0)、turn_mode(smart_turn_v2)、enable_search(true)，重启生效，两入口共享；不改变预录导览讲稿语速。
+
+复用M260C/DPDFNet→AGC2/静息SeACo/导览LocalVQE及本地Enter打断续讲动作。Qwen原生16k上行/24k下行，不走StepFun重采样上传与搜索key；原生搜索保持试验配置。共享基类新增可覆盖语音配置方法，避免Qwen音色被StepFun锁定校验拒绝。Qwen最终ASR不是语义判停，最终转录不提前暂停上传，以commit或response.created关上传；现有StepFun/豆包策略不改。协议支持固定问候/过渡语，空闲不发response.cancel，活动回复可取消；导览本地停播并重连，不宣称Flash支持云端语音打断。
+
+627项无硬件单元测试通过(/tmp/qwen-default-tests-final.log)，包含配置异常、原生语速下发、问候、ASR提前仍继续上传、Qwen导览实际controller打断续讲切点、旧provider回归。真实两服务prepare只读验证Qwen/1.0/降噪AGC均开启。原单测硬编码小创与用户当前wake_words小波冲突，改为验证配置词非空，未改用户唤醒配置。git diff --check通过。没有新API调用、没有重跑20题、没有启动实际设备/ROS/录音播放或动作、没有安装依赖/提交推送。文档docs/qwen-default-acceptance.md给现场命令及限制；README和conversation-controls更新默认，历史回放记录保留。下一步由用户Enter启动现场验收。
+
+---
+
+# 2026-12-07 Qwen20题唯一DPDFNet-auto-AGC实验完成
+
+用户要求先填密钥后直接测旧20题，只用DPDFNet+auto+AGC。已生成Git外setup-qwen-credentials.sh（wizard技能模板，用户手动运行隐藏key输入），用户明确“填好了”后只发起一次完整回放。Qwen凭据独立~/.config/guidebot/qwen.env，不覆盖StepFun配置，不输出或快照key。
+
+新增GuideBot/conversation/qwen_realtime.py为16k上行/24k下行协议适配和独立凭据读取（workspace域名或官方仍支持的地域通用域名），仅供实验，未添加main.py生产provider。原模型qwen-audio-3.1-realtime-flash、默认longanqian_v3.1、speech_rate1.0、smart_turn_v2/threshold.5、enable_search+enable_source、max_history_turns50，服务端实际回显确认。自动模式不发commit或clear；ASR完成不提前暂停，commit或response.created才暂停源时间轴，避免ASR/语义判停异步次序造成卡死。13项无硬件离线协议/回放/计时测试通过。新增test/diagnostics/audio/replay_qwen_questions.py只构造一次force=False条件，通用Replay支持qwen，默认旧12组不增新条件。
+
+实验根 ~/.local/state/guidebot/experiments/qwen-20-dpdfnet-auto-agc-20261207-040158/：20题有语音回应、21云端轮（题5拆两轮），平均首音频0.883秒，中位0.735秒，3题相对人工尾键提前。不是20/20答对，是否任务完美明确待人工审核。实际原生搜索4次，题2/8/11/19，由response.done.response.usage.plugins.search.count核对；返回sources在search_info.search_results，住房题15未搜索。没有API错误、无模型重连/程序中断。源音频210.872秒含15秒录得背景，全部tick回放；实际上行逐字节等于原连续因果DPDFNet+AGC缓存，p95额外调度迟滞0。代码/prompt启动前冻结，结束哈希未变；未根据回答内容改码/补测。
+
+20题原始映射：1→1,2→2,3→3,4→4,5→5/6,6→7,7→8,8→9,9→10,10→11,11→12,12→13,13→14,14→15,15→16,16→17,17→18,18→19,19→20,20→21。产物questions.csv、questions-full.json、full-replies.md（完整原文+实际输入ASR+各轮WAV+搜索来源）、summary.json、manifest.json、code-snapshot、原始events/上传/回复WAV及report.md。首包计时沿用旧标记/暂停外推口径；原文不修改。
+
+限制：历史日期固定12/6，但Q19输出“今天12月7日”，需人工审核，未修正重跑。Q16 ASR“截图。”后转人工；Q17回复住房门户，原文保留。累计输入+输出399.66秒，官方300秒音频历史会自动移除早期音频；没有逐条裁剪回执，不把累计I/O当当前保留历史，也不声称与StepFun纯模型同条件（语义判停/音色/原生搜索有差异）。默认服务仍StepFun，未启动现场收音/播放/SDK/ROS/动作，未安装依赖、提交或推送。按用户下一步决定是否现场接入或后续测试。
+
+---
+
+# 2026-12-07 Qwen Audio 3.1 Realtime Flash接入规划完成，尚未实现
+
+用户要求尝试新provider并规划接入，随后明确官方模型ID qwen-audio-3.1-realtime-flash 和官方页 https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-realtime-flash 。本轮只公开文档GET核验、代码只读与规划；没有模型API调用、鉴权试连、模型回放、依赖安装、密钥读写、音频/SDK/ROS启动或默认供应商变更。默认仍StepFun+DPDFNet+AGC+auto+用户版web_research。
+
+已核实该模型不是Omni，支持输入pcm16k/16bit单声道、输出pcm24k/16bit单声道（协议format字符串pcm，别套Step的pcm16）、server_vad/smart_turn/smart_turn_v2推荐/push-to-talk(null+commit+response.create；自动模式忽略commit)、原生enable_search且可同时Function Calling、search_options.enable_source、session.speech_rate原生0.5—2默认1.0、默认音色longanqian_v3.1。Flash专属页明确语音打断不支持，但系列通用文档描述打断/response.cancel，规划保守按不支持云端语音打断处理：保留本地ASR/Enter停播+旧response隔离、显式取消/新会话需实测。不要把普通云端barge-in支持当已确认。
+
+北京/新加坡官方workspace域名 wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=... 与 ap-southeast-1 同结构，Bearer key与地区workspace匹配。需后续用户本机配置key/region/workspace，不在聊天提供密钥。计划新provider=qwen可选，默认仍stepfun；原生搜索优先，旧web_research工具模式可选但仍需STEP_SECRET调用Step搜索，不能错传Qwen key。语速1.0作对照，可单独1.2/1.4；50轮/300秒音频历史限制影响20题195秒输入+输出，需记录裁剪而非偷偷重连删题。测试遵循冻结配置每条件一次，不因答案不满改代码重跑。
+
+计划docs/plans/qwen-audio-31-realtime-integration.md，一手审计docs/research/qwen-realtime-official-sources-20261207.md（research技能要求的资料agent已完成）；HTML见本轮最终链接。规划中的模块/配置/命令均未实现，目前--voice-provider qwen不能运行。后续按用户指示实施。
+
+---
+
+# 2026-12-07 prompt启动校验改为只要求文件存在
+
+用户因foxy-g7_lwsd7激活ValueError追问，已用相同worker options的prepare复现park_knowledge拒绝无知识库标题；用户明确要求只校验prompt存在。GuideBot/configuration.read_prompt移除非空检查，仍正常读取UTF8文件，缺失抛FileNotFoundError；因此共享conversation/tour等prompt可为空。doubao.park_knowledge保留可选目录/内嵌资料提取，没有资料或固定标题返回空字符串，不再阻止启动；不恢复用户删除的资料，不改用户prompt。StepFun和豆包复用该逻辑。
+
+相关单测覆盖空文件、普通聊天prompt、无知识库目录、可选内嵌资料及缺文件错误；StepFun settings用真实临时prompt读取路径验证。原失败worker options实际prepare已通过。未连接云端、未收音/播放/ROS或运动。dotenv第一行解析警告仍是独立问题，本轮未触及密钥文件；ROS只显示错误类型的日志简略问题本轮未扩大修改。现场需用户重新运行原命令并Enter启动。
+
+---
+
+# 2026-12-07 正式默认已统一StepFun＋DPDFNet＋AGC＋自动＋用户新版搜索
+
+用户要求作为conversation与guide（CLI服务名tour）的默认回复链路并给测试。已正式接入：runtime/app/services.py两服务默认stepfun；tour不再走旧UDP/LocalVQE1.2路径，新GuideBot/tour/stepfun.py通过DoubaoTourSession+StepFunM260CSession复用M260C/打断/续讲/切点/动作控制，问答走StepFun。已准备的导览音频不重新生成，SeedDuplex音频资产不再限制在线回复必须豆包；显式--voice-provider doubao仍保留。当前导览3点位配置和conversation实际prepare已只读验证输出DPDFNet=True、AGC=True、search=True，无豆包auth需求。
+
+StepFun settings开启listen_denoise/listen_agc，Frontend独立聆听DPDFNet实例＋AGC2，固定320采样20ms输入帧再打包发送，以便适配M260C256采样16ms采集，输出与实验一致；模式切换清空待发残量但监听DSP状态独立于唤醒状态。唤醒仍DPDFNet→SeACo、无AGC/VAD；导览播放期LocalVQE1.4→SeACo或Enter打断，监听不做AEC，普通对话不打断。默认force_submit=False，StepFun仍server_vad；Enter只作日志（导览播放期为打断）。新增降噪/AGC音轨沿用原诊断文件名，stop汇报真实AGC配置及stats。
+
+正式web_search.py原样拷贝用户现用版本SHA256 322d3ed16f7a60327dd327547c2cce73e491467c086a9e2cd3d582ff3b845ce2，含用户后来加的“不超过100字”。来源旧单次试验code-snapshot/0/web_search.py，该文件在旧试跑后被用户改动（旧试跑当时hash45d...，不得声称100字版已当时实测）。未根据回复内容改写用户代码。StepFun适配器按用户版2参数search接口及VOICE_SEARCH_POLICY回传，移除旧focused_query/compact_result/程序补查/required_answer，调用预算仍3、硬上限6；旧相关分类单元测试换为用户版接口/原文透传验证。实验Replay的search callback也适配2参数。导览连接时注入当前播放器/续讲快照，不要求未注册get_tour_state工具。正式会话重启启用。
+
+604项无硬件单元测试通过（/tmp/stepfun-default-unit-tests-final.log），含新StepFun tour继承与实际controller打断/续讲/切点隔离、默认路由、包长/增益顺序、云端server_vad及搜索闭环。另用真实录音48000起32000采样（2秒）比对新Frontend的256采样输入与实验Pipeline的320采样输入：最终输出32000采样逐字节一致。初次未固定DN输入帧时最多差3LSB，已通过固定320输入帧修正并重验；不把短段一致性当作现场实时性能保证。未自动采音/播放/ROS/动作，也未重跑云端问答内容实验，未安装依赖或重生成音频。
+
+备份Git外 ~/.local/state/guidebot/backups/stepfun-defaults-20261207-023513；部署代码快照/604测试日志/native-dsp-check.json/manifest保存于 /home/fk/.local/state/guidebot/experiments/stepfun-default-deployment-20261207-024953。文档README、docs/conversation-controls.md、docs/web-search-configuration.md已标当前；docs/stepfun-default-acceptance.md提供两入口现场命令和日志预期，HTML /home/fk/.answer-me-with-html/pages/stepfun-default-20261207-024826.html。旧豆包验收文档保留为历史并提示新入口。未提交推送；现场需用户Enter验收，下一步按新反馈检查日志，不因模型答案不满意自动改搜索重跑。
+
+---
+
+# 2026-12-07 用户版web_search只跑一次，原文待人工审核
+
+用户确认所写新版位于此前实验 final-code-snapshot/GuideBot/conversation/web_search.py（SHA256 45d053775e564a73b68d65e1fc4a9df11940c36b9a57fea16b4e74f3fc7928f8），明确要求采用这一版跑一遍，禁止因模型输出不满意改代码/重跑。本轮严格只执行一次完整原20题回放（StepFun+DPDFNet+AGC+auto；历史日期12/6、原连续缓存、20ms节奏、不用句尾标记提交、EOF15秒背景+30秒等候）。API无错误、complete=true，21轮实际回复；上传PCM逐字节与原缓存相同，所有源文件hash前后未变，未评分、未补测、未改用户源码。
+
+独立实验适配器保留用户TOOL/VOICE_SEARCH_POLICY/search原样，桥接2参数search接口，跳过旧focused_query/compact_result/强制补查及固定兜底；传输和3次预算保留。当前园区prompt也独立快照；没有覆盖正式入口源码。所有运行前代码快照、脚本、manifest、上传/回复WAV和事件保存在 ~/.local/state/guidebot/experiments/user-web-research-20261207-012732/。联网题2→轮2、8→轮8、11→轮11、15→轮15和16、19→轮20，均保留完整provider response_id原文（包括工具前导如有，不只看最后一段）；web-questions-full-replies.md/json为5题，all-recorded-replies.md/json为全部21轮。run_policy明确Exactly one full replay；output_based_code_changes=0、output_based_retries=0。
+
+本次按用户要求只交原文供人工审核，不自行纠正年份/日期/内容，不基于输出启动新的实验。初次搜寻时未见web_research文件，用户明确确认上面快照路径后才开跑；切勿后来误用仍在正式业务入口的旧web_search.py。用户如需正式接入或后续改动，按下一条指示处理。未现场录放/ROS/动作、未提交推送。
+
+---
+
+# 2026-12-07 StepFun语音搜索已完成真实验证（保留未解决限制）
+
+用户回复账户“可用了”，随后跑完整原20题（StepFun+DPDFNet+AGC+auto），根 ~/.local/state/guidebot/experiments/stepfun-voice-search-20261207-002014/。新prompt+新搜索实现，历史日期12/6、同一连续DSP因果缓存、20ms节奏、非标定句尾提交；旧16组320条未覆盖。联网2/8/11/15/19均有实质答复，首轮旧→新字符72→33、488→111、219→76、555→72、252→38；实际音频17.14→6.08、113.78→27.76、51.94→19.14、115.04→16.18、50.98→8.66秒。合计1586→330字符、348.88→77.82秒。不宣称更准确/更快，首包4/5比旧长（旧可能过渡语）。Q8首轮命中延期日期，但成文日期被称发布；Q15入口对、最新政策不足。
+
+实际发现并修复：Q11市区拥堵/平均速无法证明机场路线ETA；compact_result对route若无候选路线车程证据则required_answer明确无法确认。Q19模型query含预警却focus=weather，focused_query现优先显式预警/截止；alert若无官方同日期预警材料则required_answer。最初兜底长指令被模型读出，已改用verified“请原样说”用户消息+只朗读指令，最后spoken-fallback-retest/q11、q19成功只说自然一句无法确认，不再播内部指令/无依据数字。住房摘录同时选入口与资格/政策，不能只两段入口广告；通用后续回答提醒成文非发布、住房同时问政策入口需保留条件。
+
+保留限制：policy-focus-retest/q08两轮仍未查到截止，q15虽有资格+入口但声称旧批次正在申请，现有证据未证明12/6仍开放，不计完美。不得声称5/5任务完美或稳定准确。独立补测与首轮完整20题分开，不将混合版本拼成最终正式20题成功率。真实最终38项相关回归通过；此前完整592项单元通过。8次完整/补测运行complete且无API错误，PCM逐字节等于各自选取缓存，p95额外调度迟滞0；旧12组272文件hash保持一致。初次402零音频记录在001453，manifest已指向恢复验证。
+
+产物：web-question-comparison.csv、reviewed-comparison.json、final-targeted-retests.json、manifest.json、完整及每次补测events/上传/回复WAV、原始及最终代码快照、各次脚本、report.md；仓库报告docs/research/stepfun-voice-search.md。docs/web-search-configuration.md已更新，正式会话重启启用新逻辑，DSP默认不动。未现场录放/ROS/动作、未提交或推送。下一步按用户新任务。
+
+---
+
+# 2026-12-07 StepFun语音聚焦搜索已实现；真实语音复测HTTP402阻塞
+
+用户要求落实“围绕问题缺口搜索→提取直接证据→先结论1—3句短答→追问展开”，并用StepFun+DPDFNet自动方案验证联网题。已修改web_search.py：TOOL可选question/focus、目标推断/补缺失日期、literal证据提取、保留地区批次/相邻条件、官方域名与原文时间字段、索引时间非发布时间、过滤高企辅导会报名和未指定机场的机场天气、按园区珠海/广东相关性过滤。模型证据回传不再每篇4000字全文，不调用另一个LLM摘要。新增STEP_SEARCH_RESULTS/EXCERPTS/TIMEOUT/MAX_CALLS默认3/2/20/3，secrets.env.example与docs/web-search-configuration.md已说明。
+
+StepFun适配器initialize追加VOICE_SEARCH_POLICY并设置当前北京时间（历史instructions可明确固定日期）；工具结束后以response.create instructions要求先结论、1—3句约120字保留必要条件。若联网主题短空承诺且没调用工具，最多一次本地补查；先发pending_search给共享会话延长等待，证据以明确标注的用户消息注入，不伪造function_call_id；不是强制每题搜索，也不能修复云端没接话。输入item按聆听phase归属防止已知旧ASR污染补查；不改DSP或默认服务商。developer/conversation/prompt.md保留用户强烈接话文字，仅追加语音联网答法段。实验Replay的search callback与正式服务回调均先取raw搜索响应，再由适配器按原问题精简一次，避免双重摘录丢信息。
+
+真实回放计划为原20题完整上下文，只审阅联网2/8/11/15/19，DPDFNet连续因果缓存+AGC开、云端自动判停，固定历史2026-12-06；新prompt和搜索实现同时变动，非单变量比较。首次握手HTTP402、0音频、0回复，用户已收到异步问题检查余额/额度，尚未答复。不能宣称新版模型更短/更准/更快。需用户恢复账户后补跑，不自动反复发起失败计费请求。
+
+Git外证据 /home/fk/.local/state/guidebot/experiments/stepfun-voice-search-20261207-001453/：manifest、prompt快照、code-snapshot、replay.py、失败results/事件、offline-evidence-audit.json、report.md。离线仅重处理旧基线5次搜索响应，序列化字符32166→7449（-76.8%），不是token/语音长度/准确率。34项最终相关回归通过；完整592项单元通过（正确入口unittest discover -s test/unit -t .；首次漏-t .产生模块遮蔽导入错误，已正确重跑）。旧12组272文件hash仍一致，原16组320条数据未覆盖。未现场录放/ROS/动作、未提交或推送。正式短答模型行为待实测，不强行裁音频；弱事实或历史材料仍需模型如实说明未确认。
+
+---
+
+# 2026-12-06 新增不降噪无AGC四组：16组320条完成
+
+用户要求回到所有模型对照，新增豆包/StepFun×不降噪×auto/1秒VAD×AGC关闭。沿用录制时旧prompt快照，不使用强化接话版，保留整段顺序上下文/搜索/20ms节奏/EOF15秒真实背景+30秒等候/尾键只事后计时，VAD仍1秒不是1.5秒。只API回放，无现场录放、ROS或动作。
+
+四组（回应/确认完整完成/平均首音频秒）：豆包none-noagc auto12/11/1.343；豆包VAD11/7/0.190（5题提前开口，别把0.19当改善）；StepFun auto9/9/1.261；StepFun VAD20/16/8.066（12轮合并答20题，有延后回复，3题提前；不是所有题即时正确）。豆包VAD住房题跑成人社稳岗返还，连带诉求/小程序追问跑到粤省事；StepFun强制组四个联网题8/11/15/19如实说明无法确认或请求澄清，没有完成实际查询，不计完美。原评分标准不变。
+
+新四组无API错误，实际上传16k PCM逐字节等于原声+背景完整20ms帧，未降噪/归一化/AGC；末尾192样本为12ms背景残量，原协议不flush，p95额外调度迟滞均0。原12组272文件hash、240行、12汇总及review逐项保持一致；Git外matrix/before-noagc-20261206-233751存快照。总实验root不变，现在all-questions.csv320条、summary16组、type-summary64条、reviewed-assignments16组，noagc-extension.json记录协议/hash/输入保真验证。StepFun强制组第1轮先答区位再search答天气，results文本只剩最后段；原始音频/事件完整，report新可选response_text_overrides按原始output_text.done补齐，原结果不修改、旧12组不重评。
+
+实验CLI增加--no-agc（默认仍开启AGC，缓存AGC不能混用），条件名*-none-noagc-*，report追加已有无AGC条件。只实验代码变动，正式会话默认未动。7项相关无硬件测试通过，包含关闭AGC不加载增益处理器且PCM逐字节透传、事件补齐文本不改原始results、原端点与计时回归。未提交或推送。完整新HTML /home/fk/.answer-me-with-html/pages/questions-20-matrix-20261206-234446.html，旧12组页面保留。
+
+---
+
+# 2026-12-06 豆包强化接话prompt：四组降噪失败题补测完成
+
+用户要求使用其最新prompt，只重试豆包GTCRN/DPDFNet×auto/1s提交四组未回应题。原CSV选出9条：GTCRN两组各1/6；DPDFNet auto13/16/17、强制13/16。读取并保存当前developer/conversation/prompt.md，不改用户prompt或正式默认；逐题独立会话，保留原连续DSP缓存、AGC、20ms实时节奏与计算耗时，取题开始至下一题开始，不用标定句尾控制；追加15秒缓存背景+等30秒。13/17附前题及原实际回答（无回复明确标注），不能当整段上下文完全复现。
+
+结果仅DPDFNet auto第17题获得实质回应，准确回答粤当家小程序；其余8条无ASR文字/实质回答。强制组均收到提交确认后空答，不将空response.done计成功；API无错误，9条完整回放，实际上传PCM逐字节匹配选取缓存，p95额外调度迟滞均0。最新prompt要求接话仍未解决大多数漏答；没有同条件旧prompt逐题控制，不能因果归因或替换原12组240条统计。事件不足以定位声学门控/端点/生成的内部责任。
+
+证据Git外 /home/fk/.local/state/guidebot/experiments/doubao-prompt-retry-20261206-232550/：prompt-snapshot.md、plan.json、replay.py、results.csv、reviewed-results.json、report.md，每条run含事件/上传WAV/回复WAV。初次切片尾部不足320样本导致长度不匹配，在GTCRN部分题停止；失败尝试目录232506完整保留，不能用于正式统计，attempts-note.md说明。修正为完整750tick背景后重试，全部校验通过。没有现场录放/ROS/动作，也未提交或推送；原12组未修改。
+
+---
+
+# 2026-12-06 更新StepFun密钥后补跑完成：12组240条已齐全
+
+用户说“stepfun密钥已更新”，本轮沿用此前已约定协议，仅补跑GTCRN/DPDFNet × auto/1s静音显式提交4组。先验证新有效key realtime handshake与搜索均成功，不打印/保存密钥。之前4个HTTP402零音频失败目录已移入 matrix/failed-handshakes/20261206-230139，8组有效旧结果未重跑；matrix/before-stepfun-resume-20261206-230139含旧报告/评分和40个原始结果文件hash，补跑后逐一验证不变，旧8组summary/人工review也逐项相等。
+
+新4组结果（回应/确认完整完成/平均首音频等待秒）：
+- StepFun GTCRN auto：19/20，15/20，0.451秒；4题相对人工尾键提前开口，不能将均值0.45直接理解为更快完成任务。第20题无实质回应。
+- StepFun GTCRN 1sVAD：20/20，16/20，2.472秒。高企截止仍给原7/27、8/27而未反映延期8/5、9/4；路况/预警答偏；人才住房把高新区80/60/40平方米标准泛化、未说明香洲为100/50/30，保守不计该题完美。
+- StepFun DPDFNet auto：20/20，14/20，1.097秒。高企未查到日期，住房新增流程公示排序与已核验香洲公告不同（面积100/50/30是正确的，不要误判面积），诉求题请求澄清后追问接到住房程序，预警检索无法支撑当前无预警结论。
+- StepFun DPDFNet 1sVAD：18/20，14/20，1.679秒。路况只有帮您查一下，不算回应；诉求题只有身份问候，不算实质回应；住房说11/16–30批次仍正在进行而当前12/6，时态错误。
+
+4组均complete=true/error=null，全部因果缓存ticks回放，p95超出20ms帧预算的调度迟滞为0；实际上传PCM逐字节等于同源NS+AGC缓存完整输出，没有缺帧或剩余未送帧。其余条件、模型/提示词快照和日期、AGC、背景尾音、计时均沿用旧实验。没有启动任何现场收音/播放/机器人。未额外补跑旧组或修改正式会话默认DSP。
+
+最终240条all-questions.csv、12组summary.json/csv、type-summary.csv和人工review在原Git外根 ~/.local/state/guidebot/experiments/questions-20261206-matrix/ 已更新。HTML完整可筛选报告 /home/fk/.answer-me-with-html/pages/questions-20-matrix-20261206-231716.html（254 table rows=汇总13+明细241），保留之前8组旧HTML便于追溯。新report rootbuild脚本现校验12组240行；旧8组脚本/文件有快照。experiment.json和stepfun-resume.json标记12完成、0暂缓、记录本轮更新，未含任何凭据。协议docs/research/question-matrix-protocol.md修正旧Step暂缓状态，运行和报告的业务代码本轮未修改，因此未重跑此前通过的单元全套，仅执行数据/时序/输入保真/旧结果hash/表格行数一致性检查；git diff --check通过。未提交Git或推送。
+
+关键口径不变：有回应包含针对问题的澄清/答错，不等于正确；纯招呼/搜索承诺不计。完美是保守内容核验，未核实不等于已证明错误；首音频不是完整回答到齐；结束键仅用于事后计时，输入暂停时用pause事件外推尾键以免回复自己造成伪负值。两家搜索适配不同，Step工具n=3、正文4000字符上限等亦影响结果，不能把端到端结果归为纯基础模型能力差异。当前任务完成，下一步按用户新指令。
+
+---
+
+# 2026-12-06 20题修复与对照实验已完成（8组有效，StepFun4组用户明确暂缓）
+
+用户已确认旧采集UI歧义：先显示“请说”而脚本要先按开始键，导致20题start/end交错一位。按用户确认，WAV0准备题1、第1次Enter结束题1、第2次开始题2……第39次结束题20、最后额外一次不用。已另存同级 questions-20261206-212353-bd8662-corrected，原目录完整保留；20段SenseVoice转录均能对应题目，仍有错词，不冒充逐字人工真值。入口现在开始键之后才显示问题；并修复capture停止期间队列超时被误报采集线程异常的竞态。
+
+原实验要求与已确认口径均执行：2服务商×3降噪×AGC开×auto/1s无语音提交；不按标定句尾提交、未回复自然续播、回复/等待期间暂停源时间轴、EOF续15秒录得背景、结束键到首包音频计时。豆包搜索key已配置且直接搜索API HTTP200；StepFun原STEP_SECRET搜索API及实时function调用→结果回传→继续生成均已验证，无需另申请key。搜索默认STEP_WEBSEARCH=1、=0关闭。
+
+有效结果（每组20题，格式回应/完美确认/平均首音频等待秒）：
+- 豆包 不降噪 auto：11 /10 /1.676；1s提交：10 /9 /6.090。
+- 豆包 GTCRN auto：18 /14 /1.626；1s提交：18 /16 /1.406。
+- 豆包 DPDFNet auto：17 /14 /1.627；1s提交：18 /14 /1.562。
+- StepFun 不降噪 auto：9 /9 /1.391；1s提交：17 /14 /13.345。
+- StepFun GTCRN/DPDFNet×auto/1s共4组：握手HTTP402、0音频；用户明确“现在先跳过，我后面会让你补跑”。本轮未补跑，统计标未执行，不算0/20；以后需要用户再次授权才补跑，且不得重发已完成8组。
+
+方法审计：第一批并行live算4条降噪链路CPU争用、p95超时7–10s，已整体移入 timing-invalid，不计入正式统计（包括当时旧审阅表/混合汇总）。随后单pipeline按固定320采样连续状态、无flush、无结束标记预处理；保存每tick可用的输出与实测compute_s，GTCRN RTF0.194122/DPDFNet0.656687。正式4组通过CachedPipeline校验输入hash，只在对应输入tick之后释放帧，async sleep补回真实实测计算耗时，不把预计算当零延迟；全部tick回放、p95超出20ms输入帧预算的额外调度滞后为0。此为因果流式缓存模拟实时，不是4个实时神经推理worker并行性能保证。原4组none基线p95=0有效保留。缓存单元证明即使磁盘已有后续音频也不提前发出。
+
+证据根 ~/.local/state/guidebot/experiments/questions-20261206-matrix/：summary.json/csv、all-questions.csv（160行）、每组合questions.csv（20行）、type-summary.csv、reviewed-assignments.json（人工审阅问题→回复关联与判定说明）、experiment-report.md、experiment.json（模型/数据/代码hash）、reproducibility代码快照、8有效组实际上传与逐轮回复WAV/事件/处理统计、4跳过StepFun握手失败记录、timing-invalid排除4组、causal-dsp逐tick缓存。单一可筛选完整HTML：/home/fk/.answer-me-with-html/pages/questions-20-matrix-20261206-224742.html（174个table rows=汇总13+逐题161）。实测原文不能为文风lint改写，所以该证据页style off，不修改全局技能设置。160行合计118题有回应、100题确认完美，但跨条件总数不是稳定成功率。
+
+评分：有独立语音但答非所问可记回应、完美否；多题合并不以candidate_ids/ASR全计成功，只关联实际答到的题，迟到补答关联原题；单纯承诺搜索和空答不算。完美按关键事实/真实上下文/可验证时效/恰当人工转介，非逐字匹配。无法独立核验当前预警或实时路况时不计“已确认完美”，不宣称已证明其答案错误。补充独立来源已核实2026高企延长日期、住无忧、5工作日公示/通知后10日内入住、真实运营方13318971674/住建局2635663、2026年9月21日安居房票、智慧安居微信小程序真实存在；不要再把这些公开信息泛称编造。具体评分原因在JSON/CSV，允许以后仅重评不重发API。
+
+延迟：结束键仅事后评分，首包可能过渡语，不等于答案齐。源时间轴在判停/提交后冻结；如人工尾键尚未到达，以本轮实际pause事件wall/source外推该尾键，避免把自己的回复暂停加到尾键产生伪负延迟，标extrapolated_from_input_pause，其余observed_marker。负值原样保留，表示相对人工按键提前，可能按键滞后或真实截断，不凭负值直接归因VAD。Step强制组合8轮多题合并、后题补答造成平均13.345s，不把它误称每轮服务端固有13s延迟。
+
+代码与文档：新增diagnostics/audio/{repair_question_marks,replay_question_matrix,report_question_matrix}.py，collector collect_question UI修复；新增conversation/web_search.py、StepFun function闭环及pending_search延长等待；SpeechEndpoint可选silence_s/max_speech_s，正式默认0.5/30不变，实验1/600；docs/research/question-matrix-protocol.md为完整协议；docs/question-recording-experiment.md含修复方式；docs/web-search-configuration.md更新已实现搜索。全仓624项通过 /tmp/guidebot-question-matrix-final-tests.log；新增缓存测试后29项针对性回归通过，git diff --check通过。未运行现场设备、未提交Git或推送，现有其他用户改动保留。当前实验已完成到用户授权范围，下一任务以用户新指令为准。
+
+---
+
+# 2026-12-06 20题标记重解释、搜索接入与12组回放（正在运行）
+
+用户明确实验：豆包/StepFun × 不降噪/GTCRN/DPDFNet × AGC固定开 × 自动判停/本地VAD连续1秒无语音显式提交，共12组20题。用户已确认：回复期间暂停输入录音时间轴、先接通两家搜索、句尾Enter标记只事后计算“结束→首包音频”延迟（不参与控制）、EOF续发15秒同场景录得背景。不强制时不按题重置/提交，无回复自然续播下一题。普通原声正式聆听逻辑不被实验DSP改变。
+
+用户确认录音 /home/fk/.local/state/guidebot/experiments/questions-20261206-212353-bd8662。旧UI提前显示题目，操作者先念再按Enter，与脚本start/end相反；先前按旧标签裁剪SV多为空/我，不是整轨没录到问题。用户明确真实序列：WAV0准备题1，第1次Enter结束题1，第2次Enter开始题2，第3次结束题2……第39次结束题20，最后额外第40次不用。已新增test/diagnostics/audio/repair_question_marks.py纯离线重解释，原始数据完全保留，新目录同级 questions-20261206-212353-bd8662-corrected，session.json存来源/原标记/hash、corrected-boundaries.csv、20 clips；原音轨引用旧目录绝对路径。修正后20段SenseVoice均有与题目对应内容但仍错词，transcripts-sensevoice.json在修正目录，不冒充人工逐字真值。SeACo整轨分段文字/字时间在 experiments/search-integration/recording-alignment.json，确认题1约2.99–7.83s而旧start8.128s。采集index时钟偏移首3.822末3.800约22ms差，不是几秒级漂移。
+
+collect_questions UI已改collect_question函数：先等开始Enter再记录begin，然后才打印“（Enter）请说：[题]”，说完Enter记录end并打印“（Enter）说话结束”。旧录完source捕获错误为停止时queue.get超时、reader正常退出却被误判；m260c/capture.py在Empty后先检查stopping，回归覆盖此竞态。采集结束错误在20题之后，不影响原声数据。相关测试8+1项。
+
+豆包用户已填搜索key。已通过本地读取确认开、key非空；真实 native 语音回放修正题2+AGC拿到天气文字/音频。另用该搜索key直接调用 https://open.feedcoopapi.com/search_api/web_search （Query/SearchType:web/Count:3）HTTP200、真实结果含 weather.zhuhai.gov.cn，已验证权限。native实时协议不会暴露所有搜索调用/来源，回答声称联网不自动当作完美；需要核验。
+
+StepFun现有STEP_SECRET调用官方POST https://api.stepfun.com/v1/search成功，无需另申请搜索key。新增conversation/web_search.py：requests、3条结果、内容截断、错误脱敏；TOOL function web_search。stepfun_m260c.settings新增web_search默认STEP_WEBSEARCH!=0（默认开），session实例适配器传async搜索函数到executor。initialize声明并验证工具回显；recv收集function_call_arguments.done/output_item.done去重，在response.done有调用时执行搜索、发function_call_output和response.create，抑制工具前导播报的done，直到真实回答结束。shared _turns收到pending_search延长等待。每listen搜索上限3次、硬上限6。已真实API verified工具调用→搜索→回传→最终语音；证据 experiments/search-integration/stepfun-verified.json、verify-stepfun.py、doubao-verified.json、verify-doubao.py、doubao-search-api-verified.json。web-search-configuration.md、secrets.env.example已更新。同样源prompt双方附加当前北京时间2026-12-06避免模型自行用2025查询；没有改用户prompt正文。
+
+新增test/diagnostics/audio/replay_question_matrix.py：API-only，不构造设备/模型唤醒/ROS，不现场播放。source为修正目录，20ms真实节奏；三种DSP在源音频推进时连续状态，NS→AGC2，StepFun16→24k；所有接收首音频和ASR/搜索/输入提交详细记录。VAD模型同现场Silero，silence_s=1，max_speech_s=600（不会用旧30s上限误触发）；SpeechEndpoint ctor允许可选参数，正式默认0.5/30不变。句尾标签只生成marker_walls/candidates，单元回归改变end_sample后上传PCM和commit序列完全一致。回复/提交等待时暂停源cursor，保持模型整段上下文。不强制不按题切会话；只有云端自然回复或提交后才重开listen。首2秒（SeACo核实人声2.99秒才开始）的真实背景循环补足EOF15秒，再等30秒，不手动EOFcommit。AGC/NS不归一化、不按题重置；live处理compute与pacing lag落盘；无flush提前偷看。
+
+输出Git外 experiments/questions-20261206-matrix/，每条件results.json、events.jsonl、uploaded-16k.wav/实际wire.wav、reply-NN-24k.wav、pipeline.json。第一批none四组已完成，无网络/程序错误；真实回复轮次豆包auto11/vad1s12（含空答）、Stepauto9/vad1s8，有合并多题、截断和漏答，不能用轮次数当回答题数。其余gtcrn/dpdfnet八组已启动；其中StepFun的gtcrn auto/vad1s及dpdfnet auto在0音频时握手HTTP402，均不是模型0/20；已向用户通知并发异步问题要求检查余额/额度，用户随后明确“现在先跳过，我后面会让你补跑”，因此本轮不再补跑StepFun4组，报告标未执行，不能算0/20；以后只有用户再授权才补跑。豆包四组仍正常执行。exec session_id=91824，日志 experiments/search-integration/matrix-denoise.log；parallel4，2家条件混排。勿重跑已完成付费请求，CLI会跳过已有results.json。当前尚未做240题最终回答映射/任务评分，用户要求序号/问题/类型/是否回答/延迟/内容/是否完美与12组统计，必须继续完成。原问题没回复但下一轮实际补答可关联同一响应，不要仅凭candidate_ids认为每题均已回答。
+
+计时注意：source回放在commit/ASR后暂停，如云端判停早于人工结束键，不能把后续回复暂停时间加到该结束键导致人为巨负延迟。应从该round的client.mute/commit pause事件wall及source_cursor向前推算尚未送到的少量尾标记（仅事后计时，明确标为extrapolated），否则用实际marker_walls。记录提前回答/截断。平均仅有回复题；是否完美按关键事实/上下文/真实来源与时间/人工转介，不以字符串完全匹配冒充语义评价。实时路况无专用导航接口时不得把常识45分钟当完美。native未暴露搜索明细时需要独立来源核查；独立5道联网题检索证据采集已启动 experiments/search-integration/ground-truth-search.py（exec67520），保存ground-truth-search.json。
+
+全仓621项通过 /tmp/guidebot-repair-search-replay-tests.log，之后只修改文档及无算法变更。需要完成剩余回放、审阅评分、生成逐题CSV/统计/可读报告后再最终汇报。后续新增审计：四条live降噪pipeline并行使CPU排队，p95发送滞后7–10s，原降噪4组不可作为模拟实时正式结果，已移到matrix/timing-invalid（含旧审阅表/混合汇总）。有效none四组保留。当前正由 experiments/search-integration/prepare-causal-cache.py（exec26882）单pipeline因果流式预处理两种NS+AGC，保存matrix/causal-dsp/<mode>/{ticks.json,emitted-pcm16.bin,pipeline.json}，无flush、无标定句尾，记录每个输入320采样tick可发的输出帧及实测compute_s。GTCRN实测RTF0.194已完成，DPDFNet仍处理。新增CachedPipeline验证输入hash，只在对应输入tick释放帧，回放时async sleep补回实测处理耗时，不把预计算当作零延迟。缓存好后仅重跑豆包4组（--providers doubao --noise gtcrn dpdfnet --parallel 4 --cache-root .../causal-dsp），不要调用用户已要求跳过的StepFun组。缓存回归证明首tick即使缓存未来音频也不提前发出；单元通过。之后重新审阅新结果，旧4组评分不能直接复用。当前这轮尚未提交Git或推送。
+
+---
+
+# 2026-12-06 独立20题原声采集入口（待用户手动录制）
+
+用户要求不回复、不接云端，持续后台录音，Enter交替标记开始/结束，固定混排20题供语音模型数据。入口 python -m test.diagnostics.audio.collect_questions；--list仅显示、不启设备。首次Enter授权后开启M260C串口，等首包就绪；每题显示“（Enter）请说：[题目]”，按下后念，下一行“（Enter）说话结束”再按结束。无需唤醒。stop/Ctrl+C提前退出保留数据，20题完成录500ms尾巴后停止。不运行ROS、SDK播放、动作、云端API、ASR/VAD/NS/AGC/AEC。未自动启动真实设备。
+
+题库test/fixtures/audio/questions-20.json，源为当前developer/conversation/prompt.md（SHA256 6f58b475262553ad666d5ada3dd632ab68cfbb185885efaa724ebc1da5ee06f3）。8道原题1/3/6/9/12/14/16/20逐字原问+完整原答；5道追问4/7/10/13/17紧跟前题，context_question_id关联；5道联网2/8/11/15/19为园区出行天气/申报通知/机场路况/人才住房政策/实时预警，标注查询要求非伪造实时答案；2道转人工5/18为实时最终租赁成交信息和内部人才房审批承诺。类别交错固定顺序，不每次重排，便于逐字对照。操作者仅念问题、不念答案。追问数据无机器人回复，后续模型评估须先回放父题获取回复，或注入父题参考回答；不能孤立评估“那它…”；脚本参考文本不冒充人工复核转录，verbatim_verified=false。
+
+每5题一个位置，默认计划距离1/1.5/2/2.5米，可--distances四个递增正数调整；提示移位，无新增确认键。planned_distance_m为建议值、actual_distance_m=null，不声称实测。每题只录一个位置，不足以对距离做严格控制实验；若需严格比较，后续同题多位置重复录制。
+
+默认Git外 ~/.local/state/guidebot/experiments/questions-日期时间-随机编号/；--output可指定新目录（存在则拒绝覆盖）；沿用GUIDEBOT_M260C_SERIAL、GUIDEBOT_M260C_DATA_SERIAL或--control/--data。输出microphone-16k.wav（前6通道mean+round，与正式聆听相同）、microphone-8ch-16k.wav（设备8通道原始PCM16，不是8物理麦克风）、session.json（题目/答案/上下文、按键monotonic时间及当时已写样本数、状态、计划距离、采集stats/error）、capture-index.jsonl（seq/接收时间/写样本偏移/消费时间）、events.jsonl（标记与串口诊断、缺口只记录不填补）、prompt-snapshot.md、clips/question-NN.wav（标记前300ms后最多500ms）。源prompt变化会提醒且保留当前快照和题库源hash，不静默改题。波形writeframes逐包更新header，中断也保存；题目未结束则interrupted，不冒充完整。以收包时间和样本定位为准，不冒充硬件同步声学时间。无远端播放参考，因此该数据不用于AEC效果测试。
+
+新增5项离线回归验证20题类型数量/原题原答与prompt一致/父题关系、list与取消不构造Recorder、模拟16ms原始8ch和mono逐字节保真/缺口/标记/裁剪、采集失败保留未完成题和WAV、拒绝覆盖。全仓612测试通过 /tmp/guidebot-question-capture-tests.log。文档docs/question-recording-experiment.md含完整列表、标注限制和命令；test/README.md已链接。未修改正式对话链路，未提交Git或推送。
+
+---
+
+# 2026-12-06 StepFun强制提交启动回执误判修复
+
+用户foxy-w5hhzyi3在已连接后报“StepFun did not disable server_vad for explicit submission”。按diagnosing-bugs复现：仅连接API、用真实StepFunDialogue.initialize，无设备，发送turn_detection:null，真实session.updated回显turn_detection:{"type":""}，旧代码严格要求None而拒绝。旧7段forced实验的actual_vad也全部是同样空type回执；并不是这次服务端未关闭VAD。上轮只有null模拟回归、未跑真实握手，遗漏真实回执格式。全仓607项离线回归通过：/tmp/guidebot-stepfun-vad-echo-tests.log。
+
+stepfun_m260c.py现接受显式null或dict type空字符串，仍拒绝缺失字段、空dict、false、server_vad及未知type。自动模式检查保持server_vad要求。session.updated新增安全日志turn_detection_present/turn_detection，不记录prompt或凭据。先新增真实回执回归并看到相同错误，再修复通过。
+
+实际API握手复验PASS；正式adapter+本地SpeechEndpoint回放旧#6，20ms原声实时发送，本地3.78s判停，故意再等1s确认无speech_started/committed/response.created，再显式commit+response.create，收到文字和音频（639840个24k样本），内容正确解释一中心一站点三平台。未启动麦克风、扬声器、机器人。当前prompt导致回复先自我介绍，此轮只修连接校验、不改prompt。证据Git外 ~/.local/state/guidebot/experiments/stepfun-force-handshake/：probe.py/handshake.json（仅安全字段）、verify_turn.py/verified-turn.json/reply-24k.wav；无需启动硬件即可重验。原命令无需修改：python main.py --service conversation --voice-provider stepfun --force-submit。Enter仅日志语义不变。
+
+---
+
+# 2026-12-06 main.py供应商/本地VAD显式提交开关（待现场验收）
+
+用户明确强制提交是StepFun录音实验的input_audio_buffer.commit+response.create，回车只作日志；随后确认“本地VAD判停后显式提交”。已实现main.py --force-submit/--no-force-submit，默认False，现有--voice-provider stepfun/doubao保留。普通对话默认StepFun、导览默认豆包；模型/SDK设备仍需操作者Enter授权，不自动启动实际音频或机器人。
+
+原声16k/20ms实时上传，不加NS/AGC/GTCRN，StepFun仅连续重采样24k。新增processing/endpoint.py使用现有sherpa-onnx1.12.40+既有 ~/.local/share/guidebot/deps/seed-duplex-models/silero_vad.onnx（SHA256 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6），GUIDEBOT_VAD_MODEL可覆盖，缺失报错、不自动下载。阈值0.5/最短人声250ms/静音500ms/最长连续人声30s；512采样VAD窗从同一已上传PCM流有序拼接，触发句尾的20ms包先发再commit，停止后续上传等待回复。每次_listen重置，旧队列由现有epoch与discard隔离；完全不按Enter也自动判停。每次标记仍只有SpeechMarks日志，无控制请求。
+
+StepFun force开启时session.update turn_detection=None并验证回显，adapter commit时依次发送commit和response.create且禁止本轮重复提交/继续append；下一轮clear重置。关闭force保留云端server_vad4999，--vad-energy只影响云端自动模式。豆包force只发送commit再mute，不发送不支持的response.create、不关闭其云端判停；不能称与StepFun完全相同或保证强制出答。豆包导览提问支持force；旧StepFun导览不支持，明确拒绝。无可见输出的response.done/response.output_audio.done结束等待并恢复收听（导览恢复逻辑沿用）。日志local_vad_ready/start、explicit_submit、cloud committed和first_text/audio区分检测/提交/出答。
+
+测试发现当前用户工作区已删除developer/conversation/knowledge/Q&A.md、把知识库合入prompt。未恢复删除文件，park_knowledge兼容从现有prompt非空“## 知识库”节取事实，独立目录存在时优先沿用，二者都空仍报错。新增覆盖无目录inline读取、空节拒绝；相应现有配置测试改为校验实际知识加载而非强制旧目录。
+
+新增6项回归覆盖CLI/工厂、云端VAD禁用确认、commit/create顺序与防重、判停尾帧先上传且旧积压不误传、两轮连续收听和迟到ASR、无输出恢复、强制模式回车仍日志、VAD分帧/reset。全仓606项通过：/tmp/guidebot-force-submit-tests.log。未调用云端或硬件现场测试。额外离线旧7段隔离片段+最多2s数字静音（非现场背景）检测6/7，弱#5未触发；结果 ~/.local/state/guidebot/experiments/stepfun-local-endpoint/results.json。0.4/0.3仍漏#5、0.2句尾不稳定，不宣称调低更好。之前已知句尾的显式提交7/7回复不能当实时VAD成功率。
+
+验收命令：python main.py --service conversation --voice-provider stepfun --force-submit；对照改--no-force-submit；切豆包改--voice-provider doubao。Enter授权→小创唤醒→问候播完→提问→停顿约500ms→看explicit_submit和首回复；回车只标记，stop/Ctrl+C退出。README、controls、acceptance已更新。现有其他未提交/未跟踪内容保留，未提交Git或推送。
+
+---
+
+# 2026-12-06 GTCRN离线处理与转录（未上线）
+
+用户在原声RMS不达标后要求试GTCRN。本轮只离线处理/测量/转录/试听，无语音API或设备调用，正式仍原声。复用GuideBot Python3.8已安装sherpa_onnx1.12.40 OnlineSpeechDenoiser，下载官方单输入降噪gtcrn_simple.onnx到 ~/.local/share/guidebot/deps/GTCRN/，535638字节，SHA256 e77603ac0c23dac3227dd2d7135b3a585cbee2679048aecfa886657d3ae1b534；不是LocalVQE目录内GTCRN-AEC变体，无pip/依赖变更。
+
+完整ob43l12_麦克风154.88秒保持流式状态处理，16k/256hop/CPU1线程，无AGC/归一化，flush输出2478080样本与输入同长，用户强语音窗相关峰0采样偏移（相关0.753）。耗时18.15秒RTF0.117，仅离线吞吐非实机并行保证。沿原标记测量，#1–#7背景变为−71.96/−65.86/−67.17/−65.43/−75.26/−67.58/−63.28dBFS，停顿抑制24.4–36.3dB，全部低于−45。发言标记内混音为−45.86/−45.35/−39.05/−41.83/−48.28/−45.47/−43.26。仍不能将混音当纯人声，也不能以静音噪声底推断真实SNR。能量下降含被去掉的噪声，不能直接称人声衰减相同dB。
+
+双模型中性热词转录：#2入驻企业改善，#3保持；#4原声SeACo/SenseVoice都“湘企驿站是什么”，GTCRN后“想起一站式”/“相西一站是”；#5末尾问句进一步丢失；#6原声SeACo完整三平台，GTCRN变“一中新一站点三平台直播市场”；#7也退化。#1 SeACo仍完整，SenseVoice从水煮牛肉变水煮流。为排除电平因素额外做GTCRN固定+12dB诊断（不是AGC），7段无削波、峰值−15.6到−9.9，但关键错词未稳定恢复。不能只用音量解释，也不能根据两种本地ASR直接断言云端一定更差；不建议未做云端对照即上线。
+
+全部外部证据 ~/.local/state/guidebot/experiments/ob43l12-gtcrn/：gtcrn-16k.wav整轨、原声/GTCRN/+12dB七段连播（三条只在片段间加500ms静音供试听）、clips/逐段、results/transcripts/final.json、处理/转录脚本与report.md。RMS不使用拼接静音。后续可复用这些片段做云端对照，本轮尚未执行GTCRN语音API回放。
+
+---
+
+# 2026-12-06 ob43l12_原声RMS核查
+
+用户询问7段语音是否符合纯人声RMS≥−37dBFS、背景≤−45dBFS。原始16k单声道PCM16按标记时间映射测量：#1–#7发言标记内混合RMS分别−36.67/−35.39/−33.99/−36.26/−37.81/−36.92/−36.33；发言前1.5秒背景分别−38.51/−38.45/−37.95/−38.35/−38.96/−39.05/−38.84dBFS，全部超背景上限约6–7dB。所有背景区间在listen，无机器人播放。#1→2/#2→3/#5→6/#6→7间去掉两端各1秒的长停顿为11.04/6.08/7.45/3.67秒，RMS−38.34/−37.97/−38.99/−39.07，同样不达标。
+
+关键限制：发言栏为人声+噪声，含句中停顿，不能冒充纯人声；没有干净人声真值，无法可靠断言纯人声≥−37达标。不做不稳定的背景能量相减来伪称精确人声/SNR。整体结论是背景明确失败、纯人声项未能证明达标，因此不能称这批音频满足准入质量。不能只因人耳可辨就全部归责服务商，直接整体放大也会抬噪声。脚本、JSON和report.md在Git外 ~/.local/state/guidebot/experiments/ob43l12-rms-audit/。未调用API、启动设备或改策略。
+
+---
+
+# 2026-12-06 豆包input_audio_buffer.commit录音API实测
+
+用户要求实测豆包是否能类似StepFun显式句尾提交后出答。仅回放ob43l12_原7段标记原声，16k/无NS无AGC无AEC，500ms原背景前缀，20ms发送节奏（尾包可短），每段独立会话。使用正式DoubaoSession._connected_dialog/_open_dialog而不构造设备或模型；步骤unmute→append→input_audio_buffer.commit→mute，不发送response.create。7/7收到input_audio_buffer.committed确认，4/7可见回复：#2/#3/#6/#7有，#1水煮牛肉/#4香企驿站/#5第一遍三平台无。成功首回复距commit约0.37/0.45/0.41/0.27秒。
+
+失败3段首轮均无ASR started/delta/completed、无可见输出，但response.done已返回。初版脚本以audio.done等待，导致无音频案例走满25秒窗口；这不是服务端一直未结束。随后对#1/#4/#5加入固定问候请求后独立复测，按response.done或audio.done结束，仍0/3回复。复测done usage确认input audio tokens=56/44/52、output audio tokens均0，虽计了内部text tokens但无可见文字，不能猜测内部内容。明确区分commit确认、轮次结束和实际回答。豆包支持强制判停，但本次不保证强制出答；StepFun前次7/7还使用关闭VAD+response.create，控制机制不同，不宣称严格优劣排名。
+
+证据在Git外 ~/.local/state/guidebot/experiments/doubao-ob43l12-forced/（results/summary.json、逐段输入/回复WAV、完整API事件、run.py、greeted.py和greeted/追加复测、report.md）。未启动设备或播放音频，未改正式对话逻辑、默认服务商或回车。普通对话仍StepFun，导览仍豆包；回车只记标记。当前API实测为单次独立片段，不承诺现场成功率。官方协议支持commit已重新联网核对，但不能据文档能力推断7/7回复。
+
+---
+
+# 2026-12-06 普通对话切换StepFun，保留M260C链路（当前默认）
+
+用户要求普通对话从豆包改StepFun，并明确确认“保留当前M260C原声上传、静息唤醒和回车标记，只替换云端”。runtime/app/services.voice_provider默认conversation/空service→stepfun，tour→doubao，显式覆盖保留。services.prepare/build规范化provider后路由conversation/session到新StepFunM260CSession；旧低层RealtimeSession仍保留兼容与旧导览，正式普通入口不再走G1组播旧前端。导览模型、缓存、动作与默认豆包不变。正式命令python main.py --service conversation；显式--voice-provider doubao切回。
+
+新GuideBot/conversation/stepfun_m260c.py：StepFunM260CSession复用DoubaoSession的M260C/唤醒/缺口/标记/半双工策略，StepFunDialogue仅转换云端协议。原声16k/20ms，经连续audioop重采样到StepFun要求24k；没有NS/AGC/本地VAD或回车commit。server_vad沿用4999门槛、prefix500ms、silence300ms。静息DPDFNet→SeACo两秒窗一秒步长，普通播放不打断，Enter只作发言日志，stop/Ctrl+C退出。已扩展资源RPC与终端标记到共享StepFun前端。StepFun用STEP_SECRET/STEP_API_KEY，直接注入与豆包相同本地园区资料，不强制依赖旧检索缓存；显式sync才发布检索并校验回执。未改密钥文件。
+
+StepFun事件顺序与豆包不同：input_audio_buffer.committed结束输入/计轮，最终ASR可能晚于回复。适配器保留原事件诊断，shared _turns识别StepFun commit；已知item的迟到ASR只记日志，不关闭下一轮上传、不重复计轮。response_id用服务端真实ID，response.done保留completed/incomplete状态。问候通过text item+response.create生成；实际API验证返回精确固定问候，后续#6原声自动回复三平台。此验证绕过设备构造，只连接API。
+
+音轨：shared microphone-uploaded-16k.wav现为StepFun重采样前源输入，实际发送PCM为microphone-uploaded-24k.wav，stepfun-uplink-index.jsonl关联24k输出和16k输入偏移/listen_phase。首包转换可能少1采样点，后续状态连续。result.model正确为stepaudio-3-realtime-preview，cloud_rate=24000/frontend_rate=16000，uploaded_bytes为实际24k字节，uploaded_frontend_bytes为16k源字节；关闭诊断仍计真实wire样本。所有音频/模型/凭据继续在Git外。
+
+联网录音API回放结果在 ~/.local/state/guidebot/experiments/stepfun-ob43l12-replay/（summary.json、逐段自然/forced事件、输入与回复WAV、report.md、adapter-smoke/）。每段独立会话，500ms录得背景+原标记裁剪+12秒真实背景循环，不播放回复、不启动设备。原始7段在server_vad 4999下5/7回复：#2/#3/#4/#6/#7有，#1水煮牛肉与#5第一遍三平台无。原豆包漏答四段中#2/#6这次回复，#1/#5仍未恢复。诊断性关闭VAD、显式input_audio_buffer.commit+response.create后7/7有回复；这是单独实验，绝未应用到正式链路，也不绑定Enter。#1门槛0额外探针也无回复且服务端未回显0，不据此认定所有阈值无效。不可把forced 7/7冒充自动成功率；片段独立上下文、单次采样不能保证现场稳定性。最终ASR未采集到的#4自然/#5 forced已返回正确内容，可能是ASR晚于结束，不能误判听不懂。
+
+新增11项StepFun适配回归（连续重采样、mute不commit、真实ID、server_vad回执、晚ASR不阻断第二轮、默认服务路由、凭据脱敏、wire统计、model/rate、显式知识库确认、带动作构造的lead_ms），全仓600项通过：/tmp/guidebot-stepfun-m260c-600.log。实际新协议API冒烟问候+#6回答通过。README/终端提示/预检/控制说明更新；预检不再对默认StepFun要求旧知识库同步缓存。未自动启动真实麦克风/扬声器/机器人，未推送；待用户手动Enter验收。
+
+---
+
+# 2026-12-06 ob43l12_按发言标记复盘
+
+用户仅要求分析已标记但未单独回复的片段，不分析未标记发言。会话路径 ~/.local/state/guidebot/ros2/foxy-ob43l12_/session。7段标记：#1=17.34–22.02秒“我今天想吃一些水煮牛肉”，#2=35.06–37.72“想找一些入驻企业”，#3=45.80–48.30重复入驻企业，#4=89.88–92.17“香企驿站是什么”，#5=111.80–115.39疑似“一中心一站点三平台指的是什么”，#6=124.82–128.02重复三平台，#7=133.68–137.05再次重复。时间均会话elapsed。#1/#2/#5/#6未单独收到回复，下一次发言前分别等待13.04/8.09/9.44/5.67秒。
+
+采集9680包，序号无缺口，gap_filled_samples=gap_resets=0。5段实际发送上行与原声对应整段逐字节一致，7段标记裁剪也一致；4265包均320样本/20ms。发送相对对应采集包延迟中位24.4/P95 42.8/最大50.3ms，未见几秒级本地排队或漏传。发送完成不等于每包服务端确认，但第一组云端最终转录含前两句，提供实际被云端识别的证据。
+
+第一组到49.15秒才有一条最终转录：“今天想吃一些水煮牛肉，想找一些入驻企业，想找一些入住企业。”49.33秒开始回复企业内容，未答水煮牛肉；#3结束到首回复1.03秒。第二组直到#7后137.89秒最终转录“一中心、一站点、三平台指的是什么？”，138.06秒回复；#7结束到首回复1.01秒。#4成功对照为0.85秒。两个本地模型对#1完整一致；#2 SenseVoice正确/SeACo物资企业；#5两者错词明显；#6 SeACo完整正确/SenseVoice错词；#7 SenseVoice正确。不能将全部漏答归因于听不清。可定位云端未及时为每段发言形成独立轮次，现有日志不含中间ASR/VAD判停/内部应答决策，不能断言其唯一内部原因。
+
+新增健康诊断还捕捉到独立问题：launcher首次health在8.46–13.47秒5秒超时后重试恢复；对应conversation→session ROS往返从8.46秒一直到128.50秒120秒TimeoutError。语音期间仍连续低延迟上传，没有证据将其当漏答原因。该请求慢点已定位到ROS往返，不再仅泛称整个系统CPU繁忙；具体DDS/executor等根因未验证。
+
+本轮仅离线分析，没有更改运行策略、启动设备或上传云端重放。全部裁剪、双模型转录、上传映射、evidence.json及report.md保存在Git外 ~/.local/state/guidebot/experiments/foxy-ob43l12_-audit/。原声与上传轨相同，识别一次后共用结果，未伪称两者独立推理。marked_elapsed用于映射原声；裁剪前250ms后500ms并按16ms包量化，报告有原声WAV时间。能量比较是混音RMS对发言前停顿RMS，不是真实SNR。后续要查云端内部轮次原因，需要补记中间识别与轮次边界事件；不要因reply候选mark_ids含[1,2,3]就把前三条都判为已独立回答。
+
+---
+
+# 2026-12-06 聆听期Enter发言复盘标记（当前终端语义）
+
+用户要求按键只记日志、不控制对话。豆包普通对话和导览聆听期空回车切换发言开始/结束；未手动结束而收到非问候/非续讲过渡的首段云端回复文本或音频时自动结束。标记已开启时，即使ASR-final已关闭聆听进入等待回复，回车仍只结束标记。普通对话空回车不再停止，在非聆听且无开启标记时只记ignored；stop或Ctrl+C退出。导览播放期与没有开启标记的等待回复期，空回车保留原打断/取消语义。初始Enter硬件授权与显式StepFun终端行为不变。
+
+实现：GuideBot/conversation/speech_marks.py为纯诊断状态，独立锁，不操纵上传、mute、VAD、唤醒、播放或对话状态。runtime/app/terminal_input.py独立读stdin、记录monotonic按键时间，并通过资源IPC op=speech_marker调用session.mark_speech；不等待主循环的ROS健康请求。普通stop等控制仍交主循环。标记RPC失败时本次回车不退化为控制。tour未消费的空回车才走原控制入口；晚到但时间位于自动结束之前的结束按键记ignored/auto_ended，防止误打断。
+
+事件在session/events.jsonl：speech_marker.start/end/asr/reply/unanswered/ignored，关联mark_id、listen_id、marked_elapsed、start_elapsed、duration_s、response_id和候选mark_ids。marked_elapsed为读键相对会话启动时间，事件elapsed是写入时间。多段标记对应同一云端回复时只记录候选，不宣称每句话均得到独立回答。取消、换聆听轮次或stop时关闭未完成标记并记录unanswered；reason=cloud_reply只用于真实首段回复，不是ASR-final。按键不能恢复缺失音频，也不自动重传。
+
+17项新回归验证标记开关前后WebSocket事件、PCM与上传字节完全一致，覆盖自动/手动结束、延迟按键、等待回复、多个候选、未回复关闭、session fence、资源RPC只调用诊断方法、终端读键不等待主健康循环及真实events时间字段。全仓589项通过，日志/tmp/guidebot-speech-marks-all.log。本轮没有自动启动真实会话或设备，动作套接字测试沿用上一轮UUID私有隔离。README、控制说明、验收和架构同步；需退出旧会话重启后手动Enter验收。未推送。
+
+---
+
+# 2026-12-06 采集缺口分级与ASR任务保留（当前策略）
+
+用户明确要求同时实现小缺口补静音、大缺口重建窗口，以及保留完整位于缺口前的ASR任务。现SMALL_GAP_SAMPLES=1024：≤64ms（4个16ms采集包）补入等长原始零值输入，沿当前模式DSP和分帧继续；>64ms清DSP与待拼接缓存，向音频队列放有序空AudioFrame标记，识别线程在该位置调用WakeWord/ASRWakeDetector.discontinuity。discontinuity清pending重叠、推进pending_start，但保留完整的在途job；mode epoch不因普通正向缺口改变。模式、播放token变化仍硬reset拒绝旧job；采集序号倒退仍硬重置。Frontend.detect只在识别线程操作ASR状态，capture线程不直接重置ASR。
+
+采集capture.gap新增missing_samples与policy（silence/reset_window/reset_clock），Frontend.stats增加gap_filled_samples和gap_resets。聆听仍原声直传，仅对确认的小缺口补静音，20ms分帧不变；原始麦克风轨不伪造缺失内容，处理/上传轨可含补入静音，审计不能再要求含缺口轨整段逐样本等同原声。64ms为工程初值，未做多场景最优阈值排名。
+
+真实录音回放：foxy-1p30z8n9首次唤醒阶段、相同优化后DPDFNet和SeACo、相同35次真实序号缺口。两版ASR在sample_offset=64000都识别“加个小创嗯”；旧reset_all最终0次有效唤醒，新graded成功1次（原声6.368秒位置，回放约6.64秒，不是原会话elapsed）。35次缺口最大48ms，合计11776样本/736ms，新策略全部补静音无窗口重置。大缺口保留/重复缺口/禁止跨缺口拼接、模式和播放token隔离、原声分帧及真实_capture入口有9项新回归。证据在Git外 ~/.local/state/guidebot/experiments/foxy-1p30z8n9-gaps/（replay.json、日志、脚本与report.md）。
+
+本轮全仓测试首次572项中2项native序列测试失败，定位为旧测试使用固定全局抽象套接字g1_arm_motion_library，本机另有/home/kwx工程真机动作服务占用。测试误连该服务并发出了动作类测试请求，实际关节动作未确认；不能宣称本轮完全未触及硬件。未停止或操作其他工程进程。已将test_motion_server与test_sequence_cli共3项套接字测试改为每次UUID私有--socket-name，服务端/客户端同时指定；隔离3项通过。隔离后全仓572项通过，最终日志/tmp/guidebot-gap-policy-all-isolated.log。语音回放未访问设备或豆包，后续实机会话仍需用户Enter启动。未推送。
+
+---
+
+# 2026-12-06 首次唤醒丢包与ROS健康检查迟滞
+
+用户撤销了对foxy-1p30z8n9的“经AEC上传豆包是否回复”问题，改查首次唤醒时ROS健康检查超时和采集丢包。用户术语偏好：以后在对话场景提到AEC，先确认是否其实指AGC，不擅自按AEC展开。
+
+会话音轨/索引证实：128包采集队列达到上限，11.804–20.988秒35次capture.gap合计丢46包（736ms）。静息降噪完成相对采集延迟从3–6秒段中位18ms升至10–15秒段中位2019ms/最大2111ms。12.493秒旧ASR窗口命中“小创”，但此前连续缺口已重置前端代次/识别窗口，未形成有效唤醒；31.47秒才有效唤醒。不要绕过连续性隔离来接受旧结果，也不要通过放大队列掩盖迟滞。
+
+真实模型离线比较：DPDFNet并行SeACo，12秒音频原2线程10.74秒、1线程9.15秒。16ms定时回放真实128包队列、各1000包，原2线程与候选1线程不空转均0丢包；峰值15→8包、排队最大232→125ms，输出PCM哈希一致。未复现当时46包丢失，不能保证现场负载下无丢包。已把DPDFNet ORT intra_op设1并关闭intra/inter spinning，模型/滤波/2秒窗1秒步长不改；问题聆听仍原声直传。
+
+ROS提示来自launcher首个health RPC超过5秒，重试2秒后恢复；原ros.log/result无节点健康失败，未记录各跳耗时，不能确定当时慢在DDS、ROS executor、IPC还是CPU调度。不得声称已找到ROS唯一根因。新增根目录health-checks.jsonl：launcher第一次/重试、conversation的ROS往返、session逐节点/worker/host心跳耗时；只记阶段/异常类型，不记请求体/凭据。5秒+2秒重试及节点失败退出策略不变。未自动重启进程、硬件、录放音或调用云端。
+
+全仓563测试通过（/tmp/guidebot-wake-health-all.log），ROS节点Python编译通过。数据和脚本在Git外 ~/.local/state/guidebot/experiments/foxy-1p30z8n9-health/，有audit.json、bench.json、replay.json及report.md。待用户手动Enter复测采集队列/丢包与health-checks.jsonl，未推送。
+
+---
+
+# 2026-12-06 豆包所有聆听固定原声直传（覆盖下方旧开关方案）
+
+用户离线试听后确认：普通对话及导览被打断后的提问，均直接上传M260C原始混音。Frontend.listen不执行降噪/AGC/AEC/VAD/SenseVoice；保持16kHz、20ms/640字节分包与豆包云端判停。Frontend不再实例化AGC2；agc2.py保留供离线实验。audio_settings强制listen_denoise=False、listen_agc=False，旧环境变量或旧配置即使设为1也不再生效。audio.json只保留aec_threads。启动提示、README、验收说明和架构计划同步。
+
+静息唤醒仍为DPDFNet→SeACo两秒窗一秒步长；导览有效播放期仍为LocalVQE v1.4→SeACo打断。普通播放不打断，导览回车及动作逻辑不变。实际上传轨microphone-uploaded-16k.wav现在是收听阶段原声拼接，需结合audio-index映射原始麦克风轨，不能按整文件时间直接比较；AGC轨不再产生处理音频。
+
+普通对话/导览与旧开关置1的原声逐字节回归、分帧连续性、唤醒/AEC状态与退出回归通过；全仓559项通过，日志/tmp/guidebot-raw-listen-all.log。未启动硬件/云端，未推送；需退出旧会话后手动Enter验收。离线AGC/AEC试听、双模型转录及音量证据在Git外 ~/.local/state/guidebot/experiments/foxy-jo09ljdw-agc-ab/ 与 foxy-jo09ljdw-aec-ab/。当前AGC2默认参数对未降噪原声未提升音量/识别，VAD漏检弱语音；无独立干净人声/噪声真值，不宣称测得真实SNR增益。
+
+---
+
 # 2026-12-06 jyzm7hkx普通对话第二轮未上传修复
 
 实机音轨审计：本次listen_denoise=False、listen_agc=True，实际发送轨microphone-uploaded-16k.wav为19.02秒/951包，每包320样本；AGC轨66.17秒，静息降噪轨10.72秒，原混音96.144秒。上传只发生在会话19.09–38.13秒；第二次52.99秒提示listen后直到100.08秒采集结束无上传。原因是第一轮ASR完成后awaiting_reply=True，在回复排空后重新进入listen时未清除，而新增上行门控要求not awaiting_reply，导致后续音频被客户端丢弃。

@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversation 新方案 · 典型耗时时间轴</title>
+<style>
+:root{color-scheme:light;--ink:#17243a;--muted:#53647b;--line:#dbe3ed;--label:250px;--grid:60px}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Noto Sans CJK SC",sans-serif}main{max-width:1660px;margin:auto;padding:24px}h1{font-size:27px;margin:0 0 8px}h2{font-size:19px;margin:18px 0 10px}p{margin:8px 0}.muted{color:var(--muted);font-size:13px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:20px;margin:16px 0}.tabs,.tools,.legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button{font:inherit;border:1px solid #cbd5e1;background:white;border-radius:7px;padding:7px 12px;cursor:pointer;color:var(--ink)}button:hover{background:#eff6ff}button.active{background:#2563eb;color:white}input[type=range]{width:150px}.reply{padding:12px 16px;border-left:4px solid #94a3b8;background:#f8fafc;white-space:pre-wrap}.legend{font-size:13px;margin:14px 0}.swatch{display:inline-block;width:20px;height:10px;margin-right:5px;vertical-align:middle}.scroller{overflow:auto;border:1px solid var(--line);border-radius:9px;max-height:78vh;background:white}.canvas{position:relative;min-width:100%}.row{display:flex;position:relative;min-height:60px;border-bottom:1px solid #edf1f6}.label{position:sticky;left:0;z-index:5;flex:0 0 var(--label);width:var(--label);background:white;border-right:1px solid var(--line);padding:10px 12px;font-size:13px;line-height:1.45;overflow:hidden}.label small{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}.lane{position:relative;flex:none;background-image:linear-gradient(to right,#e6ecf4 1px,transparent 1px);background-size:var(--grid) 100%}.ruler{position:sticky;top:0;z-index:10;background:#f8fafc;height:42px;min-height:42px}.ruler .label{background:#f8fafc}.tick{position:absolute;top:8px;font-size:12px;color:#475569;transform:translateX(-50%)}.zero{position:absolute;top:0;bottom:0;width:1px;border-left:2px dashed #64748b;pointer-events:none;z-index:1}.group{padding:8px 12px;background:#eaf0f8;position:sticky;left:0;font-weight:650;font-size:14px;border-bottom:1px solid #d6e0ed;width:100%}.bar{position:absolute;height:30px;border-radius:5px;top:24px;min-width:2px;cursor:pointer;z-index:2;overflow:hidden;font-size:12px;line-height:28px;padding:0 7px;white-space:nowrap}.speech{background:#e2e8f0;border:1px solid #94a3b8;color:#263b52;white-space:normal;line-height:1.4;padding:7px;overflow:auto;height:72px;top:10px}.request{background:#dbeafe;border:1px solid #60a5fa}.phase{position:absolute;top:0;bottom:0;overflow:hidden;text-align:center;font-size:11px;line-height:28px}.entry{background:#dbeafe}.core{background:#93c5fd}.hold{background:#cffafe}.motion{padding:0;border:1px solid #4f83c6}.motion.rejected{border:2px dashed #ef9a9a;opacity:.8}.overlap{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#fbbf2488 0,#fbbf2488 5px,#e8791499 5px,#e8791499 7px);z-index:4}.point{position:absolute;z-index:4;transform:translateX(-50%);cursor:pointer;top:3px;font-size:18px;text-align:center;line-height:1.3;color:#334155}.point small{display:block;font-size:10px;white-space:nowrap;color:inherit;background:#ffffffee;border-radius:3px;padding:0 2px}.point.target{color:#6d28d9}.point.target small{max-width:170px;overflow:hidden;text-overflow:ellipsis}.result.ok{color:#15803d}.result.no{color:#c62828}.selected{box-shadow:0 0 0 3px #a5b4fc!important}.inspect{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px;min-height:90px;margin-top:12px}.inspect h3{font-size:16px;margin:0 0 6px}.times{display:flex;flex-wrap:wrap;gap:8px}.times span{background:white;border:1px solid var(--line);padding:4px 8px;border-radius:5px}.status{font-weight:600}.oktext{color:#15803d}.notext{color:#c62828}table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0}th,td{padding:8px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f1f5f9}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}code{overflow-wrap:anywhere}pre{background:#f1f5f9;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}.path{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.path div{flex:1}.path button{font-size:12px;padding:4px 8px}details{margin-top:14px}summary{cursor:pointer;font-weight:600}.cursor{display:none;position:absolute;top:42px;bottom:0;width:1px;background:#64748b;pointer-events:none;z-index:6}.cursor-label{position:sticky;top:44px;background:#17243a;color:white;padding:2px 5px;border-radius:4px;white-space:nowrap;font-size:11px;width:max-content;margin-left:3px}.below{font-size:12px;color:#586b83}.result-summary{font-weight:600;margin:10px 0}@media(max-width:700px){main{padding:12px}.card{padding:12px}:root{--label:180px}h1{font-size:22px}}
+</style></head><body><main>
+<h1>Conversation 新方案 · 典型耗时时间轴</h1>
+<p><b>波形到达 → 直接播放；时间戳与 DeepSeek 并行 → 原计划／顺延执行。</b>切换中位数或平均值，查看同一示例的典型耗时。</p>
+<p class="muted">0 秒 = 收到回复首包波形。统计取自 foxy-d0x5sumu：20 次 DeepSeek 请求、108 次时间戳更新、3 轮起播事件。此图为统计驱动示例，不是历史实录；不联网、不播放声音。</p>
+<section class="card">
+<nav class="tabs" id="tabs" aria-label="选择回复"></nav><h2 id="round-title"></h2>
+<div id="reply" class="reply"></div><p id="summary" class="result-summary"></p>
+<div class="tools"><button id="fit">适合窗口</button><label>放大 <input id="zoom" type="range" min="25" max="180" value="65"></label><span id="scale" class="muted"></span><button id="toggle-detail">展开精确时间表</button></div>
+<div class="legend"><span><i class="swatch" style="background:#e2e8f0"></i>语音句子</span><span><i class="swatch" style="background:#dbeafe"></i>模型请求</span><span><i class="swatch" style="background:#bbf7d0"></i>时间戳计算</span><span>◆ 完整动作可用</span><span>○ 整批结束</span><span style="color:#6d28d9">● 目标帧与原文</span><span style="color:#15803d">● 示例提交</span><span style="color:#c62828">✕ 拒绝</span><span><i class="swatch" style="background:#fbbf24"></i>原计划冲突</span></div>
+<div id="scroller" class="scroller"><div id="chart" class="canvas"></div></div>
+<div id="inspect" class="inspect" aria-live="polite"></div>
+<p class="below">虚线框是词级原计划，实色条是宽限／串行顺延后的示例轨迹。紫点是原词锚点，蓝点是顺延后的重点帧。绿色点仅为示例提交，不是实机回执。</p>
+<details id="exact"><summary>精确时间表（秒）</summary><div id="tables"></div></details>
+</section>
+<section class="card"><h2>统计口径与内嵌数据</h2>
+<p>本页全部样本、统计值、示例轨迹、样式和绘图代码均内嵌在 HTML 中。可以单独复制此文件离线打开；下面的日志路径只注明来源，不会读取。</p>
+<div id="statistics"></div><p><b>DeepSeek 计时：</b>首个完整动作对象可用 ≠ 首 token。整批请求耗时包含客户端、网络及服务端生成，无法从这些日志分离纯网络或纯推理时间。</p>
+<p><b>时间戳计时：</b>单次计算耗时与首批时间戳可用延迟分别统计；首批可用延迟还包含等波形和排队。后续绿色条按 0.5 秒检查节奏示意，不代表所有字立即就绪。标点窗从上一个确认标点前末字 end 开始推进，不是固定 0.5 秒窗口。</p>
+<p><b>示例编排：</b>沿用首轮问候文本和 6.66 秒音频长度。第一句及“我／香”的位置来自该轮对齐；第二句结束 6.20 秒是展示占位。请求按上一批完成后继续；时刻使用独立统计量组合，并非真实执行轨迹。</p>
+<p><b>新方案规则：</b>音频不等待动作；完整 JSON 动作对象流式入队；入口 1 秒，核心保留批准时长；迟到允许同句宽限，冲突先尝试顺延；保持可跨句，但启动仍需满足语义窗口。播完或确认打断即取消并进入静息。</p>
+<p><b>图中具体假设：</b>提交提前量和准入余量均取 0.1 秒。平均值示例请求开始为负值，表示文本早于首包音频到达。A1 核心 0.451 秒，A2 核心为姿态零时长、保持 0.2 秒，取自该轮动作配置。为清楚展示串行关系，A2 等待 A1 截止余量后启动。原生安全检查未在本页模拟。</p>
+<pre id="source-path"></pre><div class="tools"><button id="download-json">下载内嵌绘图 JSON</button><button id="download-csv">下载 CSV</button></div>
+<details><summary>查看全部内嵌样本与示例数据</summary><pre id="embedded"></pre></details>
+</section></main>
+<script id="timeline-data" type="application/json">{
+  "version": 2,
+  "zero": "first_response_audio_delta",
+  "time_unit": "seconds",
+  "source_directory": "/home/fk/.local/state/guidebot/ros2/foxy-d0x5sumu/session",
+  "source_file": "/home/fk/.local/state/guidebot/ros2/foxy-d0x5sumu/session/events.jsonl",
+  "source_response_ids": [
+    "7f9b5845-ad65-4500-9d4a-5dcdbaed467d",
+    "5b54f491-8ace-4c82-951c-f377b58a438e",
+    "3e8a9f68-1824-4824-8ff8-88c276c3d797"
+  ],
+  "statistics": {
+    "deepseek_total_s": {
+      "n": 20,
+      "median": 1.0600514240004486,
+      "mean": 1.0716537535998214,
+      "min": 0.6637448959991161,
+      "max": 1.4426152960004401
+    },
+    "deepseek_first_action_s": {
+      "n": 20,
+      "median": 0.9901766240000143,
+      "mean": 1.0107932111999616,
+      "min": 0.6624569279993011,
+      "max": 1.347934687999441
+    },
+    "alignment_compute_s": {
+      "n": 108,
+      "median": 0.18127321599968127,
+      "mean": 0.19158162074073617,
+      "min": 0.12117344000034791,
+      "max": 0.33024678400033736
+    },
+    "first_playback_s": {
+      "n": 3,
+      "median": 0.4823342079998838,
+      "mean": 0.4330691626661671,
+      "min": 0.25178457599940884,
+      "max": 0.5650887039992085
+    },
+    "first_alignment_s": {
+      "n": 3,
+      "median": 0.32561856000029366,
+      "mean": 0.3287969706658866,
+      "min": 0.31282223999915004,
+      "max": 0.347950111998216
+    },
+    "first_planner_start_s": {
+      "n": 3,
+      "median": 0.04983308800001396,
+      "mean": -0.007359424000242143,
+      "min": -0.12830614400081686,
+      "max": 0.05639478400007647
+    }
+  },
+  "raw_samples": {
+    "deepseek_total_s": [
+      1.1109043840006052,
+      1.2652951679992839,
+      1.2493730879996292,
+      0.8071451199994044,
+      1.3492445439987932,
+      0.7459225919992605,
+      0.8236181440006476,
+      1.3265282240008673,
+      1.4426152960004401,
+      1.3268893439999374,
+      1.1570364480012358,
+      1.267542911999044,
+      0.9417036159993586,
+      0.7138880000002246,
+      1.4097362880002038,
+      0.9220435520001047,
+      1.0076421439989645,
+      1.009198464000292,
+      0.8930028479990142,
+      0.6637448959991161
+    ],
+    "deepseek_first_action_s": [
+      1.09840720000102,
+      1.2466565119993902,
+      1.1475649919993884,
+      0.7975337600000785,
+      1.347934687999441,
+      0.7430401279998478,
+      0.7063266559998738,
+      1.3111009920012293,
+      1.295304703999136,
+      1.2411574719990313,
+      1.0568665600003442,
+      1.1889151359991956,
+      0.9234866879996844,
+      0.7094753600013064,
+      1.300642432001041,
+      0.838981856000828,
+      0.8880813439991471,
+      0.8825392960006866,
+      0.8293915199992625,
+      0.6624569279993011
+    ],
+    "alignment_compute_s": [
+      0.20355824000034772,
+      0.13147014400055923,
+      0.14439417599896842,
+      0.1517591360006918,
+      0.13126726399968902,
+      0.21764838399940345,
+      0.1878108479995717,
+      0.27900745599981747,
+      0.16804096000123536,
+      0.14527283200004604,
+      0.25884383999982674,
+      0.2388604480001959,
+      0.2384572160008247,
+      0.23545260799983225,
+      0.23725919999924372,
+      0.28163343999949575,
+      0.16481644800114736,
+      0.21511353599998984,
+      0.1707423040006688,
+      0.18719644799966773,
+      0.188174495999192,
+      0.1746400320007524,
+      0.1754387199998746,
+      0.16664707199925033,
+      0.15377148800143914,
+      0.17529103999913787,
+      0.22152345599897671,
+      0.212816703999124,
+      0.2722395519995189,
+      0.15444687999843154,
+      0.1926737919984589,
+      0.21884246399895346,
+      0.1460618559995055,
+      0.16476787200008403,
+      0.17788604800080066,
+      0.18949158400027954,
+      0.12920169600147347,
+      0.15074214400010533,
+      0.163889247998668,
+      0.12712633599949186,
+      0.14856204799980333,
+      0.1741275519998453,
+      0.18102409600032843,
+      0.15736329599894816,
+      0.19786044799911906,
+      0.2200139839987969,
+      0.26793980799993733,
+      0.19248275199970521,
+      0.20115763200010406,
+      0.24365836800097895,
+      0.26092483200045535,
+      0.18140287999995053,
+      0.19112256000153138,
+      0.2010361600005126,
+      0.14754611199896317,
+      0.15316150400030892,
+      0.21725724800126045,
+      0.13576735999959055,
+      0.17077337600130704,
+      0.16671974400014733,
+      0.18474985600005311,
+      0.23944463999941945,
+      0.30452044799858413,
+      0.2619921280002018,
+      0.15029913599937572,
+      0.20195283199973346,
+      0.17554409600052168,
+      0.33024678400033736,
+      0.21570246400006,
+      0.2525897920004354,
+      0.17996448000121745,
+      0.18346723200011184,
+      0.1932541759997548,
+      0.13274022399855312,
+      0.21049119999952381,
+      0.2330290240006434,
+      0.16542147200016188,
+      0.16174086400133092,
+      0.1590942399998312,
+      0.19817737600169494,
+      0.13604835200021625,
+      0.22070723199976783,
+      0.14877299199906702,
+      0.24447311999938393,
+      0.32841952000126184,
+      0.14241891199890233,
+      0.1960700800009363,
+      0.2013983039996674,
+      0.21653088000130083,
+      0.2637475520004955,
+      0.28411500799848,
+      0.17972048000046925,
+      0.21919862399954582,
+      0.12117344000034791,
+      0.15706953600056295,
+      0.14708444799907738,
+      0.18119103999924846,
+      0.16313887999967847,
+      0.15163075200143794,
+      0.18135539200011408,
+      0.14435056000002078,
+      0.17799503999958688,
+      0.20742902399979357,
+      0.13695059200108517,
+      0.15702607999992324,
+      0.15281596800014086,
+      0.17448614400018414,
+      0.1668954560009297
+    ],
+    "first_playback_s": [
+      0.25178457599940884,
+      0.5650887039992085,
+      0.4823342079998838
+    ],
+    "first_alignment_s": [
+      0.31282223999915004,
+      0.347950111998216,
+      0.32561856000029366
+    ],
+    "first_planner_start_s": [
+      0.05639478400007647,
+      -0.12830614400081686,
+      0.04983308800001396
+    ]
+  },
+  "responses": [
+    {
+      "number": 1,
+      "label": "中位数示例",
+      "text": "你好，我是 GuideBot，香洲创港中心的导览助手。有什么可以帮你的吗？",
+      "duration": 7.142334207999884,
+      "playback": 0.4823342079998838,
+      "mode": "median",
+      "requests": [
+        {
+          "id": 1,
+          "start": 0.04983308800001396,
+          "end": 1.1098845120004626,
+          "first_action": 1.0400097120000282,
+          "text": "你好，我是 GuideBot，",
+          "duration": 1.0600514240004486
+        },
+        {
+          "id": 2,
+          "start": 1.1098845120004626,
+          "end": 2.169935936000911,
+          "first_action": 2.100061136000477,
+          "text": "香洲创港中心的导览助手。",
+          "duration": 1.0600514240004486
+        }
+      ],
+      "actions": [
+        {
+          "id": "A1",
+          "action": "R_Draw_In_Hold",
+          "status": "executed",
+          "returned": 1.0400097120000282,
+          "submitted": 1.0400097120000282,
+          "rejection_at": null,
+          "request_id": 1,
+          "basis": "statistical_scenario",
+          "keywords": [
+            {
+              "frame": 1,
+              "text": "我",
+              "time": 1.6823342079998838
+            }
+          ],
+          "overlaps": [],
+          "ideal_start": 0.23133420799988375,
+          "ideal_end": 1.6823342079998838,
+          "actual_keyframe": 2.5910097120000284,
+          "shift": 0.9086755040001446,
+          "reason": "规划返回较晚，按句子宽限整体顺延",
+          "timing": {
+            "start_s": 1.1400097120000283,
+            "arrival_s": 2.1400097120000283,
+            "end_s": 2.5910097120000284,
+            "deadline_s": 2.6910097120000285,
+            "core_s": 0.451,
+            "hold_s": 0
+          }
+        },
+        {
+          "id": "A2",
+          "action": "R_Center_Present",
+          "status": "executed",
+          "returned": 2.100061136000477,
+          "submitted": 2.5910097120000284,
+          "rejection_at": null,
+          "request_id": 2,
+          "basis": "statistical_scenario",
+          "keywords": [
+            {
+              "frame": 0,
+              "text": "香洲创港中心",
+              "time": 2.6323342079998837
+            }
+          ],
+          "overlaps": [],
+          "ideal_start": 1.6323342079998837,
+          "ideal_end": 2.832334207999884,
+          "actual_keyframe": 3.6910097120000285,
+          "shift": 1.0586755040001448,
+          "reason": "规划已返回，但双臂仍被 A1 占用，继续顺延",
+          "timing": {
+            "start_s": 2.6910097120000285,
+            "arrival_s": 3.6910097120000285,
+            "end_s": 3.8910097120000287,
+            "deadline_s": 3.9910097120000287,
+            "core_s": 0,
+            "hold_s": 0.2
+          }
+        }
+      ],
+      "updates": [
+        {
+          "start": 0.14434534400061239,
+          "end": 0.32561856000029366,
+          "label": "时间戳更新 1",
+          "note": "示意更新：以首批可用时刻为基准，每 0.5 秒检查；单次计算替换为所选统计值。实际在线更新由音频到达和标点推进触发。"
+        },
+        {
+          "start": 0.6443453440006124,
+          "end": 0.8256185600002937,
+          "label": "时间戳更新 2",
+          "note": "示意更新：以首批可用时刻为基准，每 0.5 秒检查；单次计算替换为所选统计值。实际在线更新由音频到达和标点推进触发。"
+        },
+        {
+          "start": 1.1443453440006124,
+          "end": 1.3256185600002937,
+          "label": "时间戳更新 3",
+          "note": "示意更新：以首批可用时刻为基准，每 0.5 秒检查；单次计算替换为所选统计值。实际在线更新由音频到达和标点推进触发。"
+        },
+        {
+          "start": 1.6443453440006124,
+          "end": 1.8256185600002937,
+          "label": "时间戳更新 4",
+          "note": "示意更新：以首批可用时刻为基准，每 0.5 秒检查；单次计算替换为所选统计值。实际在线更新由音频到达和标点推进触发。"
+        },
+        {
+          "start": 2.1443453440006124,
+          "end": 2.3256185600002937,
+          "label": "时间戳更新 5",
+          "note": "示意更新：以首批可用时刻为基准，每 0.5 秒检查；单次计算替换为所选统计值。实际在线更新由音频到达和标点推进触发。"
+        },
+        {
+          "start": 2.6443453440006124,
+          "end": 2.8256185600002937,
+          "label": "时间戳更新 6",
+          "note": "示意更新：以首批可用时刻为基准，每 0.5 秒检查；单次计算替换为所选统计值。实际在线更新由音频到达和标点推进触发。"
+        }
+      ],
+      "sentences": [
+        {
+          "text": "你好，我是 GuideBot，香洲创港中心的导览助手。",
+          "start": 0.7523342079998838,
+          "end": 4.632334207999884
+        },
+        {
+          "text": "有什么可以帮你的吗？",
+          "start": 5.042334207999883,
+          "end": 6.682334207999884
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "label": "平均值示例",
+      "text": "你好，我是 GuideBot，香洲创港中心的导览助手。有什么可以帮你的吗？",
+      "duration": 7.0930691626661675,
+      "playback": 0.4330691626661671,
+      "mode": "mean",
+      "requests": [
+        {
+          "id": 1,
+          "start": -0.007359424000242143,
+          "end": 1.0642943295995793,
+          "first_action": 1.0034337871997194,
+          "text": "你好，我是 GuideBot，",
+          "duration": 1.0716537535998214
+        },
+        {
+          "id": 2,
+          "start": 1.0642943295995793,
+          "end": 2.1359480831994007,
+          "first_action": 2.075087540799541,
+          "text": "香洲创港中心的导览助手。",
+          "duration": 1.0716537535998214
+        }
+      ],
+      "actions": [
+        {
+          "id": "A1",
+          "action": "R_Draw_In_Hold",
+          "status": "executed",
+          "returned": 1.0034337871997194,
+          "submitted": 1.0034337871997194,
+          "rejection_at": null,
+          "request_id": 1,
+          "basis": "statistical_scenario",
+          "keywords": [
+            {
+              "frame": 1,
+              "text": "我",
+              "time": 1.633069162666167
+            }
+          ],
+          "overlaps": [],
+          "ideal_start": 0.18206916266616707,
+          "ideal_end": 1.633069162666167,
+          "actual_keyframe": 2.5544337871997196,
+          "shift": 0.9213646245335525,
+          "reason": "规划返回较晚，按句子宽限整体顺延",
+          "timing": {
+            "start_s": 1.1034337871997195,
+            "arrival_s": 2.1034337871997195,
+            "end_s": 2.5544337871997196,
+            "deadline_s": 2.6544337871997197,
+            "core_s": 0.451,
+            "hold_s": 0
+          }
+        },
+        {
+          "id": "A2",
+          "action": "R_Center_Present",
+          "status": "executed",
+          "returned": 2.075087540799541,
+          "submitted": 2.5544337871997196,
+          "rejection_at": null,
+          "request_id": 2,
+          "basis": "statistical_scenario",
+          "keywords": [
+            {
+              "frame": 0,
+              "text": "香洲创港中心",
+              "time": 2.583069162666167
+            }
+          ],
+          "overlaps": [],
+          "ideal_start": 1.5830691626661668,
+          "ideal_end": 2.783069162666167,
+          "actual_keyframe": 3.6544337871997197,
+          "shift": 1.0713646245335529,
+          "reason": "规划已返回，但双臂仍被 A1 占用，继续顺延",
+          "timing": {
+            "start_s": 2.6544337871997197,
+            "arrival_s": 3.6544337871997197,
+            "end_s": 3.85443378719972,
+            "deadline_s": 3.95443378719972,
+            "core_s": 0,
+            "hold_s": 0.2
+          }
+        }
+      ],
+      "updates": [
+        {
+          "start": 0.13721534992515041,
+          "end": 0.3287969706658866,
+          "label": "时间戳更新 1",
+          "note": "示意更新：以首批可用时刻为基准，每 0.5 秒检查；单次计算替换为所选统计值。实际在线更新由音频到达和标点推进触发。"
+        },
+        {
+          "start": 0.6372153499251505,
+          "end": 0.8287969706658866,
+          "label": "时间戳更新 2",
+          "note": "示意更新：以首批可用时刻为基准，每 0.5 秒检查；单次计算替换为所选统计值。实际在线更新由音频到达和标点推进触发。"
+        },
+        {
+          "start": 1.1372153499251505,
+          "end": 1.3287969706658866,
+          "label": "时间戳更新 3",
+          "note": "示意更新：以首批可用时刻为基准，每 0.5 秒检查；单次计算替换为所选统计值。实际在线更新由音频到达和标点推进触发。"
+        },
+        {
+          "start": 1.6372153499251505,
+          "end": 1.8287969706658866,
+          "label": "时间戳更新 4",
+          "note": "示意更新：以首批可用时刻为基准，每 0.5 秒检查；单次计算替换为所选统计值。实际在线更新由音频到达和标点推进触发。"
+        },
+        {
+          "start": 2.13721534992515,
+          "end": 2.3287969706658864,
+          "label": "时间戳更新 5",
+          "note": "示意更新：以首批可用时刻为基准，每 0.5 秒检查；单次计算替换为所选统计值。实际在线更新由音频到达和标点推进触发。"
+        },
+        {
+          "start": 2.63721534992515,
+          "end": 2.8287969706658864,
+          "label": "时间戳更新 6",
+          "note": "示意更新：以首批可用时刻为基准，每 0.5 秒检查；单次计算替换为所选统计值。实际在线更新由音频到达和标点推进触发。"
+        }
+      ],
+      "sentences": [
+        {
+          "text": "你好，我是 GuideBot，香洲创港中心的导览助手。",
+          "start": 0.7030691626661671,
+          "end": 4.583069162666168
+        },
+        {
+          "text": "有什么可以帮你的吗？",
+          "start": 4.993069162666167,
+          "end": 6.6330691626661675
+        }
+      ]
+    }
+  ],
+  "scenario_policy": {
+    "entry_s": 1,
+    "guard_s": 0.1,
+    "submit_lead_s": 0.1,
+    "audio_s": 6.66,
+    "alignment_step_s": 0.5,
+    "note": "统计驱动的说明性示例，不是历史事件回放或实机重测；各指标独立取统计量，不能视为一条真实共同分布样本。"
+  },
+  "raw_files": [],
+  "clock_mapping_spread_ms": 0,
+  "rendered_data_path": "本 HTML 内的 timeline-data JSON；无需读取任何其他文件。"
+}</script>
+<script>
+'use strict';
+const DATA=JSON.parse(document.getElementById('timeline-data').textContent);
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F=n=>n==null?'—':Number(n).toFixed(3)+' s';
+const byId=id=>document.getElementById(id);
+const names={executed:'示例执行',intent_outside_playback_window:'负起点，无法开始',semantic_plan_late_or_busy:'入口已迟到',semantic_window_conflict:'计划时间窗冲突'};
+const friendly={L_Greeting_Wave:'左侧挥手',R_Draw_In_Hold:'右臂收拢',L_Side_Present:'左侧展示',R_Side_Present:'右侧展示',B_Open_Hold:'双臂展开',R_Center_Present:'中央展示',B_Lateral_Beat:'双臂横向节拍'};
+let active=0,scale=65,left=0,right=0,current=null;
+if(typeof location!=='undefined'){
+ const requested=Number(new URLSearchParams(location.hash.slice(1)).get('round'));
+ if(Number.isInteger(requested)&&requested>=1&&requested<=DATA.responses.length)active=requested-1;
+}
+const px=t=>(t-left)*scale;
+function row(rows,label,small,items,height,extra){
+ rows.push('<div class="row '+(extra||'')+'" style="height:'+height+'px"><div class="label">'+E(label)+(small?'<small>'+E(small)+'</small>':'')+'</div><div class="lane" style="width:'+((right-left)*scale)+'px"><div class="zero" style="left:'+px(0)+'px"></div>'+items+'</div></div>');
+}
+function attrs(type,i){return 'data-type="'+type+'" data-index="'+i+'"';}
+function point(time,symbol,label,css,attribute,top){
+ return '<div tabindex="0" role="button" class="point '+(css||'')+'" style="left:'+px(time)+'px;top:'+(top||3)+'px" '+attribute+'>'+symbol+(label?'<small>'+E(label)+'</small>':'')+'</div>';
+}
+function group(rows,title){rows.push('<div class="group">'+E(title)+'</div>');}
+function keyLabel(k){return '「'+k.text+'」 f'+k.frame;}
+function render(){
+ const r=DATA.responses[active];current=r;
+ left=Math.floor(Math.min(-1,...r.actions.map(a=>a.timing.start_s),...r.requests.map(q=>q.start))-.35);
+ right=Math.ceil(Math.max(r.duration,...r.requests.map(q=>q.end),...r.actions.map(a=>a.timing.deadline_s))+.5);
+ byId('tabs').innerHTML=DATA.responses.map((x,i)=>'<button data-round="'+i+'" class="'+(i===active?'active':'')+'">'+E(x.label)+'</button>').join('');
+ byId('round-title').textContent=r.label+' · 音频与动作不阻塞';byId('reply').textContent=r.text;
+ const done=r.actions.filter(a=>a.status==='executed').length;
+ byId('summary').textContent='语音 '+F(r.duration)+' · '+r.requests.length+' 次请求 · '+r.actions.length+' 个示例动作 · 下方可对比原计划与顺延结果';
+ byId('scale').textContent=Math.round(scale)+' px / 秒';byId('zoom').value=scale;
+ const rows=[];let ticks='';
+ for(let t=Math.ceil(left);t<=right;t++)ticks+='<span class="tick" style="left:'+px(t)+'px">'+(t===0?'0 · 首包':t+'s')+'</span>';
+ row(rows,'共同时间轴','可向右滚动查看后半段',ticks,42,'ruler');
+ group(rows,'① 收到波形后直接播放；时间戳独立准备');
+ row(rows,'扬声器提交播放','起播延迟采用 3 轮所选统计值','<div class="bar request" style="left:'+px(r.playback)+'px;width:'+((r.duration-r.playback)*scale)+'px">播放音频；结束后静息</div>',65);
+ let align='';r.updates.forEach((u,i)=>{align+='<div tabindex="0" role="button" '+attrs('alignment',i)+' class="bar" style="background:#bbf7d0;border:1px solid #4ade80;left:'+px(u.start)+'px;width:'+((u.end-u.start)*scale)+'px" title="'+E(u.label)+'">'+(i+1)+'</div>';});
+ row(rows,'GPU 标点窗时间戳','单次计算用统计值；后续更新节奏为示意',align,70);
+
+ r.sentences.forEach((s,i)=>row(rows,'句子 '+(i+1),F(s.start)+' → '+F(s.end),'<div tabindex="0" role="button" '+attrs('sentence',i)+' class="bar speech" style="left:'+px(s.start)+'px;width:'+Math.max((s.end-s.start)*scale,12)+'px" title="'+E(s.text)+'">'+E(s.text)+'</div>',92));
+ group(rows,'② DeepSeek 请求：发送什么，什么时候拿到动作？');
+ r.requests.forEach((q,i)=>{
+  const a=attrs('request',i);
+  let items='<div tabindex="0" role="button" '+a+' class="bar request" style="left:'+px(q.start)+'px;width:'+((q.end-q.start)*scale)+'px">Q'+q.id+'</div>';
+  items+=point(q.start,'│','开始 '+F(q.start),'',a,3);
+  if(q.first_action!=null)items+=point(q.first_action,'◆','动作 '+F(q.first_action),'',a,49);
+  items+=point(q.end,'○','结束 '+F(q.end),'',a,79);
+  row(rows,'Q'+q.id+'：'+q.text,q.first_action==null?'本批没有动作':'首个完整动作返回即可入队',items,120);
+ });
+ group(rows,'③ 原计划与宽限结果：虚线看原计划，实色看最终串行轨迹');
+ r.actions.forEach((a,i)=>{
+  const t=a.timing,attribute=attrs('action',i);let phases='';
+  phases+='<span class="phase entry" style="left:0;width:'+((t.arrival_s-t.start_s)*scale)+'px">入口 1s</span>';
+  if(t.core_s>0)phases+='<span class="phase core" style="left:'+((t.arrival_s-t.start_s)*scale)+'px;width:'+(t.core_s*scale)+'px">核心</span>';
+  if(t.hold_s>0)phases+='<span class="phase hold" style="right:0;width:'+(t.hold_s*scale)+'px">保持</span>';
+  a.overlaps.forEach(o=>{const begin=Math.max(o.start,t.start_s),end=Math.min(o.end,t.end_s);if(end>begin)phases+='<span class="overlap" style="left:'+((begin-t.start_s)*scale)+'px;width:'+((end-begin)*scale)+'px"></span>';});
+  let items='<div class="bar" style="top:8px;background:#fef3c7;border:2px dashed #d97706;opacity:.65;left:'+px(a.ideal_start)+'px;width:'+((a.ideal_end-a.ideal_start)*scale)+'px">词级原计划</div><div tabindex="0" role="button" '+attribute+' class="bar motion '+(a.status==='executed'?'':'rejected')+'" style="top:40px;left:'+px(t.start_s)+'px;width:'+Math.max((t.end_s-t.start_s)*scale,2)+'px">'+phases+'</div>';
+  a.keywords.forEach((k,j)=>{items+=point(k.time,'●',keyLabel(k)+' '+F(k.time),'target',attribute,3);});
+  items+=point(a.actual_keyframe,'◆','顺延重点 '+F(a.actual_keyframe),'',attribute,102);
+  items+=point(t.start_s,'','启动 '+F(t.start_s),'',attribute,76);
+  row(rows,a.id+' '+(friendly[a.action]||a.action),a.action,items,145);
+ });
+ group(rows,'④ 示例提交：提前 0.1 秒提交，执行器等待计划起点');
+ r.actions.forEach((a,i)=>{
+  const ok=a.status==='executed',at=ok?a.submitted:a.rejection_at;
+  row(rows,a.id+' '+(friendly[a.action]||a.action),names[a.status],point(at,ok?'●':'✕',(ok?'示例提交 ':'拒绝 ')+F(at),'result '+(ok?'ok':'no'),attrs('action',i),8),70);
+ });
+ rows.push('<div class="cursor" id="cursor"><div class="cursor-label" id="cursor-label"></div></div>');
+ const chart=byId('chart');chart.innerHTML=rows.join('');chart.style.width='calc(var(--label) + '+((right-left)*scale)+'px)';chart.style.setProperty('--grid',scale+'px');
+ tables(r);byId('inspect').innerHTML='<h3>点击句子、请求或动作查看解释</h3><p>点击 A1 查看规划迟到后的句子宽限；点击 A2 查看冲突后整体顺延。以上都不是实机事件回放。</p>';
+}
+function times(items){return '<div class="times">'+items.map(x=>'<span>'+E(x[0])+' <b>'+F(x[1])+'</b></span>').join('')+'</div>';}
+function inspect(type,index){
+ const r=current;let body='';
+ if(type==='alignment'){const u=r.updates[index];body='<h3>'+E(u.label)+'</h3>'+times([['计算开始',u.start],['时间戳就绪',u.end]])+'<p>'+E(u.note)+'</p><p>标点窗可包含多个字，计算耗时不等于等待每一个字的时延。模型收到的文字时间锚点仍可能修订。</p>';}
+ if(type==='sentence'){
+  const s=r.sentences[index];body='<h3>句子 '+(index+1)+'</h3><p>'+E(s.text)+'</p>'+times([['预计说到',s.start],['预计说完',s.end]])+'<p class="muted">第一句沿用样本对齐；第二句结束为示意。整条图均非硬件播音回执。</p>';
+ }
+ if(type==='request'){
+  const q=r.requests[index];body='<h3>Q'+q.id+' · DeepSeek动作请求</h3><p>输入原文：'+E(q.text)+'</p>'+times([['开始调用',q.start],['首个完整动作',q.first_action],['整批结束',q.end]])+'<p>'+(q.first_action==null?'本批返回空动作。':'首个完整动作即可入队，不必等整批结束。')+'</p>';
+ }
+ if(type==='action'){
+  const a=r.actions[index],t=a.timing;body='<h3>'+a.id+' · '+E(a.action)+'</h3><p class="status '+(a.status==='executed'?'oktext':'notext')+'">'+E(names[a.status])+'</p>';
+  body+=times([['对象可用',a.returned],['计划开始',t.start_s],['入口结束',t.arrival_s],['计划结束',t.end_s],['截止（含余量）',t.deadline_s],[a.submitted!=null?'示例提交':'拒绝发生',a.submitted!=null?a.submitted:a.rejection_at]]);
+  body+='<p>目标：'+a.keywords.map(k=>E(keyLabel(k))+' @ '+F(k.time)).join('；')+'</p>';
+  if(a.status==='intent_outside_playback_window')body+='<p>要在目标词处到达指定帧，必须在播放前 '+F(-t.start_s)+' 就开始。即使模型零耗时，当前相对语音的窗口也无法满足。</p>';
+  if(a.status==='semantic_plan_late_or_busy')body+='<p>计划入口是 '+F(t.start_s)+'，动作到 '+F(a.returned)+' 才可用，已迟约 '+F(a.returned-t.start_s)+'，所以没有下发。</p>';
+  if(a.overlaps.length)body+='<p>本地提前发现计划重叠：</p><ul>'+a.overlaps.map(o=>'<li>与 '+E(o.with_action)+' 重叠 '+F(o.start)+' ～ '+F(o.end)+'（含截止余量）。</li>').join('')+'</ul>';
+  if(a.status==='executed')body+='<p>'+E(a.reason)+'</p>'+times([['原计划开始',a.ideal_start],['顺延后开始',t.start_s],['整体平移',a.shift],['顺延后重点帧',a.actual_keyframe]])+'<p>绿色点为示例提交，提前 0.1 秒交给执行端等待。重点帧已经错过原词时刻，因此记为句子宽限，不再声称精确对齐。</p>';
+  body+='<p class="muted">窗口来源：'+'统计驱动的示例编排，不是实机轨迹或执行成功证明。'+'</p>';
+ }
+ byId('inspect').innerHTML=body;
+}
+function tables(r){
+ let h='<h3>请求</h3><table><tr><th>请求与原文</th><th>开始</th><th>首动作</th><th>整批结束</th></tr>';
+ r.requests.forEach(q=>{h+='<tr><td>Q'+q.id+' '+E(q.text)+'</td><td>'+F(q.start)+'</td><td>'+F(q.first_action)+'</td><td>'+F(q.end)+'</td></tr>';});h+='</table>';
+ h+='<h3>动作</h3><table><tr><th>动作</th><th>对象可用</th><th>计划窗口</th><th>目标帧</th><th>结果时间</th><th>结果</th></tr>';
+ r.actions.forEach(a=>{h+='<tr><td>'+a.id+' '+E(a.action)+'</td><td>'+F(a.returned)+'</td><td>'+F(a.timing.start_s)+' → '+F(a.timing.end_s)+'</td><td>'+a.keywords.map(k=>E(keyLabel(k))+' @ '+F(k.time)).join('<br>')+'</td><td>'+F(a.submitted!=null?a.submitted:a.rejection_at)+'</td><td>'+E(names[a.status])+'</td></tr>';});byId('tables').innerHTML=h+'</table>';
+}
+function labelWidth(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--label'));}
+function fit(){
+ const r=DATA.responses[active],min=Math.floor(Math.min(-1,...r.actions.map(a=>a.timing.start_s),...r.requests.map(q=>q.start))-.35),max=Math.ceil(Math.max(r.duration,...r.actions.map(a=>a.timing.deadline_s),...r.requests.map(q=>q.end))+.5);
+ scale=Math.max(25,Math.min(180,(byId('scroller').clientWidth-labelWidth()-15)/(max-min)));render();
+}
+function download(name,text,mime){
+ const url=URL.createObjectURL(new Blob([text],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function csv(){
+ const rows=[['round','track','id','text_or_action','start_s','first_action_s','end_s','target_frames','submitted_s','rejected_s','status']];
+ DATA.responses.forEach(r=>{
+  r.sentences.forEach((s,i)=>rows.push([r.number,'speech',i+1,s.text,s.start,'',s.end,'','','','estimated']));
+  r.requests.forEach(q=>rows.push([r.number,'request',q.id,q.text,q.start,q.first_action,q.end,'','','','']));
+  r.actions.forEach(a=>rows.push([r.number,'action',a.id,a.action,a.timing.start_s,a.returned,a.timing.end_s,a.keywords.map(k=>'f'+k.frame+'@'+k.time).join(';'),a.submitted,a.rejection_at,a.status]));
+ });
+ return '\ufeff'+rows.map(row=>row.map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+}
+byId('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-round]');if(b){active=Number(b.dataset.round);if(typeof history!=='undefined')history.replaceState(null,'','#round='+(active+1));fit();byId('scroller').scrollTop=0;byId('scroller').scrollLeft=0;}});
+byId('zoom').addEventListener('input',e=>{scale=Number(e.target.value);render();});byId('fit').onclick=fit;
+byId('toggle-detail').onclick=()=>{byId('exact').open=!byId('exact').open;if(byId('exact').open)byId('exact').scrollIntoView({behavior:'smooth',block:'start'});};
+function select(e){const el=e.target.closest('[data-type]');if(el){inspect(el.dataset.type,Number(el.dataset.index));document.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');}}
+byId('chart').addEventListener('click',select);
+byId('chart').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(e);}});
+byId('chart').addEventListener('mousemove',e=>{
+ const rect=byId('chart').getBoundingClientRect(),x=e.clientX-rect.left-labelWidth(),cursor=byId('cursor');
+ if(x<0){cursor.style.display='none';return;}cursor.style.display='block';cursor.style.left=(x+labelWidth())+'px';byId('cursor-label').textContent=F(left+x/scale);
+});
+byId('chart').addEventListener('mouseleave',()=>byId('cursor').style.display='none');
+
+byId('source-path').textContent='统计来源：'+DATA.source_file+'\n仅标注来源，本页面不会读取日志文件。';
+const labels={deepseek_total_s:'DeepSeek 整批耗时',deepseek_first_action_s:'DeepSeek 首完整动作',alignment_compute_s:'GPU 单次对齐计算',first_playback_s:'首包到起播',first_alignment_s:'首包到首批时间戳',first_planner_start_s:'首包到首请求开始'};
+byId('statistics').innerHTML='<table><tr><th>指标</th><th>样本数</th><th>中位数</th><th>平均值</th><th>范围</th></tr>'+Object.entries(DATA.statistics).map(([k,v])=>'<tr><td>'+labels[k]+'</td><td>'+v.n+'</td><td>'+F(v.median)+'</td><td>'+F(v.mean)+'</td><td>'+F(v.min)+' ～ '+F(v.max)+'</td></tr>').join('')+'</table>';
+byId('embedded').textContent=JSON.stringify(DATA,null,2);
+byId('download-json').onclick=()=>download('conversation-example-embedded.json',JSON.stringify(DATA,null,2),'application/json');
+byId('download-csv').onclick=()=>download('conversation-example.csv',csv(),'text/csv;charset=utf-8');
+fit();
+</script></body></html>

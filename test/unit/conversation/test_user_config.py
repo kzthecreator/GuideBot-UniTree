@@ -81,7 +81,9 @@ class UserConfigTests(unittest.TestCase):
 
     def test_default_conversation_prompt_and_knowledge_are_relocated(self):
         self.assertEqual(kb.read_conversation_prompt(), read_prompt('conversation/prompt.md'))
-        self.assertTrue(kb._scan(USER_CONFIG_DIRECTORY / 'conversation' / 'knowledge'))
+        from GuideBot.conversation.doubao import park_knowledge
+        self.assertIsInstance(park_knowledge(),str)  # Optional facts; no required prompt heading.
+
         self.assertFalse((USER_CONFIG_DIRECTORY.parent / 'GuideBot' / 'agent').exists())
 
     def test_developer_layout_reuses_previous_user_config_state_without_upload(self):

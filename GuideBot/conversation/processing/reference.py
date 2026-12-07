@@ -9,6 +9,31 @@ RATE = 16000
 REFERENCE_QUEUE_BLOCKS = 32
 
 
+class PlaybackEcho(LocalVQEEcho):
+    """Validated zero-delay streaming AEC, with frontend diagnostics only."""
+
+    def __init__(self, *args, on_event=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.on_event = on_event
+        self.on_far = None
+        self.stats.update(adapter='PlaybackEcho', calibration_enabled=False,
+                          reference_delay_ms=self.delay*1000)
+
+    def begin_playback(self, response_id):
+        # Preserve the same causal DSP state as the continuous live experiment.
+        self.stats['playback_response_id'] = response_id
+
+    def add_reference(self, pcm, submitted_at, **details):
+        start = super().add_reference(pcm, submitted_at)
+        if self.on_event is not None:
+            self.on_event('reference.accepted', submitted_at=submitted_at,
+                          reference_start=start, **details)
+        return start
+
+    def process(self, pcm, received_at):
+        return super().process(pcm, received_at, trace=self.on_event, on_far=self.on_far)
+
+
 class CalibratedEcho(LocalVQEEcho):
     """Accept playback references without acquiring the inference lock."""
 

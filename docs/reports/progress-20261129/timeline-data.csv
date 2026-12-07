@@ -1,0 +1,16 @@
+relative_s,session_elapsed_s,type,request_id,action
+0.0,25.831377952001276,response.audio.delta,,
+0.056395,25.887772736001352,client.gesture.planner_started,1,
+0.251785,26.083162528000685,client.playback.started,,
+0.312822,26.144200192000426,client.alignment.update,,
+0.454618,26.28599574400141,client.alignment.update,,
+1.142684,26.974062111999956,client.gesture.planned,1,R_Draw_In_Hold
+1.183253,27.014631104000728,client.gesture.command,,R_Draw_In_Hold
+1.1855,27.016878144000657,client.gesture.planner_result,1,
+1.186552,27.017930112000613,client.gesture.planner_started,2,
+2.434102,28.265479487999983,client.gesture.planned,2,R_Center_Present
+2.447038,28.27841561600144,client.gesture.planner_result,2,
+2.724042,28.555419808000806,client.gesture.completed,,
+2.751488,28.582865728001707,client.gesture.command,,R_Center_Present
+4.047532,29.878909632001523,client.gesture.completed,,
+6.911688,32.74306633600099,client.playback.drained_estimated,,

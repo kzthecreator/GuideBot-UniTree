@@ -2,6 +2,7 @@
 from runtime.ros2.nodes.common import *
 
 from runtime.orchestrator.session import ROLES, SessionCoordinator
+from runtime.ipc.health import health_span
 
 
 class SessionManager(Node, SessionCoordinator):
@@ -17,22 +18,25 @@ class SessionManager(Node, SessionCoordinator):
         self.timer = self.create_timer(.5, self.check_health, callback_group=ReentrantCallbackGroup())
 
     def worker(self, op, timeout=60):
-        return call(ROOT/'resources.sock', dict(op=op, session_id=self.session_id,
-                                              generation=self.generation), timeout)
+        with health_span(ROOT.parent, 'session', 'worker.'+op, enabled=op in {'health', 'heartbeat'}):
+            return call(ROOT/'resources.sock', dict(op=op, session_id=self.session_id,
+                                                  generation=self.generation), timeout)
 
     def node_control(self, role, command):
-        client = self.control_clients[role]
-        if not client.wait_for_service(timeout_sec=5):
-            raise RuntimeError('Required ROS node unavailable: '+role)
-        result = wait(client.call_async(message(SessionControl.Request,
-                      dict(session_id=self.session_id, generation=self.generation,
-                           command=command, mode=self.mode))), 20)
-        if not result.accepted:
-            raise RuntimeError('ROS node rejected '+command+': '+role)
+        with health_span(ROOT.parent, 'session', role+'.health', enabled=command == 'health'):
+            client = self.control_clients[role]
+            if not client.wait_for_service(timeout_sec=5):
+                raise RuntimeError('Required ROS node unavailable: '+role)
+            result = wait(client.call_async(message(SessionControl.Request,
+                          dict(session_id=self.session_id, generation=self.generation,
+                               command=command, mode=self.mode))), 20)
+            if not result.accepted:
+                raise RuntimeError('ROS node rejected '+command+': '+role)
 
     def host_heartbeat(self):
-        return call(ROOT/'host.sock', dict(op='heartbeat', session_id=self.session_id,
-                                          generation=self.generation), 2)
+        with health_span(ROOT.parent, 'session', 'host.heartbeat'):
+            return call(ROOT/'host.sock', dict(op='heartbeat', session_id=self.session_id,
+                                              generation=self.generation), 2)
 
     def log_health_error(self, message):
         self.get_logger().error(message)

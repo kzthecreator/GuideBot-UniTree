@@ -21,3 +21,5 @@ python test/tools/tour/prepare.py --dry-run
 
 完整离线验收见 docs/repository-layout.md。需要真实硬件或云端的工具必须人工按其说明运行。
 录音、原始点云、bag、模型和批量结果放 Git 外。历史 reports 和 archive 保留当时原始路径作为证据，不是当前运行命令。
+
+20题原声采集：`python -m test.diagnostics.audio.collect_questions`。Enter授权后后台持续录音，每题两次Enter标记起止，不连接云端或播放回复。`--list`只列题、不启动设备；题目、距离安排与数据字段见[采集说明](../docs/question-recording-experiment.md)。

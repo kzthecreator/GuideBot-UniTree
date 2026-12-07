@@ -1,5 +1,6 @@
 from runtime.ros2.nodes.common import *
 from runtime.ros2.nodes.state import NodeState
+from runtime.ipc.health import health_span
 
 class ConversationNode(Node):
     def __init__(self):
@@ -31,11 +32,13 @@ class ConversationNode(Node):
             self.session_state.fence.check(request['session_id'], request['generation'])
             return dict(accepted=True, state='active', reason='')
         if op == 'session':
-            if not self.control.wait_for_service(timeout_sec=3):
-                raise RuntimeError('Session service unavailable')
-            fields = {k: request[k] for k in ('session_id','generation','command','mode')}
-            result = wait(self.control.call_async(message(SessionControl.Request, fields)), 120)
-            return to_dict(result)
+            with health_span(ROOT.parent, 'conversation', 'session_ros',
+                             enabled=request.get('command') == 'health'):
+                if not self.control.wait_for_service(timeout_sec=3):
+                    raise RuntimeError('Session service unavailable')
+                fields = {k: request[k] for k in ('session_id','generation','command','mode')}
+                result = wait(self.control.call_async(message(SessionControl.Request, fields)), 120)
+                return to_dict(result)
         if op == 'input':
             self.inputs.publish(message(ConversationInput, request['event']))
             return {'published': True}

@@ -189,3 +189,9 @@ node_modules/
 
 # Local user-supplied test recordings.
 /assets/audio/*.m4a
+
+# Local published tour bundles and preparation cache (source WAVs stay versioned).
+/assets/audio/tour/bundles/
+/assets/audio/tour/cache/
+/assets/audio/tour/candidates/
+/assets/audio/tour/prepare.lock

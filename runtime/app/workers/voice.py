@@ -39,6 +39,11 @@ class VoiceWorker:
             session = self.session
             return dict(active=self.state == 'active', state=self.state,
                         failed=self.state == 'fault' or bool(session and session.stopping.is_set()))
+        if op == 'speech_marker':
+            if (self.state != 'active' or self.session is None
+                    or not callable(getattr(self.session, 'mark_speech', None))):
+                raise ValueError('Marked voice session is not active')
+            return self.session.mark_speech(request.get('pressed_at'))
         if op == 'conversation_interrupt':
             raise ValueError('普通对话不支持打断；请停止整个会话或使用导览打断')
         if op == 'tour':

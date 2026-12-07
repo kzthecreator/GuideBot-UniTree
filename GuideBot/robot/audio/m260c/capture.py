@@ -44,6 +44,10 @@ def microphone_packets(stopping, stats, *, control=None, data=None, trace=None):
             try:
                 packet = packets.get(timeout=.1)
             except queue.Empty:
+                # Stop may be requested while get() is waiting. The reader's
+                # normal shutdown is not a capture failure in that interval.
+                if stopping.is_set():
+                    return
                 if not reader.is_alive():
                     raise RuntimeError('M260C capture thread ended without a stop request')
                 continue

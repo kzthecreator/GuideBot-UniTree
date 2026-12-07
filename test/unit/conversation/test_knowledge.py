@@ -267,14 +267,16 @@ class SessionTests(unittest.TestCase):
                 self.assertEqual(load.call_count,int(not enabled))
                 session.return_value.start.assert_not_called()
 
-    def test_soul_requires_nonempty_utf8_file(self):
+    def test_prompt_requires_existing_utf8_file_but_allows_empty_content(self):
         with tempfile.TemporaryDirectory() as root:
             path = Path(root)/'conversation'/'prompt.md'
             path.parent.mkdir()
             path.write_text('custom persona',encoding='utf-8')
             self.assertEqual(kb.read_conversation_prompt(root),'custom persona')
             path.write_text(' \n')
-            with self.assertRaises(ValueError): kb.read_conversation_prompt(root)
+            self.assertEqual(kb.read_conversation_prompt(root),'')
+            path.unlink()
+            with self.assertRaises(FileNotFoundError):kb.read_conversation_prompt(root)
 
 
 class TransportTests(unittest.TestCase):

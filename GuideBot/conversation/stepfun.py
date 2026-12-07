@@ -37,6 +37,10 @@ class RealtimeSession:
     requires_knowledge = True
     input_rate = CLOUD_RATE
 
+    def _speech_configuration(self, requested_voice):
+        from GuideBot.speech import voice, speed
+        return voice(requested_voice), speed()
+
     def __init__(self, secret, directory, voice=None, chunk_ms=1000, gain=1.5,
                  diagnose_audio=DEFAULT_DIAGNOSE_AUDIO, vad_energy=DEFAULT_VAD_ENERGY,
                  aec=DEFAULT_AEC, aec_delay_ms=DEFAULT_AEC_DELAY_MS,
@@ -59,9 +63,7 @@ class RealtimeSession:
         self.aec_model = aec_model
         if not 0 <= aec_delay_ms <= 1000:
             raise ValueError("AEC delay must be 0..1000 ms")
-        from GuideBot.speech import voice as shared_voice, speed as shared_speed
-        self.voice = shared_voice(voice)
-        self.speech_speed = shared_speed()
+        self.voice, self.speech_speed = self._speech_configuration(voice)
         self.diagnose_audio = diagnose_audio
         self.audio_diagnostic = None
         self.ready = threading.Event()

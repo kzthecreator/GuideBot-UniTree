@@ -13,8 +13,10 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--dependencies-only', action='store_true',
                     help='Check installation without API keys or knowledge synchronization state')
 parser.add_argument('--service', choices=('conversation','tour'), default='conversation')
-parser.add_argument('--voice-provider', choices=('doubao','stepfun'), default='doubao')
+parser.add_argument('--voice-provider', choices=('doubao','stepfun'))
 args = parser.parse_args()
+from runtime.app.services import voice_provider
+args.voice_provider = voice_provider(vars(args))
 
 
 def check(name, operation):
@@ -41,9 +43,9 @@ def credentials():
     load_secret()
     if args.service == 'tour':
         return 'StepFun credentials configured; tour voice-only'
-    from GuideBot.gesture.provider import validate_configuration, provider_name
-    validate_configuration()
-    return 'StepFun credentials configured; planner='+provider_name()
+    from GuideBot.conversation.stepfun_m260c import settings
+    settings(vars(args))
+    return 'StepFun credentials and M260C frontend resources configured'
 
 
 def sdk():
@@ -107,9 +109,12 @@ for path in (REPO/'runtime/interfaces/guidebot_interfaces/msg').glob('*.msg'):
 
 if not args.dependencies_only:
     check('credentials', credentials)
-checks = [('ROS2 import', ros), ('Unitree SDK import', sdk),
-          ('LocalVQE initialization', aec), ('AGC2 initialization', agc)]
-if args.voice_provider == 'doubao':
+checks = [('ROS2 import', ros), ('Unitree SDK import', sdk)]
+if args.service == 'tour':
+    checks += [('LocalVQE initialization', aec)]
+if args.service == 'tour' and args.voice_provider == 'stepfun':
+    checks += [('AGC2 initialization', agc)]
+if args.voice_provider == 'doubao' or args.service == 'conversation':
     from GuideBot.conversation.doubao import audio_settings
     checks += [('M260C frontend resources', audio_settings)]
 if args.service == 'conversation':
@@ -130,8 +135,8 @@ if not args.dependencies_only:
             return '{} registered points; verified audio'.format(len(bundle['definition']['points']))
         check('tour configuration and audio', tour_configuration)
     else:
-        from GuideBot.conversation.knowledge import load_knowledge
-        check('knowledge synchronization', load_knowledge)
+        from GuideBot.conversation.doubao import park_knowledge
+        check('local park knowledge', park_knowledge)
 if args.service == 'conversation':
     check('robot joint limits', limits)
 print('No audio, DDS connection, or physical movement was started.')

@@ -6,11 +6,11 @@ import subprocess
 import tempfile
 import time
 import unittest
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3] / "assets/motions"
 BINARY = BUILD / "motion_library_server"
-SOCKET = "\0g1_arm_motion_library"
 
 
 @unittest.skipUnless(BINARY.is_file(), "build motion_library_server first")
@@ -18,6 +18,7 @@ class OfflineServerTest(unittest.TestCase):
     def test_approved_action_interrupt_status_and_resume(self):
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary)
+            socket_name = "guidebot_test_" + uuid.uuid4().hex
             catalog = json.loads((ROOT / "config/motion_catalog.json").read_text(encoding="utf-8"))
             motions = folder / "motions"
             poses = folder / "poses"
@@ -46,7 +47,7 @@ class OfflineServerTest(unittest.TestCase):
                 "时间": {key: 1 for key in "abcd"},
             }
             process = subprocess.Popen(
-                [str(BINARY), "--offline-server", "--dir", str(motions),
+                [str(BINARY), "--offline-server", "--socket-name", socket_name, "--dir", str(motions),
                  "--poses", str(poses),
                  "--metadata", str(metadata)], cwd=ROOT,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -61,7 +62,7 @@ class OfflineServerTest(unittest.TestCase):
             def send(payload):
                 with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
                     client.settimeout(1)
-                    client.connect(SOCKET)
+                    client.connect("\0" + socket_name)
                     client.sendall((json.dumps(payload, ensure_ascii=False) + "\n").encode())
                     client.shutdown(socket.SHUT_WR)
                     return json.loads(client.makefile().readline())

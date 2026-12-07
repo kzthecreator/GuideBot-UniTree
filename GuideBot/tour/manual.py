@@ -58,7 +58,13 @@ def source_audio_path(row):
         # Published plans retain their source-machine path. Another account
         # may not even have permission to stat it; use the versioned source.
         pass
+    audio_directory = Path(__file__).resolve().parents[2]/'assets/audio'
+    for candidate in sorted(audio_directory.glob('point_*.wav')):
+        if hashlib.sha256(candidate.read_bytes()).hexdigest() == row['source_sha256']:
+            return candidate.resolve()
     directory = Path(__file__).resolve().parents[2]/'assets/audio/tour'
+    if not (directory/'manifest.json').is_file():
+        raise FileNotFoundError('Confirmed tour source audio unavailable: '+row['source_sha256'])
     manifest = read_json(directory/'manifest.json')
     if manifest.get('schema_version') != 1:
         raise ValueError('Unsupported tour audio source manifest')

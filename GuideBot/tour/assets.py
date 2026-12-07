@@ -2,7 +2,6 @@
 import hashlib
 import io
 import json
-import os
 from pathlib import Path
 import re
 import wave
@@ -19,7 +18,7 @@ def digest(value):
 
 
 def asset_root():
-    return Path(os.environ.get('XDG_DATA_HOME', Path.home()/'.local/share'))/'guidebot/tours'
+    return Path(__file__).resolve().parents[2]/'assets/audio/tour'
 
 
 def read_json(path):
@@ -85,7 +84,7 @@ def plan(config=CONFIG):
     return dict(definition, bundle_id=digest(definition))
 
 
-def wav_info(data):
+def wav_info(data, *, max_duration_s=120):
     try:
         with wave.open(io.BytesIO(data), 'rb') as source:
             if (source.getnchannels() != 1 or source.getsampwidth() != 2
@@ -93,7 +92,7 @@ def wav_info(data):
                 raise ValueError('Tour audio must be mono PCM16 WAV at 24000 Hz')
             frames = source.getnframes()
             pcm = source.readframes(frames)
-            if not 0 < frames <= 24000*120 or len(pcm) != frames*2:
+            if not 0 < frames <= 24000*max_duration_s or len(pcm) != frames*2:
                 raise ValueError('Invalid or oversized tour audio frames')
         return dict(frames=frames, duration_s=frames/24000, sha256=hashlib.sha256(data).hexdigest())
     except (wave.Error, EOFError):
@@ -122,7 +121,7 @@ def load_bundle(config=CONFIG, root=None):
 def read_pcm(bundle, key):
     path = bundle['path']/'audio'/(key+'.wav')
     data = path.read_bytes()
-    if wav_info(data) != bundle['audio'][key]:
+    if wav_info(data, max_duration_s=bundle.get('max_duration_s',120)) != bundle['audio'][key]:
         raise ValueError('Tour audio changed after activation')
     with wave.open(io.BytesIO(data), 'rb') as source:
         return source.readframes(source.getnframes())
