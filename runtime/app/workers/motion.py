@@ -1,4 +1,5 @@
 """Own the local motion server for one conversation session."""
+import signal
 import subprocess
 import threading
 from pathlib import Path
@@ -52,13 +53,30 @@ class MotionRuntime:
         if self.log_directory is not None:
             Path(self.log_directory).mkdir(parents=True, exist_ok=True)
             output_options = dict(stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        self.process = self.popen([str(binary), '--start-released', *server_arguments()], cwd=MOTION_ROOT,
-                                  stdin=subprocess.PIPE, text=True, **output_options)
-        if self.log_directory is not None:
-            self.output_thread = threading.Thread(target=self._capture_output,
-                args=(self.process,), daemon=True, name='motion-native-log')
-            self.output_thread.start()
         try:
+            # Defer Ctrl+C until we have the child handle needed for cleanup.
+            interrupted = False
+
+            def defer_interrupt(signum, frame):
+                nonlocal interrupted
+                interrupted = True
+
+            previous_handler = None
+            if threading.current_thread() is threading.main_thread():
+                previous_handler = signal.signal(signal.SIGINT, defer_interrupt)
+            try:
+                self.process = self.popen(
+                    [str(binary), '--start-released', *server_arguments()],
+                    cwd=MOTION_ROOT, stdin=subprocess.PIPE, text=True, **output_options)
+            finally:
+                if previous_handler is not None:
+                    signal.signal(signal.SIGINT, previous_handler)
+            if self.log_directory is not None:
+                self.output_thread = threading.Thread(target=self._capture_output,
+                    args=(self.process,), daemon=True, name='motion-native-log')
+                self.output_thread.start()
+            if interrupted:
+                raise KeyboardInterrupt
             self.process.stdin.write('RUN\n')
             self.process.stdin.flush()
             self.process.stdin.close()
@@ -105,6 +123,8 @@ class MotionRuntime:
         if process is None or process.poll() is not None:
             return
         try:
+            if process.stdin is not None:
+                process.stdin.close()
             status = self._status()
             if status['ownership'] == 'owned':
                 self.request({'停止': True})

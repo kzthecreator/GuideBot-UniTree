@@ -93,7 +93,7 @@ def wav_info(data):
                 raise ValueError('Tour audio must be mono PCM16 WAV at 24000 Hz')
             frames = source.getnframes()
             pcm = source.readframes(frames)
-            if not 0 < frames <= 24000*120 or len(pcm) != frames*2:
+            if not 0 < frames <= 24000*150 or len(pcm) != frames*2:
                 raise ValueError('Invalid or oversized tour audio frames')
         return dict(frames=frames, duration_s=frames/24000, sha256=hashlib.sha256(data).hexdigest())
     except (wave.Error, EOFError):
