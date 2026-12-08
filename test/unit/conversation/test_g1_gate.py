@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'GuideBot/conversation'))
 from GuideBot.conversation.audio import LevelGate, StreamingSpeaker
-from GuideBot.conversation.stepfun import RealtimeSession
+from GuideBot.conversation.core import RealtimeSession
 
 def frame(amplitude):
     return np.full(320, amplitude, dtype='<i2').tobytes()
@@ -40,7 +40,7 @@ class GateTests(unittest.TestCase):
         s.echo = Mock()
         s.speaker.is_playing = Mock(return_value=True)
         s.echo.process.return_value = frame(100)*8
-        with patch('GuideBot.conversation.stepfun.microphone_packets',return_value=iter([frame(3000)*8])):
+        with patch('GuideBot.conversation.core.microphone_packets',return_value=iter([frame(3000)*8])):
             s._capture()
         queued = b''.join(list(s.input_queue.queue))
         self.assertGreater(len(queued),0)
@@ -58,7 +58,7 @@ class GateTests(unittest.TestCase):
     def test_session_only_gates_during_playback(self):
         s = RealtimeSession('dummy',Path('/tmp/unused-gate'),mic_gate_dbfs=-35)
         s.speaker.is_playing = Mock(side_effect=[False,True,False])
-        with patch('GuideBot.conversation.stepfun.microphone_packets',return_value=iter([frame(100)*8]*3)):
+        with patch('GuideBot.conversation.core.microphone_packets',return_value=iter([frame(100)*8]*3)):
             s._capture()
         self.assertEqual(s.gate.stats['muted_frames'],8)
         self.assertEqual(s.gate.stats['bypassed_frames'],16)

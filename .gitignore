@@ -195,3 +195,8 @@ node_modules/
 /assets/audio/tour/cache/
 /assets/audio/tour/candidates/
 /assets/audio/tour/prepare.lock
+
+# Private archived workspaces, recordings and local caches.
+/archive/local/
+/runtime/navigation/g1_nav2/routes/generated/
+/runtime/navigation/g1_nav2/runtime/

@@ -3,14 +3,14 @@ import sys,json,re,hashlib,shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[4]
 sys.path[:0]=[str(ROOT),str(ROOT/'test/experiments/gesture_from_audio')]
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.timing import compile_intent
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.timing import compile_intent
 from complete_plan import native_validate
 
 def main():
  source=Path.home()/'.local/share/guidebot/tours/sources/point-2-review-v1'
  out=Path.home()/'.local/share/guidebot/tours/rehearsals/point-2-review-v1';out.mkdir(parents=True,exist_ok=True)
- proposal=json.loads((ROOT/'developer/tour/review/point_2.review.json').read_text());stamp=json.loads((source/'timestamps.json').read_text());manifest=json.loads((source/'manifest.json').read_text());catalog=Catalog();rows=stamp['timestamps'];actions=[];excluded=[];previous=0.
+ proposal=json.loads((ROOT/'GuideBot/task/guide/config/review/point_2.review.json').read_text());stamp=json.loads((source/'timestamps.json').read_text());manifest=json.loads((source/'manifest.json').read_text());catalog=Catalog();rows=stamp['timestamps'];actions=[];excluded=[];previous=0.
  assert proposal['text_sha256']==manifest['text_sha256'] and proposal['text']==stamp['text']
  for segment in proposal['segments']:
   for batch in segment['batches']:

@@ -5,9 +5,9 @@ import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.provider import local_base_url, validate_configuration
-from GuideBot.gesture.semantic_planner import SemanticPlanner
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.provider import local_base_url, validate_configuration
+from GuideBot.actions.semantic_planner import SemanticPlanner
 from runtime.app.planner_server import PlannerServer
 
 

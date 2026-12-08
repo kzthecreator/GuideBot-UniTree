@@ -310,6 +310,6 @@ MIT
 
 PC2 网络、WiFi、路由、DDS 网卡等配置详见：
 
-### 👉 [**docs/env-setup.md**](docs/env-setup.md)
+### 👉 [**test/docs/env-setup.md**](docs/env-setup.md)
 
-Network configuration, WiFi setup, routing fixes and DDS interface selection for G1 PC2 — see [**docs/env-setup.md**](docs/env-setup.md).
+Network configuration, WiFi setup, routing fixes and DDS interface selection for G1 PC2 — see [**test/docs/env-setup.md**](docs/env-setup.md).

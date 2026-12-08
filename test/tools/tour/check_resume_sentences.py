@@ -9,11 +9,11 @@ from unittest.mock import Mock
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
 from GuideBot.conversation.output import play_segment
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.tour.assets import load_bundle,read_pcm
-from GuideBot.tour.doubao import DoubaoTourSession
-from GuideBot.tour.gestures import load_gestures,validate_segment
-from GuideBot.tour.resume import remaining_gestures
+from GuideBot.actions.catalog import Catalog
+from GuideBot.task.guide.assets import load_bundle,read_pcm
+from GuideBot.task.guide.doubao import DoubaoTourSession
+from GuideBot.task.guide.gestures import load_gestures,validate_segment
+from GuideBot.task.guide.resume import remaining_gestures
 
 
 def check(config):

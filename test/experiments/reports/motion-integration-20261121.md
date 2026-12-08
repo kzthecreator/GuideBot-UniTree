@@ -12,7 +12,7 @@
 
 构建产物位于 `~/.local/share/guidebot/deps/motion/build`，使用已有 `/opt/unitree_robotics/unitree_sdk2`。Python工具和对应测试改用该路径，支持 `GUIDEBOT_MOTION_BUILD_DIR` 覆盖。程序文件仍按运动模块根目录解析数据。
 
-现有 `GuideBot/conversation/`、`GuideBot/gesture/`、根目录依赖文件和未提交修改未被上游覆盖；没有增加语音启动运动的副作用。`--gestures` 仍为模拟规划，这次没有伪造动作映射或把模拟到位事件当真机反馈。现有语音中断与运动暂停/恢复尚未自动关联。
+现有 `GuideBot/conversation/`、`GuideBot/actions/`、根目录依赖文件和未提交修改未被上游覆盖；没有增加语音启动运动的副作用。`--gestures` 仍为模拟规划，这次没有伪造动作映射或把模拟到位事件当真机反馈。现有语音中断与运动暂停/恢复尚未自动关联。
 
 ## 导入动作的适用边界
 

@@ -1,6 +1,6 @@
 from runtime.ros2.nodes.common import *
 from runtime.ros2.nodes.state import NodeState
-from GuideBot.gesture.semantic_planner import SemanticPlanner
+from GuideBot.actions.semantic_planner import SemanticPlanner
 
 class OfflinePlanner:
     """Fixed local planner, selected only by the explicit offline test runtime."""
@@ -127,7 +127,7 @@ class GestureNode(Node):
                     raise ValueError('Offline graph cannot command robot')
                 if (request.mode != 'voice' and os.environ.get('GUIDEBOT_ROS_OFFLINE') != '1'
                         and os.environ.get('GUIDEBOT_PREPARED_ONLY') != '1'):
-                    from GuideBot.gesture.provider import validate_configuration
+                    from GuideBot.actions.provider import validate_configuration
                     validate_configuration()
                 self.session_state.fence.start(request.session_id, request.generation)
                 self.session_state.mode = request.mode

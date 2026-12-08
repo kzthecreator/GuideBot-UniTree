@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from GuideBot.gesture.catalog import make_input, strict_json
+from GuideBot.actions.catalog import make_input, strict_json
 
 DIRECTORY = Path(__file__).resolve().parent
 PROMPT = DIRECTORY / 'prompt.md'

@@ -2,14 +2,14 @@
 import os,sys,json,html
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[4];sys.path.insert(0,str(ROOT))
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.timing import compile_intent
-from GuideBot.gesture import core_timing
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.timing import compile_intent
+from GuideBot.actions import core_timing
 WEB=Path('/home/kwx/guidebot-reports/core-timing-v2');WEB.mkdir(parents=True,exist_ok=True)
 def main():
  cat=Catalog();rows=[]
  for pid in ('point_0','point_1','point_2'):
-  p=json.loads((ROOT/'developer/tour/motion_plans'/(pid+'.json')).read_text());offset=0
+  p=json.loads((ROOT/'GuideBot/task/guide/config/motion_plans'/(pid+'.json')).read_text());offset=0
   for seg in p['segments']:
    a={x['index']:x for x in seg['prepared']['anchors']}
    for plan in seg['prepared']['plans']:

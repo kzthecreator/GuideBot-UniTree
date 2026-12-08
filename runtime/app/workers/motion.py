@@ -82,6 +82,27 @@ class MotionRuntime:
             self.stop()
             raise
 
+    def acquire(self):
+        status = self._status()
+        if status['ownership'] == 'owned':
+            return False
+        if status['ownership'] != 'released':
+            raise RuntimeError('Upper-body ownership transition in progress')
+        self.request({'接管': True})
+        self._wait('owned', 15)
+        return True
+
+    def release(self):
+        status = self._status()
+        if status['ownership'] == 'released':
+            return False
+        if status['ownership'] != 'owned':
+            raise RuntimeError('Upper-body ownership is not ready for release')
+        self.request({'停止': True})
+        self.request({'释放': True})
+        self._wait('released', 30)
+        return True
+
     def _capture_output(self, process):
         with (Path(self.log_directory)/'motion-native.log').open('w', encoding='utf-8') as log:
             for line in process.stdout:

@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'GuideBot/conversation'))
 from GuideBot.conversation import knowledge as kb
 from GuideBot.conversation import session as conversation
-from GuideBot.conversation.stepfun import RealtimeSession
+from GuideBot.conversation.core import RealtimeSession
 
 
 class FakeAPI:
@@ -240,7 +240,7 @@ class SessionTests(unittest.TestCase):
     def test_confirmed_retrieval_starts_audio(self):
         s = self.session()
         tools = [{'type':'retrieval','function':{'options':{'vector_store_id':'kb-test'}}}]
-        with patch('GuideBot.conversation.stepfun.threading.Thread'):
+        with patch('GuideBot.conversation.core.threading.Thread'):
             s.on_event({'type':'session.updated','session':{
                 'turn_detection':{'type':'server_vad'},'tools':tools}})
         self.assertTrue(s.ready.is_set())

@@ -27,14 +27,16 @@ REPO = Path(__file__).resolve().parents[2]
 def parser():
     result = argparse.ArgumentParser(description='GuideBot: ROS2-managed voice and gesture system. Enter authorizes hardware.')
     boolean_option(result, 'diagnose-audio', default=True)
-    boolean_option(result, 'force-submit', default=False,
+    boolean_option(result, 'force-submit', default=None,
                    help='Local VAD ends input; Qwen/StepFun commit + response.create; Doubao commit only. Enter remains diagnostic.')
     result.add_argument('--vad-energy', type=int, choices=range(5001), default=4999, metavar='0..5000')
     result.add_argument('--sync-knowledge', dest='sync_knowledge_before_start', action='store_true')
-    result.add_argument('--service', choices=('conversation','tour'), help='Choose a business service; omitted opens a menu')
+    result.add_argument('--service', choices=('conversation','tour','competition'), help='Choose a business service; omitted opens a menu')
     result.add_argument('--tour-resume-planner', action='store_true',
                         help='Experimental Qwen function-selected resume on full point audio; speech only')
     result.add_argument('--tour-config', help='Use a separate registered tour directory; omitted retains the original tour')
+    result.add_argument('--task', type=int, choices=(1,2,3), help='Run only one competition task; omitted runs 1 -> 2 -> 3')
+    result.add_argument('--check', action='store_true', help='Validate competition resources without hardware or API')
     result.add_argument('--voice')
     boolean_option(result, 'timestamps', default=None)
     result.add_argument('--voice-provider', choices=('qwen', 'stepfun', 'doubao'),
@@ -153,15 +155,32 @@ def main(argv=None):
         raise RuntimeError('ROS2 Foxy requires Python 3.8; current: '+sys.version.split()[0]+
                            '. Activate the GuideBot Python 3.8 environment before running main.py')
     if args.service is None:
-        args.service = choose_service()
+        args.service = 'competition'
+    if args.task is not None and args.service != 'competition':
+        raise ValueError('--task cannot be combined with another service')
+    from GuideBot.conversation.configuration import configuration
+    common = configuration()
+    args.voice_provider = args.voice_provider or common['provider']
+    if args.force_submit is None:
+        args.force_submit = common['endpointing']['mode'] == 'local_vad'
+    if args.service == 'competition':
+        from GuideBot.task.runtime import preflight
+        preflight(vars(args))
+        if args.check:
+            print('比赛资源检查通过；未启动设备或调用API。')
+            return 0
+        if args.gesture_backend is None and not args.gestures:
+            args.gesture_backend = 'unitree'
+    elif args.check:
+        raise ValueError('--check validates the competition task entry')
     from runtime.app.services import validate_options, voice_provider
     args.voice_provider = voice_provider(vars(args))
     shared_frontend = True
     validate_options(vars(args))
     if args.service == 'tour':
-        from GuideBot.tour.assets import CONFIG, load_bundle
+        from GuideBot.task.guide.assets import CONFIG, load_bundle
         if args.tour_resume_planner:
-            from GuideBot.tour.assets import plan
+            from GuideBot.task.guide.assets import plan
             tour_points = plan(args.tour_config or CONFIG)['points']
         else:
             tour_points = load_bundle(args.tour_config or CONFIG)['definition']['points']
@@ -169,10 +188,10 @@ def main(argv=None):
     from GuideBot.conversation.knowledge import load_environment, load_secret
     load_environment()
     if args.voice_provider == 'doubao':
-        from GuideBot.conversation.doubao import settings
+        from GuideBot.conversation.doubao.session import settings
         settings()
     elif args.voice_provider == 'qwen':
-        from GuideBot.conversation.qwen_m260c import settings
+        from GuideBot.conversation.qwen.session import settings
         settings(vars(args))
     else:
         load_secret()
@@ -183,7 +202,7 @@ def main(argv=None):
         # Promoted after operator acceptance; inherited by all ROS/SDK workers.
         os.environ.setdefault('GUIDEBOT_GESTURE_EXPERIMENT', 'original-end')
     if gestures and not args.no_motion:
-        from GuideBot.gesture.provider import validate_configuration
+        from GuideBot.actions.provider import validate_configuration
         validate_configuration()
     mode = 'robot' if args.gesture_backend == 'unitree' else 'simulation' if gestures else 'voice'
     runtime = LocalRuntime(timing=os.environ.get('GUIDEBOT_GESTURE_TIMING_MODE', 'immediate'),
@@ -216,9 +235,13 @@ def main(argv=None):
                 raise TimeoutError('Host worker preparation timed out')
             time.sleep(.1)
         print(f'ROS2 system ready (standby). Session logs: {runtime.root}/session', flush=True)
-        print(((({'doubao':'豆包','stepfun':'StepFun','qwen':'Qwen'}[args.voice_provider]) +
-                (' · M260C · DPDFNet → AGC · 新版联网搜索' if args.voice_provider in ('stepfun','qwen') else ' · M260C · 聆听原声'))
-               if shared_frontend else 'StepFun · LocalVQE v1.2 → AGC2') + ' · Mode: '+mode, flush=True)
+        denoise = common['listen_denoise'] == 'dpdfnet'
+        agc = common['listen_agc']
+        if args.service == 'tour':  # Explicit legacy diagnostic policy.
+            denoise = agc = args.voice_provider in {'qwen','stepfun'}
+        processing = ('DPDFNet降噪' if denoise else '原声') + (' → AGC' if agc else '')
+        print({'doubao':'豆包','stepfun':'StepFun','qwen':'Qwen'}[args.voice_provider]
+              + ' · M260C · 聆听：' + processing + ' · Mode: ' + mode, flush=True)
         if shared_frontend:
             print(('提交策略：本地VAD判停 → ' +
                    ('commit + response.create' if args.voice_provider in ('stepfun','qwen') else 'commit（豆包仍保留云端判停）'))
@@ -241,14 +264,21 @@ def main(argv=None):
             print('播放时空回车打断；聆听时空回车标记发言起止；stop退出。'
                   if shared_frontend else
                   '空回车打断提问，看到“正在听”后开口；stop 回车退出。', flush=True)
+        elif args.service == 'competition':
+            print('比赛任务已启动；聆听时空回车标记发言，讲稿播放时空回车打断；stop退出。',flush=True)
         else:
-            print('请说“小创”唤醒；聆听时空回车标记发言起止，stop停止会话。' if shared_frontend else 'Press Enter to stop.',flush=True)
+            print('请使用已配置的唤醒词；聆听时空回车标记发言起止，stop停止会话。',flush=True)
         if shared_frontend:
             terminal_input = TerminalInput(sys.stdin, lambda at: diagnostic_enter(
-                runtime.root, session_id, args.service == 'tour', at))
+                runtime.root, session_id, args.service in {'tour','competition'}, at))
         while True:
             if child.poll() is not None:
                 raise RuntimeError('Host worker exited')
+            if args.service == 'competition':
+                status = call(runtime.root/'ipc/resources.sock', dict(op='competition_status', session_id=session_id, generation=1), 2)
+                if status['completed']:
+                    stop_reason = 'competition_completed'
+                    break
             health = check_session_health(runtime.root, session_id, mode)
             if health['state'] != 'active':
                 raise RuntimeError('ROS session ended: '+health['state'])
@@ -266,10 +296,10 @@ def main(argv=None):
                     stop_reason = 'terminal_eof'
                     break
                 line = raw_line.strip()
-                if args.service == 'tour' and line.lower() == 'stop':
+                if args.service in {'tour','competition'} and line.lower() == 'stop':
                     stop_reason = 'terminal_stop_command'
                     break
-                if args.service!='tour':
+                if args.service not in {'tour','competition'}:
                     try:command=conversation_command(line, speech_marks=shared_frontend)
                     except ValueError as error:
                         print(str(error),flush=True);continue
@@ -278,7 +308,7 @@ def main(argv=None):
                         continue
                     if command=='stop':
                         stop_reason='terminal_enter' if not line else 'terminal_stop_command';break
-                if args.service == 'tour':
+                if args.service in {'tour','competition'}:
                     try:
                         request = tour_command(line)
                         value = call(runtime.root/'ipc/resources.sock', dict(op='tour',

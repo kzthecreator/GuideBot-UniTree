@@ -8,9 +8,9 @@ import sys
 import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
 from test.experiments.gesture.evaluate_qwen_semantics import DATA,score
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.semantic import bind,Chunk
-from GuideBot.gesture.semantic_planner import SemanticPlanner
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.semantic import bind,Chunk
+from GuideBot.actions.semantic_planner import SemanticPlanner
 from runtime.app.planner_server import PlannerServer
 
 def main():

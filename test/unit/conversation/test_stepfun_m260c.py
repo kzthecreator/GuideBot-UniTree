@@ -10,8 +10,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from GuideBot.conversation.stepfun_m260c import StepFunDialogue, StepFunM260CSession, settings
-from GuideBot.conversation.doubao import DoubaoSession
+from GuideBot.conversation.stepfun.session import StepFunDialogue, StepFunM260CSession, settings
+from GuideBot.conversation.doubao.session import DoubaoSession
 from GuideBot.conversation.realtime import ServiceRealtimeSession
 from GuideBot.conversation.speech_marks import SpeechMarks
 from runtime.app.services import prepare, build_session, voice_provider
@@ -74,11 +74,11 @@ class StepFunAdapterTests(unittest.TestCase):
         self.assertNotIn('private-token',str(caught.exception))
 
     def test_default_conversation_factory_uses_shared_qwen_frontend(self):
-        prepared=dict(secret='dummy',instructions='local facts',vector_store_id=None)
-        with patch('GuideBot.conversation.qwen_m260c.settings',return_value=prepared) as settings:
+        prepared=dict(secret='dummy',instructions='local facts',vector_store_id=None,audio={})
+        with patch('GuideBot.conversation.qwen.session.settings',return_value=prepared) as settings:
             self.assertIs(prepare(dict(service='conversation')),prepared)
             settings.assert_called_once()
-        with patch('GuideBot.conversation.qwen_m260c.QwenM260CSession') as factory:
+        with patch('GuideBot.conversation.qwen.session.QwenM260CSession') as factory:
             build_session(dict(service='conversation'),Path('/tmp/not-opened'),prepared,None)
             self.assertIs(factory.call_args.kwargs['qwen'],prepared)
         self.assertEqual(voice_provider({'service':'tour'}),'qwen')
@@ -96,7 +96,7 @@ class StepFunAdapterTests(unittest.TestCase):
         s=StepFunM260CSession.__new__(StepFunM260CSession)
         s.wire_samples=479;s.wire_wave=Mock();s.wire_index=Mock()
         wave,index=s.wire_wave,s.wire_index
-        with patch.object(DoubaoSession,'stop',return_value=dict(uploaded_bytes=640)):
+        with patch('GuideBot.conversation.m260c.M260CSession.stop',return_value=dict(uploaded_bytes=640)):
             result=s.stop()
         self.assertEqual(result['model'],'stepaudio-3-realtime-preview')
         self.assertEqual(result['cloud_rate'],24000)
@@ -115,10 +115,10 @@ class StepFunAdapterTests(unittest.TestCase):
         asyncio.run(exercise())
 
     def test_settings_keep_greeting_and_gesture_lead_without_doubao_auth(self):
-        with patch('GuideBot.conversation.stepfun_m260c.load_secret',return_value='step-secret'), \
-             patch('GuideBot.conversation.stepfun_m260c.audio_settings',return_value={'asr_model':'unused'}), \
-             patch('GuideBot.conversation.stepfun_m260c.park_knowledge',return_value='facts'), \
-             patch('GuideBot.conversation.stepfun_m260c.read_conversation_prompt',return_value='prompt'), \
+        with patch('GuideBot.conversation.stepfun.session.load_secret',return_value='step-secret'), \
+             patch('GuideBot.conversation.stepfun.session.audio_settings',return_value={'asr_model':'unused'}), \
+             patch('GuideBot.conversation.stepfun.session.park_knowledge',return_value='facts'), \
+             patch('GuideBot.conversation.stepfun.session.read_conversation_prompt',return_value='prompt'), \
              patch.dict('os.environ',{'GUIDEBOT_STEPFUN_PLAYBACK_LEAD_MS':'250','GUIDEBOT_VOICE_GREETING':'1'}):
             result=settings({})
         self.assertEqual(result['lead_ms'],250)
@@ -131,7 +131,7 @@ class StepFunAdapterTests(unittest.TestCase):
         def base_init(s,*args,**kwargs):
             captured.update(kwargs);s.gesture_enabled=True;s.speaker=Mock()
         prepared=dict(audio={},greeting=True,lead_ms=250)
-        with patch('GuideBot.conversation.doubao.WakeWord'), \
+        with patch('GuideBot.conversation.m260c.WakeWord'), \
              patch.object(ServiceRealtimeSession,'__init__',base_init):
             s=StepFunM260CSession('dummy',Path('/tmp/not-opened'),stepfun=prepared,gestures=True)
         self.assertFalse(captured['aec']);self.assertFalse(captured['agc'])

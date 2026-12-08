@@ -9,9 +9,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from GuideBot.conversation.qwen_m260c import QwenM260CSession, settings
-from GuideBot.conversation.qwen_realtime import QwenDialogue
-from GuideBot.tour.qwen import QwenTourSession
+from GuideBot.conversation.qwen.session import QwenM260CSession, settings
+from GuideBot.conversation.qwen.protocol import QwenDialogue
+from GuideBot.task.guide.qwen import QwenTourSession
 from test.unit.tour.test_tour_interruption import AdapterTests
 
 
@@ -21,11 +21,11 @@ class QwenDefaultTests(unittest.TestCase):
             path=Path(root)/'config.json'
             for rate in (.5, 1., 1.3, 2., False, float('nan'), .49, 2.01, 'fast'):
                 path.write_text(json.dumps(dict(voice='longanqian_v3.1',speech_rate=rate)))
-                with patch('GuideBot.conversation.qwen_m260c.CONFIG',path), \
-                     patch('GuideBot.conversation.qwen_m260c.credentials',return_value={'secret':'fake'}), \
-                     patch('GuideBot.conversation.qwen_m260c.audio_settings',return_value={}), \
-                     patch('GuideBot.conversation.qwen_m260c.park_knowledge',return_value='facts'), \
-                     patch('GuideBot.conversation.qwen_m260c.read_conversation_prompt',return_value='prompt'):
+                with patch('GuideBot.conversation.qwen.session.CONFIG',path), \
+                     patch('GuideBot.conversation.qwen.session.credentials',return_value={'secret':'fake'}), \
+                     patch('GuideBot.conversation.qwen.session.audio_settings',return_value={}), \
+                     patch('GuideBot.conversation.qwen.session.park_knowledge',return_value='facts'), \
+                     patch('GuideBot.conversation.qwen.session.read_conversation_prompt',return_value='prompt'):
                     if type(rate) not in (int,float) or not .5<=rate<=2:
                         with self.assertRaises(ValueError):settings({})
                     else:
@@ -34,7 +34,7 @@ class QwenDefaultTests(unittest.TestCase):
                         self.assertEqual(cfg['audio'],dict(listen_agc=True,listen_denoise=True))
 
     def test_tour_native_voice_and_local_interrupt_resume(self):
-        with tempfile.TemporaryDirectory() as tmp, patch('GuideBot.conversation.doubao.WakeWord'):
+        with tempfile.TemporaryDirectory() as tmp, patch('GuideBot.conversation.m260c.WakeWord'):
             s=AdapterTests().session(tmp,QwenTourSession,qwen=dict(knowledge='facts',audio={},
                                       voice='longanqian_v3.1',speech_rate=1.3))
             self.assertIsInstance(s,QwenM260CSession)

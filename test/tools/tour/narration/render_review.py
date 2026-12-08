@@ -2,8 +2,8 @@
 import json,shutil,html,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[4]))
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.timing import compile_intent
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.timing import compile_intent
 R=Path(__file__).resolve().parents[4];WEB=Path('/home/kwx/guidebot-reports');SRC=Path.home()/'.local/share/guidebot/tours/sources'
 def dump(p,d):p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
 STYLE='<style>body{max-width:1100px;margin:30px auto;font-family:sans-serif;line-height:1.8;padding:15px}section{padding:20px;border:1px solid #ccc;margin:20px 0}audio{width:100%}button{cursor:pointer} .word{cursor:pointer}.active{background:#ffdc75}li{margin:8px 0} .warn{color:#953a08}nav a{margin-right:14px}input{width:100%}</style>'
@@ -23,7 +23,7 @@ def main():
   title='开场：统一女声试听与动作时间线' if which=='opening' else '沙盘前：18段导览与动作规划审阅'
   page=base(title,manifest['duration_seconds'],'jingdiannvsheng · speed 1.0。字级边界为本地模型估计，需试听核对；未启动机器人。')
   if which=='opening':
-   plan=json.loads((R/'developer/tour/motion_plans/point_0.json').read_text());page+='<p>五句原文、六次动作调用保持；已重算语音时间戳和完整动作时序，正式导览包已重新发布。静音用于动作准备。</p>'
+   plan=json.loads((R/'GuideBot/task/guide/config/motion_plans/point_0.json').read_text());page+='<p>五句原文、六次动作调用保持；已重算语音时间戳和完整动作时序，正式导览包已重新发布。静音用于动作准备。</p>'
    for i,s in enumerate(plan['segments']):
     prep=s['prepared'];page+='<section><h2>第'+str(i+1)+'句</h2><p>'+html.escape(prep['text'])+'</p><button data-time="'+str(s['start_s'])+'">从本句试听</button><ul>'
     for a in prep['plans']:
@@ -31,7 +31,7 @@ def main():
     page+='</ul></section>'
    page+='<h2>字级时间线</h2><p>'+words(stamps['text'],stamps['timestamps'])+'</p>'
   else:
-   plan=json.loads((R/'developer/tour/review/point_1.review.json').read_text());page+='<p>原文完整保留。当前43动作版本已接入正式point_1；正式导览合并为7个续讲片段，以保留连续音频和跨审阅边界的动作准备。此页仍按18段细分展示，每批至多3个动作。</p><h2>已调整</h2><ul>'+''.join('<li>'+html.escape(x)+'</li>' for x in plan['changes'])+'</ul><h2>核对规则</h2><ul>'+''.join('<li>'+html.escape(x)+'</li>' for x in plan['review_notes'])+'</ul><nav>'+''.join('<a href="#'+s['id']+'">'+str(i+1)+'.'+s['title']+'</a>' for i,s in enumerate(plan['segments']))+'</nav>'
+   plan=json.loads((R/'GuideBot/task/guide/config/review/point_1.review.json').read_text());page+='<p>原文完整保留。当前43动作版本已接入正式point_1；正式导览合并为7个续讲片段，以保留连续音频和跨审阅边界的动作准备。此页仍按18段细分展示，每批至多3个动作。</p><h2>已调整</h2><ul>'+''.join('<li>'+html.escape(x)+'</li>' for x in plan['changes'])+'</ul><h2>核对规则</h2><ul>'+''.join('<li>'+html.escape(x)+'</li>' for x in plan['review_notes'])+'</ul><nav>'+''.join('<a href="#'+s['id']+'">'+str(i+1)+'.'+s['title']+'</a>' for i,s in enumerate(plan['segments']))+'</nav>'
    previous=0.;issues=[]
    for seg,audio in zip(plan['segments'],stamps['segments']):
     local=[dict(t,text_offset=t['text_offset']-seg['text_start']) for t in stamps['timestamps'] if t['segment_id']==seg['id']];page+='<section id="'+seg['id']+'"><h2>'+seg['id']+' '+seg['title']+'</h2><p>'+words(seg['text'],local)+'</p><button data-time="'+str(audio['start_s'])+'">连续音频跳到本段 '+str(round(audio['start_s'],2))+'秒</button><audio controls preload="none" src="'+audio['audio']+'"></audio>';shutil.copy2(source/audio['audio'],target/audio['audio']);page+='<p>'+seg['incoming_policy']+'</p>'

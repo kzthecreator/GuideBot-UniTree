@@ -1,7 +1,7 @@
 # Validated: Python 3.8.20, aarch64, JetPack 5.1.1 / L4T 35.3.1, CUDA 11.4.
 # NVIDIA GPU Torch; do not substitute a generic PyPI CUDA wheel.
 # torchaudio is the verified same-machine public wheel, not a private home path.
-# Prepare native SDK/models and the public wheel as described in docs/setup.md.
+# Prepare native SDK/models and the public wheel as described in test/docs/setup.md.
 --no-binary=cyclonedds
 
 aliyun-python-sdk-core==2.16.1

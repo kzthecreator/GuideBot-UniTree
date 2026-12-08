@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]/'GuideBot/conversation'))
 from GuideBot.conversation import session as conversation
-from GuideBot.conversation.stepfun import RealtimeSession
+from GuideBot.conversation.core import RealtimeSession
 
 
 class MotionStartupTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class MotionStartupTests(unittest.TestCase):
             session.gesture_backend = 'unitree'
             session.gestures = Mock()
             session.gestures.start.side_effect = RuntimeError('DEEPSEEK_API_KEY is not set')
-            with patch('GuideBot.conversation.stepfun.websocket.WebSocketApp') as ws, patch('GuideBot.conversation.stepfun.threading.Thread') as thread:
+            with patch('GuideBot.conversation.core.websocket.WebSocketApp') as ws, patch('GuideBot.conversation.core.threading.Thread') as thread:
                 thread.return_value.is_alive.return_value = False
                 try:
                     with self.assertRaisesRegex(RuntimeError, 'DEEPSEEK_API_KEY'):

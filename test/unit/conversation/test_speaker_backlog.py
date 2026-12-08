@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'GuideBot/conversation'))
 from GuideBot.conversation.audio import StreamingSpeaker, RATE, _PCMSpool, SpeakerBacklogExceeded
-from GuideBot.conversation.stepfun import RealtimeSession
+from GuideBot.conversation.core import RealtimeSession
 
 
 class SpeakerBacklogTests(unittest.TestCase):

@@ -8,8 +8,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from GuideBot.tour.resume_planner import ResumePlanner
-from GuideBot.conversation.qwen_realtime import QwenDialogue
+from GuideBot.task.guide.resume_planner import ResumePlanner
+from GuideBot.conversation.qwen.protocol import QwenDialogue
 from runtime.app.services import validate_options
 
 
@@ -94,7 +94,7 @@ class ResumePlannerTests(unittest.TestCase):
         asyncio.run(run())
 
     def test_no_plan_pauses_in_controller_before_finish(self):
-        from GuideBot.tour.qwen_resume_experiment import QwenResumeExperiment
+        from GuideBot.task.guide.qwen_resume_experiment import QwenResumeExperiment
         async def run():
             s=QwenResumeExperiment.__new__(QwenResumeExperiment)
             s.tour=SimpleNamespace(point={'id':'p'},phase='NARRATING')

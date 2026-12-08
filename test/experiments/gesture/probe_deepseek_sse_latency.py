@@ -5,8 +5,8 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
 import requests
 from dotenv import load_dotenv
-from GuideBot.gesture.catalog import Catalog,strict_json
-from GuideBot.gesture.semantic_planner import SemanticPlanner
+from GuideBot.actions.catalog import Catalog,strict_json
+from GuideBot.actions.semantic_planner import SemanticPlanner
 from test.experiments.gesture.benchmark_deepseek_latency import TEXTS
 
 

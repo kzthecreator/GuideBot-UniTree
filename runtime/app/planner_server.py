@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from GuideBot.gesture.provider import local_base_url, provider_name
+from GuideBot.actions.provider import local_base_url, provider_name
 
 
 class PlannerServer:
@@ -53,7 +53,7 @@ class PlannerServer:
         binary = Path(os.environ.get('GUIDEBOT_LLAMA_SERVER', str(data/'deps/llama.cpp/build/bin/llama-server')))
         model = Path(os.environ.get('GUIDEBOT_QWEN_MODEL', str(data/'models/qwen3-1.7b/Qwen3-1.7B-Q8_0.gguf')))
         if not binary.is_file() or not model.is_file():
-            raise RuntimeError('Local Qwen installation missing; see docs/setup.md')
+            raise RuntimeError('Local Qwen installation missing; see test/docs/setup.md')
         port = urlparse(local_base_url()).port or 80
         self.directory.mkdir(parents=True, exist_ok=True)
         self.log = (self.directory/'qwen-server.log').open('w')

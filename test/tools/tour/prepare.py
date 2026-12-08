@@ -5,8 +5,8 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from GuideBot.tour.assets import CONFIG, plan
-from GuideBot.tour.registration import prepare
+from GuideBot.task.guide.assets import CONFIG, plan
+from GuideBot.task.guide.registration import prepare
 
 
 def main():
@@ -21,7 +21,7 @@ def main():
         result = prepare(args.config)
     else:
         from GuideBot.conversation.knowledge import load_secret
-        from GuideBot.conversation.stepfun_tts import StepFunTTS
+        from GuideBot.conversation.stepfun.tts import StepFunTTS
         client = StepFunTTS(load_secret())
         try:
             result = prepare(args.config, client=client)
@@ -29,8 +29,8 @@ def main():
             client.close()
     if args.gestures and not args.dry_run:
         if plan(args.config)['speech']['model'] == 'seeduplex-1.2.6.1':
-            from GuideBot.tour.assets import load_bundle
-            from GuideBot.tour.gestures import load_gestures
+            from GuideBot.task.guide.assets import load_bundle
+            from GuideBot.task.guide.gestures import load_gestures
             gestures = load_gestures(load_bundle(args.config))
             if gestures is None:
                 raise ValueError('Imported tour has no prepared gestures')
@@ -38,10 +38,10 @@ def main():
                 actions=sum(len(s['plans']) for s in gestures['segments'].values()))
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return
-        from GuideBot.tour.assets import load_bundle
-        from GuideBot.tour.gestures import prepare_gestures
-        from GuideBot.gesture.catalog import Catalog
-        from GuideBot.gesture.semantic_planner import SemanticPlanner
+        from GuideBot.task.guide.assets import load_bundle
+        from GuideBot.task.guide.gestures import prepare_gestures
+        from GuideBot.actions.catalog import Catalog
+        from GuideBot.actions.semantic_planner import SemanticPlanner
         catalog=Catalog()
         planner=SemanticPlanner(catalog,mode='preplan')
         try:

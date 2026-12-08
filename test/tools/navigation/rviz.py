@@ -43,7 +43,7 @@ def main():
     parser.add_argument('--interface',default='eth0')
     parser.add_argument('--navigation',action='store_true',help='Start Nav2 planner/controller and RViz goal relay')
     parser.add_argument('--motion',action='store_true',help='Enable measured-geometry SDK bridge; still requires Enter, arm and a new goal')
-    parser.add_argument('--hardware',type=Path,default=REPO/'developer/config/navigation/hardware.yaml')
+    parser.add_argument('--hardware',type=Path,default=REPO/'GuideBot/navigation/config/hardware.yaml')
     args=parser.parse_args()
     if args.motion and (not args.navigation or args.mode!='live'):
         parser.error('--motion requires live --navigation; replay can never move hardware')

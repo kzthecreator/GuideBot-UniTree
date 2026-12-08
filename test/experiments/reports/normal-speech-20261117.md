@@ -39,7 +39,7 @@
 - 云端的 `transcription.started` 只确认识别到首字，U2缺少completed；U3 completed但文字有误。当前没有协议事件说明具体是端点判定、音素丢失还是识别错误。
 - 音量100%已确认，但此值提高扬声器输出，不能直接修复麦克风转写；也可能增加远端声学回灌风险，需结合AEC参考与无说话片段核实。
 
-本轮最有依据的下一实验是使用官方 `input_audio_buffer.commit` 在人明确说完后强制判停，观察U2类请求是否能completed并触发回复；它可以验证端点问题，不能补回漏掉的“你/么”。ASR二遍识别也可另行单变量测试。来源与参数限制见 `docs/research/doubao-turn-detection-parameters.md`。尚未发送commit、未改变默认代码。
+本轮最有依据的下一实验是使用官方 `input_audio_buffer.commit` 在人明确说完后强制判停，观察U2类请求是否能completed并触发回复；它可以验证端点问题，不能补回漏掉的“你/么”。ASR二遍识别也可另行单变量测试。来源与参数限制见 `test/docs/research/doubao-turn-detection-parameters.md`。尚未发送commit、未改变默认代码。
 
 ### v1.4-AEC 扬声器回声时序复核
 

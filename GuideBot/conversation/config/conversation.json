@@ -1,0 +1,14 @@
+{
+  "provider": "qwen",
+  "endpointing": {
+    "mode": "cloud_auto"
+  },
+  "listen_denoise": "dpdfnet",
+  "listen_agc": true,
+  "vad": {
+    "silence_s": 1.0,
+    "max_speech_s": 30,
+    "threshold": 0.5,
+    "min_speech_s": 0.25
+  }
+}

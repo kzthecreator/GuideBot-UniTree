@@ -12,11 +12,12 @@ sys.path.insert(0, str(REPO))
 
 def main():
     from GuideBot.conversation.alignment.timestamps import text_units
+    from GuideBot.asset_store import scene_path
     directory=REPO/'assets/audio'
-    points=json.loads((REPO/'developer/tour/points.json').read_text())['points']
+    points=json.loads((REPO/'GuideBot/task/guide/config/points.json').read_text())['points']
     for point in points:
-        name=point['id'];source=directory/(name+'.wav')
-        plan_path=REPO/'developer/tour/motion_plans'/(name+'.json')
+        name=point['id'];source=scene_path(name)/'audio.wav'
+        plan_path=REPO/'GuideBot/task/guide/config/motion_plans'/(name+'.json')
         plan=json.loads(plan_path.read_text());digest=hashlib.sha256(source.read_bytes()).hexdigest()
         if digest!=plan['source_sha256']:raise ValueError('Source hash mismatch: '+name)
         with wave.open(str(source)) as stream:
@@ -44,7 +45,7 @@ def main():
             alignment='Rebased existing validated offline FunASR word-start anchors; not a new inference',
             source_plan_sha256=hashlib.sha256(plan_path.read_bytes()).hexdigest(),
             note='Word starts are estimates. No fabricated word-end intervals. Punctuation is not spoken. Playback cursor is estimated.')
-        out=directory/(name+'.timestamps.json');temp=out.with_suffix('.json.pending')
+        out=scene_path(name)/'timestamps.json';temp=out.with_suffix('.json.pending')
         temp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');temp.replace(out)
         print(name,len(rows),'word starts ->',out,flush=True)
 

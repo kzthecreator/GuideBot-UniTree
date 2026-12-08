@@ -1,8 +1,8 @@
 """Deterministic tour transitions, interruption races and manual arrival fencing."""
 import unittest
-from GuideBot.tour.controller import TourController
-from GuideBot.tour.context import render, spoken_command
-from GuideBot.tour.navigation import ManualNavigator
+from GuideBot.task.guide.controller import TourController
+from GuideBot.task.guide.context import render, spoken_command
+from GuideBot.task.guide.navigation import ManualNavigator
 
 
 def controller():

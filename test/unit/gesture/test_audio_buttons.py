@@ -7,8 +7,8 @@ import unittest
 from unittest.mock import Mock, patch
 from types import SimpleNamespace
 
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.timing import compile_intent, phases
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.timing import compile_intent, phases
 from test.tools.gesture.audio_buttons import (load_track, packets_for, prepared_timeline,
     save_cache, read_cache, cache_from_session, catalog_signature)
 
@@ -79,7 +79,7 @@ class AudioButtonsTests(unittest.TestCase):
 
     def test_offline_inference_cache_compiles_without_physical_executor(self):
         from test.tools.gesture.audio_buttons import plan_offline
-        from GuideBot.gesture.catalog import units_for
+        from GuideBot.actions.catalog import units_for
         text='欢迎大家参观机器人技术展示。'
         anchors=[dict(index=i,**u,start=i*.3,end=(i+1)*.3) for i,u in enumerate(units_for(text))]
         track=dict(name='audio1',text=text,source='test',duration_s=6.)
@@ -238,7 +238,7 @@ class AudioButtonsTests(unittest.TestCase):
 
     def test_every_cached_track_stop_returns_to_rest(self):
         import time
-        from GuideBot.gesture.service import GestureService
+        from GuideBot.actions.service import GestureService
         from test.tools.gesture.audio_buttons import prepared_timeline
         for reason, expected in [('cached_segment_drained','listening'),('recorded_playback_drained','listening')]:
             with self.subTest(reason=reason), TemporaryDirectory() as tmp:

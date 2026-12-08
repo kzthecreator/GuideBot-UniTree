@@ -1,0 +1,26 @@
+{
+  "backend": "nav2_05",
+  "map_id": "lab_20261130",
+  "note": "Experimental lab map only; verify location before using. Elevator remains unconfigured.",
+  "waypoints": {
+    "point0": {
+      "x": 2.9497625827789307,
+      "y": -1.9347299337387085,
+      "yaw": -2.9173932001681036,
+      "audience_yaw": 2.569044820027458
+    },
+    "point1": {
+      "x": -0.9534392356872559,
+      "y": -8.356307029724121,
+      "yaw": 2.4471853504889363,
+      "audience_yaw": 1.0436718899952226
+    },
+    "point2": {
+      "x": -0.6505767703056335,
+      "y": -2.7220633029937744,
+      "yaw": 2.2793397969678124,
+      "audience_yaw": -0.4890969946988571
+    },
+    "elevator": null
+  }
+}

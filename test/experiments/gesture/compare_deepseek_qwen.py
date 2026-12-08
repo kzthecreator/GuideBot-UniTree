@@ -10,7 +10,7 @@ import random
 import statistics
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
-from GuideBot.gesture.catalog import strict_json
+from GuideBot.actions.catalog import strict_json
 from test.experiments.gesture.evaluate_qwen_semantics import DATA,score
 from test.experiments.gesture.summarize_qwen_semantics import summarize
 

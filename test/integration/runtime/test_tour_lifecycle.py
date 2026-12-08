@@ -90,7 +90,7 @@ class TourLifecycleTests(unittest.TestCase):
                     patch('runtime.app.launcher.call',return_value=True), \
                     patch('runtime.app.launcher.stop_worker'), \
                     patch('GuideBot.conversation.knowledge.load_secret',return_value='test-only'), \
-                    patch('GuideBot.tour.assets.load_bundle'), \
+                    patch('GuideBot.task.guide.assets.load_bundle'), \
                     patch('builtins.input',return_value=''),patch('builtins.print'):
                 with self.assertRaisesRegex(RuntimeError,'PRIMARY health failure'):
                     main(['--service','tour'])

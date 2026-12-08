@@ -1,0 +1,22 @@
+<!-- Tour09 timing fix: Humble WaitAction reads integer seconds.
+     Keep the existing hold-path recovery; avoid zero-duration retry storms.
+     Original 06 behavior tree remains unchanged. -->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="1000000" name="NavigateRecovery">
+      <PipelineSequence name="NavigateWithReplanning">
+        <RateController hz="1.0">
+          <RecoveryNode number_of_retries="1000000" name="ReplanRetry">
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+            <Wait wait_duration="1"/>
+          </RecoveryNode>
+        </RateController>
+        <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="general_goal_checker"/>
+      </PipelineSequence>
+      <ReactiveFallback name="InterruptibleRecovery">
+        <GoalUpdated/>
+        <Wait wait_duration="1"/>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

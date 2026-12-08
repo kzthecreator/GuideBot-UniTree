@@ -9,7 +9,7 @@ import wave
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
-from GuideBot.conversation.doubao import WakeWord, audio_settings
+from GuideBot.conversation.doubao.session import WakeWord, audio_settings
 from GuideBot.conversation.processing.frontend import Frontend
 
 

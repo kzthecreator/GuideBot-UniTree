@@ -19,8 +19,8 @@
 
 ## 代码原因
 
-GuideBot/tour/controller.py:73的speech_started分支清空当前输出，直接产生interrupt。
-GuideBot/tour/session.py将该效果交给speaker.interrupt，丢弃剩余播放。
+GuideBot/task/guide/controller.py:73的speech_started分支清空当前输出，直接产生interrupt。
+GuideBot/task/guide/session.py将该效果交给speaker.interrupt，丢弃剩余播放。
 同文件忽略speech_interrupted，因此没有确认门槛。
 基础会话日志“继续播放，等待云端确认”与导览真实行为不一致。
 云端server_vad提交音频后自动生成回复，本地停止讲解不阻止此过程。

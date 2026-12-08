@@ -6,12 +6,12 @@ import time
 import unittest
 from unittest.mock import Mock
 
-from GuideBot.gesture.catalog import Catalog, REGISTRY, make_input, units_for
+from GuideBot.actions.catalog import Catalog, REGISTRY, make_input, units_for
 from test.archive.anchor_planner.prompts import DIRECTORY, EXAMPLES, messages
-from GuideBot.gesture.streaming import ActionStream
+from GuideBot.actions.streaming import ActionStream
 from test.archive.anchor_planner.planner import Planner
-from GuideBot.gesture.scheduler import Scheduler
-from GuideBot.gesture.service import GestureService
+from GuideBot.actions.scheduler import Scheduler
+from GuideBot.actions.service import GestureService
 
 
 class GestureTests(unittest.TestCase):

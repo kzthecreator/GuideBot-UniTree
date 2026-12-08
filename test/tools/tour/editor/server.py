@@ -4,14 +4,14 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 ROOT=Path(__file__).resolve().parents[4]; sys.path.insert(0,str(ROOT)); sys.path.insert(0,str(ROOT/'test/experiments/gesture_from_audio'))
 os.environ['GUIDEBOT_MOTION_BUILD_DIR']=str(Path.home()/'.local/share/guidebot/deps/motion/build-live-a-core-v2')
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.timing import compile_intent
-from GuideBot.gesture.core_timing import adaptive_transition
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.timing import compile_intent
+from GuideBot.actions.core_timing import adaptive_transition
 from complete_plan import native_validate
 STATE=Path.home()/'.local/share/guidebot/tours/action-editor'; STATE.mkdir(parents=True,exist_ok=True)
 LOCK=threading.Lock()
 def digest(x):return hashlib.sha256(json.dumps(x,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
-def sources():return {p:json.loads((ROOT/'developer/tour/motion_plans'/(p+'.json')).read_text()) for p in ('point_1','point_2')}
+def sources():return {p:json.loads((ROOT/'GuideBot/task/guide/config/motion_plans'/(p+'.json')).read_text()) for p in ('point_1','point_2')}
 def initial():
  plans=sources(); points={}
  for pid,p in plans.items():
@@ -66,7 +66,7 @@ def validate(d):
 def prepare(d,pid,sid):
  check=validate(d)
  if not check['ok']:raise ValueError('\n'.join(check['issues']))
- sections=json.loads((ROOT/'developer/tour/review/edit_segments.json').read_text())['points']; ss=next(p['segments'] for p in sections if p['point_id']==pid); idx=next(i for i,s in enumerate(ss) if s['id']==sid)
+ sections=json.loads((ROOT/'GuideBot/task/guide/config/review/edit_segments.json').read_text())['points']; ss=next(p['segments'] for p in sections if p['point_id']==pid); idx=next(i for i,s in enumerate(ss) if s['id']==sid)
  lo=ss[max(0,idx-1)]['text_start'];hi=ss[min(len(ss)-1,idx+1)]['text_end'];allrows=check['timelines'][pid]
  chosen=[i for i,a in enumerate(allrows) if any(lo<=k['offset']<hi for k in a['keyframes'])]
  if not chosen:raise ValueError('此范围无动作可演示')
@@ -208,7 +208,7 @@ class Handler(BaseHTTPRequestHandler):
    if path=='/api/execution':
     with LOCK:return self.send(run_status())
    if path=='/api/state':
-    d=read();cat=Catalog();return self.send(dict(draft=d,sections=json.loads((ROOT/'developer/tour/review/edit_segments.json').read_text())['points'],catalog=[dict(id=n,name=cat.definitions[n].get('name',n),description=cat.definitions[n].get('description',''),frames=cat.assets[n]['frames']) for n in cat.actions],validation=validate(d)))
+    d=read();cat=Catalog();return self.send(dict(draft=d,sections=json.loads((ROOT/'GuideBot/task/guide/config/review/edit_segments.json').read_text())['points'],catalog=[dict(id=n,name=cat.definitions[n].get('name',n),description=cat.definitions[n].get('description',''),frames=cat.assets[n]['frames']) for n in cat.actions],validation=validate(d)))
    if path.startswith('/clips/'):
     f=Path('/home/kwx/guidebot-reports/action-segments-20261205')/Path(path).name
     return self.send(f.read_bytes(),kind='audio/wav')

@@ -1,7 +1,7 @@
 # 完整Nav2软件链路，硬件输出未启用
 
 用户要求一次接入RViz目标导航、规划、避障和G1速度接口。
-实现及操作：[导航说明](../../../../docs/autonomous-navigation.md)。
+实现及操作：[导航说明](../../../../test/docs/autonomous-navigation.md)。
 
 ## 已验证
 

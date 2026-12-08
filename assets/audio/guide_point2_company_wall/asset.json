@@ -1,0 +1,22 @@
+{
+  "id": "guide_point2_company_wall",
+  "point_id": "point_2",
+  "status": "ready",
+  "audio": "audio.wav",
+  "text": "text.txt",
+  "timestamps": "timestamps.json",
+  "actions": "actions.json",
+  "source": "existing recording retained byte-for-byte",
+  "audio_sha256": "5eaec021432e7de0deefe52b3762ba2085ee8d3c46bbfa2455f45228cfb2d162",
+  "text_sha256": "7112b97e0c442ce81e6bb871472c290e0472e55a6f29a1b77c27e902f14a499b",
+  "voice_source": {
+    "model": "seeduplex-1.2.6.1",
+    "voice": "zh_female_vv_uranus_bigtts",
+    "speed": 0,
+    "sample_rate": 24000,
+    "response_format": "wav"
+  },
+  "timestamps_sha256": "cf6d5b2a124a92d1f727ca816ee33b399b3d29a4c2f82c96de3db078ca3f2ae8",
+  "actions_sha256": "42c9d6e4d3868260871004d4bab17f1bae8e73aa145e7f83e39091455f9aeef2",
+  "action_signature": "c57d8a921fefa263411a0ed822aca165a22b6afdc82315f722efb60390ce84a9"
+}

@@ -17,8 +17,8 @@ def probe(session):
     from rclpy.executors import MultiThreadedExecutor
     from runtime.ros2.nodes.gesture_node import ROSMotionExecutor
     from runtime.ipc.channel import call
-    from GuideBot.gesture.catalog import Catalog
-    from GuideBot.gesture.scheduler import Scheduler
+    from GuideBot.actions.catalog import Catalog
+    from GuideBot.actions.scheduler import Scheduler
     from runtime.ros2.nodes.common import ROOT
 
     rclpy.init()
@@ -92,7 +92,7 @@ def main():
         return
     from runtime.app.local_runtime import LocalRuntime
     from runtime.ipc.transport import ROSGestureService
-    from GuideBot.gesture.catalog import Catalog
+    from GuideBot.actions.catalog import Catalog
     from test.integration.ros2.offline_native import OfflineNative
     runtime=LocalRuntime(offline=True,timing='aligned')
     native=proxy=None
@@ -110,7 +110,7 @@ def main():
         assert result.returncode==0,result.stderr
         report=json.loads(result.stdout)
         # Exercise the actual prepared-input ROS message, not just direct scheduler calls.
-        from GuideBot.gesture.catalog import units_for
+        from GuideBot.actions.catalog import units_for
         text='视觉语音'
         segment=dict(text=text,anchors=[dict(index=i,text=u['text'],text_offset=u['text_offset'],start=t)
             for i,(u,t) in enumerate(zip(units_for(text),[2.,2.3,2.6,3.2]))],

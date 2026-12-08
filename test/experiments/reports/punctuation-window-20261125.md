@@ -48,7 +48,7 @@ GUIDEBOT_ALIGNMENT_DATA=/path/to/session python tools/timestamps/replay_live_tim
 ## 上一条询问的动作时间定义位置
 
 - `assets/motion/metadata/invite_follow.json:58` 的keyframe_times_ms是[0,300,600,900]，`:68` 的nominal_duration_ms=900。对应 `assets/motion/motions/reception/invite_follow.dat` 四帧，实际播放首帧之后三段各300ms。`drivers/unitree_motion/assets.py:154` 校验元数据和文件时间一致；不是任意改一个JSON数值就算资产有效。
-- `GuideBot/gesture/catalog.py:163` 读取上述900ms作为recorded_core_s；`:164` 把minimum_transition_s统一至少设0.5秒，`:171` 将reserved_overhead_s固定0.65秒。
+- `GuideBot/actions/catalog.py:163` 读取上述900ms作为recorded_core_s；`:164` 把minimum_transition_s统一至少设0.5秒，`:171` 将reserved_overhead_s固定0.65秒。
 - `GuideBot/runtime/workers/motion_executor.py:57` 实际从可用时间扣core_ms和650ms，再以transition_ms分配入场过渡，`:59` 对最低过渡不足拒绝；`:65` 将录制核心时长作为duration_ms下发。
 - `drivers/unitree_motion/sequence_library.hpp:224` 取动作首帧anchor；`:229` 仅在当前姿态与anchor有位移时插入到首帧的过渡。该策略来自动作解析器，不是“语音播报必须回neutral”的协议；也不意味着每个动作之间要回neutral。若已在首帧，原生不插入该过渡，但Python预算仍保守预留0.5秒。
 - `drivers/unitree_motion/sequence_library.hpp:186` 在实测/指令存在非零偏差、非preview且非timed_entry时可能再插入0.5秒协调段。这是650ms预算中的500ms来源；另外150ms在Python统一作为IPC/tick预留，不是独立运动段。

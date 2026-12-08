@@ -4,23 +4,23 @@ from pathlib import Path
 import unittest
 from unittest.mock import MagicMock, patch
 
-from GuideBot.tour.stepfun import StepFunTourSession
-from GuideBot.conversation.stepfun_m260c import StepFunM260CSession, settings
+from GuideBot.task.guide.stepfun import StepFunTourSession
+from GuideBot.conversation.stepfun.session import StepFunM260CSession, settings
 from test.unit.tour.test_tour_interruption import AdapterTests
 
 
 class StepFunDefaultTests(unittest.TestCase):
     def test_default_settings_enable_dpdfnet_and_agc(self):
-        with patch('GuideBot.conversation.stepfun_m260c.load_secret',return_value='dummy'), \
-             patch('GuideBot.conversation.stepfun_m260c.audio_settings',return_value={}), \
-             patch('GuideBot.conversation.stepfun_m260c.park_knowledge',return_value='园区资料'), \
-             patch('GuideBot.conversation.stepfun_m260c.read_conversation_prompt',return_value='prompt'):
+        with patch('GuideBot.conversation.stepfun.session.load_secret',return_value='dummy'), \
+             patch('GuideBot.conversation.stepfun.session.audio_settings',return_value={}), \
+             patch('GuideBot.conversation.stepfun.session.park_knowledge',return_value='园区资料'), \
+             patch('GuideBot.conversation.stepfun.session.read_conversation_prompt',return_value='prompt'):
             cfg=settings({})
         self.assertTrue(cfg['audio']['listen_denoise'])
         self.assertTrue(cfg['audio']['listen_agc'])
 
     def test_tour_uses_shared_stepfun_transport_preserving_interrupt_resume(self):
-        with tempfile.TemporaryDirectory() as tmp, patch('GuideBot.conversation.doubao.WakeWord'):
+        with tempfile.TemporaryDirectory() as tmp, patch('GuideBot.conversation.m260c.WakeWord'):
             s=AdapterTests().session(tmp,StepFunTourSession,stepfun=dict(knowledge='园区资料',audio={}))
             self.assertIsInstance(s,StepFunM260CSession)
             self.assertTrue(s.input_commit_events)
@@ -47,9 +47,9 @@ class StepFunDefaultTests(unittest.TestCase):
 
     def test_routed_conversation_uses_shared_stepfun(self):
         from GuideBot.conversation.session import prepare,build_session
-        with patch('GuideBot.conversation.stepfun_m260c.settings',return_value={'secret':'test'}) as factory:
-            self.assertEqual(prepare({"voice_provider":"stepfun"}),{'secret':'test'})
+        with patch('GuideBot.conversation.stepfun.session.settings',return_value={'secret':'test','audio':{}}) as factory:
+            self.assertEqual(prepare({"voice_provider":"stepfun"})['secret'],'test')
             factory.assert_called_once()
-        with patch('GuideBot.conversation.stepfun_m260c.StepFunM260CSession') as factory:
+        with patch('GuideBot.conversation.stepfun.session.StepFunM260CSession') as factory:
             build_session({"voice_provider":"stepfun"},Path('/tmp/not-started'),dict(secret='test',instructions='facts',vector_store_id=None),None)
             self.assertFalse(factory.call_args.kwargs['force_submit'])

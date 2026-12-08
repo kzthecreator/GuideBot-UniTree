@@ -17,10 +17,10 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO), str(Path(__file__).resolve().parent)]
 from prepare_versions import CONFIG, verify
 from GuideBot.configuration import read_prompt
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.tour.assets import read_pcm
-from GuideBot.tour.doubao import DoubaoTourSession
-from GuideBot.tour.gestures import load_gestures, validate_segment
+from GuideBot.actions.catalog import Catalog
+from GuideBot.task.guide.assets import read_pcm
+from GuideBot.task.guide.doubao import DoubaoTourSession
+from GuideBot.task.guide.gestures import load_gestures, validate_segment
 
 
 async def terminal_question(session):
@@ -44,8 +44,8 @@ def check(config, terminal_wake=False):
     catalog = Catalog()
     trace = []
     with tempfile.TemporaryDirectory() as temp, \
-         patch('GuideBot.conversation.doubao.WakeWord'), \
-         patch('GuideBot.conversation.stepfun.StreamingSpeaker'):
+         patch('GuideBot.conversation.m260c.WakeWord'), \
+         patch('GuideBot.conversation.core.StreamingSpeaker'):
         session = DoubaoTourSession('offline-only', Path(temp), bundle,
             read_prompt('tour/prompt.md'), read_prompt('tour/context_template.md'),
             doubao=dict(wake_files={}, knowledge='离线测试资料', voice='offline'),

@@ -12,7 +12,7 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import requests
 from runtime.app.planner_server import PlannerServer
-from GuideBot.gesture.provider import local_base_url
+from GuideBot.actions.provider import local_base_url
 
 ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT/'test/experiments/reports/qwen-eval-design-20261125'
@@ -137,7 +137,7 @@ def score(case, response, mapping, task, compact):
     exact = legal and any(set(predicted) == set(g) for g in gold)
     production_valid = None
     if task != 'S':
-        from GuideBot.gesture.semantic import bind, Chunk
+        from GuideBot.actions.semantic import bind, Chunk
         production_valid = True
         catalog = SimpleNamespace(actions={code:{'parameters':{}} for code in mapping.values()})
         try:

@@ -33,7 +33,7 @@
 
 ## 已恢复的配置与验证
 
-GuideBot/gesture/timing.py已恢复window=120、step=0.5、tail=0.1、resync_every=0、final_repair=true，不启用strict_window/cursor_from_starts。120秒等于已有回复上限，因此每轮实际计算已收到的完整前缀，结束恢复全段final修复；不是等120秒后才开始。滑窗实现和比较工具仅保留作显式实验能力。
+GuideBot/actions/timing.py已恢复window=120、step=0.5、tail=0.1、resync_every=0、final_repair=true，不启用strict_window/cursor_from_starts。120秒等于已有回复上限，因此每轮实际计算已收到的完整前缀，结束恢复全段final修复；不是等120秒后才开始。滑窗实现和比较工具仅保留作显式实验能力。
 
 恢复配置后，额外用实际spawn StreamingTimestamps进程精确回放本次102单元回复，102/102全覆盖，无warning/error，取消抑制与进程退出通过。新时间戳+原捕获DeepSeek意图在GestureService/MotionExecutor模拟执行检查中present_center通过；invite_follow仍以insufficient_remaining_time拒绝。183项主Python测试通过，git diff --check通过。没有调用云API、录音/播放、启动真机或改依赖。当前修改未提交推送。
 

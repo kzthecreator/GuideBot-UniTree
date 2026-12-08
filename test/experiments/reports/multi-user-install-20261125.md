@@ -11,7 +11,7 @@
 - `requirement.txt`：引用同一份清单。
 - `tools/deployment/setup.py`：公共资源导出、校验、Python安装、每账户完整安装。
 - `config/conversation.env.example`：不含值的密钥模板。
-- `docs/setup.md`：fork/clone、新账户、独立知识同步及离线验收步骤。
+- `test/docs/setup.md`：fork/clone、新账户、独立知识同步及离线验收步骤。
 
 公共模型与原生音频库已准备在本机 `/var/tmp/guidebot-runtime`，14 个文件均记录 SHA256。
 它是本机资源缓存，不进入 Git；`/var/tmp` 被清理后需重新导出。

@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 from GuideBot.conversation.processing.frontend import Frontend
-from GuideBot.conversation.doubao import audio_settings
+from GuideBot.conversation.doubao.session import audio_settings
 
 
 class Denoiser:

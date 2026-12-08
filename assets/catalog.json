@@ -1,0 +1,9 @@
+{
+  "audio": {
+    "legacy_opening": "audio/legacy_opening",
+    "guide_point1_sandbox": "audio/guide_point1_sandbox",
+    "guide_point2_company_wall": "audio/guide_point2_company_wall",
+    "consultant_point0_welcome": "audio/consultant_point0_welcome",
+    "elevator_point2_departure": "audio/elevator_point2_departure"
+  }
+}

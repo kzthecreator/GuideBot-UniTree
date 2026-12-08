@@ -147,7 +147,7 @@ class ROSGestureService:
 
     def set_interaction_context(self, context, ttl=5, source='operator'):
         # Explicit state setter, never infer trusted scene/navigation from assistant wording.
-        from GuideBot.gesture.service import GestureService
+        from GuideBot.actions.service import GestureService
         checked = GestureService._validate_interaction_context(context)
         self.context_version += 1
         fields = context_to_wire(checked, self.session_id, self.generation,

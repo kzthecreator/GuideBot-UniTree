@@ -17,8 +17,8 @@ def probe(session):
     from runtime.ros2.nodes.gesture_node import ROSMotionExecutor
     from runtime.ros2.nodes.common import ROOT
     from runtime.ipc.channel import call
-    from GuideBot.gesture.catalog import units_for
-    from GuideBot.gesture.service import GestureService
+    from GuideBot.actions.catalog import units_for
+    from GuideBot.actions.service import GestureService
 
     class SemanticFixture:
         semantic = True
@@ -98,7 +98,7 @@ def main():
         return
     from runtime.app.local_runtime import LocalRuntime
     from runtime.ipc.transport import ROSGestureService
-    from GuideBot.gesture.catalog import Catalog
+    from GuideBot.actions.catalog import Catalog
     from test.integration.ros2.offline_native import OfflineNative
     runtime = LocalRuntime(offline=True)
     native = proxy = None

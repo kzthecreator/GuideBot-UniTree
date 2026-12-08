@@ -1,0 +1,20 @@
+{
+  "id": "legacy_opening",
+  "point_id": "point_0",
+  "status": "ready",
+  "audio": "audio.wav",
+  "text": "text.txt",
+  "timestamps": "timestamps.json",
+  "actions": "actions.json",
+  "source": "existing recording retained byte-for-byte",
+  "audio_sha256": "f11d1245e97fe73b6694faf40d23b8d6d44045c48e59854649b8337b9d6b32ab",
+  "text_sha256": "12567ea2491024eb5f3c8b275d69bf73a6bc9011aa6fc393ede11fc64f524c23",
+  "voice_source": {
+    "model": "seeduplex-1.2.6.1",
+    "voice": "zh_female_vv_uranus_bigtts",
+    "speed": 0,
+    "sample_rate": 24000,
+    "response_format": "wav"
+  },
+  "actions_sha256": "f5e0e82a2f0464ce64957c128326ef6bf57bf2a0ff9008ee531ea2e787dbc9ff"
+}

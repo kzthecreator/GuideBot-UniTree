@@ -14,7 +14,7 @@ from GuideBot.robot.motion.assets import NAME_RE, asset_path, catalog_entries, i
 from GuideBot.robot.motion.paths import ASSETS, BUILD, REPO
 from test.tools.motion.register_recording import register
 
-DEFAULT_TASKS = REPO / 'developer/config/robot/recording_tasks.json'
+DEFAULT_TASKS = REPO / 'GuideBot/robot/config/recording_tasks.json'
 
 
 def load_tasks(path):

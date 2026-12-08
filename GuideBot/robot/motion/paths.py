@@ -5,7 +5,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 ASSETS = REPO / 'assets/motions'
 DRIVER = REPO / 'GuideBot/robot/motion/native'
-LIMITS = REPO / 'developer/config/robot/arm_joint_limits.json'
+LIMITS = REPO / 'GuideBot/robot/config/arm_joint_limits.json'
 BUILD = Path(os.environ.get('GUIDEBOT_MOTION_BUILD_DIR',
                          Path.home()/'.local/share/guidebot/deps/motion/build-live-a-core-v2'))
 

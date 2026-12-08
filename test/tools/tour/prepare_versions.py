@@ -9,9 +9,9 @@ import sys
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
-from GuideBot.tour.assets import CONFIG, load_bundle
-from GuideBot.tour.gestures import load_gestures
-from GuideBot.tour.registration import prepare
+from GuideBot.task.guide.assets import CONFIG, load_bundle
+from GuideBot.task.guide.gestures import load_gestures
+from GuideBot.task.guide.registration import prepare
 
 def verify(config=CONFIG):
     bundle = load_bundle(config)

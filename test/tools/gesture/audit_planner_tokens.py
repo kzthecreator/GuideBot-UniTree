@@ -13,7 +13,7 @@ from jinja2.sandbox import ImmutableSandboxedEnvironment
 from tokenizers import Tokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from GuideBot.gesture.catalog import Catalog, make_input
+from GuideBot.actions.catalog import Catalog, make_input
 from test.archive.anchor_planner.prompts import messages
 
 

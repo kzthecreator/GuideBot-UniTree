@@ -11,7 +11,7 @@ import time
 
 REPO=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(REPO))
-from GuideBot.gesture.catalog import Catalog
+from GuideBot.actions.catalog import Catalog
 from runtime.app.workers.motion import MotionRuntime
 from runtime.app.workers.motion_executor import MotionExecutor
 # Importing the adapter does not load or initialize the Unitree SDK.

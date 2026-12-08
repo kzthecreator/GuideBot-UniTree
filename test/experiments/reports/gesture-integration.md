@@ -7,7 +7,7 @@
 
 ## 实现与接口
 
-业务实现位于 `GuideBot/gesture/`，操作说明见该目录 README.md。
+业务实现位于 `GuideBot/actions/`，操作说明见该目录 README.md。
 `actions.json` 是可编辑注册表，`prompt.md` 动态读取注册内容，
 `few_shots.json` 仅示范 wave、point 及空动作负例。
 动作目录共八项：wave、point、hold_object，以及新增的 present_sweep、
@@ -30,7 +30,7 @@ hold_object 替代 nod，以双臂前方托抱姿态强调物体。
 写入日志或仓库。模型请求名为 deepseek-chat，JSON 模式，temperature=0。
 只上传人工合成测试文字、注册表、few-shot 和示例目标，不上传录音。
 
-本轮运行 `python -m GuideBot.gesture evaluate --repeats 1`，共 21 个用例：
+本轮运行 `python -m GuideBot.actions evaluate --repeats 1`，共 21 个用例：
 
 | 分组 | 参数与动作集合均通过 |
 |---|---:|

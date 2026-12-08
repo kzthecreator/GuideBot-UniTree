@@ -2,9 +2,9 @@
 import json
 import unittest
 from unittest.mock import Mock
-from GuideBot.gesture.catalog import Catalog, make_input
+from GuideBot.actions.catalog import Catalog, make_input
 from test.archive.anchor_planner.planner import Planner
-from GuideBot.gesture.scheduler import Scheduler
+from GuideBot.actions.scheduler import Scheduler
 from runtime.app.workers.motion_executor import MotionExecutor
 
 

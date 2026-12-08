@@ -138,6 +138,8 @@ class MonotonicBackend:
         duration = len(pcm) / (RATE * 2)
         rows = []
         for unit, (start, end) in zip(labels, spans):
+            if not math.isfinite(start) or not math.isfinite(end):
+                raise RuntimeError('MonotonicAligner returned non-finite timestamps')
             start, end = max(0, start / 1000), min(duration, end / 1000)
             if end <= start:
                 raise RuntimeError("MonotonicAligner returned an empty interval")

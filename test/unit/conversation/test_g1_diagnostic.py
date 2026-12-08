@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'GuideBot/conversation'))
 from GuideBot.conversation.audio import AudioDiagnostic, StreamingSpeaker
-from GuideBot.conversation.stepfun import RealtimeSession
+from GuideBot.conversation.core import RealtimeSession
 
 
 class DiagnosticTests(unittest.TestCase):
@@ -36,7 +36,7 @@ class DiagnosticTests(unittest.TestCase):
                                       aec=False, mic_gate_dbfs=None)
             session.audio_diagnostic = AudioDiagnostic(root, session.started_at)
             pcm = b'\x23\x01' * 2560
-            with patch('GuideBot.conversation.stepfun.microphone_packets', return_value=iter([pcm])):
+            with patch('GuideBot.conversation.core.microphone_packets', return_value=iter([pcm])):
                 session._capture()
             session.audio_diagnostic.close()
             with wave.open(str(root / 'microphone-16k.wav')) as track:

@@ -6,7 +6,7 @@ import sys
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from GuideBot.gesture.service import GestureService
+from GuideBot.actions.service import GestureService
 from runtime.app.workers.motion_executor import MotionExecutor
 
 
@@ -51,7 +51,7 @@ def replay(directory, alignment_replay=None):
     # Tick while no incoming events to catch starts between alignment updates.
     until = max(e['elapsed'] for e in events)
     timeline += [(i/100, 'tick', None) for i in range(int(until*100)+1)]
-    with patch('GuideBot.gesture.service.time.monotonic', side_effect=lambda:clock[0]):
+    with patch('GuideBot.actions.service.time.monotonic', side_effect=lambda:clock[0]):
         for now, kind, event in sorted(timeline, key=lambda x:x[0]):
             clock[0] = now
             if kind != 'tick':

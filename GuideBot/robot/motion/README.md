@@ -4,7 +4,7 @@
 
 - 本目录：C++控制服务、示教与SDK底层、socket客户端、资产校验和限位配置。
 - `assets/motions/`：动作注册表、few-shot、物理库存、轨迹、位姿和元数据。
-- `GuideBot/gesture/`：fork动作规划、可信上下文门禁、调度、Sequence适配及会话接管生命周期。
+- `GuideBot/actions/`：fork动作规划、可信上下文门禁、调度、Sequence适配及会话接管生命周期。
 - `test/tools/motion/`：录入、审批、预览、时间编辑和人工服务入口。
 
 构建（仓库根目录）：

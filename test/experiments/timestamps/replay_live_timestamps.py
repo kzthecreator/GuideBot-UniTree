@@ -70,7 +70,7 @@ def main():
     options=dict(window=args.window, step=args.step, tail=args.tail, resync_every=args.resync_every)
     backend_options = None
     if args.production:
-        from GuideBot.gesture.timing import ALIGNMENT_OPTIONS, BACKEND_OPTIONS
+        from GuideBot.actions.timing import ALIGNMENT_OPTIONS, BACKEND_OPTIONS
         options, backend_options = dict(ALIGNMENT_OPTIONS), dict(BACKEND_OPTIONS)
     if args.punctuation_window:
         options.update(window=120., punctuation_window=True, strict_window=False, resync_every=0.)

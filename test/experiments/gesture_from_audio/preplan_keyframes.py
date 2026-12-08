@@ -16,9 +16,9 @@ import time
 
 REPO=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(REPO));sys.path.insert(0,str(Path(__file__).resolve().parent))
-from GuideBot.gesture.catalog import Catalog,make_input,messages,minimal_document,strict_json
+from GuideBot.actions.catalog import Catalog,make_input,messages,minimal_document,strict_json
 from test.experiments.gesture_from_audio.reference_planner import Planner
-from GuideBot.gesture.timing import phases,compile_intent
+from GuideBot.actions.timing import phases,compile_intent
 from complete_plan import native_validate
 from run import dump,report,inputs
 

@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 from GuideBot.configuration import USER_CONFIG_DIRECTORY, read_prompt
 from GuideBot.conversation import knowledge as kb
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.semantic import instructions, local_instructions
-from GuideBot.gesture.semantic_planner import SemanticPlanner
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.semantic import instructions, local_instructions
+from GuideBot.actions.semantic_planner import SemanticPlanner
 
 
 class UserConfigTests(unittest.TestCase):
@@ -29,11 +29,11 @@ class UserConfigTests(unittest.TestCase):
             prompt = Path(root) / 'actions' / 'prompt.md'
             prompt.parent.mkdir()
             prompt.write_text('优先选择克制的动作。', encoding='utf-8')
-            with patch('GuideBot.gesture.semantic.read_prompt',
+            with patch('GuideBot.actions.semantic.read_prompt',
                        side_effect=lambda name: read_prompt(name, root)):
                 first = instructions(catalog)
                 self.assertTrue(first.startswith('优先选择克制的动作。'))
-                from GuideBot.gesture.catalog import minimal_document
+                from GuideBot.actions.catalog import minimal_document
                 expected=next(a['description'] for a in minimal_document(catalog)['actions'] if a['id']=='L_Side_Present')
                 self.assertIn(expected,first)
                 prefix, registry = first.split('\n', 1)
@@ -42,7 +42,7 @@ class UserConfigTests(unittest.TestCase):
                 self.assertEqual(local_instructions(catalog), first)
                 prompt.write_text('不要连续重复动作。', encoding='utf-8')
                 self.assertTrue(instructions(catalog).startswith('不要连续重复动作。'))
-                with patch('GuideBot.gesture.semantic_planner.requests.Session'):
+                with patch('GuideBot.actions.semantic_planner.requests.Session'):
                     client = SemanticPlanner(catalog, api_key='test-only')
                     self.assertEqual(client.instruct, instructions(catalog))
                     client.close()
@@ -81,7 +81,7 @@ class UserConfigTests(unittest.TestCase):
 
     def test_default_conversation_prompt_and_knowledge_are_relocated(self):
         self.assertEqual(kb.read_conversation_prompt(), read_prompt('conversation/prompt.md'))
-        from GuideBot.conversation.doubao import park_knowledge
+        from GuideBot.conversation.doubao.session import park_knowledge
         self.assertIsInstance(park_knowledge(),str)  # Optional facts; no required prompt heading.
 
         self.assertFalse((USER_CONFIG_DIRECTORY.parent / 'GuideBot' / 'agent').exists())

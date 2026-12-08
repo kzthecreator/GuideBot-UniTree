@@ -46,7 +46,7 @@ def load_track(directory, name):
 
 
 def catalog_signature(catalog):
-    from GuideBot.gesture.core_timing import transition_policy
+    from GuideBot.actions.core_timing import transition_policy
     return digest(dict(timing_contract=4,transition_policy=transition_policy(),assets={name:dict(metadata=a['metadata'], points=a['points'])
                    for name,a in sorted(catalog.assets.items())}))
 
@@ -69,8 +69,8 @@ def prepared_timeline(commands, catalog):
     First/last physical frames preserve the exact core scale of the live pass.
     The original transcript and live commands remain in the cache separately.
     """
-    from GuideBot.tour.gestures import validate_segment
-    from GuideBot.gesture.timing import compile_intent
+    from GuideBot.task.guide.gestures import validate_segment
+    from GuideBot.actions.timing import compile_intent
     text = ''; anchors = []; plans = []
     for row in commands:
         asset = catalog.assets[row['action']]
@@ -131,7 +131,7 @@ def cache_from_session(directory, track, catalog):
 
 
 def read_cache(path, track, catalog):
-    from GuideBot.tour.gestures import validate_segment
+    from GuideBot.task.guide.gestures import validate_segment
     if not path.exists():
         return None
     value = json.loads(path.read_text())
@@ -159,8 +159,8 @@ def save_cache(path, value):
 
 def plan_offline(track, anchors, rows, catalog, directory, inference):
     """Compile model candidates at a virtual playback origin; no executor."""
-    from GuideBot.gesture.scheduler import Scheduler
-    from GuideBot.gesture.semantic import bind_keyframes, Chunk
+    from GuideBot.actions.scheduler import Scheduler
+    from GuideBot.actions.semantic import bind_keyframes, Chunk
     events=[]; clock=[0.]
     scheduler=Scheduler(catalog, lambda kind,**fields:events.append(dict(kind=kind,**fields)),
                         clock=lambda:clock[0])
@@ -203,8 +203,8 @@ def prepare_tracks(ready, catalog):
     import time
     from dotenv import load_dotenv
     from GuideBot.conversation.alignment.timestamps import StreamingTimestamps
-    from GuideBot.gesture.timing import BACKEND_OPTIONS
-    from GuideBot.gesture.semantic_planner import SemanticPlanner
+    from GuideBot.actions.timing import BACKEND_OPTIONS
+    from GuideBot.actions.semantic_planner import SemanticPlanner
     config=Path(os.environ.get('GUIDEBOT_CONFIG_FILE',
         Path(os.environ.get('XDG_CONFIG_HOME',Path.home()/'.config'))/'guidebot/conversation.env'))
     load_dotenv(config,override=False,interpolate=False)
@@ -226,7 +226,7 @@ def prepare_tracks(ready, catalog):
         print('离线准备：加载GPU时间戳模型；不启动扬声器或机器人。',flush=True)
         worker.start(timeout=90)
         planner=SemanticPlanner(catalog,provider='deepseek')
-        from GuideBot.gesture.catalog import units_for
+        from GuideBot.actions.catalog import units_for
         for track,path,existing in ready:
             if existing is not None:
                 print(track['name']+'缓存已就绪，跳过API。',flush=True);continue
@@ -259,7 +259,7 @@ def main(argv=None):
     parser.add_argument('--gesture-backend', choices=['unitree','simulated'], default='unitree')
     parser.add_argument('--dry-run', action='store_true', help='Check pairs/cache; no Enter, API, GPU or hardware')
     args = parser.parse_args(argv)
-    from GuideBot.gesture.catalog import Catalog
+    from GuideBot.actions.catalog import Catalog
     from test.experiments.gesture.play_recorded_stream import run
     catalog = Catalog()
     tracks = [load_track(args.audio_directory.expanduser().resolve(), n)

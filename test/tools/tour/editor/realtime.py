@@ -5,13 +5,13 @@ ROOT=Path(__file__).resolve().parents[4];sys.path.insert(0,str(ROOT))
 STATE=Path.home()/'.local/share/guidebot/tours/action-editor'
 
 def tracks():
- from GuideBot.tour.assets import load_bundle
+ from GuideBot.task.guide.assets import load_bundle
  b=load_bundle();directory=STATE/'realtime-tracks'/b['definition']['bundle_id'];directory.mkdir(parents=True,exist_ok=True)
  result=[]
  for index,pid in enumerate(('point_0','point_1'),1):
-  plan=json.loads((ROOT/'developer/tour/motion_plans'/(pid+'.json')).read_text());text=plan['text'];end=None
+  plan=json.loads((ROOT/'GuideBot/task/guide/config/motion_plans'/(pid+'.json')).read_text());text=plan['text'];end=None
   if pid=='point_1':
-   sections=json.loads((ROOT/'developer/tour/review/edit_segments.json').read_text())['points'];parts=next(p['segments'] for p in sections if p['point_id']==pid);offset=parts[1]['text_end'];text=text[:offset]
+   sections=json.loads((ROOT/'GuideBot/task/guide/config/review/edit_segments.json').read_text())['points'];parts=next(p['segments'] for p in sections if p['point_id']==pid);offset=parts[1]['text_end'];text=text[:offset]
    base=0
    for seg in plan['segments']:
     found=next((a for a in seg['prepared']['anchors'] if base+a['text_offset']>=offset),None)

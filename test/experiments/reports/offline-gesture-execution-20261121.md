@@ -27,8 +27,8 @@
 
 ## 代码边界
 
-- `GuideBot/gesture/scheduler.py`：可选 executor 注入；默认仍为原模拟模式。
-- `GuideBot/gesture/execution.py`：离线业务适配。显式绑定、时间约束、单任务、异步下发、取消墓碑及回执处理。
+- `GuideBot/actions/scheduler.py`：可选 executor 注入；默认仍为原模拟模式。
+- `GuideBot/actions/execution.py`：离线业务适配。显式绑定、时间约束、单任务、异步下发、取消墓碑及回执处理。
 - `drivers/unitree_motion/client.py`：socket 请求增加可选超时。
 - `drivers/unitree_motion/motion_library_server.cpp`：新增仅离线启用的关联执行协议与回执。
 - `tools/motion/offline_gesture_experiment.py`：固定文本/人工计划、合成资产、独立socket、证据保存与自动清理。

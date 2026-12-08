@@ -1,3 +1,5 @@
+> 本方案已实施；现场缺项与验收见[整合验收](../competition-acceptance-20261208.md)。以下保留规划时的决策依据。
+
 # 比赛三任务整体整合方案
 
 日期：2026-12-08。状态：规划，尚未实施目录迁移、合并导航或修改运行逻辑。
@@ -86,7 +88,7 @@ tools/
   ...                                 日常需要的素材/采点维护工具
   # 自动化评估、诊断和测试工具仍归test，不把所有脚本混进tools
 test/
-  docs/                               现有项目docs整体迁入，含agent交接和方案
+  test/docs/                               现有项目docs整体迁入，含agent交接和方案
   unit/、integration/、simulation/、diagnostics/、experiments/、fixtures/
 archive/
   legacy/                             不再运行的旧代码、入口和历史布局
@@ -111,7 +113,7 @@ TaskContext注入conversation、navigation、actions、asset_store和事件/日�
 
 公开的能力包括：以任务profile打开会话、进入收听、播放录音、返回回复/唤醒事件、取消及关闭。内部统一维护音频设备、云端会话、收听/播放互斥、DSP和工具调用。它不能自行导航、切任务或决定下一段讲稿。
 
-供应商通过组合适配同一接口，消除Qwen/StepFun继承DoubaoSession的现状。共享状态机不再放某个供应商文件中，也不再用self.doubao保存通用数据。
+供应商通过组合适配同一接口，消除Qwen/StepFun继承DoubaoSession的现状。共享状态机不再放某个供应商文件中，也不再用self.provider_options保存通用数据。
 
 核心事件带run_id、task_id、utterance_id/narration_id与epoch。任务切换、取消或切点后，旧回复、旧唤醒结果和旧续播计划不可影响新状态。
 
@@ -167,7 +169,7 @@ main.py不带--task按1→2→3自动衔接，无需每次再确认。带--task�
 
 已拉取origin/snapshot/lxy-integrated05-20261208，固定提交9d951371c75b9fdc3b7d187450c912ce5b8c9bfb。
 
-已核对：GuideBot/tour/integrated_navigation.py、runtime/navigation/g1_nav2/scripts/tour_integrated_05.py、full_tour_protocol.py、developer/tour/integrated.robot.json、enter_test_05.json、docs/VERSION_05.md和AGENT_HANDOFF开头。
+已核对：GuideBot/task/guide/integrated_navigation.py、runtime/navigation/g1_nav2/scripts/tour_integrated_05.py、full_tour_protocol.py、GuideBot/task/guide/config/integrated.robot.json、enter_test_05.json、test/docs/VERSION_05.md和AGENT_HANDOFF开头。
 
 现有05特性：
 

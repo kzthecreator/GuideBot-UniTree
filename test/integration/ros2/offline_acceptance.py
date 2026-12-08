@@ -7,7 +7,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from runtime.app.local_runtime import LocalRuntime
-from GuideBot.gesture.catalog import Catalog
+from GuideBot.actions.catalog import Catalog
 from runtime.ipc.transport import ROSGestureService
 
 

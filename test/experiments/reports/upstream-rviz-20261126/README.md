@@ -3,7 +3,7 @@
 用户明确要求直接复用原仓库。保留固定SHA的上游RViz和定位参数原件及BSD-3-Clause许可，启动时生成Foxy兼容配置；运行系统已安装的map_server、AMCL、pointcloud_to_laserscan、lifecycle_manager。没有运行上游模拟器、learned gait、lowcmd、base_approach、Nav2控制器或速度桥。
 
 上游原件：`config/navigation/upstream/`。
-入口及操作：`tools/navigation/rviz.py`、`docs/rviz-navigation.md`。
+入口及操作：`tools/navigation/rviz.py`、`test/docs/rviz-navigation.md`。
 
 雷达倒装且机身外参未知，薄前端提供测得的地面校平和点云相对里程计；不拿robot_center冒充雷达TF。AMCL负责map定位；TF链为map -> guidebot_lidar_odom -> guidebot_lidar_ground。前端只用原厂相对yaw给几何匹配初值，未使用自制固定地图定位后端。原生SDK source与ROS不同进程、不同DDS域。
 

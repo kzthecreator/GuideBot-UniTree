@@ -8,7 +8,7 @@ titles=[['项目定位','区位优势','产业背景与联络站','规模与五�
 page=['<meta charset="utf-8"><title>导览动作分段审阅</title><style>body{max-width:1050px;margin:30px auto;font:17px/1.8 sans-serif}section{border:1px solid #ccc;padding:20px;margin:20px 0}audio{width:100%}nav a{margin:8px}pre{white-space:pre-wrap}</style><h1>导览动作分段审阅</h1><p>沙盘12段，企业墙10段。仅编辑审阅切分；原文、正式音频与动作计划保持。播放器为现有正式音频摘录，非机器人动作仿真。时间线显示动作文字锚点。</p><p>过渡标准：上一段末动作的实际姿态 → 本段首动作；本段末动作 → 下一段首动作。保留跨界动作准备和保持，不因切分自动归位。修改任一段后必须复核前后两处连接，并连播相邻三段；点位间以正式停驻/导航状态为准，不跨导航强行接续。</p>']
 result={'purpose':'review_only','transition_policy':'修改段落必须以上一动作末姿态和下一动作起姿态为边界条件；复核准备时间、速度、保持与跨界轨迹，不在切点自动归位。','points':[]}
 for pi in range(2):
- pid='point_'+str(pi+1); plan=json.loads((ROOT/'developer/tour/motion_plans'/ (pid+'.json')).read_text()); text=plan['text']; offsets=[text.index(x) for x in starts[pi]]+[len(text)]
+ pid='point_'+str(pi+1); plan=json.loads((ROOT/'GuideBot/task/guide/config/motion_plans'/ (pid+'.json')).read_text()); text=plan['text']; offsets=[text.index(x) for x in starts[pi]]+[len(text)]
  anchors=[]; actions=[]; base=0
  for seg in plan['segments']:
   prep=seg['prepared']; aa=prep['anchors']
@@ -30,5 +30,5 @@ for pi in range(2):
   page.append('<section id="%s"><h3>%02d · %s（%.1f秒）</h3><p>%s</p><audio controls preload="none" src="%s.wav"></audio><p>原音频时间：%.2f–%.2f秒</p><p>前动作：%s<br>后动作：%s</p><details open><summary>本段动作时间线（原音频秒数）</summary><ol>%s</ol></details><p>修改状态：待修改；过渡验收：待核对。审阅摘录边界按字级锚点，需试听确认首尾。</p></section>'%(sid,i+1,html.escape(row['title']),end-begin,html.escape(row['text']),sid,begin,end,ctx(row['previous_action']),ctx(row['next_action']),''.join('<li>%.2f秒 · %s · “%s”</li>'%(a['time_s'],a['action'],html.escape(text[a['offset']:a['offset']+12])) for a in own)))
  assert ''.join(r['text'] for r in rows)==text
  result['points'].append(dict(point_id=pid,segments=rows))
-path=ROOT/'developer/tour/review/edit_segments.json'; path.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n'); (WEB/'segments.json').write_text(path.read_text()); (WEB/'index.html').write_text(''.join(page)+'<p><a href="segments.json">下载完整分段与动作上下文</a></p>')
+path=ROOT/'GuideBot/task/guide/config/review/edit_segments.json'; path.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n'); (WEB/'segments.json').write_text(path.read_text()); (WEB/'index.html').write_text(''.join(page)+'<p><a href="segments.json">下载完整分段与动作上下文</a></p>')
 print('Verified full text coverage; generated 22 sections and audio clips:',WEB)

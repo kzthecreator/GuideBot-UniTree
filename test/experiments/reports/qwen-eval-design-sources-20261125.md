@@ -6,7 +6,7 @@
 
 | 变量 | 一手证据与当前状态 | 可设计的对照及限制 |
 |---|---|---|
-| JSON约束 | 当前[客户端](../../GuideBot/gesture/semantic_planner.py#L41)发送`json_schema`包装、`strict:true`；[schema生成](../../GuideBot/gesture/provider.py#L31)约束动作枚举、最多3项、必填字段、非空引用、正整数occurrence。固定[server README 1469行](https://github.com/ggml-org/llama.cpp/blob/5bd90fa0e40b79af1f7e7e8b2802223c1b15d118/tools/server/README.md#L1469)支持text、JSON object和schema；本地`tools/server/server-common.cpp:1525–1548`解析包装并提取schema。 | 同一提示比较无约束/JSON object/现有schema；必须保留相同本地校验。`strict`包装不是语义证明，源码此处提取的是schema；grammar不能判断引用是否来自本段或动作是否恰当。完整JSON Schema标准支持不能预设，使用当前子集并另行验证。 |
+| JSON约束 | 当前[客户端](../../GuideBot/actions/semantic_planner.py#L41)发送`json_schema`包装、`strict:true`；[schema生成](../../GuideBot/actions/provider.py#L31)约束动作枚举、最多3项、必填字段、非空引用、正整数occurrence。固定[server README 1469行](https://github.com/ggml-org/llama.cpp/blob/5bd90fa0e40b79af1f7e7e8b2802223c1b15d118/tools/server/README.md#L1469)支持text、JSON object和schema；本地`tools/server/server-common.cpp:1525–1548`解析包装并提取schema。 | 同一提示比较无约束/JSON object/现有schema；必须保留相同本地校验。`strict`包装不是语义证明，源码此处提取的是schema；grammar不能判断引用是否来自本段或动作是否恰当。完整JSON Schema标准支持不能预设，使用当前子集并另行验证。 |
 | 非thinking / thinking | 当前客户端硬设`chat_template_kwargs.enable_thinking=false`。固定[README 1471–1475行](https://github.com/ggml-org/llama.cpp/blob/5bd90fa0e40b79af1f7e7e8b2802223c1b15d118/tools/server/README.md#L1471)、本地`server-common.cpp:1632–1643`分别处理模板布尔开关和reasoning_effort。 | false是生产基线；true是独立候选。`reasoning_format:none`只控制解析/原始输出，不是关闭思考。thinking臂先验收模板和reasoning/content分离，再评语义；不能把思考文本塞进JSON判分，也不能把被384 token截断当语义差而不单列。 |
 | 采样 | 当前仅显式`temperature=0,max_tokens=384`，没有显式top_k/top_p/min_p/seed，因此其余来自服务默认。[README 530–540、592、610行](https://github.com/ggml-org/llama.cpp/blob/5bd90fa0e40b79af1f7e7e8b2802223c1b15d118/tools/server/README.md#L530)列参数及sampler顺序；本地`common/sampling.cpp:411–414`在规定条件下temp0走greedy。 | 完整记录有效采样链及参数；生产temp0作基线，官方建议参数作另一个臂。先固定提示/schema，只变采样；正温度多seed重复。不要把只改seed但仍greedy当独立随机重复。 |
 | 缓存与重现 | 当前`cache_prompt=true`。[README 606行](https://github.com/ggml-org/llama.cpp/blob/5bd90fa0e40b79af1f7e7e8b2802223c1b15d118/tools/server/README.md#L606)明确不同batch下logits不保证bit一致，缓存可造成非确定性。 | 质量对照固定缓存策略并记录请求顺序；若测时延，冷/热缓存单列。固定seed不代表跨设备、batch、缓存完全复现。 |
@@ -21,7 +21,7 @@
 
 ## 判分中必须保留的区分
 
-[semantic.py](../../GuideBot/gesture/semantic.py)的`validate_output`检查结构与动作ID；`bind`另查原文连续匹配、occurrence、unit边界和begin严格早于finish_by。schema本身没有原文内容，不会强制这些条件。当前固定few-shot和新增接待规则都在`local_instructions`，必须作为已见训练/开发材料登记。
+[semantic.py](../../GuideBot/actions/semantic.py)的`validate_output`检查结构与动作ID；`bind`另查原文连续匹配、occurrence、unit边界和begin严格早于finish_by。schema本身没有原文内容，不会强制这些条件。当前固定few-shot和新增接待规则都在`local_instructions`，必须作为已见训练/开发材料登记。
 
 建议把合法JSON率、schema/动作ID合法率、精确引用可绑定率、动作选择准确率/召回率分别报告，另报完整动作+引用联合通过率。按样本全量计分，解析失败、截断、引用失败不得从分母删除；非空预测的引用合法率另列，空数组的引用指标为不适用。动作正确但引用不合法不能算端到端成功，引用合法但选错动作也不能算语义正确。
 

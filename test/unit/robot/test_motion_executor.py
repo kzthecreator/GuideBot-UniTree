@@ -5,10 +5,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from GuideBot.gesture.catalog import Catalog, MOTION_ROOT, make_input
+from GuideBot.actions.catalog import Catalog, MOTION_ROOT, make_input
 from test.archive.anchor_planner.prompts import DIRECTORY, messages
 from runtime.app.workers.motion_executor import MotionExecutor
-from GuideBot.gesture.scheduler import Scheduler
+from GuideBot.actions.scheduler import Scheduler
 
 
 class MotionExecutorTests(unittest.TestCase):
@@ -138,7 +138,7 @@ class MotionExecutorTests(unittest.TestCase):
             events.append(kind)
             return {'execution_error': 'joint limits unverified'} if kind == 'gesture.command' else None
         scheduler = Scheduler(self.catalog, emit, clock=lambda: 100.99)
-        from GuideBot.gesture.catalog import units_for
+        from GuideBot.actions.catalog import units_for
         text = '欢迎大家'
         units = units_for(text)
         plan = self.catalog.validate(
@@ -160,7 +160,7 @@ class MotionExecutorTests(unittest.TestCase):
             events.append((kind, details))
             return {'mode': 'robot'} if kind == 'gesture.command' else None
         scheduler = Scheduler(self.catalog, emit, clock=lambda: 100, immediate=True)
-        from GuideBot.gesture.catalog import units_for
+        from GuideBot.actions.catalog import units_for
         units = units_for('欢迎大家')
         plan = self.catalog.validate(
             {'action': 'B_Open_Hold', 'start_unit': 0, 'arrival_unit': 1},
@@ -186,7 +186,7 @@ class MotionExecutorTests(unittest.TestCase):
             events.append((kind, details))
             return {'execution_error': 'motion service busy'} if kind == 'gesture.command' else None
         scheduler = Scheduler(self.catalog, emit, clock=lambda: 100, immediate=True)
-        from GuideBot.gesture.catalog import units_for
+        from GuideBot.actions.catalog import units_for
         units = units_for('欢迎大家')
         plan = self.catalog.validate(
             {'action': 'B_Open_Hold', 'start_unit': 0, 'arrival_unit': 1},
@@ -200,7 +200,7 @@ class MotionExecutorTests(unittest.TestCase):
                               if kind == 'gesture.skipped'), 'execution_rejected')
 
     def test_robot_semantic_service_requires_aligned_timing(self):
-        from GuideBot.gesture.service import GestureService
+        from GuideBot.actions.service import GestureService
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict('os.environ', {'GUIDEBOT_GESTURE_EXECUTION_MODE': 'robot'}, clear=False):
                 service = GestureService(directory, catalog=self.catalog)

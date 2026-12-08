@@ -3,7 +3,7 @@ import json,sys,io,wave,hashlib
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[4]))
 from GuideBot.conversation.knowledge import load_secret
-from GuideBot.conversation.stepfun_tts import StepFunTTS
+from GuideBot.conversation.stepfun.tts import StepFunTTS
 from GuideBot.conversation.alignment.timestamps import MonotonicBackend,text_units
 import numpy as np
 from scipy.signal import resample_poly
@@ -11,7 +11,7 @@ import math
 REPO=Path(__file__).resolve().parents[4]
 def dump(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n')
 def main():
- plan=json.loads((REPO/'developer/tour/review/point_1.review.json').read_text());out=Path.home()/'.local/share/guidebot/tours/sources/point-1-review-v1';out.mkdir(parents=True,exist_ok=True)
+ plan=json.loads((REPO/'GuideBot/task/guide/config/review/point_1.review.json').read_text());out=Path.home()/'.local/share/guidebot/tours/sources/point-1-review-v1';out.mkdir(parents=True,exist_ok=True)
  settings={k:v for k,v in plan['speech_settings'].items() if k!='max_segment_chars'};tts=StepFunTTS(load_secret());backend=None;pcm_all=[];all_rows=[];offset=0.;segments=[]
  try:
   for seg in plan['segments']:

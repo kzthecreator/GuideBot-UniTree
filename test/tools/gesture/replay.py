@@ -8,8 +8,8 @@ import numpy as np
 import soundfile as sf
 
 from GuideBot.conversation.alignment.timestamps import StreamingTimestamps
-from GuideBot.gesture.catalog import strict_json, units_for
-from GuideBot.gesture.service import GestureService
+from GuideBot.actions.catalog import strict_json, units_for
+from GuideBot.actions.service import GestureService
 
 
 class CachedPlanner:

@@ -10,7 +10,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from GuideBot.conversation.doubao import DoubaoSession
+from GuideBot.conversation.doubao.session import DoubaoSession
 from GuideBot.conversation.speech_marks import SpeechMarks
 from runtime.app.launcher import conversation_command, diagnostic_enter, tour_command
 from runtime.app.terminal_input import TerminalInput

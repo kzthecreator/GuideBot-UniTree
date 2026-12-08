@@ -11,7 +11,7 @@ import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
 from dotenv import load_dotenv
 import requests
-from GuideBot.gesture.catalog import strict_json
+from GuideBot.actions.catalog import strict_json
 from test.experiments.gesture.evaluate_qwen_semantics import DATA,prompt,score
 
 

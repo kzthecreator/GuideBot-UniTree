@@ -98,8 +98,8 @@ def run(args, packets, selected):
     from runtime.app.local_runtime import LocalRuntime
     from runtime.app.workers.motion import MotionRuntime
     from runtime.ipc.transport import ROSGestureService
-    from GuideBot.gesture.catalog import Catalog
-    from GuideBot.gesture.timing import ALIGNMENT_OPTIONS,BACKEND_OPTIONS
+    from GuideBot.actions.catalog import Catalog
+    from GuideBot.actions.timing import ALIGNMENT_OPTIONS,BACKEND_OPTIONS
     from GuideBot.conversation.alignment.timestamps import StreamingTimestamps
     from GuideBot.conversation.playback import StreamingSpeaker
     warm = getattr(args, 'warm_before_enter', False)
@@ -191,7 +191,7 @@ def run(args, packets, selected):
             startup('alignment',timestamps.start,'加载并预热GPU时间戳模型；完成后才启动扬声器。日志：'+str(directory/'alignment-worker.log'))
         if local_alignment is not None:
             def align_local():
-                from GuideBot.gesture.catalog import units_for
+                from GuideBot.actions.catalog import units_for
                 rid=local_alignment['name']
                 timestamps.send('text',rid,local_alignment['text'])
                 timestamps.send('audio',rid,local_alignment['pcm'])

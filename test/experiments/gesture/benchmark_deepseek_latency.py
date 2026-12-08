@@ -21,9 +21,9 @@ import requests
 import urllib3.connection
 import urllib3.util.connection
 from dotenv import load_dotenv
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.semantic_planner import SemanticPlanner
-import GuideBot.gesture.semantic_planner as semantic_module
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.semantic_planner import SemanticPlanner
+import GuideBot.actions.semantic_planner as semantic_module
 
 TEXTS=[
  '各位朋友，欢迎来到展厅，请告诉我您最想了解的内容。',
@@ -94,7 +94,7 @@ class Trace:
     if self.row is not None:self.row['contract_validate_ms']=(time.monotonic()-start)*1000
   for target,value in [('socket.getaddrinfo',dns),('urllib3.util.connection.create_connection',tcp),
       ('urllib3.connection._ssl_wrap_socket_and_match_hostname',tls),('requests.Session.send',send),
-      ('GuideBot.gesture.semantic_planner.strict_json',decode),('GuideBot.gesture.semantic_planner.validate_output',validate)]:
+      ('GuideBot.actions.semantic_planner.strict_json',decode),('GuideBot.actions.semantic_planner.validate_output',validate)]:
    stack.enter_context(patch(target,value))
  def finish(self,result):
   row=self.row;row['validated_total_ms']=(time.monotonic()-self.started)*1000

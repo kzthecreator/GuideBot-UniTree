@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 from test.tools.motion import register_recording as recording
 from GuideBot.robot.motion import assets
-from GuideBot.gesture.catalog import Catalog
+from GuideBot.actions.catalog import Catalog
 
 
 class RegistrationTests(unittest.TestCase):

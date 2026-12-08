@@ -2,7 +2,7 @@
 import threading
 import unittest
 from unittest.mock import Mock, patch
-from GuideBot.conversation.doubao import DoubaoSession
+from GuideBot.conversation.doubao.session import DoubaoSession
 from GuideBot.conversation.realtime import ServiceRealtimeSession
 
 

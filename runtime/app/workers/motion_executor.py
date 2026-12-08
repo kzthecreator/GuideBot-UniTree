@@ -48,7 +48,7 @@ class MotionExecutor:
                 raise ValueError('Experimental cutoff mode not enabled')
             if action == 'B_Lateral_Beat' or not math.isfinite(end) or end <= max(now, start):
                 raise MotionTimingRejected('original_end_expired_or_disabled', end-max(now,start), 0.)
-            from GuideBot.gesture.timing import phases
+            from GuideBot.actions.timing import phases
             entry, core, hold = phases(asset,realtime=True)
             step = dict(type=item['asset_type'], name=item['motion_name'],
                         transition_ms=round(entry*1000), hold_ms=round(hold*1000))
@@ -58,12 +58,12 @@ class MotionExecutor:
             return {'序列': dict(sequence_name='cutoff_test_'+action,
                                 preserve_transition=True, steps=[step]), 'job_id': event['job_id']}
         if event.get('timing_mode') == 'semantic_keyframes':
-            from GuideBot.gesture.timing import phases
+            from GuideBot.actions.timing import phases
             expected_entry=arrival-start
             if (not all(type(v) in (int,float) and math.isfinite(v) for v in (start,arrival,end))
                     or not .499<=expected_entry<=1.001 or end <= arrival):
                 raise ValueError('Invalid semantic wall timing')
-            from GuideBot.gesture.timing import phases
+            from GuideBot.actions.timing import phases
             _, minimum, minimum_hold = phases(asset)
             entry=expected_entry
             core, hold = event['core_s'], event['hold_s']
@@ -91,7 +91,7 @@ class MotionExecutor:
             remaining = end-max(now, start)
             if remaining <= 0:
                 raise MotionTimingRejected('end_deadline_passed', remaining, timing['minimum_execution_s'])
-            from GuideBot.gesture.core_timing import REALTIME_TRANSITION_S
+            from GuideBot.actions.core_timing import REALTIME_TRANSITION_S
             TRANSITION_MS=round(REALTIME_TRANSITION_S*1000)
             if remaining < timing['minimum_execution_s']:
                 raise MotionTimingRejected('insufficient_remaining_time',remaining,timing['minimum_execution_s'])
@@ -104,7 +104,7 @@ class MotionExecutor:
         available_ms = round((arrival - max(now, start)) * 1000)
         if available_ms > 30000:
             raise ValueError('Transition exceeds Sequence limit')
-        from GuideBot.gesture.core_timing import REALTIME_TRANSITION_S, minimum_core_ms
+        from GuideBot.actions.core_timing import REALTIME_TRANSITION_S, minimum_core_ms
         TRANSITION_MS=round(REALTIME_TRANSITION_S*1000)
         if available_ms < TRANSITION_MS:
             raise ValueError('Insufficient fixed transition time')

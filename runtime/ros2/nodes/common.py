@@ -22,8 +22,8 @@ from guidebot_interfaces.srv import SessionControl
 from guidebot_interfaces.action import ExecuteGesture
 
 from runtime.ipc.channel import Server, call
-from GuideBot.gesture.catalog import Catalog, Plan
-from GuideBot.gesture.service import GestureService
+from GuideBot.actions.catalog import Catalog, Plan
+from GuideBot.actions.service import GestureService
 from runtime.interfaces.contracts import Fence, context_from_wire
 from runtime.ros2.codec import message, to_dict
 

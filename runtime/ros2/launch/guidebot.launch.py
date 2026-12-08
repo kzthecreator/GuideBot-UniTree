@@ -9,7 +9,7 @@ from launch.events import Shutdown
 
 def generate_launch_description():
     from runtime.app.environment import REPO
-    config = str(REPO/'developer/config/runtime.yaml')
+    config = str(REPO/'runtime/config/runtime.yaml')
     processes = [ExecuteProcess(
         cmd=[sys.executable, '-m', 'runtime.ros2.nodes.runner', '--node', role,
              '--ros-args', '--params-file', config],

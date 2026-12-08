@@ -9,7 +9,7 @@ from unittest.mock import patch
 from test.tools.motion import record_tasks as queue
 from test.tools.motion.register_recording import replace
 from GuideBot.robot.motion.assets import asset_path, catalog_entries
-from GuideBot.gesture.catalog import Catalog
+from GuideBot.actions.catalog import Catalog
 
 
 class TaskRecordingTests(unittest.TestCase):

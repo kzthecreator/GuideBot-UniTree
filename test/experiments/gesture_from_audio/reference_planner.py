@@ -6,7 +6,7 @@ import time
 
 import requests
 
-from GuideBot.gesture.catalog import messages, strict_json
+from GuideBot.actions.catalog import messages, strict_json
 
 
 class ActionStream:

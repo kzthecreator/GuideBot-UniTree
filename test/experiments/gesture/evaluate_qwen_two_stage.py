@@ -10,7 +10,7 @@ import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
 from test.experiments.gesture.evaluate_qwen_semantics import DATA, prompt, schema, score
 from runtime.app.planner_server import PlannerServer
-from GuideBot.gesture.provider import local_base_url
+from GuideBot.actions.provider import local_base_url
 import requests
 
 

@@ -10,7 +10,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from GuideBot.conversation.doubao import DoubaoSession, settings
+from GuideBot.conversation.doubao.session import DoubaoSession, settings
 
 
 async def probe(count, tour_config=None, start_point=0):
@@ -25,9 +25,9 @@ async def probe(count, tour_config=None, start_point=0):
     results = []
     for index in range(count):
         if prepared is not None:
-            from GuideBot.tour.doubao import DoubaoTourSession
-            from GuideBot.tour.controller import TourController
-            from GuideBot.tour.context import render
+            from GuideBot.task.guide.doubao import DoubaoTourSession
+            from GuideBot.task.guide.controller import TourController
+            from GuideBot.task.guide.context import render
             session = DoubaoTourSession.__new__(DoubaoTourSession)
             session.tour = TourController(prepared['bundle']['definition']['points'],
                                           prepared['bundle']['definition']['bundle_id'])
@@ -39,7 +39,7 @@ async def probe(count, tour_config=None, start_point=0):
             session.resume_point = None
         else:
             session = DoubaoSession.__new__(DoubaoSession)
-        session.doubao = config
+        session.provider_options = config
         session.instructions = config['instructions']
         session.dialog_id = None
         session.stopping = threading.Event()

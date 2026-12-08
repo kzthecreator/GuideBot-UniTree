@@ -3,14 +3,14 @@ import json
 import unittest
 from unittest.mock import patch
 from test.unit.gesture.test_anchor_grace import AnchorGraceTests
-from GuideBot.gesture.semantic import instructions
-from GuideBot.gesture.timing import compile_intent
+from GuideBot.actions.semantic import instructions
+from GuideBot.actions.timing import compile_intent
 from runtime.app.workers.motion_executor import MotionExecutor, MotionTimingRejected
 
 class OriginalEndTests(unittest.TestCase):
     def setUp(self):
         self.flag=patch.dict('os.environ',GUIDEBOT_GESTURE_EXPERIMENT='original-end');self.flag.start()
-        self.helper=AnchorGraceTests();self.helper.catalog=__import__('GuideBot.gesture.catalog',fromlist=['Catalog']).Catalog()
+        self.helper=AnchorGraceTests();self.helper.catalog=__import__('GuideBot.actions.catalog',fromlist=['Catalog']).Catalog()
     def tearDown(self):self.flag.stop()
     def test_late_preserves_original_stop(self):
         s,now,events,job=self.helper.setup_reply()

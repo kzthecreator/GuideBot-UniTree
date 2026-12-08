@@ -60,4 +60,4 @@ PYTHONPATH=. /home/fk/.conda/envs/GuideBot/bin/python /home/fk/.local/state/guid
 
 使用录下的文本、起点锚点、已返回候选及执行完成事件驱动真实Scheduler，10ms虚拟时钟；不调用模型/设备。复现12候选、5下发、7跳过及全部三类跳过计数。不能当作feature反事实实机效果或真实运动完成的模拟。
 
-同一gesture.jsonl被GuideBot/gesture/service.py与runtime/ipc/transport.py各自open('w')，写入覆盖造成2坏行，且合法行也可能丢失。summary.text为空，是service未发送diagnostics期望的gesture.text事件。两者影响可观测性，未证实会减少动作。此次分析使用events.jsonl、summary及native日志交叉核对，未改生产代码。
+同一gesture.jsonl被GuideBot/actions/service.py与runtime/ipc/transport.py各自open('w')，写入覆盖造成2坏行，且合法行也可能丢失。summary.text为空，是service未发送diagnostics期望的gesture.text事件。两者影响可观测性，未证实会减少动作。此次分析使用events.jsonl、summary及native日志交叉核对，未改生产代码。

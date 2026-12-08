@@ -2,8 +2,8 @@
 import asyncio,hashlib,json,shutil,time
 from pathlib import Path
 
-from GuideBot.conversation.qwen_realtime import settings,MODEL,VOICE
-from GuideBot.conversation.web_search import VOICE_SEARCH_POLICY
+from GuideBot.conversation.qwen.protocol import settings,MODEL,VOICE
+from GuideBot.conversation.stepfun.search import VOICE_SEARCH_POLICY
 from test.diagnostics.audio.replay_question_matrix import Replay
 
 

@@ -87,9 +87,9 @@ HTTP层`stream=True`只控制客户端是否立即一次读完整响应；它不
 
 ## 具体改动、使用与验证
 
-- `GuideBot/gesture/provider.py:6`：默认deepseek。
-- `GuideBot/gesture/semantic_planner.py:22`：默认创建持久Session；`:33`仅关闭自己拥有的会话，注入会话由调用者管理。
-- `GuideBot/gesture/service.py:475`：结束服务时关闭规划客户端。
+- `GuideBot/actions/provider.py:6`：默认deepseek。
+- `GuideBot/actions/semantic_planner.py:22`：默认创建持久Session；`:33`仅关闭自己拥有的会话，注入会话由调用者管理。
+- `GuideBot/actions/service.py:475`：结束服务时关闭规划客户端。
 - `config/conversation.env.example`、README和setup同步默认选择与密钥要求。
 - 本账户加载配置后确认provider为deepseek，密钥存在；没有修改个人配置或复制/输出密钥。
 - `tests/test_deepseek_keepalive.py`新增4项回归测试，全部210项代码测试通过，`git diff --check`通过。这些是软件回归，不是模型效果评测。

@@ -100,7 +100,7 @@ def main():
             time.sleep(.05)
         if args.record:
             bag=launch([sys.executable,'/opt/ros/foxy/bin/ros2','bag','record','-o',str(root/'bag'),
-                '--qos-profile-overrides-path',str(REPO/'developer/config/navigation/record_qos.yaml'),
+                '--qos-profile-overrides-path',str(REPO/'GuideBot/navigation/config/record_qos.yaml'),
                 '/guidebot/sensors/cloud','/guidebot/sensors/imu','/guidebot/sensors/odom'],rosenv,'bag')
             deadline=time.monotonic()+8
             while not list((root/'bag').glob('*.db3')):
@@ -108,7 +108,7 @@ def main():
                 if time.monotonic()>deadline:raise RuntimeError('Bag startup timeout')
                 time.sleep(.05)
         if args.rviz:
-            launch([str(Path('/opt/ros/foxy/lib/rviz2/rviz2')),'-d',str(REPO/'developer/config/navigation/lab.rviz')],rosenv,'rviz')
+            launch([str(Path('/opt/ros/foxy/lib/rviz2/rviz2')),'-d',str(REPO/'GuideBot/navigation/config/lab.rviz')],rosenv,'rviz')
         command=[sys.executable,str(Path(__file__).resolve()),'replay-source' if args.mode=='replay' else 'source','--directory',str(root),
                  '--endpoint',str(endpoint),'--interface',args.interface]
         if args.mode=='replay':command+=['--capture',str(args.capture)]

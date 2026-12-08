@@ -1,5 +1,5 @@
 """One narration producer, sharing the Realtime speaker and its AEC reference."""
-from GuideBot.tour.assets import read_pcm
+from GuideBot.task.guide.assets import read_pcm
 
 
 def play_segment(speaker, bundle, key, response_id, *, offset_s=0.0):

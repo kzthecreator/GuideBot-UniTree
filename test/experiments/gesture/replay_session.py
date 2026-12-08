@@ -31,8 +31,8 @@ def write_json(path,value):
 
 def build_fixture(session,output):
     """Validate and export immutable input evidence; never invent missing text/audio."""
-    from GuideBot.gesture.catalog import Catalog, units_for
-    from GuideBot.gesture.timing import phases
+    from GuideBot.actions.catalog import Catalog, units_for
+    from GuideBot.actions.timing import phases
     session=Path(session);output=Path(output);output.mkdir(parents=True,exist_ok=True)
     events=read_jsonl(session/'events.jsonl')
     index=read_jsonl(session/'audio-index.jsonl')
@@ -136,8 +136,8 @@ def stream_inputs(directory,wall_clock=False):
 
 def replay(directory,wall_clock=False,anchor_grace=False):
     """Replay logged normalized intents/anchors through today's actual Scheduler."""
-    from GuideBot.gesture.catalog import Catalog
-    from GuideBot.gesture.scheduler import Scheduler
+    from GuideBot.actions.catalog import Catalog
+    from GuideBot.actions.scheduler import Scheduler
     directory=Path(directory);fixture=json.loads((directory/'fixture.json').read_text())
     now=[0.];output=[];texts={};audio_counts=collections.Counter();delta_text={}
     scheduler=Scheduler(Catalog(),lambda kind,**fields:output.append(dict(at=now[0],kind=kind,**fields)),clock=lambda:now[0],anchor_grace=anchor_grace)
@@ -197,7 +197,7 @@ def replay(directory,wall_clock=False,anchor_grace=False):
 def align_stream(directory):
     """Recompute current GPU punctuation timestamps at original packet arrivals."""
     from GuideBot.conversation.alignment.timestamps import StreamingTimestamps
-    from GuideBot.gesture.timing import ALIGNMENT_OPTIONS, BACKEND_OPTIONS
+    from GuideBot.actions.timing import ALIGNMENT_OPTIONS, BACKEND_OPTIONS
     directory=Path(directory)
     fixture=json.loads((directory/'fixture.json').read_text())
     output=directory/'gpu-alignment';output.mkdir(exist_ok=True)
@@ -242,9 +242,9 @@ def align_stream(directory):
 def plan_stream(directory):
     """Explicit opt-in: new DeepSeek action planning, still no StepFun or devices."""
     from dotenv import load_dotenv
-    from GuideBot.gesture.catalog import Catalog
-    from GuideBot.gesture.semantic_planner import SemanticPlanner
-    from GuideBot.gesture.service import GestureService
+    from GuideBot.actions.catalog import Catalog
+    from GuideBot.actions.semantic_planner import SemanticPlanner
+    from GuideBot.actions.service import GestureService
     config_base=Path(os.environ.get('XDG_CONFIG_HOME',Path.home()/'.config'))
     config=Path(os.environ.get('GUIDEBOT_CONFIG_FILE',config_base/'guidebot/conversation.env'))
     load_dotenv(config,override=False,interpolate=False)  # No StepFun credential required.
@@ -284,7 +284,7 @@ def plan_stream(directory):
     result=dict(directory=str(output),stepfun_requests=0,
         deepseek_requests=sum(e['kind']=='gesture.planner_started' for e in events),
         audio_played=False,robot_connected=False,alignment='recorded',
-        execution='simulation_only',prompt='developer/actions/prompt.md')
+        execution='simulation_only',prompt='GuideBot/actions/prompts/prompt.md')
     write_json(output/'experiment.json',result)
     return result
 

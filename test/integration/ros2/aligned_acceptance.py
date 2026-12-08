@@ -6,7 +6,7 @@ import sys
 import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
-from GuideBot.gesture.catalog import Catalog, units_for
+from GuideBot.actions.catalog import Catalog, units_for
 from runtime.ipc.transport import ROSGestureService
 from test.integration.ros2.offline_acceptance import until
 from runtime.app.local_runtime import LocalRuntime
@@ -36,7 +36,7 @@ def main():
         if args.real_aligner:
             import wave
             from GuideBot.conversation.alignment.timestamps import StreamingTimestamps, text_units
-            from GuideBot.gesture.timing import BACKEND_OPTIONS, ALIGNMENT_OPTIONS
+            from GuideBot.actions.timing import BACKEND_OPTIONS, ALIGNMENT_OPTIONS
             assert BACKEND_OPTIONS['quantized'] is False
             with wave.open('recordings/long-reply/reply.wav', 'rb') as audio:
                 assert (audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) == (16000,1,2)

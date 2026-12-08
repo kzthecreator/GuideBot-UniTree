@@ -229,7 +229,7 @@ def main():
     p.add_argument('--port',type=int,default=6080)
     p.add_argument('--navigation',action='store_true',help='Start Nav2 planning, avoidance and goal relay')
     p.add_argument('--motion',action='store_true',help='Enable calibrated hardware velocity sink, gated by Enter + arm + new goal')
-    p.add_argument('--hardware',type=Path,default=REPO/'developer/config/navigation/hardware.yaml')
+    p.add_argument('--hardware',type=Path,default=REPO/'GuideBot/navigation/config/hardware.yaml')
     p.add_argument('--worker',action='store_true',help=argparse.SUPPRESS)
     p.add_argument('--directory',type=Path,help=argparse.SUPPRESS)
     args=p.parse_args()

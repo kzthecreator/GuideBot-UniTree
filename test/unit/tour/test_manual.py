@@ -5,10 +5,10 @@ from pathlib import Path
 import tempfile
 import unittest
 import wave
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.tour.assets import load_bundle, plan
-from GuideBot.tour.gestures import load_gestures
-from GuideBot.tour.registration import prepare
+from GuideBot.actions.catalog import Catalog
+from GuideBot.task.guide.assets import load_bundle, plan
+from GuideBot.task.guide.gestures import load_gestures
+from GuideBot.task.guide.registration import prepare
 
 
 class ManualTourTests(unittest.TestCase):

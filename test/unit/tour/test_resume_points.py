@@ -6,8 +6,8 @@ from unittest.mock import Mock
 from unittest.mock import patch
 from types import SimpleNamespace
 
-from GuideBot.tour.resume import sentence_start, remaining_gestures
-from GuideBot.tour.resume_points import sentence_spans, validate_resume_points
+from GuideBot.task.guide.resume import sentence_start, remaining_gestures
+from GuideBot.task.guide.resume_points import sentence_spans, validate_resume_points
 
 
 class ResumePointTests(unittest.TestCase):
@@ -101,7 +101,7 @@ class ResumePointTests(unittest.TestCase):
         self.assertEqual(review,'standard_search')
 
     def test_repeated_interrupt_during_cached_silence_keeps_current_resume_sentence(self):
-        from GuideBot.tour.doubao import DoubaoTourSession
+        from GuideBot.task.guide.doubao import DoubaoTourSession
         s = DoubaoTourSession.__new__(DoubaoTourSession)
         s.tour = SimpleNamespace(phase='NARRATING',output_id='playing',segment_index=0,
             point={'id':'p','segments':[{'key':'k','text':self.text}]})
@@ -110,6 +110,6 @@ class ResumePointTests(unittest.TestCase):
                                      resume_points=self.points())}
         s.speaker = Mock();s.speaker.estimated_played_seconds.return_value=.01
         s.bundle = {};s.report=Mock()
-        with patch('GuideBot.tour.doubao.read_pcm',return_value=bytes(96000)):
+        with patch('GuideBot.task.guide.doubao.read_pcm',return_value=bytes(96000)):
             s._capture_resume_point()
         self.assertEqual(s.resume_point,dict(key='k',offset_s=.925,opening='第二句。'))

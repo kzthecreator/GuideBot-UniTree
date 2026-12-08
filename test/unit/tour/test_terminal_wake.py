@@ -8,8 +8,8 @@ import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
 from runtime.app.launcher import tour_command, choose_start_point
-from GuideBot.tour.doubao import DoubaoTourSession
-from GuideBot.tour.session import TourSession
+from GuideBot.task.guide.doubao import DoubaoTourSession
+from GuideBot.task.guide.session import TourSession
 
 
 class TerminalWakeTests(unittest.TestCase):

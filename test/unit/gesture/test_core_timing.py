@@ -1,7 +1,7 @@
 """Core-only timing: independent keyword spans and fixed preview phases."""
 import os, unittest
 from unittest.mock import patch
-from GuideBot.gesture.core_timing import compile_core, preview_profile, minimum_core_ms
+from GuideBot.actions.core_timing import compile_core, preview_profile, minimum_core_ms
 class CoreTimingTests(unittest.TestCase):
  def asset(self,n=4):return dict(frames=n,metadata=dict(minimum_core_ms=3000,nominal_duration_ms=3000))
  def test_nonuniform_independent_anchors(self):

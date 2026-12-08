@@ -4,7 +4,7 @@
 
 ## 当前发送情况
 
-当前main的DeepSeek动作Planner已经如此发送，并非迁移Qwen后新引入。`GuideBot/gesture/catalog.py:make_input/messages`构造内容，`GuideBot/gesture/service.py`追加播放时间字段，`GuideBot/gesture/planner.py`用HTTP提交。此处仅指动作规划LLM，不是另一条StepFun语音交互链路。
+当前main的DeepSeek动作Planner已经如此发送，并非迁移Qwen后新引入。`GuideBot/actions/catalog.py:make_input/messages`构造内容，`GuideBot/actions/service.py`追加播放时间字段，`GuideBot/actions/planner.py`用HTTP提交。此处仅指动作规划LLM，不是另一条StepFun语音交互链路。
 
 每次请求发送两条消息：system规则与user JSON。生产固定期限模式不会添加旧few-shot消息。user输入是当前机器人回复**已生成的累计播报文字**，每次重发累计全文；只把eligible范围限制为新增文字并重叠最近16个旧单元，不是仅发送新文字。当前units只含中文单字/英文词/数字串，没有另传带标点的原文。
 

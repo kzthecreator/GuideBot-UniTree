@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from runtime.app.launcher import parser
 from runtime.app.services import prepare, validate_options, voice_provider
-from GuideBot.tour.assets import CONFIG, plan
+from GuideBot.task.guide.assets import CONFIG, plan
 from test.unit.tour.test_tour_registration import config
 
 
@@ -27,9 +27,9 @@ class VersionRoutingTests(unittest.TestCase):
 
     def test_default_tour_bootstrap_loads_qwen_without_doubao_auth(self):
         from runtime.app.launcher import main
-        with patch('GuideBot.tour.assets.load_bundle',return_value={'definition':{'points':[]}}), \
-             patch('GuideBot.conversation.qwen_m260c.settings',return_value={'secret':'qwen'}) as secret, \
-             patch('GuideBot.conversation.doubao.settings',side_effect=AssertionError('Doubao auth requested')), \
+        with patch('GuideBot.task.guide.assets.load_bundle',return_value={'definition':{'points':[]}}), \
+             patch('GuideBot.conversation.qwen.session.settings',return_value={'secret':'qwen'}) as secret, \
+             patch('GuideBot.conversation.doubao.session.settings',side_effect=AssertionError('Doubao auth requested')), \
              patch('runtime.app.launcher.LocalRuntime',side_effect=RuntimeError('standby test boundary')):
             with self.assertRaisesRegex(RuntimeError,'standby test boundary'):main(['--service','tour'])
             secret.assert_called_once()
@@ -40,15 +40,15 @@ class VersionRoutingTests(unittest.TestCase):
             definition = plan(cfg)
         definition['speech'].update(model='seeduplex-1.2.6.1', voice='same-as-narration', speed=0)
         bundle = dict(definition=definition)
-        with patch('GuideBot.tour.assets.load_bundle', return_value=bundle) as load, \
-             patch('GuideBot.tour.gestures.load_gestures', return_value={'segments': {}}), \
-             patch('GuideBot.conversation.doubao.settings', return_value={'secret': 'dummy', 'voice': 'env-override'}) as settings:
+        with patch('GuideBot.task.guide.assets.load_bundle', return_value=bundle) as load, \
+             patch('GuideBot.task.guide.gestures.load_gestures', return_value={'segments': {}}), \
+             patch('GuideBot.conversation.doubao.session.settings', return_value={'secret': 'dummy', 'voice': 'env-override'}) as settings:
             data = prepare(dict(service='tour', voice_provider='doubao',
                                 tour_config='/tmp/new-tour', gesture_backend='unitree'))
             load.assert_called_once_with('/tmp/new-tour')
             self.assertEqual(data['doubao']['voice'], 'same-as-narration')
             self.assertEqual(data['doubao']['speed'], 0)
-            with patch('GuideBot.conversation.stepfun_m260c.settings',return_value={'secret':'step','voice':'step-voice'}) as step:
+            with patch('GuideBot.conversation.stepfun.session.settings',return_value={'secret':'step','voice':'step-voice'}) as step:
                 selected=prepare(dict(service='tour',voice_provider='stepfun',tour_config='/tmp/new-tour'))
                 self.assertEqual(selected['stepfun']['voice'],'step-voice')
                 self.assertEqual(selected['bundle']['definition']['speech']['voice'],'same-as-narration')
@@ -57,22 +57,22 @@ class VersionRoutingTests(unittest.TestCase):
     def test_default_tour_loads_config_without_requiring_a_profile_override(self):
         with tempfile.TemporaryDirectory() as tmp:
             definition = plan(config(Path(tmp)))
-        with patch('GuideBot.tour.assets.load_bundle', return_value=dict(definition=definition)) as load, \
-             patch('GuideBot.conversation.doubao.settings', return_value={'secret': 'dummy', 'voice': 'old-interaction-voice'}):
+        with patch('GuideBot.task.guide.assets.load_bundle', return_value=dict(definition=definition)) as load, \
+             patch('GuideBot.conversation.doubao.session.settings', return_value={'secret': 'dummy', 'voice': 'old-interaction-voice'}):
             result = prepare(dict(service='tour', voice_provider='doubao'))
             load.assert_called_once_with(CONFIG)
             self.assertEqual(result['doubao']['voice'], 'old-interaction-voice')
             self.assertNotIn('speed', result['doubao'])
 
     def test_seedduplex_sends_selected_speed_without_changing_legacy_sessions(self):
-        from GuideBot.conversation.doubao import DoubaoSession
+        from GuideBot.conversation.doubao.session import DoubaoSession
 
         async def exercise(speed):
             session = DoubaoSession.__new__(DoubaoSession)
             session.dialog_id = None
-            session.doubao = dict(voice='chosen-voice', hotwords=[])
+            session.provider_options = dict(voice='chosen-voice', hotwords=[])
             if speed is not None:
-                session.doubao['speed'] = speed
+                session.provider_options['speed'] = speed
             session._dialog_instructions = Mock(return_value='tour instructions')
             ws = SimpleNamespace(send=AsyncMock(), recv=AsyncMock(return_value=json.dumps(
                 dict(type='session.created', session={'id': 'local-test'}))))

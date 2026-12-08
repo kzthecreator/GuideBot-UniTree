@@ -2,10 +2,10 @@
 import json
 import unittest
 from types import SimpleNamespace
-from GuideBot.gesture.catalog import Catalog, make_input
+from GuideBot.actions.catalog import Catalog, make_input
 from test.archive.anchor_planner.prompts import messages
-from GuideBot.gesture.scheduler import Scheduler
-from GuideBot.gesture.core_timing import REALTIME_TRANSITION_S
+from GuideBot.actions.scheduler import Scheduler
+from GuideBot.actions.core_timing import REALTIME_TRANSITION_S
 from runtime.ipc.transport import ROSGestureService
 from runtime.app.workers.motion_executor import MotionExecutor
 

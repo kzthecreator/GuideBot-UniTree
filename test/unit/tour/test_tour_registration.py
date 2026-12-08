@@ -7,9 +7,9 @@ import unittest
 import wave
 from unittest.mock import MagicMock
 
-from GuideBot.tour.assets import plan, load_bundle, read_pcm
-from GuideBot.tour.registration import prepare
-from GuideBot.conversation.stepfun_tts import StepFunTTS
+from GuideBot.task.guide.assets import plan, load_bundle, read_pcm
+from GuideBot.task.guide.registration import prepare
+from GuideBot.conversation.stepfun.tts import StepFunTTS
 
 
 def wav():

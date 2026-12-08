@@ -28,7 +28,7 @@ class MotionNode(Node):
             if goal.timing_mode == 'original_end_test' and os.getenv('GUIDEBOT_GESTURE_EXPERIMENT') != 'original-end':
                 raise ValueError('Experimental cutoff mode not enabled')
             if goal.timing_mode in {'semantic_keyframes', 'original_end_test'}:
-                from GuideBot.gesture.timing import phases
+                from GuideBot.actions.timing import phases
                 asset = self.catalog.assets.get(goal.action)
                 if asset is None or goal.action not in self.catalog.actions:
                     raise ValueError('Unknown keyframe action')

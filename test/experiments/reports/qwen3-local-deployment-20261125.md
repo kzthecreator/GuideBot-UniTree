@@ -94,7 +94,7 @@ python main.py --gesture-backend unitree
 
 运行main后仍需人工Enter开始、再次Enter结束。模型服务由main自动准备和清理。
 语音仍调用StepFun；纯文本检查不会调用云端规划、麦克风、扬声器或SDK动作。
-安装/恢复命令见`docs/setup.md`；安装脚本已在当前资源上完整复跑通过并生成deployment.json。
+安装/恢复命令见`test/docs/setup.md`；安装脚本已在当前资源上完整复跑通过并生成deployment.json。
 
 ## 证据
 

@@ -16,7 +16,7 @@ class SpeechPolicyTests(unittest.TestCase):
             build_session({},'/tmp',dict(secret='test',vector_store_id=None,instructions='test'),None)
             self.assertIsNone(factory.call_args.args[2])
     def test_tts_rejects_conflict_before_network(self):
-        from GuideBot.conversation.stepfun_tts import StepFunTTS
+        from GuideBot.conversation.stepfun.tts import StepFunTTS
         from unittest.mock import Mock
         network=Mock();tts=StepFunTTS('test',network)
         with self.assertRaises(ValueError):tts.synthesize('你好',dict(voice='cixingnansheng',speed=1.0))

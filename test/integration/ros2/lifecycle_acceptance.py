@@ -10,7 +10,7 @@ from runtime.app.local_runtime import LocalRuntime
 from runtime.ipc.channel import Server
 from runtime.app.launcher import session_control
 from runtime.ipc.transport import ROSGestureService
-from GuideBot.gesture.catalog import Catalog
+from GuideBot.actions.catalog import Catalog
 from test.integration.ros2.offline_acceptance import until
 
 

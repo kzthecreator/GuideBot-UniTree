@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'GuideBot/conversation'))
 from GuideBot.conversation.alignment.timestamps import ResponseAlignment, StreamingTimestamps, text_units, _worker
-from GuideBot.conversation.stepfun import RealtimeSession
+from GuideBot.conversation.core import RealtimeSession
 from GuideBot.conversation.audio import StreamingSpeaker
 
 

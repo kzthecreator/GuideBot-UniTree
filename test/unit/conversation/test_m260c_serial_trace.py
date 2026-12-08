@@ -5,7 +5,7 @@ import struct
 import threading
 import time
 import unittest
-from GuideBot.conversation.doubao import DoubaoSession
+from GuideBot.conversation.doubao.session import DoubaoSession
 from GuideBot.robot.audio.m260c.serial import serial_frames
 
 

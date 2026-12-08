@@ -5,11 +5,11 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from GuideBot.gesture.catalog import Catalog, units_for
-from GuideBot.gesture.semantic import instructions
-from GuideBot.gesture.semantic_planner import SemanticPlanner
-from GuideBot.gesture.service import GestureService
-from GuideBot.tour.gestures import compile_segment, load_gestures, signature, validate_segment
+from GuideBot.actions.catalog import Catalog, units_for
+from GuideBot.actions.semantic import instructions
+from GuideBot.actions.semantic_planner import SemanticPlanner
+from GuideBot.actions.service import GestureService
+from GuideBot.task.guide.gestures import compile_segment, load_gestures, signature, validate_segment
 
 class TourGestureCacheTests(unittest.TestCase):
     def setUp(self):
@@ -34,7 +34,7 @@ class TourGestureCacheTests(unittest.TestCase):
             path=Path(directory)/'gestures.json'
             path.write_text(json.dumps(value))
             self.assertIsNotNone(load_gestures(bundle,self.catalog))
-            with patch('GuideBot.tour.gestures.instructions',return_value='changed prompt'):
+            with patch('GuideBot.task.guide.gestures.instructions',return_value='changed prompt'):
                 with self.assertRaises(ValueError):load_gestures(bundle,self.catalog)
             bundle['audio']['s']['sha256']='changed'
             with self.assertRaises(ValueError):load_gestures(bundle,self.catalog)

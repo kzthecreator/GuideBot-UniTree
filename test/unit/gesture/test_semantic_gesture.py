@@ -6,10 +6,10 @@ import time
 import unittest
 from unittest.mock import MagicMock, patch
 
-from GuideBot.gesture.catalog import Catalog, units_for
-from GuideBot.gesture.semantic import Chunk, bind, next_chunk, validate_output
-from GuideBot.gesture.semantic_planner import SemanticPlanner
-from GuideBot.gesture.service import GestureService, PlanningReply
+from GuideBot.actions.catalog import Catalog, units_for
+from GuideBot.actions.semantic import Chunk, bind, next_chunk, validate_output
+from GuideBot.actions.semantic_planner import SemanticPlanner
+from GuideBot.actions.service import GestureService, PlanningReply
 
 
 TEXT = '欢迎各位来到我们的展厅，接下来请看左侧的园区沙盘。'
@@ -139,7 +139,7 @@ class SemanticTests(unittest.TestCase):
             reply = service.scheduler.replies['r']
             reply.playback_origin = 100.
             reply.anchors = {begin:dict(start=4.23), finish:dict(start=6.59)}
-            with patch('GuideBot.gesture.service.time.monotonic', return_value=102.9):
+            with patch('GuideBot.actions.service.time.monotonic', return_value=102.9):
                 service._resolve_semantic()
                 reply.anchors[begin]['start'] = 4.35
                 service._invalidate_semantic_windows('r')
@@ -160,7 +160,7 @@ class SemanticTests(unittest.TestCase):
             reply = service.scheduler.replies['r']
             reply.playback_origin = 100.
             reply.anchors = {begin:dict(start=1.), finish:dict(start=5.)}
-            with patch('GuideBot.gesture.service.time.monotonic', return_value=100.):
+            with patch('GuideBot.actions.service.time.monotonic', return_value=100.):
                 service._resolve_semantic()
                 del reply.anchors[finish]
                 service._invalidate_semantic_windows('r')

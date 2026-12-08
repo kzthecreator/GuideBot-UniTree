@@ -52,7 +52,7 @@ def confirm(root, entries, name, sha256, version, profile, total, verified_by, t
         # before making either production file visible.
         from tempfile import TemporaryDirectory
         from pathlib import Path
-        from GuideBot.gesture.catalog import Catalog
+        from GuideBot.actions.catalog import Catalog
         with TemporaryDirectory() as tmp:
             staged=Path(tmp)
             (staged/'config').mkdir()

@@ -4,13 +4,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from GuideBot.gesture.catalog import Catalog, units_for
-from GuideBot.gesture.semantic import Chunk, bind_keyframes, validate_output
-from GuideBot.gesture.scheduler import Scheduler
-from GuideBot.gesture.service import GestureService, PlanningReply
-from GuideBot.gesture.timing import compile_intent, phases, ALIGNMENT_OPTIONS
+from GuideBot.actions.catalog import Catalog, units_for
+from GuideBot.actions.semantic import Chunk, bind_keyframes, validate_output
+from GuideBot.actions.scheduler import Scheduler
+from GuideBot.actions.service import GestureService, PlanningReply
+from GuideBot.actions.timing import compile_intent, phases, ALIGNMENT_OPTIONS
 from runtime.app.workers.motion_executor import MotionExecutor, MotionTimingRejected
-from GuideBot.tour.gestures import compile_segment
+from GuideBot.task.guide.gestures import compile_segment
 
 
 class KeyframeRefsTests(unittest.TestCase):

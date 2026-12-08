@@ -13,7 +13,7 @@ from GuideBot.conversation.alignment.timestamps import MonotonicBackend, Streami
 
 def worker_probe(prefix, text, output):
     """Exercise actual spawn/start/ready/queue path with recorded PCM only."""
-    from GuideBot.gesture.timing import ALIGNMENT_OPTIONS, BACKEND_OPTIONS
+    from GuideBot.actions.timing import ALIGNMENT_OPTIONS, BACKEND_OPTIONS
     events = queue.Queue()
     output.parent.mkdir(parents=True, exist_ok=True)
     directory = output.parent / (output.stem + '-worker')

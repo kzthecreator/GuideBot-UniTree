@@ -38,7 +38,11 @@ class VoiceWorker:
         if op == 'health':
             session = self.session
             return dict(active=self.state == 'active', state=self.state,
-                        failed=self.state == 'fault' or bool(session and session.stopping.is_set()))
+                        failed=self.state == 'fault' or bool(session and session.stopping.is_set()
+                            and not getattr(session, 'completed', False)))
+        if op == 'competition_status':
+            return dict(completed=bool(self.session and getattr(self.session, 'completed', False)),
+                        errors=list(getattr(self.session, 'errors', [])))
         if op == 'speech_marker':
             if (self.state != 'active' or self.session is None
                     or not callable(getattr(self.session, 'mark_speech', None))):
@@ -47,7 +51,7 @@ class VoiceWorker:
         if op == 'conversation_interrupt':
             raise ValueError('普通对话不支持打断；请停止整个会话或使用导览打断')
         if op == 'tour':
-            if (self.state != 'active' or self.options.get('service') != 'tour'
+            if (self.state != 'active' or self.options.get('service') not in {'tour','competition'}
                     or self.session is None):
                 raise ValueError('Tour service is not active')
             return self.session.control(request['command'], **request.get('fields', {}))
@@ -74,6 +78,8 @@ class VoiceWorker:
                         self.motion = MotionRuntime()
                         self.motion.log_directory = directory
                         self.motion.start()
+                        if self.options.get('service') == 'competition':
+                            self.session.motion_runtime = self.motion
                     if not gestures:
                         self.host_lifecycle = HostLifecycleEndpoint(
                             self.root/'ipc', self.session_id, self.generation)

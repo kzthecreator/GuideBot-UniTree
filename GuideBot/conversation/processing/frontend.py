@@ -44,6 +44,7 @@ class Frontend:
         self.key = self.wake_key = None
         self.pending = bytearray()
         self.listen_input = bytearray()
+        self.listen_wake_input = bytearray()
         self.closed = False
         self.stats = {'listen_samples': 0, 'wake_samples': 0, 'aec_samples': 0,
                       'gap_filled_samples': 0, 'gap_resets': 0}
@@ -76,6 +77,7 @@ class Frontend:
         self.key = None
         self.pending.clear()
         self.listen_input.clear()
+        self.listen_wake_input.clear()
         if self.listen_denoise is not None:self.listen_denoise.reset()
 
     def add_reference(self, pcm, submitted_at, **details):
@@ -88,6 +90,7 @@ class Frontend:
         if key != self.key:
             self.pending.clear()
             self.listen_input.clear()
+            self.listen_wake_input.clear()
             self.denoise.reset()
             if self.echo is not None:
                 self.echo.discard_pending()
@@ -110,11 +113,12 @@ class Frontend:
                 self.stats['gap_resets'] += 1
                 self.pending.clear()
                 self.listen_input.clear()
+                self.listen_wake_input.clear()
                 self.denoise.reset()
                 if self.listen_denoise is not None:self.listen_denoise.reset()
                 if self.echo is not None:
                     self.echo.reset_timeline()
-                if mode in {'wake', 'tour_playback'}:
+                if mode in {'wake', 'tour_playback'} or (mode == 'listen' and self.options.get('listen_wake')):
                     # Ordered with audio in the transport queue. Do not bump the
                     # mode epoch: preceding complete ASR jobs remain eligible.
                     prefix = [AudioFrame(b'', mode, epoch, token, gap_samples)]
@@ -129,6 +133,10 @@ class Frontend:
                 self._record('microphone-denoise', result)
             else:
                 result = pcm
+                if self.options.get('listen_wake') and self.listen_denoise is None:
+                    wake_pcm = self.denoise.process(raw).tobytes()
+                    self.listen_wake_input.extend(wake_pcm)
+                    self._record('wake-input', wake_pcm)
                 if self.listen_denoise is not None or self.agc is not None:
                     # Fixed 20ms input framing matches the validated experiment,
                     # independent of M260C's 16ms capture packets.
@@ -139,6 +147,9 @@ class Frontend:
                         clean=(self.listen_denoise.process(np.frombuffer(frame,'<i2')).tobytes()
                                if self.listen_denoise is not None else frame)
                         if self.listen_denoise is not None:self._record('microphone-denoise',clean)
+                        if self.options.get('listen_wake') and self.listen_denoise is not None:
+                            self.listen_wake_input.extend(clean)
+                            self._record('wake-input', clean)
                         if self.agc is not None:
                             clean=self.agc.process(clean)
                             self._record('microphone-agc',clean)
@@ -148,7 +159,11 @@ class Frontend:
         if mode == 'listen':
             self.pending.extend(result)
             while len(self.pending) >= 640:
-                frames.append(AudioFrame(bytes(self.pending[:640]), mode, epoch, None))
+                frame = AudioFrame(bytes(self.pending[:640]), mode, epoch, None)
+                if self.options.get('listen_wake'):
+                    frame.wake_pcm = bytes(self.listen_wake_input[:640])
+                    del self.listen_wake_input[:640]
+                frames.append(frame)
                 del self.pending[:640]
             self.stats['listen_samples'] += sum(len(frame)//2 for frame in frames[len(prefix):])
         elif result:

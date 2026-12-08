@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 from GuideBot.conversation.knowledge import USER_CONFIG_DIRECTORY, load_secret, load_knowledge, read_conversation_prompt, sync_knowledge
-from GuideBot.conversation.stepfun import RealtimeSession
+from GuideBot.conversation.core import RealtimeSession
 
 STANDARD_AEC_MODEL = Path(os.environ.get('LOCALVQE_MODEL', Path.home()/'.local/share/guidebot/deps/LocalVQE/models/localvqe-v1.2-1.3M-f32.gguf'))
 
@@ -11,17 +11,20 @@ STANDARD_AEC_MODEL = Path(os.environ.get('LOCALVQE_MODEL', Path.home()/'.local/s
 def prepare(options):
     gestures = options.get('gestures', False) or options.get('gesture_backend') is not None
     if gestures and not options.get('no_motion'):
-        from GuideBot.gesture.provider import validate_configuration
+        from GuideBot.actions.provider import validate_configuration
         validate_configuration()
     if options.get("voice_provider") == "doubao":
-        from GuideBot.conversation.doubao import settings
-        return settings()
+        from GuideBot.conversation.doubao.session import settings
+        from GuideBot.conversation.configuration import apply_audio
+        return apply_audio(settings())
     if options.get('voice_provider') == 'stepfun':
-        from GuideBot.conversation.stepfun_m260c import settings
-        return settings(options)
+        from GuideBot.conversation.stepfun.session import settings
+        from GuideBot.conversation.configuration import apply_audio
+        return apply_audio(settings(options))
     if options.get('voice_provider') == 'qwen':
-        from GuideBot.conversation.qwen_m260c import settings
-        return settings(options)
+        from GuideBot.conversation.qwen.session import settings
+        from GuideBot.conversation.configuration import apply_audio
+        return apply_audio(settings(options))
     secret = load_secret()
     directory = Path(USER_CONFIG_DIRECTORY)
     knowledge_directory = directory/'conversation'/'knowledge'
@@ -35,13 +38,13 @@ def prepare(options):
 def build_session(options, directory, prepared, gesture_service_factory):
     session_type, extra = RealtimeSession, {}
     if options.get('voice_provider') == 'doubao':
-        from GuideBot.conversation.doubao import DoubaoSession
+        from GuideBot.conversation.doubao.session import DoubaoSession
         session_type, extra = DoubaoSession, {'doubao': prepared}
     elif options.get('voice_provider') == 'stepfun':
-        from GuideBot.conversation.stepfun_m260c import StepFunM260CSession
+        from GuideBot.conversation.stepfun.session import StepFunM260CSession
         session_type, extra = StepFunM260CSession, {'stepfun': prepared}
     elif options.get('voice_provider') == 'qwen':
-        from GuideBot.conversation.qwen_m260c import QwenM260CSession
+        from GuideBot.conversation.qwen.session import QwenM260CSession
         session_type, extra = QwenM260CSession, {'qwen': prepared}
     if extra:
         extra['force_submit'] = options.get('force_submit', False)

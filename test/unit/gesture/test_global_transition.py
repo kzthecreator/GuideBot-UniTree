@@ -2,10 +2,10 @@
 import json,os,unittest
 from pathlib import Path
 from unittest.mock import patch
-from GuideBot.gesture.catalog import Catalog,minimal_document,messages,units_for
-from GuideBot.gesture.semantic import instructions,bind_keyframes,Chunk
-from GuideBot.gesture.scheduler import Scheduler
-from GuideBot.gesture.timing import phases,compile_intent
+from GuideBot.actions.catalog import Catalog,minimal_document,messages,units_for
+from GuideBot.actions.semantic import instructions,bind_keyframes,Chunk
+from GuideBot.actions.scheduler import Scheduler
+from GuideBot.actions.timing import phases,compile_intent
 from runtime.app.workers.motion_executor import MotionExecutor
 class GlobalTransitionTests(unittest.TestCase):
  @classmethod

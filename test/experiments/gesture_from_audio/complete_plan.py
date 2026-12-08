@@ -14,7 +14,7 @@ REPO=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(REPO))
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from run import inputs,dump,report
-from GuideBot.gesture.catalog import Catalog,minimal_document
+from GuideBot.actions.catalog import Catalog,minimal_document
 from GuideBot.robot.motion.paths import ASSETS,BUILD,LIMITS
 
 
@@ -26,7 +26,7 @@ def phase_times(asset,from_pose,*,transition_s=1.0):
     if not math.isfinite(entry) or not 0 < entry <= 30:
         raise ValueError("切换时长必须在0到30秒之间")
     minimum=profile['minimum_total_ms']/1000 if profile else meta['nominal_duration_ms']/1000+.5
-    from GuideBot.gesture.timing import phases
+    from GuideBot.actions.timing import phases
     core=phases(asset)[1]
     hold=max(.3,minimum-entry-core)
     return tuple(math.ceil(x*1000)/1000 for x in (entry,core,hold))

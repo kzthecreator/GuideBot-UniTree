@@ -8,8 +8,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 from GuideBot.credentials import credential_file
-from GuideBot.gesture.service import GestureService
-from GuideBot.gesture.catalog import units_for
+from GuideBot.actions.service import GestureService
+from GuideBot.actions.catalog import units_for
 from runtime.app.launcher import parser
 from tools.install_shared_credentials import install
 

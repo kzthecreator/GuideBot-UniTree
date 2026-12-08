@@ -1,4 +1,4 @@
-> 来源分支实验记录：文中成功演练的音频与artifacts未随Git迁入本机，默认结果路径可能不存在；需显式提供自己的结果目录。生产导览使用 docs/tour-service.md 的bundle方案。
+> 来源分支实验记录：文中成功演练的音频与artifacts未随Git迁入本机，默认结果路径可能不存在；需显式提供自己的结果目录。生产导览使用 test/docs/tour-service.md 的bundle方案。
 
 # G1 自我介绍：默认采用手工逐句9动作规划
 
@@ -118,7 +118,7 @@ python "$HOME/GuideBot-UniTree/test/experiments/gesture_from_audio/manual_plan.p
 python "$HOME/GuideBot-UniTree/test/experiments/gesture_from_audio/stream_keyframes.py"
 ```
 
-加 --live 可调用真正DeepSeek SSE并模拟播放；不自动运行真机。详见 [规则、API检查及局限](../../docs/experiments/stream-keyframe-planning.md)。原 manual-neutral-closing 演练方案保留。
+加 --live 可调用真正DeepSeek SSE并模拟播放；不自动运行真机。详见 [规则、API检查及局限](../../test/docs/experiments/stream-keyframe-planning.md)。原 manual-neutral-closing 演练方案保留。
 
 ## 最新流式Prompt用于整段预规划
 

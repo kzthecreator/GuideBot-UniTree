@@ -36,14 +36,14 @@ for module in ('numpy', 'soundfile', 'websocket', 'dotenv', 'requests', 'torch',
 def credentials():
     import os
     if args.voice_provider == 'doubao':
-        from GuideBot.conversation.doubao import settings
+        from GuideBot.conversation.doubao.session import settings
         settings()
         return 'SeedDuplex credentials and M260C frontend resources configured'
     from GuideBot.conversation.knowledge import load_secret
     load_secret()
     if args.service == 'tour':
         return 'StepFun credentials configured; tour voice-only'
-    from GuideBot.conversation.stepfun_m260c import settings
+    from GuideBot.conversation.stepfun.session import settings
     settings(vars(args))
     return 'StepFun credentials and M260C frontend resources configured'
 
@@ -73,13 +73,13 @@ def agc():
 
 
 def library():
-    from GuideBot.gesture.catalog import Catalog
+    from GuideBot.actions.catalog import Catalog
     catalog = Catalog()
     return f'{len(catalog.assets)} assets; {len(catalog.actions)} selectable actions'
 
 
 def limits():
-    value = json.loads((ROOT / 'developer/config/robot/arm_joint_limits.json').read_text())
+    value = json.loads((ROOT / 'GuideBot/robot/config/arm_joint_limits.json').read_text())
     if value.get('verified') is not True:
         raise RuntimeError('hardware joint limits not verified; robot execution remains gated')
 
@@ -115,7 +115,7 @@ if args.service == 'tour':
 if args.service == 'tour' and args.voice_provider == 'stepfun':
     checks += [('AGC2 initialization', agc)]
 if args.voice_provider == 'doubao' or args.service == 'conversation':
-    from GuideBot.conversation.doubao import audio_settings
+    from GuideBot.conversation.doubao.session import audio_settings
     checks += [('M260C frontend resources', audio_settings)]
 if args.service == 'conversation':
     checks += [('timestamp model', aligner), ('action registry', library), ('motion server binary', server)]
@@ -123,9 +123,9 @@ for name, operation in checks:
     check(name, operation)
 if not args.dependencies_only:
     if args.service == 'tour':
-        from GuideBot.tour.assets import load_bundle
-        from GuideBot.tour.context import render
-        from GuideBot.tour.controller import TourController
+        from GuideBot.task.guide.assets import load_bundle
+        from GuideBot.task.guide.context import render
+        from GuideBot.task.guide.controller import TourController
         from GuideBot.configuration import read_prompt
         def tour_configuration():
             bundle = load_bundle()
@@ -135,7 +135,7 @@ if not args.dependencies_only:
             return '{} registered points; verified audio'.format(len(bundle['definition']['points']))
         check('tour configuration and audio', tour_configuration)
     else:
-        from GuideBot.conversation.doubao import park_knowledge
+        from GuideBot.conversation.doubao.session import park_knowledge
         check('local park knowledge', park_knowledge)
 if args.service == 'conversation':
     check('robot joint limits', limits)

@@ -5,16 +5,16 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[4]))
 import numpy as np
 from scipy.signal import resample_poly
 from GuideBot.conversation.knowledge import load_secret
-from GuideBot.conversation.stepfun_tts import StepFunTTS
+from GuideBot.conversation.stepfun.tts import StepFunTTS
 from GuideBot.conversation.alignment.timestamps import MonotonicBackend,text_units
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.timing import compile_intent
-from GuideBot.tour.gestures import validate_segment
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.timing import compile_intent
+from GuideBot.task.guide.gestures import validate_segment
 from GuideBot.speech import settings
 R=Path(__file__).resolve().parents[4]
 def dump(p,d):p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
 def main():
- path=R/'developer/tour/motion_plans/point_0.json';old=json.loads(path.read_text());out=Path.home()/'.local/share/guidebot/tours/sources/opening-unified-female-v1';out.mkdir(parents=True,exist_ok=True)
+ path=R/'GuideBot/task/guide/config/motion_plans/point_0.json';old=json.loads(path.read_text());out=Path.home()/'.local/share/guidebot/tours/sources/opening-unified-female-v1';out.mkdir(parents=True,exist_ok=True)
  if not (out/'previous-plan.json').exists():dump(out/'previous-plan.json',old)
  else:old=json.loads((out/'previous-plan.json').read_text())
  cfg={k:v for k,v in settings().items() if k!='max_segment_chars'};client=StepFunTTS(load_secret());backend=MonotonicBackend(threads=2);catalog=Catalog();result=copy.deepcopy(old);result['segments']=[];pieces=[];offset=0;globalstamps=[]

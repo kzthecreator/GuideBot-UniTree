@@ -1,5 +1,9 @@
 # GuideBot-UniTree
 
+当前正式入口已整合为三任务：`python main.py` 顺序执行任务一→二→三，`--task 1/2/3` 独立运行。`--no-motion` 仅关闭实时回复的LLM手势规划，导航和预录动作照常。API默认读取本机共享 `/opt/api_keys`。首次使用先运行 `python main.py --check`；任务一、三讲稿及现场点位仍待配置。
+
+[当前配置与验收流程](test/docs/competition-acceptance-20261208.md) · [安装环境](test/docs/setup.md)。下文保留原对话/导览诊断功能说明。
+
 宇树 G1 导览机器人：普通对话与导览均默认Qwen，M260C 六麦、G1 SDK 播放，以及统一的动作与导览。
 静息语音唤醒，聆听DPDFNet→AGC→Qwen smart_turn_v2自动判停，使用Qwen原生联网搜索；导览播放期LocalVQE v1.4用于打断。
 
@@ -13,7 +17,7 @@ python main.py --gestures
 ```
 
 普通对话按 Enter 开始、说“小创”唤醒；聆听时空回车仅标记发言开始/结束，stop或Ctrl+C停止。导览选点位并回车启动，讲解/回答中说“小创”或空回车打断，stop回车退出。
-需要本机 Foxy、SDK、外部模型和 Python3.8 GuideBot 环境。普通StepFun对话与豆包均直接使用本地园区资料；StepFun不再强制依赖旧知识库同步缓存。当前默认链路的测试命令见 [Qwen现场验收与语速配置](docs/qwen-default-acceptance.md)。
+需要本机 Foxy、SDK、外部模型和 Python3.8 GuideBot 环境。普通StepFun对话与豆包均直接使用本地园区资料；StepFun不再强制依赖旧知识库同步缓存。当前默认链路的测试命令见 [Qwen现场验收与语速配置](test/docs/qwen-default-acceptance.md)。
 
 ## 本机其他账户首次安装
 
@@ -28,8 +32,8 @@ python test/tools/deployment/setup.py install
 
 脚本从本机 `/var/tmp/guidebot-runtime` 校验并安装模型和音频原生库，
 安装当前 Python 3.8 固定依赖，构建本账户的运动程序与 ROS 接口。
-每个账户仍需填写自己的 API 密钥并显式同步知识库。
-完整步骤见[安装与环境恢复](docs/setup.md)。Python 依赖仅使用 `requirements.txt`。
+本机API密钥共用 `/opt/api_keys`，无需各账户重新填写；默认任务使用本地prompt和知识资料，不要求旧知识库同步。
+完整步骤见[安装与环境恢复](test/docs/setup.md)。Python 依赖仅使用 `requirements.txt`。
 
 ## 边说边动（手动真机试验）
 
@@ -42,7 +46,7 @@ python main.py --gesture-backend unitree
 按 Enter 后自动启动运动子进程、接管上肢并连接语音；再次 Enter 停止并释放。
 实时对话默认使用已验收的原结束时间截断策略：已过原动作结束时刻则跳过，否则仅执行剩余窗口，到原结束时刻发停止请求，不后延。B_Lateral_Beat从实时规划可见库排除。停止仍含IPC和制动延迟。
 不要同时手动运行运动服务。原 `--skip-joint-limits` 参数已移除，使用 fork 的 URDF 范围审计配置。
-豆包需配置 `SEEDUPLEX_API_KEY` 或应用凭据；动作默认使用 DeepSeek API，另需 `DEEPSEEK_API_KEY`。可选本地 Qwen 的安装见 docs/setup.md。默认录音保留。
+豆包需配置 `SEEDUPLEX_API_KEY` 或应用凭据；动作默认使用 DeepSeek API，另需 `DEEPSEEK_API_KEY`。可选本地 Qwen 的安装见 test/docs/setup.md。默认录音保留。
 动作库已迁入 feature/streaming-gesture-narration 的资产与验收元数据，当前24个动作可供选择。
 LLM只接收完整可见Prompt、后台动作表和原文段，流式返回动作、真实帧号及原文引用。
 本地GPU标点窗提供时间戳，编译为1秒入口、批准核心与保持；音频不等规划或时间戳。
@@ -69,9 +73,9 @@ python main.py --service tour
 
 当前正式导览使用豆包同款音色、语速0和连续开场。真机完整语音/动作入口为
 `bash test/tools/tour/run.sh`；说“小创小创”打断，问答后按句续讲。
-只提供人工到达确认，不启动自主导航。详见 [当前导览说明](docs/tour-versions.md)。
+只提供人工到达确认，不启动自主导航。详见 [当前导览说明](test/docs/tour-versions.md)。
 
-实验室地图与雷达定位使用[原仓库 RViz＋标准 AMCL](docs/rviz-navigation.md)，支持录制回放和按 Enter 启动实时定位。当前为只读定位验证，尚未接通自主行走。
+实验室地图与雷达定位使用[原仓库 RViz＋标准 AMCL](test/docs/rviz-navigation.md)，支持录制回放和按 Enter 启动实时定位。当前为只读定位验证，尚未接通自主行走。
 
 ## 共享M260C语音前端
 
@@ -81,7 +85,7 @@ python main.py --service tour
 
 导览实际播放时，成功提交的播放参考进入LocalVQE v1.4，再送SeACo识别“小创”；空回车也可打断。播放打断分支不加降噪、AGC或VAD门控。问答结束由本地控制器续讲，预录讲解不重新生成，动作/点位/片段续播逻辑保留。
 
-普通对话与导览均默认`--voice-provider qwen`。Qwen使用原生联网搜索；显式`--voice-provider stepfun`保留用户新版web_research。Qwen音色、语速、判停和搜索开关见`developer/config/qwen/realtime.json`，语速`speech_rate`为0.5—2.0，改后重启会话；不改变已录制导览讲稿。显式`--voice-provider doubao`仍保留豆包原声聆听；AEC线程配置仍见`developer/config/doubao/audio.json`。模型、SDK、凭据与录音在Git外。现场命令与验收见[默认链路验收](docs/qwen-default-acceptance.md)。
+普通对话与导览均默认`--voice-provider qwen`。Qwen使用原生联网搜索；显式`--voice-provider stepfun`保留用户新版web_research。Qwen音色、语速、判停和搜索开关见`GuideBot/conversation/qwen/config/realtime.json`，语速`speech_rate`为0.5—2.0，改后重启会话；不改变已录制导览讲稿。显式`--voice-provider doubao`仍保留豆包原声聆听；AEC线程配置仍见`GuideBot/conversation/config/frontend/audio.json`。模型、SDK、凭据与录音在Git外。现场命令与验收见[默认链路验收](test/docs/qwen-default-acceptance.md)。
 
 实时测试显式提交：`python main.py --service conversation --voice-provider stepfun --force-submit`。按Enter授权、说“小创”，问候播完再提问。前端处理后的音频实时上传，本地Silero VAD检测到人声后连续约500ms静音提交；StepFun关闭server_vad，依次发送`input_audio_buffer.commit`、`response.create`。**回车始终只作发言标记，不控制提交**。用`--no-force-submit`回到云端自动判停（默认）。豆包开启时仅发送commit，不发送response.create，也不关闭其云端判停；不能保证强制出答。
 
@@ -122,7 +126,7 @@ python main.py --service tour
 - `runtime/app/`：本机Foxy进程引导、独立环境和资源工作进程管理。
 - `runtime/ros2/`：节点、launch 和 ROS 适配；契约位于 `runtime/interfaces/`。
 - `GuideBot/conversation/`、`gesture/`：语音和动作业务，与节点适配分离。
-- `GuideBot/tour/`：导览状态机、离线注册及人工导航；共享语音归入 `GuideBot/conversation/`。
+- `GuideBot/task/guide/`：导览状态机、离线注册及人工导航；共享语音归入 `GuideBot/conversation/`。
 - `developer/`：对话 prompt、知识库、动作选择 prompt 和导览配置，见 [配置说明](developer/README.md)。
 - `test/`：统一单测、集成、诊断、工具、仿真和实验入口。
 - `GuideBot/robot/`：G1 设备接口；音频处理与时间戳位于 `GuideBot/conversation/`，模型权重在 Git 外。
@@ -131,10 +135,10 @@ python main.py --service tour
 
 运动入口见 [驱动说明](GuideBot/robot/motion/README.md)。
 仅真实动作模式在 Enter 后自动启动运动服务；纯语音和模拟模式不接管上肢。
-目录与依赖说明见 [仓库结构](docs/repository-layout.md)，归档范围见 [归档清单](test/archive/README.md)。
+目录与依赖说明见 [仓库结构](test/docs/repository-layout.md)，归档范围见 [归档清单](test/archive/README.md)。
 实验依据保留在 `test/experiments/reports/`，不将历史方案作为当前默认。
 
-继续开发先读 [Agent 续接文档](docs/AGENT_HANDOFF.md)。
+继续开发先读 [Agent 续接文档](test/docs/AGENT_HANDOFF.md)。
 知识文本仍需运营方核实，不把示例或待确认信息当成场所事实。
 
 ### ROS2统一运行
@@ -148,7 +152,7 @@ python main.py --gesture-backend simulated
 python main.py --gesture-backend unitree
 ```
 
-[本机Foxy迁移方案](docs/plans/foxy-local-runtime-migration.md)；[结构和运行关系](docs/repository-layout.md)。
+[本机Foxy迁移方案](test/docs/plans/foxy-local-runtime-migration.md)；[结构和运行关系](test/docs/repository-layout.md)。
 
 迁移已通过离线测试；真实语音与真机效果仍需按Enter人工验收。
 
@@ -182,7 +186,7 @@ python main.py --service conversation --voice-provider doubao
 ```
 
 在外部 `conversation.env` 配置 `SEEDUPLEX_API_KEY`，或配置
-`SEEDUPLEX_APP_ID` 和 `SEEDUPLEX_ACCESS_TOKEN`。静息识别使用外部SeACo模型及DPDFNet；模型目录和唤醒词见共享M260C前端说明。唤醒词和热词在 `developer/config/doubao/`。
+`SEEDUPLEX_APP_ID` 和 `SEEDUPLEX_ACCESS_TOKEN`。静息识别使用外部SeACo模型及DPDFNet；模型目录和唤醒词见共享M260C前端说明。唤醒词和热词在 `GuideBot/conversation/config/frontend/`。
 普通语音交互默认阶跃，导览默认豆包。豆包普通问答和导览使用
 `developer/conversation/knowledge/` 中的园区资料。园区事实优先按资料回答，天气等实时问题使用已配置的联网搜索。
 
@@ -191,7 +195,7 @@ python main.py --service conversation --voice-provider doubao
 正式导览已替换为豆包音色、语速0和连续开场，100个动作已对齐。
 2026-12-05已启用用户确认的46句独立续讲切点，取消固定前取0.25秒及缺句跨句回退。
 原StepFun导览及切回入口已移除。推荐 `bash test/tools/tour/run.sh`，
-也可在Python3.8环境中使用下面的入口。详见[当前导览说明](docs/tour-versions.md)。
+也可在Python3.8环境中使用下面的入口。详见[当前导览说明](test/docs/tour-versions.md)。
 
 ```bash
 python main.py --service tour --voice-provider doubao --gesture-backend unitree
@@ -207,6 +211,6 @@ python main.py --service tour --voice-provider doubao --gesture-backend unitree
 
 ### 本机共享鉴权与实时动作开关
 
-API配置默认位于 `/opt/api_keys/conversation.env` 和 `/opt/api_keys/qwen.env`，本机所有用户可读，无需各自填写密钥；详细规则见[安装说明](docs/setup.md)。
+API配置默认位于 `/opt/api_keys/conversation.env` 和 `/opt/api_keys/qwen.env`，本机所有用户可读，无需各自填写密钥；详细规则见[安装说明](test/docs/setup.md)。
 
 `python main.py --service conversation --gesture-backend unitree --no-motion` 仅禁用实时回答的LLM手势规划，不禁用导航、预录讲稿的预规划动作或云端语音回复。

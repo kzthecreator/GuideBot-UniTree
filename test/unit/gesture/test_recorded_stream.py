@@ -5,7 +5,7 @@ import tempfile
 import unittest
 import wave
 from unittest.mock import Mock,patch
-from GuideBot.gesture.catalog import Catalog
+from GuideBot.actions.catalog import Catalog
 from test.experiments.gesture.replay_session import build_fixture,stream_inputs,replay,plan_stream
 
 class RecordedStreamTests(unittest.TestCase):
@@ -70,7 +70,7 @@ class RecordedStreamTests(unittest.TestCase):
         inputs=[dict(kind='text_delta',response_id='r',text='欢迎来到我们的机器人展厅。'),
                 dict(kind='done',response_id='r')]
         with patch('dotenv.load_dotenv'), \
-             patch('GuideBot.gesture.semantic_planner.SemanticPlanner',return_value=planner), \
+             patch('GuideBot.actions.semantic_planner.SemanticPlanner',return_value=planner), \
              patch('test.experiments.gesture.replay_session.stream_inputs',return_value=iter(inputs)):
             result=plan_stream(self.output)
         self.assertEqual(result['stepfun_requests'],0)

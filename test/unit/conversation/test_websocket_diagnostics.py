@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from runtime.telemetry.events import WebSocketDiagnostics
-from GuideBot.conversation.stepfun import RealtimeSession
+from GuideBot.conversation.core import RealtimeSession
 
 
 class Clock:

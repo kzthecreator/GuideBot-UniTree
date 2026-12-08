@@ -7,13 +7,13 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 from websockets.exceptions import InvalidHandshake
-from GuideBot.conversation.doubao import DoubaoSession, connection_ssl_context
+from GuideBot.conversation.doubao.session import DoubaoSession, connection_ssl_context
 
 
 class DoubaoConnectionTests(unittest.TestCase):
     def session(self):
         session = DoubaoSession.__new__(DoubaoSession)
-        session.doubao = dict(headers={'X-Api-App-Id': 'dummy'})
+        session.provider_options = dict(headers={'X-Api-App-Id': 'dummy'})
         session.stopping = threading.Event()
         session.report = Mock()
         session._open_dialog = AsyncMock()
@@ -37,8 +37,8 @@ class DoubaoConnectionTests(unittest.TestCase):
                 (socket.AF_INET, socket.SOCK_STREAM, 6, '', ('127.0.0.2', 443)),
                 (socket.AF_INET, socket.SOCK_STREAM, 6, '', ('127.0.0.3', 443))]),
                 sock_connect=AsyncMock(side_effect=[OSError('address unavailable'), None]))
-            with patch('GuideBot.conversation.doubao.asyncio.get_running_loop', return_value=loop), \
-                 patch('GuideBot.conversation.doubao.socket.socket', side_effect=[first, second]):
+            with patch('GuideBot.conversation.doubao.session.asyncio.get_running_loop', return_value=loop), \
+                 patch('GuideBot.conversation.doubao.session.socket.socket', side_effect=[first, second]):
                 self.assertIs(await s._connection_socket(), second)
                 first.close.assert_called_once()
                 second.close.assert_not_called()
@@ -48,8 +48,8 @@ class DoubaoConnectionTests(unittest.TestCase):
     def test_transient_handshake_retries_then_opens_one_session(self):
         async def exercise():
             s = self.session(); ws = self.socket()
-            with patch('GuideBot.conversation.doubao.connect', new_callable=AsyncMock) as connect, \
-                 patch('GuideBot.conversation.doubao.asyncio.sleep', new_callable=AsyncMock) as sleep:
+            with patch('GuideBot.conversation.doubao.session.connect', new_callable=AsyncMock) as connect, \
+                 patch('GuideBot.conversation.doubao.session.asyncio.sleep', new_callable=AsyncMock) as sleep:
                 connect.side_effect = [asyncio.TimeoutError(), ws]
                 async with s._connected_dialog() as actual:
                     self.assertIs(actual, ws)
@@ -64,8 +64,8 @@ class DoubaoConnectionTests(unittest.TestCase):
     def test_connection_failure_is_bounded_and_fits_host_readiness_budget(self):
         async def exercise():
             s = self.session()
-            with patch('GuideBot.conversation.doubao.connect', new_callable=AsyncMock, side_effect=asyncio.TimeoutError()), \
-                 patch('GuideBot.conversation.doubao.asyncio.sleep', new_callable=AsyncMock) as sleep:
+            with patch('GuideBot.conversation.doubao.session.connect', new_callable=AsyncMock, side_effect=asyncio.TimeoutError()), \
+                 patch('GuideBot.conversation.doubao.session.asyncio.sleep', new_callable=AsyncMock) as sleep:
                 with self.assertRaisesRegex(ConnectionError, '连续3次'):
                     async with s._connected_dialog():
                         self.fail('Failed connection must not be yielded')
@@ -79,8 +79,8 @@ class DoubaoConnectionTests(unittest.TestCase):
             s = self.session()
             error = InvalidHandshake('forbidden')
             error.response = SimpleNamespace(status_code=403)
-            with patch('GuideBot.conversation.doubao.connect', new_callable=AsyncMock, side_effect=error) as connect, \
-                 patch('GuideBot.conversation.doubao.asyncio.sleep', new_callable=AsyncMock) as sleep:
+            with patch('GuideBot.conversation.doubao.session.connect', new_callable=AsyncMock, side_effect=error) as connect, \
+                 patch('GuideBot.conversation.doubao.session.asyncio.sleep', new_callable=AsyncMock) as sleep:
                 with self.assertRaises(InvalidHandshake):
                     async with s._connected_dialog():
                         self.fail('Permission failure must not be yielded')
@@ -92,8 +92,8 @@ class DoubaoConnectionTests(unittest.TestCase):
         async def exercise():
             s = self.session(); first = self.socket(); second = self.socket()
             s._open_dialog.side_effect = [asyncio.TimeoutError(), None]
-            with patch('GuideBot.conversation.doubao.connect', new_callable=AsyncMock, side_effect=[first, second]), \
-                 patch('GuideBot.conversation.doubao.asyncio.sleep', new_callable=AsyncMock):
+            with patch('GuideBot.conversation.doubao.session.connect', new_callable=AsyncMock, side_effect=[first, second]), \
+                 patch('GuideBot.conversation.doubao.session.asyncio.sleep', new_callable=AsyncMock):
                 async with s._connected_dialog() as actual:
                     self.assertIs(actual, second)
                     first.close.assert_awaited_once()
@@ -103,7 +103,7 @@ class DoubaoConnectionTests(unittest.TestCase):
     def test_active_turn_failure_is_not_replayed_by_setup_retry(self):
         async def exercise():
             s = self.session(); ws = self.socket()
-            with patch('GuideBot.conversation.doubao.connect', new_callable=AsyncMock, return_value=ws) as connect:
+            with patch('GuideBot.conversation.doubao.session.connect', new_callable=AsyncMock, return_value=ws) as connect:
                 with self.assertRaises(OSError):
                     async with s._connected_dialog():
                         raise OSError('active turn disconnected')
@@ -114,8 +114,8 @@ class DoubaoConnectionTests(unittest.TestCase):
     def test_cancellation_during_backoff_does_not_attempt_next_connection(self):
         async def exercise():
             s = self.session()
-            with patch('GuideBot.conversation.doubao.connect', new_callable=AsyncMock, side_effect=asyncio.TimeoutError()) as connect, \
-                 patch('GuideBot.conversation.doubao.asyncio.sleep', new_callable=AsyncMock, side_effect=lambda delay: s.stopping.set()):
+            with patch('GuideBot.conversation.doubao.session.connect', new_callable=AsyncMock, side_effect=asyncio.TimeoutError()) as connect, \
+                 patch('GuideBot.conversation.doubao.session.asyncio.sleep', new_callable=AsyncMock, side_effect=lambda delay: s.stopping.set()):
                 with self.assertRaises(asyncio.CancelledError):
                     async with s._connected_dialog():
                         self.fail('Cancelled connection must not be yielded')

@@ -6,4 +6,4 @@
 - models/：外部模型说明，不放模型权重。
 - maps/：审定地图说明；采集与草稿不进入 Git。
 
-developer/tour 维护内容，assets 保存可分发的静态资源。测试样本放 test/fixtures。
+GuideBot/task/guide/config 维护内容，assets 保存可分发的静态资源。测试样本放 test/fixtures。

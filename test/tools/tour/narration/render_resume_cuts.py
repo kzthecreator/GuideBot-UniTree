@@ -11,7 +11,7 @@ import numpy as np
 
 REPO=Path(__file__).resolve().parents[4]
 sys.path.insert(0,str(REPO))
-from GuideBot.tour.assets import load_bundle,read_pcm,asset_root
+from GuideBot.task.guide.assets import load_bundle,read_pcm,asset_root
 
 
 def render(output,web):

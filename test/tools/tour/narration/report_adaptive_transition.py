@@ -2,10 +2,10 @@
 import html,json,sys,wave,shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[4];sys.path.insert(0,str(ROOT))
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.timing import compile_intent
-from GuideBot.tour.assets import load_bundle
-from GuideBot.tour.gestures import load_gestures
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.timing import compile_intent
+from GuideBot.task.guide.assets import load_bundle
+from GuideBot.task.guide.gestures import load_gestures
 BACKUP=Path.home()/'.local/share/guidebot/tours/backups/adaptive-transition-20261205'
 WEB=Path('/home/kwx/guidebot-reports/adaptive-transition-20261205')
 def main():
@@ -32,7 +32,7 @@ def main():
  flow=Path('/tmp/adaptive-tour-flow.json')
  if flow.exists():shutil.copy2(flow,WEB/'resume-flow.json')
  body='''<!doctype html><meta charset="utf-8"><title>实时0.7秒与离线自适应过渡</title><style>body{max-width:1250px;margin:28px auto;padding:15px;font:16px/1.8 sans-serif}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:9px}button{cursor:pointer}footer{position:sticky;bottom:0;background:#eef5ff;padding:16px}audio{width:100%}.track{position:relative;height:24px;background:#ddd;margin:10px 0}.window{position:absolute;background:#8fc6fb;height:24px}.old{background:#edba7a}.cursor{position:absolute;top:0;height:24px;border-left:2px solid red}pre{white-space:pre-wrap}</style><h1>实时0.7秒与离线自适应过渡</h1><p>实时对话及实时回中性固定0.7秒；正式导览、网页编排和验收按相邻姿态计算0.5～1秒。各帧独立对齐关键词，核心不短于验收下限，不附加库级最低末帧保持。通信余量、控制权接管与释放另计。</p><p><a href="http://100.101.36.77:8780/">动作编辑与真机演示</a> · <a href="http://100.101.36.77:8781/">动作库验收</a> · <a href="evidence.json">完整对照数据</a> · <a href="resume-flow.json">11段打断续讲检查</a></p>'''
- body+='<p>正式发布：'+html.escape(promotion['after_bundle'])+'。共100动作，'+str(changed)+'项时间记录改变；3点位原生完整轨迹检查通过。11段录音逐文件哈希一致，沿用原导览词与关键词。播放器为原录音摘录及动作时间窗口，不是真机录像；本轮未启动真机。</p><p>规则：过渡建议=max关节变化量÷1 rad/s，再限制为0.5～1秒并取整毫秒。速度基准在developer/config/robot/motion_timing.json，可用真机对照校准，不等同于机器人速度上限。关键词时间不足时报冲突，不压短建议过渡。四份规划Prompt及32个动作的模型输入时间字段已核对。物理动作描述保留，共享规则写入动作库注册表和描述覆盖文件；原验收状态未清空。</p><table><tr><th>点位</th><th>动作</th><th>到位锚点</th><th>原入口/核心/保持（秒）</th><th>新入口/核心/保持（秒）</th><th>审阅</th></tr>'
+ body+='<p>正式发布：'+html.escape(promotion['after_bundle'])+'。共100动作，'+str(changed)+'项时间记录改变；3点位原生完整轨迹检查通过。11段录音逐文件哈希一致，沿用原导览词与关键词。播放器为原录音摘录及动作时间窗口，不是真机录像；本轮未启动真机。</p><p>规则：过渡建议=max关节变化量÷1 rad/s，再限制为0.5～1秒并取整毫秒。速度基准在GuideBot/robot/config/motion_timing.json，可用真机对照校准，不等同于机器人速度上限。关键词时间不足时报冲突，不压短建议过渡。四份规划Prompt及32个动作的模型输入时间字段已核对。物理动作描述保留，共享规则写入动作库注册表和描述覆盖文件；原验收状态未清空。</p><table><tr><th>点位</th><th>动作</th><th>到位锚点</th><th>原入口/核心/保持（秒）</th><th>新入口/核心/保持（秒）</th><th>审阅</th></tr>'
  for i,r in enumerate(rows):
   fmt=lambda t:' / '.join('%.3f'%t[k] for k in ('transition_s','core_s','hold_s'))
   body+='<tr><td>'+html.escape(r['name'])+'</td><td>'+html.escape(r['action'])+'</td><td>'+html.escape('、'.join(r['quotes']))+'</td><td>'+fmt(r['before'])+'</td><td>'+fmt(r['after'])+'</td><td><button data-row="'+str(i)+'">试听与时间线</button></td></tr>'

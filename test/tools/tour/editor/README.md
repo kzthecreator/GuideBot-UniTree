@@ -29,7 +29,7 @@ conda run -n GuideBot python test/tools/tour/editor/server.py
 
 独立帧间时间通过scheduler、ROS ExecuteGesture.frame_durations_s及native core_weights传递；未升级的接口不允许静默丢失。旧演示包与缓存须重新准备，草稿编辑内容不自动发布；正式导览本轮只同步时间规则和当前库快照，保留100动作及原词句锚点。
 
-过渡估算规则及速度基准位于developer/config/robot/motion_timing.json：max(abs(前一末姿态-下一首姿态))/1rad/s，限制为0.5～1秒并取整毫秒。默认速度仅作未校准的表达节奏基准，可通过真机审阅调整；不宣称等于机器人速度上限。网页每个动作可切换自动或手动0.5～1秒，修改后检查冲突，不自动压缩过渡赶词。
+过渡估算规则及速度基准位于GuideBot/robot/config/motion_timing.json：max(abs(前一末姿态-下一首姿态))/1rad/s，限制为0.5～1秒并取整毫秒。默认速度仅作未校准的表达节奏基准，可通过真机审阅调整；不宣称等于机器人速度上限。网页每个动作可切换自动或手动0.5～1秒，修改后检查冲突，不自动压缩过渡赶词。
 
 断点续讲时无法假定中断末姿态已完成，第一处重接保守使用1秒；准备窗口不足则跳过。实时规划仍固定0.7秒。旧缓存、旧演示包需要重新生成；网页刷新，已运行会话重启后加载新规则。
 

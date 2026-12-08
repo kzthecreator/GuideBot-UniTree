@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 from runtime.app.launcher import parser
 from GuideBot.conversation.session import build_session, STANDARD_AEC_MODEL
-from GuideBot.conversation.stepfun import RealtimeSession
+from GuideBot.conversation.core import RealtimeSession
 
 
 class EntryTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class EntryTests(unittest.TestCase):
             root = Path(directory)
             session = RealtimeSession('dummy', root, instructions='soul', vector_store_id='kb-test',
                                       diagnose_audio=False, aec=False, mic_gate_dbfs=None)
-            with patch('GuideBot.conversation.stepfun.websocket.WebSocketApp'), patch('GuideBot.conversation.stepfun.threading.Thread') as thread:
+            with patch('GuideBot.conversation.core.websocket.WebSocketApp'), patch('GuideBot.conversation.core.threading.Thread') as thread:
                 thread.return_value.is_alive.return_value = False
                 session.start()
                 session.fail(RuntimeError('offline test error'))
@@ -50,12 +50,12 @@ class EntryTests(unittest.TestCase):
         import os
         from runtime.app.launcher import main
         from runtime.app.environment import ros_environment
-        from GuideBot.gesture.catalog import Catalog
-        from GuideBot.gesture.semantic import instructions
+        from GuideBot.actions.catalog import Catalog
+        from GuideBot.actions.semantic import instructions
         with patch.dict(os.environ, clear=False):
             os.environ.pop('GUIDEBOT_GESTURE_EXPERIMENT', None)
             with patch('GuideBot.conversation.knowledge.load_secret', return_value='dummy'), \
-                 patch('GuideBot.gesture.provider.validate_configuration'), \
+                 patch('GuideBot.actions.provider.validate_configuration'), \
                  patch('runtime.app.launcher.LocalRuntime', side_effect=RuntimeError('runtime not started')):
                 with self.assertRaisesRegex(RuntimeError, 'runtime not started'):
                     main(['--service','conversation','--voice-provider','stepfun','--gesture-backend','unitree'])

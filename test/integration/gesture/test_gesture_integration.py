@@ -4,8 +4,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'GuideBot/conversation'))
-from GuideBot.conversation.stepfun import RealtimeSession
-from GuideBot.gesture.service import GestureService
+from GuideBot.conversation.core import RealtimeSession
+from GuideBot.actions.service import GestureService
 
 
 class GestureIntegrationTests(unittest.TestCase):

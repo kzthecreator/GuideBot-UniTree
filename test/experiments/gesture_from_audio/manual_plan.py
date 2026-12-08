@@ -10,7 +10,7 @@ REPO=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(REPO));sys.path.insert(0,str(Path(__file__).resolve().parent))
 from run import inputs,dump,report
 from complete_plan import phase_times,native_validate
-from GuideBot.gesture.catalog import Catalog,minimal_document
+from GuideBot.actions.catalog import Catalog,minimal_document
 
 
 def arrange(catalog,doc,*,closing="required"):

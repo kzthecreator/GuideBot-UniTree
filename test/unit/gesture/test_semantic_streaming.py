@@ -5,10 +5,10 @@ import threading
 import unittest
 from unittest.mock import MagicMock
 
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.semantic import Chunk
-from GuideBot.gesture.semantic_planner import SemanticPlanner
-from GuideBot.gesture.service import GestureService, PlanningReply
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.semantic import Chunk
+from GuideBot.actions.semantic_planner import SemanticPlanner
+from GuideBot.actions.service import GestureService, PlanningReply
 
 TEXT = '欢迎各位来到我们的展厅，接下来请看左侧的园区沙盘。'
 ROW = dict(action='L_Side_Present', begin=dict(text='欢迎', occurrence=1),

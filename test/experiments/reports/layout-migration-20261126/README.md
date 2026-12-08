@@ -1,6 +1,6 @@
 # G1 目录迁移验证 · 2026-11-26
 
-已按用户确认的任务 A/B 结构迁移。当前目录见 [结构规范](../../../../docs/repository-layout.md)，逐文件归属见 [moves.json](moves.json)，验证摘要见 [validation.json](validation.json)。
+已按用户确认的任务 A/B 结构迁移。当前目录见 [结构规范](../../../../test/docs/repository-layout.md)，逐文件归属见 [moves.json](moves.json)，验证摘要见 [validation.json](validation.json)。
 
 - developer 保留 conversation/actions/tour，原任务 Prompt、知识与讲解词原样迁移。
 - speech 合并进 GuideBot/conversation；G1 封装归 GuideBot/robot。
@@ -8,7 +8,7 @@
 - 单测、C++/JS回归、诊断、工具、实验和历史证据统一到 test；正式包不导入 test。
 - 模型实体从旧 drivers 移到 Git 外原先反向链接的位置；无复制或重新下载。
 - 41 份任务内容与动作资源逐字节保持；requirements.txt 与 environment.yml 未变。
-- developer/actions/anchor_prompt.md 保留现有锚点规划器协议；正式语义规划仍读 actions/prompt.md。
+- GuideBot/actions/prompts/anchor_prompt.md 保留现有锚点规划器协议；正式语义规划仍读 actions/prompt.md。
 
 ## 检查结果
 

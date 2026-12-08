@@ -16,7 +16,7 @@ import sherpa_onnx
 
 REPO = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(REPO))
-from GuideBot.tour.assets import load_bundle, read_pcm
+from GuideBot.task.guide.assets import load_bundle, read_pcm
 from test.tools.tour.narration.prepare_resume_cuts import quiet_intervals
 
 

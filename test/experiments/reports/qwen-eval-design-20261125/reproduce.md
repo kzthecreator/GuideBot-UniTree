@@ -12,7 +12,7 @@
 附加对照：
 
 - `--codebook semantic`使用有语义英文ID；`--codebook 7`同步重排ID、schema、示例。
-- `--data docs/experiments/qwen-eval-design-20261125/expansion-probe.jsonl`使用新增48条开发探针。
+- `--data test/docs/experiments/qwen-eval-design-20261125/expansion-probe.jsonl`使用新增48条开发探针。
 - `--start 48 --limit 16`使用原64条里的16条挑战。
 - `--temperature 0.7 --seed 7`启用官方非thinking采样起点0.7/0.8/20/0，种子另用29和61。重复仍是48条文本。
 - `--thinking --temperature 0.6 --seed 7 --max-tokens 1024`单列额外预算thinking；必须先用`--limit 1`验证reasoning分离和正常结束，再扩大。不能把截断当语义错误推断。

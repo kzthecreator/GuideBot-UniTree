@@ -81,8 +81,8 @@ GUIDEBOT_PLANNER_MODEL=qwen2.5-3b-instruct
 
 需修改的接入点：
 
-- `GuideBot/gesture/planner.py`：中立HTTP配置、模型名、服务能力及错误分类，保留超时、取消和JSON验证。
-- `GuideBot/gesture/service.py`：本地首轮单在途请求；过期回复取消和固定deadline不能因排队重置。当前两个planning slot原为避免被取消HTTP占槽，本地不能未经测试直接改两条GPU并发。
+- `GuideBot/actions/planner.py`：中立HTTP配置、模型名、服务能力及错误分类，保留超时、取消和JSON验证。
+- `GuideBot/actions/service.py`：本地首轮单在途请求；过期回复取消和固定deadline不能因排队重置。当前两个planning slot原为避免被取消HTTP占槽，本地不能未经测试直接改两条GPU并发。
 - `GuideBot/runtime/launcher.py`、`GuideBot/ros2/nodes/gesture_node.py`、`GestureService.start()`：local不再要求DeepSeek密钥，cloud保留密钥检查；不能只改base_url后塞假密钥绕过。
 - `GuideBot/runtime/local_runtime.py`与环境配置传递：当前仅显式传DeepSeek字段，要透传新的非秘密provider配置；本地模型加载路径不放入凭据内容。
 - 部署工具及preflight：增加可选模型/原生服务检查，不强行改业务Python依赖，不默认拉权重。

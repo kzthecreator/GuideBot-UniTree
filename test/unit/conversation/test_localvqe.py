@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'GuideBot/conversation'))
 from GuideBot.conversation.processing.localvqe import LocalVQEEcho, Processor
-from GuideBot.conversation.stepfun import RealtimeSession
+from GuideBot.conversation.core import RealtimeSession
 
 
 class FakeProcessor:
@@ -164,7 +164,7 @@ class NativeTests(unittest.TestCase):
             processor.process(zero, zero, streaming=True)
 
     def test_realtime_start_selects_localvqe_before_connect(self):
-        with patch('GuideBot.conversation.stepfun.LocalVQEEcho') as factory, patch('GuideBot.conversation.stepfun.websocket.WebSocketApp') as socket:
+        with patch('GuideBot.conversation.core.LocalVQEEcho') as factory, patch('GuideBot.conversation.core.websocket.WebSocketApp') as socket:
             socket.side_effect = RuntimeError('stop before network')
             import tempfile
             with tempfile.TemporaryDirectory() as directory:

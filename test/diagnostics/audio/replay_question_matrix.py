@@ -17,12 +17,12 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(REPO))
-from GuideBot.conversation.doubao import DoubaoSession, settings as doubao_settings
-from GuideBot.conversation.stepfun_m260c import StepFunDialogue, URL
+from GuideBot.conversation.doubao.session import DoubaoSession, settings as doubao_settings
+from GuideBot.conversation.stepfun.session import StepFunDialogue, URL
 from GuideBot.conversation.knowledge import load_secret, read_conversation_prompt
 from GuideBot.conversation.processing.agc2 import AGC2
 from GuideBot.conversation.processing.endpoint import SpeechEndpoint
-from GuideBot.conversation.web_search import search
+from GuideBot.conversation.stepfun.search import search
 from websockets.asyncio.client import connect
 
 
@@ -100,7 +100,7 @@ def wave_write(path,pcm,rate=24000):
 @asynccontextmanager
 async def cloud(provider,force,instructions,trace,wire):
     if provider=='qwen':
-        from GuideBot.conversation.qwen_realtime import QwenDialogue, settings as qwen_settings
+        from GuideBot.conversation.qwen.protocol import QwenDialogue, settings as qwen_settings
         cfg=qwen_settings()
         async with connect(cfg['url'],additional_headers={'Authorization':'Bearer '+cfg['secret']},open_timeout=15,close_timeout=1,max_size=2**24) as ws:
             d=QwenDialogue(ws,trace=trace,wire=wire,secret=cfg['secret'],turn_mode=None if force else 'smart_turn_v2',speech_rate=1.,enable_search=True)
@@ -115,7 +115,7 @@ async def cloud(provider,force,instructions,trace,wire):
             yield d,lambda x:json.loads(x)
     else:
         cfg=doubao_settings();cfg['instructions']=instructions
-        s=DoubaoSession.__new__(DoubaoSession);s.secret=cfg['secret'];s.doubao=cfg
+        s=DoubaoSession.__new__(DoubaoSession);s.secret=cfg['secret'];s.provider_options=cfg
         s.instructions=instructions;s.dialog_id=None;s.stopping=threading.Event()
         s.report=lambda stage,message,**fields:trace(stage,message=message,**fields)
         async with s._connected_dialog() as ws:yield ws,s._decode

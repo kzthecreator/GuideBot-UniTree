@@ -2,17 +2,17 @@
 import copy, hashlib, json, sys, shutil, wave
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[4];sys.path[:0]=[str(ROOT),str(ROOT/'test/experiments/gesture_from_audio')]
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.timing import compile_intent
-from GuideBot.gesture.core_timing import adaptive_transition,transition_policy
-from GuideBot.tour.registration import atomic_json,prepare
-from GuideBot.tour.assets import load_bundle
-from GuideBot.tour.gestures import load_gestures
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.timing import compile_intent
+from GuideBot.actions.core_timing import adaptive_transition,transition_policy
+from GuideBot.task.guide.registration import atomic_json,prepare
+from GuideBot.task.guide.assets import load_bundle
+from GuideBot.task.guide.gestures import load_gestures
 from complete_plan import native_validate
 BACKUP=Path.home()/'.local/share/guidebot/tours/backups/adaptive-transition-20261205'
 
 def main():
- config=ROOT/'developer/tour';stage=BACKUP/'staged-config'
+ config=ROOT/'GuideBot/task/guide/config';stage=BACKUP/'staged-config'
  if stage.exists():shutil.rmtree(stage)
  shutil.copytree(config,stage);catalog=Catalog();old_manifest=json.loads((BACKUP/'bundle/manifest.json').read_text())
  for path in (stage/'motion_plans').glob('*.json'):

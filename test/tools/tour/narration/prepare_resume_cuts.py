@@ -16,13 +16,13 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[4]
 sys.path[:0] = [str(REPO), str(REPO/'test/experiments/gesture_from_audio')]
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.timing import compile_intent
-from GuideBot.tour.assets import CONFIG, asset_root, load_bundle, read_pcm
-from GuideBot.tour.gestures import load_gestures, validate_segment
-from GuideBot.tour.registration import atomic_json, prepare
-from GuideBot.tour.resume import sentence_start, remaining_gestures
-from GuideBot.tour.resume_points import sentence_spans
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.timing import compile_intent
+from GuideBot.task.guide.assets import CONFIG, asset_root, load_bundle, read_pcm
+from GuideBot.task.guide.gestures import load_gestures, validate_segment
+from GuideBot.task.guide.registration import atomic_json, prepare
+from GuideBot.task.guide.resume import sentence_start, remaining_gestures
+from GuideBot.task.guide.resume_points import sentence_spans
 from complete_plan import native_validate
 
 FRAME = 120  # 5ms, at the immutable 24kHz PCM rate.

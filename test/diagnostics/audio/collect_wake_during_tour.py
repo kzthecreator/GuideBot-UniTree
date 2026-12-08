@@ -22,7 +22,7 @@ from GuideBot.conversation.playback import StreamingSpeaker
 
 class WakeRecorder(Recorder):
     def __init__(self,directory,**kwargs):
-        super().__init__(directory,dict(prompt_path='developer/tour/prompt.md',questions=[]),[],**kwargs)
+        super().__init__(directory,dict(prompt_path='GuideBot/task/guide/config/prompt.md',questions=[]),[],**kwargs)
         self.packet_observer=None
         source=self.source
         def observed_source(*args,**kwargs):
@@ -132,12 +132,12 @@ def main(argv=None):
     parser.add_argument('--gain',type=float,default=float(os.getenv('G1_SPEAKER_GAIN','1.5')))
     args=parser.parse_args(argv)
     if not 0<args.gain<=4:parser.error('--gain must be >0 and <=4')
-    source=REPO/'assets/audio/point_1.wav';data=source.read_bytes()
+    source=REPO/'assets/audio/guide_point1_sandbox/audio.wav';data=source.read_bytes()
     with wave.open(io.BytesIO(data)) as stream:
         if (stream.getnchannels(),stream.getsampwidth(),stream.getframerate(),stream.getcomptype())!=(1,2,24000,'NONE'):
             raise ValueError('point_1 must be mono PCM16 24k WAV')
         pcm=stream.readframes(stream.getnframes());duration=stream.getnframes()/24000
-    words=[x.strip() for x in (REPO/'developer/config/doubao/wake_words.txt').read_text().splitlines()
+    words=[x.strip() for x in (REPO/'GuideBot/conversation/config/frontend/wake_words.txt').read_text().splitlines()
            if x.strip() and not x.lstrip().startswith('#')]
     if args.detect_wake:words=['小波']
     print('完整播放point_1，约{:.2f}秒；{}，不打断讲稿。'.format(duration,

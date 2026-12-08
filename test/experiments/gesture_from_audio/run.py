@@ -13,7 +13,7 @@ from datetime import datetime
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
-from GuideBot.gesture.catalog import Catalog, make_input, messages, units_for, minimal_document
+from GuideBot.actions.catalog import Catalog, make_input, messages, units_for, minimal_document
 from test.experiments.gesture_from_audio.reference_planner import Planner
 from runtime.app.workers.motion_executor import MotionExecutor
 

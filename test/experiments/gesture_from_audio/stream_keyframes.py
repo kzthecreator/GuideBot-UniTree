@@ -13,9 +13,9 @@ import time
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(REPO))
-from GuideBot.gesture.catalog import Catalog, make_input, messages
+from GuideBot.actions.catalog import Catalog, make_input, messages
 from test.experiments.gesture_from_audio.reference_planner import Planner
-from GuideBot.gesture.scheduler import Scheduler
+from GuideBot.actions.scheduler import Scheduler
 from runtime.app.workers.motion_executor import MotionExecutor
 from run import inputs, dump
 from complete_plan import native_validate
@@ -61,7 +61,7 @@ def main():
         if clock[0] >= 3.: scheduler.playback('r',3.)
         if count != last_count and count:
             payload=make_input('r',text,existing=scheduler.planning_history('r'),complete=count==len(rows))
-            from GuideBot.gesture.timing import phases
+            from GuideBot.actions.timing import phases
             payload.update(timing_contract='semantic_keyframes',playback_elapsed_s=max(0.,clock[0]-3.),
                 playback_started=clock[0]>=3.,suggested_planning_lead_s=2.,alignment_anchors=anchors,
                 execution_timing=[dict(id=name,minimum_core_s=phases(catalog.assets[name])[1],

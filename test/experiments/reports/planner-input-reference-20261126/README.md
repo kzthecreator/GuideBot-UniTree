@@ -81,20 +81,20 @@ Schema只能约束结构、枚举和数量；逐字匹配、occurrence、单元�
 
 | 要找/要改什么 | 源码 |
 | --- | --- |
-| 生产基础system | GuideBot/gesture/semantic.py:40 instructions |
-| Qwen生产追加规则和10条示例 | GuideBot/gesture/semantic.py:107 local_instructions |
+| 生产基础system | GuideBot/actions/semantic.py:40 instructions |
+| Qwen生产追加规则和10条示例 | GuideBot/actions/semantic.py:107 local_instructions |
 | 动作语义定义 | assets/motion/actions.json |
-| 根据provider选prompt | GuideBot/gesture/semantic_planner.py:29 |
-| HTTP messages及采样/输出参数 | GuideBot/gesture/semantic_planner.py:41 |
-| Qwen JSON Schema | GuideBot/gesture/provider.py:31 output_schema |
-| 输出字段校验、原文绑定 | GuideBot/gesture/semantic.py:61 validate_output；:84 bind |
-| ≥10字符标点分段 | GuideBot/gesture/semantic.py:16 next_chunk |
-| 串行选下一片段并请求 | GuideBot/gesture/service.py:323；:346 |
+| 根据provider选prompt | GuideBot/actions/semantic_planner.py:29 |
+| HTTP messages及采样/输出参数 | GuideBot/actions/semantic_planner.py:41 |
+| Qwen JSON Schema | GuideBot/actions/provider.py:31 output_schema |
+| 输出字段校验、原文绑定 | GuideBot/actions/semantic.py:61 validate_output；:84 bind |
+| ≥10字符标点分段 | GuideBot/actions/semantic.py:16 next_chunk |
+| 串行选下一片段并请求 | GuideBot/actions/service.py:323；:346 |
 | 实验prompt生成器 | tools/experiments/evaluate_qwen_semantics.py:35 prompt，style=full/task=J |
-| 实验12项动作语义表 | docs/experiments/qwen-eval-design-20261125/fictional-actions.json |
+| 实验12项动作语义表 | test/docs/experiments/qwen-eval-design-20261125/fictional-actions.json |
 | DeepSeek实验共同提示和body | tools/experiments/evaluate_deepseek_semantics.py:34；:53 |
 
-GuideBot/gesture/prompt.md和assets/motion/conversation-few-shots.json仍属于旧Planner.plan/messages链路；当前SemanticPlanner.analyze链路不从这两个文件读取prompt。修改它们不会改变这里的semantic_v1 system。
+GuideBot/actions/prompt.md和assets/motion/conversation-few-shots.json仍属于旧Planner.plan/messages链路；当前SemanticPlanner.analyze链路不从这两个文件读取prompt。修改它们不会改变这里的semantic_v1 system。
 
 ## 6. 实验与生产规则的区别
 

@@ -8,7 +8,7 @@ from GuideBot.robot.motion.assets import asset_path,catalog_entries
 from GuideBot.robot.motion.planning import confirmed_timing
 from test.tools.motion import motion_timing_ui as ui
 from test.tools.motion.register_recording import register
-from GuideBot.gesture.catalog import Catalog, messages, make_input
+from GuideBot.actions.catalog import Catalog, messages, make_input
 from runtime.app.workers.motion_executor import MotionExecutor, MotionTimingRejected
 
 

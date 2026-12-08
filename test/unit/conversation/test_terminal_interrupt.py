@@ -6,7 +6,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, AsyncMock
 
-from GuideBot.conversation.doubao import DoubaoSession
+from GuideBot.conversation.doubao.session import DoubaoSession
 from runtime.app.launcher import conversation_command
 from runtime.app.workers.voice import VoiceWorker
 
@@ -63,7 +63,7 @@ class TerminalInterruptTests(unittest.TestCase):
         async def exercise():
             s = self.session()
             s.gesture_enabled = False
-            s.doubao = {'greeting': True}
+            s.provider_options = {'greeting': True}
             s.speaker.pending_response_ids.return_value = set()
             s.speaker.is_playing.return_value = False
             events = asyncio.Queue()

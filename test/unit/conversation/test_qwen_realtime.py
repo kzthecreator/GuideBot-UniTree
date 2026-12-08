@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from GuideBot.conversation.qwen_realtime import QwenDialogue,settings
+from GuideBot.conversation.qwen.protocol import QwenDialogue,settings
 
 
 class QwenTests(unittest.TestCase):
@@ -64,7 +64,7 @@ class QwenTests(unittest.TestCase):
         asyncio.run(run())
 
     def test_handshake_and_response_use_real_runtime_trace_callback(self):
-        from GuideBot.conversation.doubao import DoubaoSession
+        from GuideBot.conversation.doubao.session import DoubaoSession
         from unittest.mock import Mock
         async def run():
             session = DoubaoSession.__new__(DoubaoSession)

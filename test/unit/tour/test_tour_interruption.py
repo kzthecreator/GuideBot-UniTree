@@ -10,9 +10,9 @@ from unittest.mock import MagicMock, patch
 
 from runtime.app.launcher import choose_service, parser, tour_command
 from runtime.app.services import validate_options, build_session
-from GuideBot.tour.assets import load_bundle
-from GuideBot.tour.registration import prepare
-from GuideBot.tour.session import TourSession
+from GuideBot.task.guide.assets import load_bundle
+from GuideBot.task.guide.registration import prepare
+from GuideBot.task.guide.session import TourSession
 from GuideBot.configuration import read_prompt
 from test.unit.tour.test_tour_registration import config, wav
 
@@ -53,10 +53,10 @@ class AdapterTests(unittest.TestCase):
                 'cancel', last, reason='playback.drained_estimated')
 
     def test_doubao_restarts_interrupted_segment_and_fences_point_switch(self):
-        from GuideBot.tour.doubao import DoubaoTourSession
+        from GuideBot.task.guide.doubao import DoubaoTourSession
 
-        with tempfile.TemporaryDirectory() as tmp, patch('GuideBot.conversation.doubao.WakeWord'):
-            s = self.session(tmp, DoubaoTourSession, doubao={
+        with tempfile.TemporaryDirectory() as tmp, patch('GuideBot.conversation.m260c.WakeWord'):
+            s = self.session(tmp, DoubaoTourSession, doubao={'voice':'zh_female_vv_uranus_bigtts',
                 'wake_files': {}, 'knowledge': '园区资料示例',
             })
             original = s.tour.output_id
@@ -254,7 +254,7 @@ class AdapterTests(unittest.TestCase):
         with patch('GuideBot.conversation.session.build_session') as factory:
             build_session(dict(service='conversation'),Path('/tmp'),{},None)
             factory.assert_called_once()
-        with patch('GuideBot.tour.stepfun.StepFunTourSession') as factory:
+        with patch('GuideBot.task.guide.stepfun.StepFunTourSession') as factory:
             data = dict(secret='test',prompt='tour-only',context_template='visible',bundle={
                 'definition':{'speech':{'voice':'cixingnansheng'}}})
             build_session(dict(service='tour',voice_provider='stepfun'),Path('/tmp'),data,MagicMock())

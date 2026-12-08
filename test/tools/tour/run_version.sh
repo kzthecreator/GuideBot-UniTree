@@ -5,7 +5,7 @@ python_bin="${GUIDEBOT_PYTHON:-$HOME/.conda/envs/GuideBot/bin/python}"
 version="${1:-current}"
 if (( $# )); then shift; fi
 case "$version" in
-  new|current) tour_config="$repo_dir/developer/tour" ;;
+  new|current) tour_config="$repo_dir/GuideBot/task/guide/config" ;;
   original) echo '原StepFun导览已移除；请直接运行 bash test/tools/tour/run.sh。' >&2; exit 2 ;;
   --check) exec "$python_bin" "$repo_dir/test/tools/tour/prepare_versions.py" --check ;;
   *) echo 'Usage: bash test/tools/tour/run_version.sh [current|--check]' >&2; exit 2 ;;

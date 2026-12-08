@@ -13,7 +13,7 @@ import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
 import requests
 from test.experiments.gesture.evaluate_qwen_semantics import DATA,prompt,schema,score
-from GuideBot.gesture.catalog import strict_json
+from GuideBot.actions.catalog import strict_json
 BASE=Path.home()/'.local/share/guidebot'
 WEIGHT=BASE/'models/qwen3-1.7b/Qwen3-1.7B-Q8_0.gguf'
 CONFIGS={

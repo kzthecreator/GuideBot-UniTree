@@ -9,7 +9,7 @@
 manifest SHA256 一致。维持 4s 窗口、0.5s 更新、0.25s 尾部保留及相同
 人工缓存计划；历史日志只含全文，未模拟未知的真实 delta 内容。
 
-`python -m GuideBot.gesture replay ... --no-resync` 设置
+`python -m GuideBot.actions replay ... --no-resync` 设置
 `resync_every=0, final_repair=False`。周期性和顺序冲突触发的全前缀重同步
 全部关闭，结束时仅做一次普通滑窗，输出 `scope=final_window`，
 仍标记 provisional，允许缺失单元。冲突窗口丢弃后等待下一批音频，
@@ -98,7 +98,7 @@ manifest SHA256 一致。维持 4s 窗口、0.5s 更新、0.25s 尾部保留及�
 复现：在仓库根目录、GuideBot 环境执行，缓存计划文件沿用上一轮：
 
 ```bash
-python -m GuideBot.gesture replay --data recordings/live-session \
+python -m GuideBot.actions replay --data recordings/live-session \
   --response-id a9525bae-4a90-4a84-acbb-6a707578492c \
   --plans "$HOME/.local/state/guidebot/gesture-test-plans.json" \
   --output /tmp/guidebot-no-resync --no-resync

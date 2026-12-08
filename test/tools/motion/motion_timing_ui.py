@@ -25,7 +25,7 @@ import motion_library as library
 from test.tools.motion.descriptions import effective
 
 from GuideBot.robot.motion.paths import ASSETS as ROOT, BUILD, LIMITS
-from GuideBot.gesture.core_timing import minimum_core_ms, preview_profile, adaptive_transition
+from GuideBot.actions.core_timing import minimum_core_ms, preview_profile, adaptive_transition
 PAGE = Path(__file__).with_suffix(".html")
 
 

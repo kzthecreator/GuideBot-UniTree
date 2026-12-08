@@ -4,10 +4,10 @@ import os
 import tempfile
 import unittest
 from unittest.mock import MagicMock,patch
-from GuideBot.gesture.catalog import Catalog
-from GuideBot.gesture.provider import provider_name,validate_configuration
-from GuideBot.gesture.semantic_planner import SemanticPlanner
-from GuideBot.gesture.service import GestureService
+from GuideBot.actions.catalog import Catalog
+from GuideBot.actions.provider import provider_name,validate_configuration
+from GuideBot.actions.semantic_planner import SemanticPlanner
+from GuideBot.actions.service import GestureService
 
 
 class DeepSeekKeepaliveTests(unittest.TestCase):
@@ -23,8 +23,8 @@ class DeepSeekKeepaliveTests(unittest.TestCase):
 
     @patch.dict(os.environ,{'DEEPSEEK_API_KEY':'test-only'},clear=True)
     def test_cloud_reuses_one_owned_session_and_closes_once(self):
-        with patch('GuideBot.gesture.semantic_planner.requests.Session') as factory, \
-                patch('GuideBot.gesture.semantic_planner.requests.post',side_effect=AssertionError('Unmocked HTTP prohibited')):
+        with patch('GuideBot.actions.semantic_planner.requests.Session') as factory, \
+                patch('GuideBot.actions.semantic_planner.requests.post',side_effect=AssertionError('Unmocked HTTP prohibited')):
             self.response(factory.return_value)
             planner=SemanticPlanner(Catalog(),provider='deepseek')
             factory.assert_called_once_with()

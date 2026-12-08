@@ -6,14 +6,14 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from GuideBot.conversation.doubao import DoubaoSession, GREETING
+from GuideBot.conversation.doubao.session import DoubaoSession, GREETING
 
 
 class DoubaoTurnTests(unittest.TestCase):
     def test_service_error_preserves_reason_and_redacts_credentials(self):
         session = DoubaoSession.__new__(DoubaoSession)
         session.secret = 'test-api-secret'
-        session.doubao = {'headers': {'X-Api-Access-Key': 'test-access-secret'}}
+        session.provider_options = {'headers': {'X-Api-Access-Key': 'test-access-secret'}}
         event = {'type': 'error', 'error': {'code': 45000292, 'message':
                  'quota exceeded for types: concurrency\n test-api-secret test-access-secret'}}
         with self.assertRaises(RuntimeError) as caught:
@@ -39,7 +39,7 @@ class DoubaoTurnTests(unittest.TestCase):
         session.microphone_suspended = threading.Event()
         session.gesture_enabled = True
         session.gestures = Mock()
-        session.doubao = {'greeting': True}
+        session.provider_options = {'greeting': True}
         session.loop = asyncio.get_running_loop()
         session.stopping = threading.Event()
         session.input_queue = queue.Queue()

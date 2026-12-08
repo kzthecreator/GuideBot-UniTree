@@ -5,7 +5,7 @@ import time
 
 import requests
 
-from GuideBot.gesture.streaming import PlannerClient, ActionStream
+from GuideBot.actions.streaming import PlannerClient, ActionStream
 from test.archive.anchor_planner.prompts import messages
 
 

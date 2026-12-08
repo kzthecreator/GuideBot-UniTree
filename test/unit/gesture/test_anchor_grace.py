@@ -1,10 +1,10 @@
 """Bounded whole-trajectory grace with actual catalog and executor, no devices."""
 import unittest
 
-from GuideBot.gesture.catalog import Catalog, units_for
-from GuideBot.gesture.semantic import Chunk, bind_keyframes, instructions
-from GuideBot.gesture.scheduler import Scheduler
-from GuideBot.gesture.timing import compile_intent, grace_timing, sentence_window_s, phases
+from GuideBot.actions.catalog import Catalog, units_for
+from GuideBot.actions.semantic import Chunk, bind_keyframes, instructions
+from GuideBot.actions.scheduler import Scheduler
+from GuideBot.actions.timing import compile_intent, grace_timing, sentence_window_s, phases
 from runtime.app.workers.motion_executor import MotionExecutor
 
 

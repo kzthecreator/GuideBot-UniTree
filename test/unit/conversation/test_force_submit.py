@@ -10,8 +10,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from GuideBot.conversation.doubao import DoubaoSession
-from GuideBot.conversation.stepfun_m260c import StepFunDialogue, StepFunM260CSession
+from GuideBot.conversation.doubao.session import DoubaoSession
+from GuideBot.conversation.stepfun.session import StepFunDialogue, StepFunM260CSession
 from GuideBot.conversation.speech_marks import SpeechMarks
 from GuideBot.conversation.processing.endpoint import SpeechEndpoint
 from runtime.app.launcher import parser
@@ -20,12 +20,12 @@ from runtime.app.services import validate_options, build_session
 
 class ForceSubmitTests(unittest.TestCase):
     def test_inline_knowledge_does_not_require_deleted_directory(self):
-        from GuideBot.conversation.doubao import park_knowledge
+        from GuideBot.conversation.doubao.session import park_knowledge
         with tempfile.TemporaryDirectory() as root:
             path=Path(root)/'conversation';path.mkdir()
             prompt=path/'prompt.md'
             prompt.write_text('角色说明\n\n## 知识库\n\n已确认的园区资料\n\n## 其他\n风格要求',encoding='utf-8')
-            with patch('GuideBot.conversation.doubao.USER_CONFIG_DIRECTORY',Path(root)):
+            with patch('GuideBot.conversation.m260c.USER_CONFIG_DIRECTORY',Path(root)):
                 self.assertEqual(park_knowledge(),'已确认的园区资料')
                 prompt.write_text('只有角色说明',encoding='utf-8')
                 self.assertEqual(park_knowledge(),'')
@@ -35,18 +35,18 @@ class ForceSubmitTests(unittest.TestCase):
                 with self.assertRaises(FileNotFoundError):park_knowledge()
 
     def test_stepfun_preparation_accepts_existing_empty_or_plain_prompt_without_knowledge(self):
-        from GuideBot.conversation.stepfun_m260c import settings
+        from GuideBot.conversation.stepfun.session import settings
         from GuideBot.conversation.knowledge import read_conversation_prompt
         with tempfile.TemporaryDirectory() as root:
             path=Path(root)/'conversation';path.mkdir()
             prompt=path/'prompt.md'
             for text in ('','只聊天，不需要园区资料'):
                 prompt.write_text(text,encoding='utf-8')
-                with patch('GuideBot.conversation.doubao.USER_CONFIG_DIRECTORY',Path(root)), \
-                     patch('GuideBot.conversation.stepfun_m260c.read_conversation_prompt',side_effect=lambda:read_conversation_prompt(root)), \
-                     patch('GuideBot.conversation.stepfun_m260c.load_secret',return_value='test'), \
-                     patch('GuideBot.conversation.stepfun_m260c.audio_settings',return_value={}), \
-                     patch('GuideBot.conversation.stepfun_m260c.voice',return_value='voice'):
+                with patch('GuideBot.conversation.m260c.USER_CONFIG_DIRECTORY',Path(root)), \
+                     patch('GuideBot.conversation.stepfun.session.read_conversation_prompt',side_effect=lambda:read_conversation_prompt(root)), \
+                     patch('GuideBot.conversation.stepfun.session.load_secret',return_value='test'), \
+                     patch('GuideBot.conversation.stepfun.session.audio_settings',return_value={}), \
+                     patch('GuideBot.conversation.stepfun.session.voice',return_value='voice'):
                     prepared=settings({})
                 self.assertEqual(prepared['knowledge'],'')
                 self.assertEqual(prepared['instructions'].strip(),text)
@@ -57,8 +57,8 @@ class ForceSubmitTests(unittest.TestCase):
         for provider in ['doubao', 'stepfun']:
             options=vars(parser().parse_args(['--service','conversation','--voice-provider',provider,'--force-submit']))
             self.assertTrue(options['force_submit'])
-            cls=('GuideBot.conversation.doubao.DoubaoSession' if provider=='doubao'
-                 else 'GuideBot.conversation.stepfun_m260c.StepFunM260CSession')
+            cls=('GuideBot.conversation.doubao.session.DoubaoSession' if provider=='doubao'
+                 else 'GuideBot.conversation.stepfun.session.StepFunM260CSession')
             with patch(cls) as factory:
                 build_session(options,'/tmp/unused',dict(secret='dummy',vector_store_id=None,instructions='facts'),None)
                 self.assertTrue(factory.call_args.kwargs['force_submit'])

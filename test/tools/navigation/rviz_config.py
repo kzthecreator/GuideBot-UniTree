@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-UPSTREAM = Path(__file__).resolve().parents[3]/'developer/config/navigation/upstream'
+UPSTREAM = Path(__file__).resolve().parents[3]/'GuideBot/navigation/config/upstream'
 LIDAR_FRAME = 'guidebot_lidar_ground'
 ODOM_FRAME = 'guidebot_lidar_odom'
 

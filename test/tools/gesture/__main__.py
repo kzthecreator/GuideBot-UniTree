@@ -6,10 +6,10 @@ from pathlib import Path
 import statistics
 import threading
 
-from GuideBot.gesture.catalog import Catalog, make_input, strict_json
+from GuideBot.actions.catalog import Catalog, make_input, strict_json
 from test.archive.anchor_planner.prompts import DIRECTORY, messages
 from test.archive.anchor_planner.planner import Planner
-from GuideBot.gesture.service import load_targets
+from GuideBot.actions.service import load_targets
 
 
 def evaluate(args, catalog):
