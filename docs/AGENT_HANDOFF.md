@@ -1,3 +1,23 @@
+# 2026-12-08 三任务整体整合方案（尚未实施）
+
+已按用户方案及全部澄清形成 test/docs/plans/competition-integration-20261208.md。当前只规划，不迁移目录、不合并导航、不改正式入口。确认：任务1沙盘仅聆听时唤醒切任务2，回答不打断；任务2仅预录讲稿可打断，三家统一函数查询上下文和标点续播；任务3新增独立电梯点。默认云端自动判停，另支持本地VAD显式提交。独立--task默认人在起点，不自动进入下一任务。同音色/语速TTS不支持时明确失败，不替换音色；任务1/3未确定讲稿使用“请配置”并阻止未就绪运行。
+
+拟拆conversation共享状态机与三家协议，gesture迁actions，业务进入task，developer按职责拆分，docs最后迁test/docs（此前本文件仍为权威交接）。素材按场景目录管理文本/音频/时间戳/动作与哈希，prepare_assets增量生成，已有人工资源不静默覆盖。
+
+已fetch并核对导航分支 origin/snapshot/lxy-integrated05-20261208，固定9d951371c75b9fdc3b7d187450c912ce5b8c9bfb。05导航强制讲稿与导航点数量/顺序一致且有lxy绝对路径，须解除耦合后选择性引入，保留05定位/限速/卡顿恢复/上肢交接，勿整分支覆盖当前语音。新电梯点坐标待配置；实验地图不可直接当比赛地图。新音频FunASR对齐NaN、三家同音色TTS兼容、豆包403权限是后续验收限制，未声称已解决。未调用API、未启动硬件或ROS。
+
+---
+
+# 2026-12-08 整体整合前的组织架构现状清单
+
+用户确认不上传2.2GB厂商SDK/视频，不使用LFS；此前代码快照已在远端codex/workspace-snapshot-20261207，commit5cfb1b2。新任务是进入整体整合阶段，先列明当前组织架构。本轮只只读梳理并新增docs/current-architecture-20261208.md及HTML现状图，没有移动目录/改业务代码/推送新提交/启动设备或模型API。
+
+核实：main唯一正式入口，runtime管理ROS四节点(session/conversation/gesture/motion)、主机worker、IPC、生命周期；GuideBot包含conversation/tour/gesture/navigation/perception/robot，developer配置，assets素材，test测试及工具，archive历史。默认Qwen、StepFun可选、豆包最近403待权限；播放期PlaybackEcho(无校准delay0)v1.4→SeACo，聆听Qwen/StepFun DN→AGC；函数续讲仍显式Qwen语音实验。默认tour使用ManualNavigator，Nav2/建图/定位模块存在但未默认接入自动导览；感知主要点云预览。动作DeepSeek/localQwen规划独立于语音provider。
+
+重点整合现状：共享RealtimeSession在stepfun.py、共享M260C状态机在DoubaoSession，Qwen/StepFun都继承它，导览有多重继承；共享麦克风配置仍在doubao目录、Qwen内部仍self.doubao；prompt分散文件/动态模板/代码补充；实验与工具大多在test而非统一实验管理。根m260c_adapter/tools只有缓存，GuideBot/ros2为空，workspace旧本机资源不在Git根正式树，勿误判新入口。当前无统一业务Skill注册系统，prompt/function/控制器分担职责。后续等用户选择整合范围，不能将现状清单当作已批准的重构方案。
+
+---
+
 # 2026-12-07 foxy-h98nlpr_实际标记问答不响应分析，豆包权限阻断
 
 用户要求查Qwen实际标记问题无回应，并问豆包能否回复。原session5个mark、4轮问答音频加问候，errors=[]、health无超时。mark1(9.408—11.465)明天下不下雨，实际上传31360samples，两本地ASR在4阶段均转正确，但无独立云端speech_started/commit；直到mark2今天天气怎么样(17.302—19.345)才于19.076首次speech_started、22.061commit、24.149首音频，却回复明天天气。reply日志把[1,2]都关联，不能计两题均回应。mark3/4疑似香企驿站（原话待确认），Qwen转相相形离的/相统一的，回复身份/转人工；原声本地识别已不稳，DSP后更差。mark5饭店问题Qwen识别正确，但provider原始回复确为重复首轮天气，且无本轮搜索，不是终端串错文本。问题分别为首次云端未及时起轮、专名识别不稳、已识别却答非所问，不能泛称全程无声或ROS超时。
