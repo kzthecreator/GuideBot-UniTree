@@ -279,6 +279,8 @@ class GestureService:
             self.stopping.set()
 
     def _plan_due(self):
+        if not getattr(self.planner, 'realtime_planning', True):
+            return
         if self.semantic:
             return self._plan_semantic_due()
         now = time.monotonic()

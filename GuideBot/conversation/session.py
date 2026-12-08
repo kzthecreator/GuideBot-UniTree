@@ -10,7 +10,7 @@ STANDARD_AEC_MODEL = Path(os.environ.get('LOCALVQE_MODEL', Path.home()/'.local/s
 
 def prepare(options):
     gestures = options.get('gestures', False) or options.get('gesture_backend') is not None
-    if gestures:
+    if gestures and not options.get('no_motion'):
         from GuideBot.gesture.provider import validate_configuration
         validate_configuration()
     if options.get("voice_provider") == "doubao":

@@ -19,6 +19,7 @@ import requests
 from GuideBot.conversation.audio import state_directory
 
 from GuideBot.configuration import USER_CONFIG_DIRECTORY, read_prompt
+from GuideBot.credentials import credential_file
 
 LEGACY_KNOWLEDGE_DIRECTORY = Path(__file__).resolve().parent.parent / "agent" / "knowledge"
 EXTENSIONS = {".txt", ".md", ".pdf", ".doc", ".docx", ".xls", ".xlsx",
@@ -26,8 +27,7 @@ EXTENSIONS = {".txt", ".md", ".pdf", ".doc", ".docx", ".xls", ".xlsx",
 
 
 def load_environment():
-    base = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-    config = Path(os.environ.get("GUIDEBOT_CONFIG_FILE", base / "guidebot/conversation.env"))
+    config = credential_file('conversation.env', 'GUIDEBOT_CONFIG_FILE')
     load_dotenv(config, override=False, interpolate=False)
     return config
 

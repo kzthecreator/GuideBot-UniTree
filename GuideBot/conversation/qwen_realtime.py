@@ -7,13 +7,14 @@ import re
 import uuid
 
 from dotenv import dotenv_values
+from GuideBot.credentials import credential_file
 
 MODEL = 'qwen-audio-3.1-realtime-flash'
 VOICE = 'longanqian_v3.1'
 
 
 def settings():
-    path=Path(os.getenv('QWEN_CONFIG_FILE', str(Path(os.getenv('XDG_CONFIG_HOME',str(Path.home()/'.config')))/'guidebot/qwen.env')))
+    path=credential_file('qwen.env', 'QWEN_CONFIG_FILE')
     values=dotenv_values(path,interpolate=False) if path.is_file() else {}
     def get(name,default=''):
         return (os.getenv(name) or values.get(name) or default).strip()

@@ -204,3 +204,9 @@ python main.py --service tour --voice-provider doubao --gesture-backend unitree
 开始收听后 10 秒无人开口，或回答播完后，从被打断的句子的开头续讲。豆包在回答前读取当前导览状态，并根据续讲开头衔接话题。输入 `stop` 并回车停止导览。
 
 真机联调时，使用 `GUIDEBOT_DOUBAO_GREETING=0` 可让“小创小创”唤醒后直接收听，用于排查额外的开场声音。启用手势时可用 `GUIDEBOT_DOUBAO_PLAYBACK_LEAD_MS=500` 对照测试，首包音频进入队列后最多预留 500 毫秒，再按播放器原有节奏提交。默认缓冲为 0。会话日志记录首帧上行、识别、首段回复文本、首包回复音频和播放事件。
+
+### 本机共享鉴权与实时动作开关
+
+API配置默认位于 `/opt/api_keys/conversation.env` 和 `/opt/api_keys/qwen.env`，本机所有用户可读，无需各自填写密钥；详细规则见[安装说明](docs/setup.md)。
+
+`python main.py --service conversation --gesture-backend unitree --no-motion` 仅禁用实时回答的LLM手势规划，不禁用导航、预录讲稿的预规划动作或云端语音回复。

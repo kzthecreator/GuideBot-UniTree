@@ -28,6 +28,7 @@ class PreparedOnlyPlanner:
     """Explicit cached playback: no provider initialization or network path."""
     semantic = True
     model = 'prepared-only/no-api'
+    realtime_planning = False
 
     def analyze(self, *args, **kwargs):
         raise RuntimeError('Prepared-only session rejects live planning')

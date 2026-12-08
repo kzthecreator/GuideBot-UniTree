@@ -4,7 +4,7 @@
 
 目标为当前 G1 主机：Ubuntu 20.04、Linux aarch64、ROS2 Foxy、Conda Python 3.8.20。
 其他账户可 fork/clone 后按以下步骤安装，不依赖 `/home/fk` 的私有目录。
-新账户仍需自己的 API 密钥与知识库同步。安装脚本不会采音、播放、连接云端或初始化机器人 DDS。
+本机账户默认共用 `/opt/api_keys` 中的 API 密钥，无需另填；新机器仍需由管理员准备密钥。安装脚本不会采音、播放、连接云端或初始化机器人 DDS。
 
 ## 本机新账户：复制这些命令
 
@@ -27,16 +27,20 @@ python test/tools/guidebot_preflight.py --dependencies-only
 如果该账户已存在 `GuideBot`，先确认是 Python 3.8.20，跳过创建环境后运行安装脚本。
 脚本不删除或替换已有的不同版本资源；遇到冲突会明确退出。
 
-然后配置本账户的密钥：
+## 本机共享鉴权
+
+默认读取 `/opt/api_keys/conversation.env`（StepFun、豆包、搜索、动作规划）和 `/opt/api_keys/qwen.env`（Qwen）。目录权限755，文件权限644；按操作员要求，本机所有用户可读，只有管理员维护。密钥不进入Git。
+
+维护者首次迁移：
 
 ```bash
-install -d -m 700 "$HOME/.config/guidebot"
-cp -n developer/config/secrets.env.example "$HOME/.config/guidebot/conversation.env"
-chmod 600 "$HOME/.config/guidebot/conversation.env"
-nano "$HOME/.config/guidebot/conversation.env"
+sudo /usr/bin/python3 tools/install_shared_credentials.py --source /home/fk/.config/guidebot
 ```
 
-填写 `STEP_SECRET`。动作默认使用 DeepSeek API，需另填 `DEEPSEEK_API_KEY`；纯语音无需该密钥。不要复制其他账户的配置文件或云端知识库 ID。
+工具先校验冲突，复制并验证内容后将原文件替换为指向共享文件的链接；重复运行不覆盖不同内容。个人账户不需要运行迁移工具。环境变量优先；`GUIDEBOT_CONFIG_FILE`、`QWEN_CONFIG_FILE` 可以显式指定其他文件。共享文件不存在时兼容读取本账户的 `~/.config/guidebot/`。
+
+依赖、模型、ROS构建和设备使用权仍需满足下述环境要求；共享密钥不等于新账户无需安装运行环境。
+
 核实 `developer/conversation/knowledge/` 内容后显式同步：
 
 ```bash

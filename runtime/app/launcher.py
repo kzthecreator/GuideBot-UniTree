@@ -40,6 +40,8 @@ def parser():
     result.add_argument('--voice-provider', choices=('qwen', 'stepfun', 'doubao'),
                         help='Conversation and tour default to qwen (M260C + DPDFNet + AGC)')
     result.add_argument('--gestures', action='store_true', help='Enable simulated gesture planning')
+    result.add_argument('--no-motion', action='store_true',
+                        help='Skip only live reply gesture LLM planning; navigation and prepared actions are unchanged')
     result.add_argument('--gesture-backend', choices=('simulated','unitree'))
     return result
 
@@ -164,7 +166,8 @@ def main(argv=None):
         else:
             tour_points = load_bundle(args.tour_config or CONFIG)['definition']['points']
     # Import-only bootstrap: no SDK initialization, models, recording or playback.
-    from GuideBot.conversation.knowledge import load_secret
+    from GuideBot.conversation.knowledge import load_environment, load_secret
+    load_environment()
     if args.voice_provider == 'doubao':
         from GuideBot.conversation.doubao import settings
         settings()
@@ -179,18 +182,19 @@ def main(argv=None):
     if gestures and args.service == 'conversation':
         # Promoted after operator acceptance; inherited by all ROS/SDK workers.
         os.environ.setdefault('GUIDEBOT_GESTURE_EXPERIMENT', 'original-end')
-    if gestures:
+    if gestures and not args.no_motion:
         from GuideBot.gesture.provider import validate_configuration
         validate_configuration()
     mode = 'robot' if args.gesture_backend == 'unitree' else 'simulation' if gestures else 'voice'
-    runtime = LocalRuntime(timing=os.environ.get('GUIDEBOT_GESTURE_TIMING_MODE', 'immediate'))
+    runtime = LocalRuntime(timing=os.environ.get('GUIDEBOT_GESTURE_TIMING_MODE', 'immediate'),
+                           prepared_only=args.no_motion)
     session_id = uuid.uuid4().hex
     child = None
     terminal_input = None
     activated = False
     stop_reason = None
     from runtime.app.planner_server import PlannerServer
-    planner_server = PlannerServer(runtime.root) if gestures else None
+    planner_server = PlannerServer(runtime.root) if gestures and not args.no_motion else None
     try:
         if args.service == 'tour':
             args.start_point = choose_start_point(tour_points)
