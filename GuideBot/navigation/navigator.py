@@ -10,8 +10,8 @@ from GuideBot.configuration import REPO
 
 
 def itinerary(task=None):
-    return {None: ['point1', 'point2', 'elevator'],
-            1: ['point1'], 2: ['point2'], 3: ['elevator']}[task]
+    return {None: ['point1', 'point2', 'point3'],
+            1: ['point1'], 2: ['point2'], 3: ['point3']}[task]
 
 
 def validate_waypoints(config, task=None):
@@ -25,8 +25,18 @@ def validate_waypoints(config, task=None):
 
 
 class Navigator:
-    def __init__(self, config, directory, stopping, task=None, release=None, acquire=None):
-        validate_waypoints(config, task)
+    def __init__(self, config, directory, stopping, task=None, release=None, acquire=None,
+                 point_ids=None):
+        if point_ids is None:
+            validate_waypoints(config, task)
+        else:
+            if not point_ids or len(point_ids) != len(set(point_ids)):
+                raise ValueError('Navigation test needs unique ordered points')
+            for ident in point_ids:
+                point = config.get('waypoints', {}).get(ident, {})
+                if any(type(point.get(k)) not in (int,float) or not math.isfinite(point[k])
+                       for k in ('x','y','yaw','audience_yaw')):
+                    raise ValueError('请先录入点位：'+ident)
         from GuideBot.navigation.nav2_05 import IntegratedNavigator, NAV
         self.events = queue.Queue()
         self.stopping = stopping
@@ -34,7 +44,7 @@ class Navigator:
         self.mutex = threading.Lock()
         route = NAV / 'routes/generated' / (uuid.uuid4().hex + '.json')
         route.parent.mkdir(parents=True, exist_ok=True)
-        ids = itinerary(task)
+        ids = itinerary(task) if point_ids is None else list(point_ids)
         route.write_text(json.dumps(dict(map_id=config['map_id'],points=[dict(config['waypoints'][i],id=i) for i in ids])))
         options = dict(route=str(route), stations=[dict(navigation_id=i,point_id=i) for i in ids],
                        runner='tour_integrated_05.py')

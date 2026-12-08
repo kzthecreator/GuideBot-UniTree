@@ -84,6 +84,25 @@ class Frontend:
         if not self.closed and self.echo is not None and details.get('code') == 0:
             self.echo.add_reference(pcm, submitted_at, **details)
 
+    def stop_playback(self, stopped_at):
+        if not self.closed and self.echo is not None:
+            self.echo.stop_reference(stopped_at)
+            if self.trace:
+                self.trace('frontend.playback_stopped', stopped_at=stopped_at)
+
+    def advance_echo(self, pcm, received_at, *, gap_samples=0):
+        """Advance only the continuous sidechain for stale queued capture."""
+        if self.echo is None:
+            return None
+        if 0 < gap_samples <= SMALL_GAP_SAMPLES:
+            self.advance_echo(bytes(gap_samples*2), received_at-len(pcm)/32000)
+        elif gap_samples > SMALL_GAP_SAMPLES:
+            self.echo.reset_timeline()
+        result = self.echo.process(pcm, received_at)
+        self.stats['aec_samples'] += len(result)//2
+        self._record('microphone-aec', result)
+        return result
+
     def process(self, pcm, received_at, token=None, *, gap_samples=0):
         mode, epoch = self.snapshot()
         key = (mode, epoch, token if mode == 'tour_playback' else None)
@@ -93,15 +112,12 @@ class Frontend:
             self.listen_wake_input.clear()
             self.denoise.reset()
             if self.echo is not None:
-                self.echo.discard_pending()
                 if mode == 'tour_playback' and token is not None:
                     self.echo.begin_playback(token[1])
             self.key = key
             if self.trace:
                 self.trace('frontend.mode', mode=mode, epoch=epoch, playback_token=token)
         raw = np.frombuffer(pcm, '<i2')
-        if mode == 'off' or (mode == 'tour_playback' and token is None):
-            return []
         prefix = []
         if gap_samples > 0:
             if gap_samples <= SMALL_GAP_SAMPLES:
@@ -122,10 +138,15 @@ class Frontend:
                     # Ordered with audio in the transport queue. Do not bump the
                     # mode epoch: preceding complete ASR jobs remain eligible.
                     prefix = [AudioFrame(b'', mode, epoch, token, gap_samples)]
+        # Keep the same continuous causal AEC state as the frozen diagnostic.
+        # Its output is used only by playback wake detection, never by uplink.
+        aec_pcm = None
+        if self.echo is not None:
+            aec_pcm = self.advance_echo(pcm, received_at)
+        if mode == 'off' or (mode == 'tour_playback' and token is None):
+            return []
         if mode == 'tour_playback':
-            result = self.echo.process(pcm, received_at)
-            self.stats['aec_samples'] += len(result)//2
-            self._record('microphone-aec', result)
+            result = aec_pcm
         else:
             if mode == 'wake':
                 clean = self.denoise.process(raw)
@@ -181,6 +202,13 @@ class Frontend:
             self.wake_key = key
         if frame.gap_samples:
             self.wake.discontinuity(frame.gap_samples)
+        if self.trace:
+            position = getattr(self.wake, 'input_position', None)
+            self.trace('wake.input',
+                       capture_seq=getattr(frame, 'capture_seq', None),
+                       capture_received_at=getattr(frame, 'capture_received_at', None),
+                       asr_sample_offset=position() if callable(position) else None,
+                       samples=len(frame)//2, playback_token=frame.token)
         return self.wake.detect(frame)
 
     def close(self):

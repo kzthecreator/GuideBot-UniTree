@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "point_id": "consultant_point0_welcome",
+  "audio": "audio.wav",
+  "audio_sha256": "9bedcc9a64a83a86248d7da34bec43f22f189f313545f7de66c34d013eb3be2e",
+  "text": "您好，欢迎来到香洲创港中心！请跟我一起去中心沙盘，我为您解答您对创港中心的有关问题。",
+  "sample_rate": 24000,
+  "duration_s": 8.88,
+  "units": [
+    {
+      "text": "您",
+      "text_offset": 0,
+      "start": 0.33
+    },
+    {
+      "text": "好",
+      "text_offset": 1,
+      "start": 0.53
+    },
+    {
+      "text": "欢",
+      "text_offset": 3,
+      "start": 1.13
+    },
+    {
+      "text": "迎",
+      "text_offset": 4,
+      "start": 1.31
+    },
+    {
+      "text": "来",
+      "text_offset": 5,
+      "start": 1.43
+    },
+    {
+      "text": "到",
+      "text_offset": 6,
+      "start": 1.61
+    },
+    {
+      "text": "香",
+      "text_offset": 7,
+      "start": 1.89
+    },
+    {
+      "text": "洲",
+      "text_offset": 8,
+      "start": 2.09
+    },
+    {
+      "text": "创",
+      "text_offset": 9,
+      "start": 2.21
+    },
+    {
+      "text": "港",
+      "text_offset": 10,
+      "start": 2.37
+    },
+    {
+      "text": "中",
+      "text_offset": 11,
+      "start": 2.55
+    },
+    {
+      "text": "心",
+      "text_offset": 12,
+      "start": 2.81
+    },
+    {
+      "text": "请",
+      "text_offset": 14,
+      "start": 3.51
+    },
+    {
+      "text": "跟",
+      "text_offset": 15,
+      "start": 3.69
+    },
+    {
+      "text": "我",
+      "text_offset": 16,
+      "start": 3.83
+    },
+    {
+      "text": "一",
+      "text_offset": 17,
+      "start": 3.95
+    },
+    {
+      "text": "起",
+      "text_offset": 18,
+      "start": 4.09
+    },
+    {
+      "text": "去",
+      "text_offset": 19,
+      "start": 4.29
+    },
+    {
+      "text": "中",
+      "text_offset": 20,
+      "start": 4.51
+    },
+    {
+      "text": "心",
+      "text_offset": 21,
+      "start": 4.69
+    },
+    {
+      "text": "沙",
+      "text_offset": 22,
+      "start": 4.91
+    },
+    {
+      "text": "盘",
+      "text_offset": 23,
+      "start": 5.17
+    },
+    {
+      "text": "我",
+      "text_offset": 25,
+      "start": 5.71
+    },
+    {
+      "text": "为",
+      "text_offset": 26,
+      "start": 5.89
+    },
+    {
+      "text": "您",
+      "text_offset": 27,
+      "start": 6.01
+    },
+    {
+      "text": "解",
+      "text_offset": 28,
+      "start": 6.17
+    },
+    {
+      "text": "答",
+      "text_offset": 29,
+      "start": 6.37
+    },
+    {
+      "text": "您",
+      "text_offset": 30,
+      "start": 6.59
+    },
+    {
+      "text": "对",
+      "text_offset": 31,
+      "start": 6.73
+    },
+    {
+      "text": "创",
+      "text_offset": 32,
+      "start": 6.89
+    },
+    {
+      "text": "港",
+      "text_offset": 33,
+      "start": 7.07
+    },
+    {
+      "text": "中",
+      "text_offset": 34,
+      "start": 7.25
+    },
+    {
+      "text": "心",
+      "text_offset": 35,
+      "start": 7.43
+    },
+    {
+      "text": "的",
+      "text_offset": 36,
+      "start": 7.55
+    },
+    {
+      "text": "有",
+      "text_offset": 37,
+      "start": 7.67
+    },
+    {
+      "text": "关",
+      "text_offset": 38,
+      "start": 7.79
+    },
+    {
+      "text": "问",
+      "text_offset": 39,
+      "start": 7.97
+    },
+    {
+      "text": "题",
+      "text_offset": 40,
+      "start": 8.189
+    }
+  ],
+  "alignment": "Fresh local FunASR forced word-start alignment"
+}

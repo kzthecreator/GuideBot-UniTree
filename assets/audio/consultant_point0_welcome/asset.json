@@ -1,4 +1,22 @@
 {
   "id": "consultant_point0_welcome",
-  "status": "needs_configuration"
+  "status": "ready",
+  "voice_source": {
+    "provider": "qwen",
+    "settings": {
+      "voice": "longanqian_v3.1",
+      "speech_rate": 1.0,
+      "turn_mode": "smart_turn_v2",
+      "enable_search": true
+    }
+  },
+  "audio_sha256": "9bedcc9a64a83a86248d7da34bec43f22f189f313545f7de66c34d013eb3be2e",
+  "text_sha256": "893eeb1ec4591b6751ae51798f5eb28faa7de70c670dce08ad06b6047a7a6958",
+  "audio": "audio.wav",
+  "text": "text.txt",
+  "timestamps": "timestamps.json",
+  "actions": "actions.json",
+  "timestamps_sha256": "c641fe8720341a13d00fb7618f9d5658139f162e8e31ded1ad1beebd032b54e8",
+  "actions_sha256": "773f1b3e6a2fea4abf3b6d9c43a6b12ce84d970be57393740ee2ef919b612257",
+  "action_signature": "c57d8a921fefa263411a0ed822aca165a22b6afdc82315f722efb60390ce84a9"
 }

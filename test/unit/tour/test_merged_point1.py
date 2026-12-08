@@ -46,4 +46,4 @@ class MergedPoint1Tests(unittest.TestCase):
         for task in (None,1,2,3):
             self.assertNotIn('point0',itinerary(task))
         point=dict(x=0.,y=0.,yaw=0.,audience_yaw=0.)
-        validate_waypoints(dict(map_id='test',waypoints=dict(point1=point,point2=point,elevator=point)))
+        validate_waypoints(dict(map_id='test',waypoints=dict(point1=point,point2=point,point3=point)))

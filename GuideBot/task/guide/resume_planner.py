@@ -7,12 +7,6 @@ import re
 import uuid
 
 PUNCTUATION = re.compile(r'[，,。！？!?；;：:、]+[”’」』）】\"\']*\s*')
-TOOL = dict(type='function', name='tour_resume',
-    description='先用context查询被打断时已讲文本；回答前用plan提交经确认的标点边界续播位置。',
-    parameters=dict(type='object', properties=dict(
-        action=dict(type='string',enum=['context','plan']),
-        interruption_id=dict(type='string'),boundary_id=dict(type='string')),
-        required=['action','interruption_id'],additionalProperties=False))
 
 
 
@@ -55,17 +49,35 @@ class ResumePlanner:
         self.prefix=self.text[:end]
         return self.interruption_id
 
-    def call(self, action, interruption_id, boundary_id=None):
+    def previous_boundary(self):
+        if self.interruption_id is None:
+            raise ValueError('No active interruption')
+        boundary=max((b for b in self.boundaries.values() if b['audio_offset_s']<=self.played_s),
+                     key=lambda b:b['audio_offset_s'], default=None)
+        if boundary is None:
+            boundary=min(self.boundaries.values(),key=lambda b:b['audio_offset_s'])
+        return dict(boundary)
+
+    def call(self, action, interruption_id, boundary_id=None, resume_text=None):
         if not self.interruption_id or interruption_id!=self.interruption_id:
             return dict(ok=False,error='stale_interruption')
         if action=='context':
             self.context_read=True
             return dict(ok=True,interruption_id=self.interruption_id,point_id=self.data['point_id'],
-                estimated_played_s=self.played_s,spoken_prefix=self.prefix,
-                boundaries=list(self.boundaries.values()))
+                spoken_prefix=self.prefix)
         if action!='plan':return dict(ok=False,error='unknown_action')
         if not self.context_read:return dict(ok=False,error='read_context_first')
+        if resume_text is not None:
+            if boundary_id is not None or not isinstance(resume_text,str) or not resume_text.strip():
+                return dict(ok=False,error='invalid_resume_text')
+            matches=[m.start() for m in re.finditer('(?='+re.escape(resume_text)+')',self.text)]
+            if not matches:return dict(ok=False,error='text_not_found')
+            if len(matches)!=1:return dict(ok=False,error='ambiguous_text',hint='提供更长的原文以唯一定位')
+            boundary_id=next((key for key,b in self.boundaries.items() if b['text_offset']==matches[0]),None)
+            if boundary_id is None:return dict(ok=False,error='not_punctuation_boundary')
         if boundary_id not in self.boundaries:return dict(ok=False,error='unknown_boundary')
+        if self.boundaries[boundary_id]['audio_offset_s']>self.played_s:
+            return dict(ok=False,error='future_boundary',hint='续播起点必须位于已讲位置之前')
         self.selected=dict(self.boundaries[boundary_id])
         return dict(ok=True,interruption_id=self.interruption_id,**self.selected)
 

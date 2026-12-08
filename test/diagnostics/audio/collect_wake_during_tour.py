@@ -22,7 +22,7 @@ from GuideBot.conversation.playback import StreamingSpeaker
 
 class WakeRecorder(Recorder):
     def __init__(self,directory,**kwargs):
-        super().__init__(directory,dict(prompt_path='GuideBot/task/guide/config/prompt.md',questions=[]),[],**kwargs)
+        super().__init__(directory,dict(prompt_path='GuideBot/task/guide/providers/qwen/prompt.md',questions=[]),[],**kwargs)
         self.packet_observer=None
         source=self.source
         def observed_source(*args,**kwargs):

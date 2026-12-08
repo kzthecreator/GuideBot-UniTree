@@ -13,7 +13,7 @@
 - 用户确认打断、播放结束或会话结束会取消队列；云端生成完成不等于播放结束。
 - ROS Action显式传递 timing_mode/core_s/hold_s，原生启动前再次检查期限与轨迹。关节偏差阈值仍为0.3rad。
 
-导览离线准备：`python test/tools/tour/prepare.py --gestures`。这一步显式调用TTS/DeepSeek并使用本地GPU，不播放音频。按现有可恢复片段生成 `gestures.json`，启动时验证音频、Prompt及动作资产签名；缺失或过期就提示并仅播放讲解语音。插话回复继续走在线链路。原分支整点连续演练保留为实验工具，不冒充生产导览的逐片段实现。
+当前导览离线准备使用`python tools/prepare_assets.py`（请先查看--help）。旧test/tools/tour/prepare.py已归档。历史说明：这一步显式调用TTS/DeepSeek并使用本地GPU，不播放音频。按现有可恢复片段生成 `gestures.json`，启动时验证音频、Prompt及动作资产签名；缺失或过期就提示并仅播放讲解语音。插话回复继续走在线链路。原分支整点连续演练保留为实验工具，不冒充生产导览的逐片段实现。
 
 模拟验收：`python main.py --service conversation --gestures`；真机：`python main.py --service conversation --gesture-backend unitree`。导览将service改为tour，仍需用户Enter启动。
 

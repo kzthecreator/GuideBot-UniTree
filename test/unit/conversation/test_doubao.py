@@ -6,7 +6,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from GuideBot.conversation.doubao.session import DoubaoSession, GREETING
+from GuideBot.conversation.providers.doubao.session import DoubaoSession, GREETING
 
 
 class DoubaoTurnTests(unittest.TestCase):

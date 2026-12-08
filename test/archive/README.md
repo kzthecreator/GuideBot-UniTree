@@ -1,6 +1,6 @@
 # 历史归档
 
-保留旧实现以供协议参考和回归验证，不作为正式启动入口。当前入口为仓库根目录的 `python main.py`，当前豆包实现位于 `GuideBot/conversation/doubao.py` 和 `GuideBot/task/guide/doubao.py`。
+保留旧实现以供协议参考和回归验证，不作为正式启动入口。当前入口为仓库根目录的 `python main.py`，当前豆包实现位于 `GuideBot/conversation/providers/doubao.py` 和 `GuideBot/task/guide/doubao.py`。
 
 | 路径 | 用途 |
 | --- | --- |

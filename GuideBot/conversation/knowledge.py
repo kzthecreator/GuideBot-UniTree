@@ -40,7 +40,13 @@ def load_secret():
     return secret
 
 
-def read_conversation_prompt(directory=USER_CONFIG_DIRECTORY):
+def read_conversation_prompt(directory=USER_CONFIG_DIRECTORY, *, provider=None, task='consultant'):
+    if provider is not None:
+        if provider not in {'qwen', 'stepfun', 'doubao'}:
+            raise ValueError('Unknown conversation provider')
+        if task not in {'consultant', 'guide'}:
+            raise ValueError('Unknown prompt task')
+        return (Path(directory)/'task'/task/'providers'/provider/'prompt.md').read_text(encoding='utf-8')
     return read_prompt('conversation/prompt.md', directory)
 
 

@@ -47,7 +47,7 @@ python main.py --service conversation --voice-provider doubao
 
 5. 按Enter启动、唤醒后问：“请联网查一下珠海今天是否有正在生效的暴雨预警，告诉我信息来源和发布时间。”核对官方来源与时间。仅能回答天气或声称“查到了”不构成搜索已成功的证据；要结合服务响应/工具记录与实际来源验收。
 
-代码`GuideBot/conversation/doubao.py`在搜索key非空、开关不为0时，发送`enable_volc_websearch=true`、`volc_websearch_type=web_custom_api`及搜索key；当前未强制确认服务端搜索已调用，所以“配置发送成功”与“搜索实际成功”须区分。关闭时把`SEEDUPLEX_WEBSEARCH=0`后重启。若同名变量已在启动shell中设置，环境变量优先，须一并检查；不要把密钥粘贴到聊天或终端日志。
+代码`GuideBot/conversation/providers/doubao.py`在搜索key非空、开关不为0时，发送`enable_volc_websearch=true`、`volc_websearch_type=web_custom_api`及搜索key；当前未强制确认服务端搜索已调用，所以“配置发送成功”与“搜索实际成功”须区分。关闭时把`SEEDUPLEX_WEBSEARCH=0`后重启。若同名变量已在启动shell中设置，环境变量优先，须一并检查；不要把密钥粘贴到聊天或终端日志。
 
 ## StepFun：沿用现有key，启用已接入的工具
 
@@ -68,7 +68,7 @@ STEP_SECRET=填写StepFun API密钥
 
 返回网页标题、URL、摘要/内容及索引时间。索引时间不一定等于原文发布时间，不能冒充实时路况数据。天气、路况等实时要求还取决于具体数据源，普通网页搜索不保证能查到实时交通。
 
-4. 自动搜索已接入`GuideBot/conversation/stepfun_m260c.py`。
+4. 自动搜索已接入`GuideBot/conversation/providers/stepfun_m260c.py`。
 
 会话先声明搜索function工具。模型请求搜索后，程序调用搜索API。结果附上来源URL与时间，再按调用ID回传。模型随后继续生成语音回复。还需记录搜索调用和错误，以便核实是否执行了搜索。
 

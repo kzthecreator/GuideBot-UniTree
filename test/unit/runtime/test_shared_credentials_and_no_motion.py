@@ -11,7 +11,7 @@ from GuideBot.credentials import credential_file
 from GuideBot.actions.service import GestureService
 from GuideBot.actions.catalog import units_for
 from runtime.app.launcher import parser
-from tools.install_shared_credentials import install
+from test.tools.deployment.install_shared_credentials import install
 
 
 class SharedCredentialsTests(unittest.TestCase):
@@ -58,7 +58,7 @@ class SharedCredentialsTests(unittest.TestCase):
 
 class NoMotionTests(unittest.TestCase):
     def test_flag_does_not_clear_action_backend(self):
-        args = parser().parse_args(['--service', 'tour', '--gesture-backend', 'unitree', '--no-motion'])
+        args = parser().parse_args(['--service', 'competition', '--gesture-backend', 'unitree', '--no-motion'])
         self.assertTrue(args.no_motion)
         self.assertEqual(args.gesture_backend, 'unitree')
 

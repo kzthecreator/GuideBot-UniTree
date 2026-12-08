@@ -104,7 +104,9 @@ class TourSession(ServiceRealtimeSession):
         effects = self.tour.dispatch(kind, **fields)
         if kind == 'playback_drained' and self.gestures is not None:
             rid = fields['response_id']
-            if self.prepared_gestures is not None and any(e['kind'] == 'narrate' for e in effects):
+            if any(e['kind'] in {'navigate', 'completed'} for e in effects):
+                self.gestures.quiesce_for_navigation(rid)
+            elif self.prepared_gestures is not None and any(e['kind'] == 'narrate' for e in effects):
                 self.gestures.submit('cancel', rid, reason='tour_segment_handoff')
             else:
                 super()._cancel_drained_gestures(rid)
@@ -132,8 +134,11 @@ class TourSession(ServiceRealtimeSession):
                             offset_s=offset_s)
             elif action == 'navigate':
                 self.navigator.go_to(effect['point_id'], effect['task_id'])
+                message = ('请移动到下一讲解点；到达后输入 arrived '+effect['point_id']
+                           if isinstance(self.navigator, ManualNavigator) else
+                           '已请求自动导航到 '+effect['point_id']+'；等待定位检查和导航到达确认。')
                 self.report('tour.awaiting_arrival',
-                            '请移动到下一讲解点；到达后输入 arrived '+effect['point_id'],
+                            message,
                             point_id=effect['point_id'], task_id=effect['task_id'])
             elif action == 'cancel_navigation':
                 self.navigator.cancel()

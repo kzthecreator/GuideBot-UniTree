@@ -1,9 +1,27 @@
 {
   "backend": "nav2_05",
-  "map_id": "please_configure",
+  "map_id": "lab_20261130",
+  "note": "Experimental lab map only. Robot starts at point0; only point1/point2/point3 are navigation destinations. Point3 remains unconfigured.",
   "waypoints": {
-    "point1": null,
-    "point2": null,
-    "elevator": null
-  }
+    "point1": {
+      "x": -0.9534392356872559,
+      "y": -8.356307029724121,
+      "yaw": 2.4471853504889363,
+      "audience_yaw": 1.0436718899952226
+    },
+    "point2": {
+      "x": -0.6505767703056335,
+      "y": -2.7220633029937744,
+      "yaw": 2.2793397969678124,
+      "audience_yaw": -0.4890969946988571
+    },
+    "point3": null
+  },
+  "reference_start_point0": {
+    "x": 2.9497625827789307,
+    "y": -1.9347299337387085,
+    "yaw": -2.9173932001681036,
+    "audience_yaw": 2.569044820027458
+  },
+  "source": "snapshot/lxy-integrated05-20261208 @ 9d951371c75b9fdc3b7d187450c912ce5b8c9bfb; existing map and recorded points reused by operator request"
 }

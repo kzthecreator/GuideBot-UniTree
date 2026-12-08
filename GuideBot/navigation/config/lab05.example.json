@@ -1,7 +1,7 @@
 {
   "backend": "nav2_05",
   "map_id": "lab_20261130",
-  "note": "Experimental lab map only. Robot starts at point0; only point1/point2/elevator are navigation destinations. Elevator remains unconfigured.",
+  "note": "Experimental lab map only. Robot starts at point0; only point1/point2/point3 are navigation destinations. Point3 remains unconfigured.",
   "waypoints": {
     "point1": {
       "x": -0.9534392356872559,
@@ -15,7 +15,7 @@
       "yaw": 2.2793397969678124,
       "audience_yaw": -0.4890969946988571
     },
-    "elevator": null
+    "point3": null
   },
   "reference_start_point0": {
     "x": 2.9497625827789307,

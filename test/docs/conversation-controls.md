@@ -20,7 +20,7 @@ python main.py --service tour
 
 选择点位并回车启动。讲解与Qwen回答播放时，说“小创”或空回车均转入提问；正在聆听时空回车只标记发言开始/结束，不改变问题。标记未结束时，等待回复期间的回车也只结束标记；没有未结束标记时，等待回复期间仍可回车取消。不会另开语音唤醒。stop回车退出。看到“正在听”后再提问。
 
-收听问题默认DPDFNet降噪→AGC→Qwen smart_turn_v2云端自动判停，20ms分包，原生16kHz发送、24kHz回复。普通对话与导览提问共用M260C前端，默认无本地VAD强制提交或SenseVoice。Qwen原生搜索开启；StepFun备用入口保留用户web_research。Qwen语速在`GuideBot/conversation/qwen/config/realtime.json`的`speech_rate`设置，默认1.0、范围0.5—2.0，重启生效；不改变离线导览讲稿音频。完整测试见[Qwen现场验收](qwen-default-acceptance.md)。
+收听问题默认DPDFNet降噪→AGC→Qwen smart_turn_v2云端自动判停，20ms分包，原生16kHz发送、24kHz回复。普通对话与导览提问共用M260C前端，默认无本地VAD强制提交或SenseVoice。Qwen原生搜索开启；StepFun备用入口保留用户web_research。Qwen语速在`GuideBot/conversation/providers/qwen/config/realtime.json`的`speech_rate`设置，默认1.0、范围0.5—2.0，重启生效；不改变离线导览讲稿音频。完整测试见[Qwen现场验收](qwen-default-acceptance.md)。
 
 显式提交实测：`python main.py --service conversation --voice-provider stepfun --force-submit`。不需要按键提交：本地Silero VAD用前端输出检测人声，连续约500ms静音后，在对应音频已发出后发送commit与response.create，随后暂停上传等待回复；下一轮重置VAD。StepFun此模式关闭server_vad，`--vad-energy`不生效。回车仍仅标记，不改变VAD或上传。`--no-force-submit`（默认）保留原来的云端自动判停。
 

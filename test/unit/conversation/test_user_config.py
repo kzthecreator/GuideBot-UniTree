@@ -81,8 +81,8 @@ class UserConfigTests(unittest.TestCase):
 
     def test_default_conversation_prompt_and_knowledge_are_relocated(self):
         self.assertEqual(kb.read_conversation_prompt(), read_prompt('conversation/prompt.md'))
-        from GuideBot.conversation.doubao.session import park_knowledge
-        self.assertIsInstance(park_knowledge(),str)  # Optional facts; no required prompt heading.
+        prompt=USER_CONFIG_DIRECTORY/'task/consultant/providers/qwen/prompt.md'
+        self.assertEqual(kb.read_conversation_prompt(provider='qwen'),prompt.read_text())
 
         self.assertFalse((USER_CONFIG_DIRECTORY.parent / 'GuideBot' / 'agent').exists())
 

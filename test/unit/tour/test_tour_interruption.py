@@ -8,7 +8,7 @@ import threading
 import unittest
 from unittest.mock import MagicMock, patch
 
-from runtime.app.launcher import choose_service, parser, tour_command
+from runtime.app.launcher import parser, tour_command
 from runtime.app.services import validate_options, build_session
 from GuideBot.task.guide.assets import load_bundle
 from GuideBot.task.guide.registration import prepare
@@ -23,7 +23,7 @@ class AdapterTests(unittest.TestCase):
         client = MagicMock(); client.synthesize.return_value = wav()
         prepare(cfg, root, client=client)
         session = session_type('test-only',Path(tmp)/'session',load_bundle(cfg,root),
-            read_prompt('tour/prompt.md'),read_prompt('tour/context_template.md'),
+            read_prompt('tour/prompt.md'),'{point_name}\n{script}\n{completed_text}\n{current_text}\n{phase}\n{point_names}',
             diagnose_audio=False,aec=False,agc=False,mic_gate_dbfs=None, **kwargs)
         session.ws = MagicMock()
         session.speaker = MagicMock()
@@ -49,8 +49,8 @@ class AdapterTests(unittest.TestCase):
             s.gestures.reset_mock()
             last = s.tour.output_id
             s._dispatch('playback_drained', response_id=last)
-            s.gestures.submit.assert_called_once_with(
-                'cancel', last, reason='playback.drained_estimated')
+            s.gestures.submit.assert_not_called()
+            s.gestures.quiesce_for_navigation.assert_called_once_with(last)
 
     def test_doubao_restarts_interrupted_segment_and_fences_point_switch(self):
         from GuideBot.task.guide.doubao import DoubaoTourSession
@@ -69,7 +69,8 @@ class AdapterTests(unittest.TestCase):
             self.assertIsNone(s._resume_transition(
                 '老板说：“放心，绝对没问题。”我们接着介绍党群服务中心。'))
             self.assertTrue(s._resume_transition('老板说：“放心，绝对没问题。”'))
-            self.assertIn('园区资料示例', s._dialog_instructions())
+            self.assertNotIn('园区资料示例', s._dialog_instructions())
+            self.assertTrue(s._dialog_instructions().startswith(s.base_prompt+'\n\n'))
             from unittest.mock import AsyncMock
             import asyncio
             send = AsyncMock()
@@ -238,27 +239,3 @@ class AdapterTests(unittest.TestCase):
                 self.assertEqual(state['phase'],'STOPPED')
             finally:
                 s.stopping.set();s.tour_thread.join(timeout=2);s.tour_log.close()
-
-    def test_entry_selection_options_and_factory_keep_services_separate(self):
-        with patch('builtins.input',side_effect=['bad','2']):
-            self.assertEqual(choose_service(),'tour')
-        with patch('builtins.input',side_effect=EOFError):
-            with self.assertRaises(RuntimeError):choose_service()
-        args = parser().parse_args(['--service','tour','--no-diagnose-audio'])
-        self.assertEqual(validate_options(vars(args)),'tour')
-        for option in ('gestures','timestamps'):
-            self.assertEqual(validate_options(dict(service='tour',**{option:True})),'tour')
-        with self.assertRaises(ValueError):validate_options(dict(service='tour',sync_knowledge_before_start=True))
-        self.assertEqual(tour_command('arrived p1 task'),dict(command='arrived',fields=dict(point_id='p1',task_id='task')))
-        with self.assertRaises(ValueError):tour_command('walk p1')
-        with patch('GuideBot.conversation.session.build_session') as factory:
-            build_session(dict(service='conversation'),Path('/tmp'),{},None)
-            factory.assert_called_once()
-        with patch('GuideBot.task.guide.stepfun.StepFunTourSession') as factory:
-            data = dict(secret='test',prompt='tour-only',context_template='visible',bundle={
-                'definition':{'speech':{'voice':'cixingnansheng'}}})
-            build_session(dict(service='tour',voice_provider='stepfun'),Path('/tmp'),data,MagicMock())
-            self.assertEqual(factory.call_args.args[3],'tour-only')
-            self.assertTrue(factory.call_args.kwargs['aec'])
-            self.assertTrue(factory.call_args.kwargs['agc'])
-            self.assertIn('gesture_service_factory',factory.call_args.kwargs)

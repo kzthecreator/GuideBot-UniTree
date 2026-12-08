@@ -78,7 +78,7 @@ style: off
 
 [搜索实现](/home/fk/GuideBot-UniTree/GuideBot/conversation/web_search.py)
 
-[StepFun对话适配](/home/fk/GuideBot-UniTree/GuideBot/conversation/stepfun_m260c.py)
+[StepFun对话适配](/home/fk/GuideBot-UniTree/GuideBot/conversation/providers/stepfun_m260c.py)
 
 [配置文档](/home/fk/GuideBot-UniTree/test/docs/web-search-configuration.md)
 

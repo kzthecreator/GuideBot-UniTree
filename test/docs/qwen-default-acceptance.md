@@ -4,7 +4,7 @@
 
 conversation和tour默认qwen-audio-3.1-realtime-flash。麦克风M260C、静息DPDFNet→SeACo唤醒、导览播放期LocalVQE本地识别或Enter打断、控制器续讲与动作沿用。聆听DPDFNet→AGC2→原生16k PCM上传，smart_turn_v2自动判停；回复24k PCM，播放前重采样。Qwen原生联网搜索开启，备用StepFun仍使用用户web_research。
 
-配置`GuideBot/conversation/qwen/config/realtime.json`：`speech_rate`默认1.0，0.5—2.0；如1.2加快，0.8减慢。修改后重启会话。两服务的模型回复、问候和过渡语使用此原生语速，已录制导览讲稿不受影响。`voice`配置音色，`turn_mode`默认smart_turn_v2，`enable_search`控制原生搜索。凭据仍为Git外`~/.config/guidebot/qwen.env`。
+配置`GuideBot/conversation/providers/qwen/config/realtime.json`：`speech_rate`默认1.0，0.5—2.0；如1.2加快，0.8减慢。修改后重启会话。两服务的模型回复、问候和过渡语使用此原生语速，已录制导览讲稿不受影响。`voice`配置音色，`turn_mode`默认smart_turn_v2，`enable_search`控制原生搜索。凭据仍为Git外`~/.config/guidebot/qwen.env`。
 
 ```bash
 conda activate GuideBot

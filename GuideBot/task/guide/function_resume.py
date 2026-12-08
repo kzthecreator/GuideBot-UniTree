@@ -2,8 +2,8 @@
 import json
 import threading
 
-from GuideBot.configuration import REPO
-from GuideBot.task.guide.resume_planner import ResumePlanner, TOOL
+from GuideBot.task.guide.resume_planner import ResumePlanner
+from GuideBot.task.guide.skills import resume_tool
 from GuideBot.task.guide.resume import remaining_gestures
 
 
@@ -16,6 +16,7 @@ class FunctionResumeMixin:
         self.planners = {key: ResumePlanner(asset['path'] / 'timestamps.json') for key, asset in scene_assets.items()}
         self.playback_offset = 0.0
         self.answer_audio_since_context = False
+        self.question_content_seen = False
         self.task_completed = threading.Event()
         super().__init__(*args, **kwargs)
         self.voice_interrupt_enabled = False
@@ -51,6 +52,8 @@ class FunctionResumeMixin:
     def _capture_resume_point(self):
         if self.tour.phase != 'NARRATING':
             return
+        self.question_content_seen = False
+        self.answer_audio_since_context = False
         played = self.playback_offset
         if self.tour.output_id:
             played += self.speaker.estimated_played_seconds(self.tour.output_id)
@@ -58,24 +61,24 @@ class FunctionResumeMixin:
         self.report('tour.planner.interrupted', '已冻结打断位置。', interruption_id=token, estimated_played_s=played)
 
     def _dialog_instructions(self):
-        rules = (REPO / 'GuideBot/task/guide/config/resume_planner_prompt.md').read_text()
-        return '\n\n'.join((self.base_prompt, self.provider_options['knowledge'], rules,
+        return '\n\n'.join((self.base_prompt,
             json.dumps(dict(point_id=self.tour.point['id'], interruption_id=self.planner.interruption_id), ensure_ascii=False)))
 
     def _qwen_tools(self):
-        return [TOOL]
+        return [resume_tool('qwen')]
 
     def _qwen_tool_handler(self):
         return self._tool
 
     def _stepfun_tools(self):
-        return [dict(type='function', function={k:v for k,v in TOOL.items() if k != 'type'})]
+        tool = resume_tool('stepfun')
+        return [dict(type='function', function={k:v for k,v in tool.items() if k != 'type'})]
 
     def _stepfun_tool_handler(self):
         return self._tool
 
     def _dialog_tools(self):
-        return [TOOL]
+        return [resume_tool('doubao')]
 
     async def _handle_tool_calls(self, ws, items):
         results = []
@@ -95,11 +98,18 @@ class FunctionResumeMixin:
     def _tool(self, name, args):
         if name != 'tour_resume':
             return dict(ok=False, error='unknown_tool')
-        if not isinstance(args, dict) or set(args) - {'action','interruption_id','boundary_id'} or not {'action','interruption_id'} <= set(args):
+        if not isinstance(args, dict) or set(args) - {'action','interruption_id','boundary_id','resume_text'} or not {'action','interruption_id'} <= set(args):
             return dict(ok=False, error='invalid_arguments')
         if any(not isinstance(value, str) for value in args.values()):
             return dict(ok=False, error='invalid_arguments')
+        from GuideBot.conversation.providers.qwen.session import QwenM260CSession
+        if isinstance(self, QwenM260CSession) and 'boundary_id' in args:
+            return dict(ok=False, error='use_resume_text')
         result = self.planner.call(**args)
+        if args['action'] == 'context' and result.get('ok') and not isinstance(self, QwenM260CSession):
+            # Retain the other providers' existing boundary-ID protocol.
+            result['boundaries'] = [b for b in self.planner.boundaries.values()
+                                    if b['audio_offset_s'] <= self.planner.played_s]
         if args['action'] == 'context' and result.get('ok'):
             self.answer_audio_since_context = False
         self.report('tour.planner.function', '处理续播函数。', action=args['action'], result=result)
@@ -108,6 +118,12 @@ class FunctionResumeMixin:
         return result
 
     def on_event(self, event):
+        kind = event.get('type', '')
+        if (kind.startswith('conversation.item.input_audio_transcription.')
+                and (event.get('transcript') or event.get('text'))):
+            self.question_content_seen = True
+        if kind == 'response.created' or kind.startswith('response.audio.'):
+            self.question_content_seen = True
         if event.get('type') == 'response.audio.delta':
             self.answer_audio_since_context = True
         return super().on_event(event)
@@ -117,8 +133,17 @@ class FunctionResumeMixin:
 
     async def _finish_question(self):
         if self.tour.phase == 'NARRATING' and self.planner.selected is None:
-            await self._tour_event('planner_pause')
-            self.report('tour.planner.no_plan', '缺少有效标点续播计划，讲稿保持暂停。')
+            if not self.question_content_seen and self.planner.interruption_id:
+                # No recognized question and no cloud answer: cancel the empty
+                # interruption locally, replaying the interrupted clause.
+                boundary = self.planner.previous_boundary()
+                self.planner.selected = dict(boundary)
+                self.report('tour.empty_question_resume',
+                            '未识别到提问，从打断前的标点位置恢复讲稿。',
+                            interruption_id=self.planner.interruption_id, **boundary)
+            else:
+                await self._tour_event('planner_pause')
+                self.report('tour.planner.no_plan', '缺少有效标点续播计划，讲稿保持暂停。')
         return await super()._finish_question()
 
     def _narration(self, key):

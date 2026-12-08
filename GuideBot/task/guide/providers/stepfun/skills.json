@@ -1,0 +1,36 @@
+{
+  "tools": [
+    "search",
+    "tour_resume"
+  ],
+  "definitions": {
+    "tour_resume": {
+      "type": "function",
+      "name": "tour_resume",
+      "description": "先用context查询被打断时已讲文本；回答前用plan提交经确认的标点边界续播位置。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "context",
+              "plan"
+            ]
+          },
+          "interruption_id": {
+            "type": "string"
+          },
+          "boundary_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "interruption_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

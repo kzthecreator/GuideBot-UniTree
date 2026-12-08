@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "prompt_path": "GuideBot/task/consultant/audio/qwen/prompt.md",
+  "prompt_path": "GuideBot/task/consultant/providers/qwen/prompt.md",
   "prompt_sha256": "6f58b475262553ad666d5ada3dd632ab68cfbb185885efaa724ebc1da5ee06f3",
   "questions": [
     {
       "category": "prompt_original",
       "text": "香洲创港中心具体位置在哪里，交通区位条件怎么样？",
       "reference_answer": "香洲创港中心位于香洲主城区，处在南屏科技工业园核心区域。驱车 15 分钟就可以抵达港珠澳大桥口岸、澳门、横琴；约 1 小时车程能够到达香港、深圳、广州，区位优势十分突出。",
-      "answer_source": "GuideBot/task/consultant/audio/qwen/prompt.md",
+      "answer_source": "GuideBot/task/consultant/providers/qwen/prompt.md",
       "id": 1,
       "position_index": 1
     },
@@ -22,7 +22,7 @@
       "category": "prompt_original",
       "text": "香洲创港中心整体规模多大？",
       "reference_answer": "项目总占地面积 8.7 万平方米，总建筑面积接近 50 万平方米，2024 年正式投入使用。",
-      "answer_source": "GuideBot/task/consultant/audio/qwen/prompt.md",
+      "answer_source": "GuideBot/task/consultant/providers/qwen/prompt.md",
       "id": 3,
       "position_index": 1
     },
@@ -45,7 +45,7 @@
       "category": "prompt_original",
       "text": "园区有哪些代表性入驻企业？",
       "reference_answer": "这里给您介绍几家代表性企业： 钛芯动力，产品连续 7 年位居亚马逊 3C 配件类目销量榜首； 广东经纬天地科技，获评专精特新小巨人企业； 量引科技，获得第十届 “创客中国” 广东省中小企业创新创业大赛三等奖，入选创业组全国 300 强； 古鑫电子，越南锂电池模组制造基地已经投产，规模化制造供应能力大幅提升； 华音（珠海）数字科技，防窃密智能会议系统入选工信部 2025 年度视听系统典型案例，全省仅 6 家入选；企业还为抗战胜利 80 周年阅兵指挥车、上合组织天津峰会提供音频设备与传输保障。",
-      "answer_source": "GuideBot/task/consultant/audio/qwen/prompt.md",
+      "answer_source": "GuideBot/task/consultant/providers/qwen/prompt.md",
       "id": 6,
       "position_index": 2
     },
@@ -68,7 +68,7 @@
       "category": "prompt_original",
       "text": "园区人才居住配套怎么样？",
       "reference_answer": "园区配置 2200 套多样化人才公寓。有面向新来珠人才享受 “一免两减” 的免费人才房，也有纳入保障房系统的保障性住房，还有 1至3 房不同户型、酒店式服务人才公寓，全方位满足各类人才居住需求。",
-      "answer_source": "GuideBot/task/consultant/audio/qwen/prompt.md",
+      "answer_source": "GuideBot/task/consultant/providers/qwen/prompt.md",
       "id": 9,
       "position_index": 2
     },
@@ -91,7 +91,7 @@
       "category": "prompt_original",
       "text": "联络站的 “一中心一站点三平台” 指什么？",
       "reference_answer": "一中心是党群服务中心，一站点就是创港人大代表联络站；三平台分别是行政服务平台、人才服务平台、金融服务平台。阵地设在企业服务中心，贴近企业员工，让服务更精准高效。",
-      "answer_source": "GuideBot/task/consultant/audio/qwen/prompt.md",
+      "answer_source": "GuideBot/task/consultant/providers/qwen/prompt.md",
       "id": 12,
       "position_index": 3
     },
@@ -107,7 +107,7 @@
       "category": "prompt_original",
       "text": "“香企驿站” 主要承担什么功能？",
       "reference_answer": "香企驿站就是我们的企业服务中心，为企业提供全生命周期服务。2025 年累计开展座谈、行业沙龙、政策解读等产业赋能活动 40 余场，促成 20 家企业签约，打通产业链上下游协同。",
-      "answer_source": "GuideBot/task/consultant/audio/qwen/prompt.md",
+      "answer_source": "GuideBot/task/consultant/providers/qwen/prompt.md",
       "id": 14,
       "position_index": 3
     },
@@ -122,7 +122,7 @@
       "category": "prompt_original",
       "text": "企业除了到现场，还有别的渠道提交诉求吗？",
       "reference_answer": "有的，我们开通线上诉求渠道。扫描代表照片下方二维码，在粤当家小程序就可以直接向人大代表提意见建议。二维码张贴在园区人流区域、宣传栏，还有周边社区宣传栏，企业群众不用到现场就可以反馈诉求。",
-      "answer_source": "GuideBot/task/consultant/audio/qwen/prompt.md",
+      "answer_source": "GuideBot/task/consultant/providers/qwen/prompt.md",
       "id": 16,
       "position_index": 4
     },
@@ -152,7 +152,7 @@
       "category": "prompt_original",
       "text": "人大代表接待室什么时候开放，企业可以过来反映什么问题？",
       "reference_answer": "我们固定每周二开展 “相约周二” 驻站接待活动，地点就在人大代表接待室。企业政策解读疑问、人才住房生活诉求以及其他各类问题都可以到此反馈，我们对接区政府、正方集团，全程跟进推动问题解决。",
-      "answer_source": "GuideBot/task/consultant/audio/qwen/prompt.md",
+      "answer_source": "GuideBot/task/consultant/providers/qwen/prompt.md",
       "id": 20,
       "position_index": 4
     }

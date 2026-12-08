@@ -1,10 +1,12 @@
 """Node-local session state, configured explicitly by the ROS session manager."""
 from runtime.ros2.nodes.common import *
+from runtime.ipc.health import health_span
 
 
 class NodeState:
     def __init__(self, node, role):
         self.node = node
+        self.role = role
         self.fence = Fence()
         self.mode = 'simulation'
         self.context = None
@@ -23,6 +25,11 @@ class NodeState:
                                                       self.accept_cancel, QOS)
 
     def configure(self, request, result):
+        with health_span(ROOT.parent, self.role, 'health.callback',
+                         enabled=request.command == 'health'):
+            return self._configure(request, result)
+
+    def _configure(self, request, result):
         if hasattr(self.node, 'session'):
             return self.node.session(request, result)
         try:

@@ -171,7 +171,7 @@ Motion接口可以沿用现有固定期限字段：start_monotonic=S、end_monot
 | gesture/service.py | 十字标点Chunker、单请求状态、ChunkEnvelope、reply ledger、取消与revision |
 | 新text_binding/time_binding模块 | 严格原文引用解析、ID关联、同版本时间戳join |
 | 本地WindowPlanner、scheduler.py | 本地生成固定窗口、等待对齐状态、immutable期限；避免混回旧immediate分支 |
-| conversation/stepfun.py | 新语义模式自动启用GPU对齐；送播PCM与文本同源，继续转发alignment.starts |
+| conversation/providers/stepfun.py | 新语义模式自动启用GPU对齐；送播PCM与文本同源，继续转发alignment.starts |
 | runtime/launcher、session准备、ROS gesture_node、local_runtime | provider非秘密配置、local免DeepSeek key、启动依赖与fence |
 | ROS transport / Motion | 优先复用消息与原生执行字段，更新离线桩对新语义协议的支持 |
 

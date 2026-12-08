@@ -14,15 +14,15 @@ def prepare(options):
         from GuideBot.actions.provider import validate_configuration
         validate_configuration()
     if options.get("voice_provider") == "doubao":
-        from GuideBot.conversation.doubao.session import settings
+        from GuideBot.conversation.providers.doubao.session import settings
         from GuideBot.conversation.configuration import apply_audio
-        return apply_audio(settings())
+        return apply_audio(settings(options))
     if options.get('voice_provider') == 'stepfun':
-        from GuideBot.conversation.stepfun.session import settings
+        from GuideBot.conversation.providers.stepfun.session import settings
         from GuideBot.conversation.configuration import apply_audio
         return apply_audio(settings(options))
     if options.get('voice_provider') == 'qwen':
-        from GuideBot.conversation.qwen.session import settings
+        from GuideBot.conversation.providers.qwen.session import settings
         from GuideBot.conversation.configuration import apply_audio
         return apply_audio(settings(options))
     secret = load_secret()
@@ -38,13 +38,13 @@ def prepare(options):
 def build_session(options, directory, prepared, gesture_service_factory):
     session_type, extra = RealtimeSession, {}
     if options.get('voice_provider') == 'doubao':
-        from GuideBot.conversation.doubao.session import DoubaoSession
+        from GuideBot.conversation.providers.doubao.session import DoubaoSession
         session_type, extra = DoubaoSession, {'doubao': prepared}
     elif options.get('voice_provider') == 'stepfun':
-        from GuideBot.conversation.stepfun.session import StepFunM260CSession
+        from GuideBot.conversation.providers.stepfun.session import StepFunM260CSession
         session_type, extra = StepFunM260CSession, {'stepfun': prepared}
     elif options.get('voice_provider') == 'qwen':
-        from GuideBot.conversation.qwen.session import QwenM260CSession
+        from GuideBot.conversation.providers.qwen.session import QwenM260CSession
         session_type, extra = QwenM260CSession, {'qwen': prepared}
     if extra:
         extra['force_submit'] = options.get('force_submit', False)

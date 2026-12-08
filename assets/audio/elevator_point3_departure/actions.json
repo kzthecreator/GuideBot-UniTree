@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "prepared": {
+    "text": "接下来，请随我一同前往电梯口，我为您按下电梯按钮。",
+    "anchors": [
+      {
+        "index": 0,
+        "text": "接",
+        "text_offset": 0,
+        "start": 0.17
+      },
+      {
+        "index": 1,
+        "text": "下",
+        "text_offset": 1,
+        "start": 0.35
+      },
+      {
+        "index": 2,
+        "text": "来",
+        "text_offset": 2,
+        "start": 0.53
+      },
+      {
+        "index": 3,
+        "text": "请",
+        "text_offset": 4,
+        "start": 0.83
+      },
+      {
+        "index": 4,
+        "text": "随",
+        "text_offset": 5,
+        "start": 1.05
+      },
+      {
+        "index": 5,
+        "text": "我",
+        "text_offset": 6,
+        "start": 1.17
+      },
+      {
+        "index": 6,
+        "text": "一",
+        "text_offset": 7,
+        "start": 1.29
+      },
+      {
+        "index": 7,
+        "text": "同",
+        "text_offset": 8,
+        "start": 1.47
+      },
+      {
+        "index": 8,
+        "text": "前",
+        "text_offset": 9,
+        "start": 1.69
+      },
+      {
+        "index": 9,
+        "text": "往",
+        "text_offset": 10,
+        "start": 1.93
+      },
+      {
+        "index": 10,
+        "text": "电",
+        "text_offset": 11,
+        "start": 2.11
+      },
+      {
+        "index": 11,
+        "text": "梯",
+        "text_offset": 12,
+        "start": 2.35
+      },
+      {
+        "index": 12,
+        "text": "口",
+        "text_offset": 13,
+        "start": 2.59
+      },
+      {
+        "index": 13,
+        "text": "我",
+        "text_offset": 15,
+        "start": 3.07
+      },
+      {
+        "index": 14,
+        "text": "为",
+        "text_offset": 16,
+        "start": 3.25
+      },
+      {
+        "index": 15,
+        "text": "您",
+        "text_offset": 17,
+        "start": 3.37
+      },
+      {
+        "index": 16,
+        "text": "按",
+        "text_offset": 18,
+        "start": 3.55
+      },
+      {
+        "index": 17,
+        "text": "下",
+        "text_offset": 19,
+        "start": 3.73
+      },
+      {
+        "index": 18,
+        "text": "电",
+        "text_offset": 20,
+        "start": 3.95
+      },
+      {
+        "index": 19,
+        "text": "梯",
+        "text_offset": 21,
+        "start": 4.13
+      },
+      {
+        "index": 20,
+        "text": "按",
+        "text_offset": 22,
+        "start": 4.31
+      },
+      {
+        "index": 21,
+        "text": "钮",
+        "text_offset": 23,
+        "start": 4.51
+      }
+    ],
+    "plans": [
+      {
+        "action": "R_Forward_Point",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 16
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.517
+      }
+    ],
+    "excluded": [
+      {
+        "action": "B_Guiding_Swing",
+        "reason": "intent_outside_playback_window"
+      }
+    ]
+  },
+  "reason": "Offline preplanned actions"
+}

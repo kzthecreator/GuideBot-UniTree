@@ -12,7 +12,7 @@ failures = []
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--dependencies-only', action='store_true',
                     help='Check installation without API keys or knowledge synchronization state')
-parser.add_argument('--service', choices=('conversation','tour'), default='conversation')
+parser.add_argument('--service', choices=('conversation','competition'), default='conversation')
 parser.add_argument('--voice-provider', choices=('doubao','stepfun'))
 args = parser.parse_args()
 from runtime.app.services import voice_provider
@@ -36,14 +36,14 @@ for module in ('numpy', 'soundfile', 'websocket', 'dotenv', 'requests', 'torch',
 def credentials():
     import os
     if args.voice_provider == 'doubao':
-        from GuideBot.conversation.doubao.session import settings
+        from GuideBot.conversation.providers.doubao.session import settings
         settings()
         return 'SeedDuplex credentials and M260C frontend resources configured'
     from GuideBot.conversation.knowledge import load_secret
     load_secret()
     if args.service == 'tour':
         return 'StepFun credentials configured; tour voice-only'
-    from GuideBot.conversation.stepfun.session import settings
+    from GuideBot.conversation.providers.stepfun.session import settings
     settings(vars(args))
     return 'StepFun credentials and M260C frontend resources configured'
 
@@ -115,7 +115,7 @@ if args.service == 'tour':
 if args.service == 'tour' and args.voice_provider == 'stepfun':
     checks += [('AGC2 initialization', agc)]
 if args.voice_provider == 'doubao' or args.service == 'conversation':
-    from GuideBot.conversation.doubao.session import audio_settings
+    from GuideBot.conversation.providers.doubao.session import audio_settings
     checks += [('M260C frontend resources', audio_settings)]
 if args.service == 'conversation':
     checks += [('timestamp model', aligner), ('action registry', library), ('motion server binary', server)]
@@ -135,8 +135,8 @@ if not args.dependencies_only:
             return '{} registered points; verified audio'.format(len(bundle['definition']['points']))
         check('tour configuration and audio', tour_configuration)
     else:
-        from GuideBot.conversation.doubao.session import park_knowledge
-        check('local park knowledge', park_knowledge)
+        from GuideBot.conversation.knowledge import read_conversation_prompt
+        check('provider prompt', lambda: read_conversation_prompt(provider=args.voice_provider))
 if args.service == 'conversation':
     check('robot joint limits', limits)
 print('No audio, DDS connection, or physical movement was started.')

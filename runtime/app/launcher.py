@@ -31,16 +31,13 @@ def parser():
                    help='Local VAD ends input; Qwen/StepFun commit + response.create; Doubao commit only. Enter remains diagnostic.')
     result.add_argument('--vad-energy', type=int, choices=range(5001), default=4999, metavar='0..5000')
     result.add_argument('--sync-knowledge', dest='sync_knowledge_before_start', action='store_true')
-    result.add_argument('--service', choices=('conversation','tour','competition'), help='Choose a business service; omitted opens a menu')
-    result.add_argument('--tour-resume-planner', action='store_true',
-                        help='Experimental Qwen function-selected resume on full point audio; speech only')
-    result.add_argument('--tour-config', help='Use a separate registered tour directory; omitted retains the original tour')
+    result.add_argument('--service', choices=('conversation','competition'), help='Choose a business service; omitted opens a menu')
     result.add_argument('--task', type=int, choices=(1,2,3), help='Run only one competition task; omitted runs 1 -> 2 -> 3')
     result.add_argument('--check', action='store_true', help='Validate competition resources without hardware or API')
     result.add_argument('--voice')
     boolean_option(result, 'timestamps', default=None)
     result.add_argument('--voice-provider', choices=('qwen', 'stepfun', 'doubao'),
-                        help='Conversation and tour default to qwen (M260C + DPDFNet + AGC)')
+                        help='Conversation and competition default to qwen (M260C + DPDFNet + AGC)')
     result.add_argument('--gestures', action='store_true', help='Enable simulated gesture planning')
     result.add_argument('--no-motion', action='store_true',
                         help='Skip only live reply gesture LLM planning; navigation and prepared actions are unchanged')
@@ -48,15 +45,6 @@ def parser():
     return result
 
 
-def choose_service():
-    while True:
-        try:
-            choice = input('选择服务：1 语音交互 / 2 导览（Ctrl+C取消）：').strip()
-        except EOFError:
-            raise RuntimeError('Interactive service selection required; use --service') from None
-        if choice in {'1','conversation'}: return 'conversation'
-        if choice in {'2','tour'}: return 'tour'
-        print('请输入 1 或 2。', flush=True)
 
 
 def conversation_command(line, *, speech_marks=False):
@@ -137,16 +125,6 @@ def stop_worker(process):
         process.wait(timeout=5)
 
 
-def choose_start_point(points):
-    menu = ' | '.join(f"{i} {point['name']}" for i, point in enumerate(points))
-    while True:
-        choice = input(f'选择起播点位 [{menu}]，直接回车从开场启动：').strip()
-        if not choice:
-            return 0
-        for index in range(len(points)):
-            if choice == str(index):
-                return index
-        print('请输入上面列出的点位编号。', flush=True)
 
 
 def main(argv=None):
@@ -177,21 +155,14 @@ def main(argv=None):
     args.voice_provider = voice_provider(vars(args))
     shared_frontend = True
     validate_options(vars(args))
-    if args.service == 'tour':
-        from GuideBot.task.guide.assets import CONFIG, load_bundle
-        if args.tour_resume_planner:
-            from GuideBot.task.guide.assets import plan
-            tour_points = plan(args.tour_config or CONFIG)['points']
-        else:
-            tour_points = load_bundle(args.tour_config or CONFIG)['definition']['points']
     # Import-only bootstrap: no SDK initialization, models, recording or playback.
     from GuideBot.conversation.knowledge import load_environment, load_secret
     load_environment()
     if args.voice_provider == 'doubao':
-        from GuideBot.conversation.doubao.session import settings
+        from GuideBot.conversation.providers.doubao.session import settings
         settings()
     elif args.voice_provider == 'qwen':
-        from GuideBot.conversation.qwen.session import settings
+        from GuideBot.conversation.providers.qwen.session import settings
         settings(vars(args))
     else:
         load_secret()
@@ -215,8 +186,6 @@ def main(argv=None):
     from runtime.app.planner_server import PlannerServer
     planner_server = PlannerServer(runtime.root) if gestures and not args.no_motion else None
     try:
-        if args.service == 'tour':
-            args.start_point = choose_start_point(tour_points)
         if planner_server:
             planner_server.start()
         runtime.start()
@@ -237,8 +206,6 @@ def main(argv=None):
         print(f'ROS2 system ready (standby). Session logs: {runtime.root}/session', flush=True)
         denoise = common['listen_denoise'] == 'dpdfnet'
         agc = common['listen_agc']
-        if args.service == 'tour':  # Explicit legacy diagnostic policy.
-            denoise = agc = args.voice_provider in {'qwen','stepfun'}
         processing = ('DPDFNet降噪' if denoise else '原声') + (' → AGC' if agc else '')
         print({'doubao':'豆包','stepfun':'StepFun','qwen':'Qwen'}[args.voice_provider]
               + ' · M260C · 聆听：' + processing + ' · Mode: ' + mode, flush=True)
@@ -246,13 +213,10 @@ def main(argv=None):
             print(('提交策略：本地VAD判停 → ' +
                    ('commit + response.create' if args.voice_provider in ('stepfun','qwen') else 'commit（豆包仍保留云端判停）'))
                   if args.force_submit else '提交策略：云端自动判停（未开启强制提交）', flush=True)
-        if args.service == 'tour':
-            print('播放中空回车可打断并提问，输入点位编号切换，输入 stop 并回车停止。', flush=True)
-        else:
-            try:
-                input('Press Enter to start; Ctrl+C to cancel: ')
-            except EOFError:
-                raise RuntimeError('Interactive Enter required; hardware was not started') from None
+        try:
+            input('Press Enter to start; Ctrl+C to cancel: ')
+        except EOFError:
+            raise RuntimeError('Interactive Enter required; hardware was not started') from None
         call(runtime.root/'ipc/resources.sock', dict(op='authorize', session_id=session_id, generation=1))
         session_control(runtime.root, session_id, 'start', mode)
         activated = True
@@ -260,17 +224,13 @@ def main(argv=None):
         index['state'] = 'active'
         (runtime.root/'session.json').write_text(json.dumps(index), encoding='utf-8')
         print('ROS2 session active.', flush=True)
-        if args.service == 'tour':
-            print('播放时空回车打断；聆听时空回车标记发言起止；stop退出。'
-                  if shared_frontend else
-                  '空回车打断提问，看到“正在听”后开口；stop 回车退出。', flush=True)
-        elif args.service == 'competition':
+        if args.service == 'competition':
             print('比赛任务已启动；聆听时空回车标记发言，讲稿播放时空回车打断；stop退出。',flush=True)
         else:
             print('请使用已配置的唤醒词；聆听时空回车标记发言起止，stop停止会话。',flush=True)
         if shared_frontend:
             terminal_input = TerminalInput(sys.stdin, lambda at: diagnostic_enter(
-                runtime.root, session_id, args.service in {'tour','competition'}, at))
+                runtime.root, session_id, args.service in {'competition'}, at))
         while True:
             if child.poll() is not None:
                 raise RuntimeError('Host worker exited')
@@ -296,10 +256,10 @@ def main(argv=None):
                     stop_reason = 'terminal_eof'
                     break
                 line = raw_line.strip()
-                if args.service in {'tour','competition'} and line.lower() == 'stop':
+                if args.service in {'competition'} and line.lower() == 'stop':
                     stop_reason = 'terminal_stop_command'
                     break
-                if args.service not in {'tour','competition'}:
+                if args.service not in {'competition'}:
                     try:command=conversation_command(line, speech_marks=shared_frontend)
                     except ValueError as error:
                         print(str(error),flush=True);continue
@@ -308,7 +268,7 @@ def main(argv=None):
                         continue
                     if command=='stop':
                         stop_reason='terminal_enter' if not line else 'terminal_stop_command';break
-                if args.service in {'tour','competition'}:
+                if args.service in {'competition'}:
                     try:
                         request = tour_command(line)
                         value = call(runtime.root/'ipc/resources.sock', dict(op='tour',

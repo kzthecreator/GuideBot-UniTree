@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from GuideBot.task.guide.resume_planner import ResumePlanner
-from GuideBot.conversation.qwen.protocol import QwenDialogue
+from GuideBot.conversation.providers.qwen.protocol import QwenDialogue
 from runtime.app.services import validate_options
 
 
@@ -29,9 +29,9 @@ class ResumePlannerTests(unittest.TestCase):
             p=self.planner(root);token=p.interrupt(2.5)
             result=p.call('context',token)
             self.assertEqual(result['spoken_prefix'],'甲乙，丙')
-            self.assertEqual([x['text_offset'] for x in result['boundaries']],[0,3,6,9])
-            result=p.call('plan',token,'point_0:6')
-            self.assertTrue(result['ok']);self.assertEqual(result['text_offset'],6)
+            self.assertEqual(set(result),{'ok','interruption_id','point_id','spoken_prefix'})
+            result=p.call('plan',token,resume_text='丙丁。甲乙，戊己。')
+            self.assertTrue(result['ok']);self.assertEqual(result['text_offset'],3)
             self.assertEqual(p.call('context',token)['spoken_prefix'],'甲乙，丙')
 
     def test_no_mid_word_plan_or_stale_interruption(self):
@@ -47,16 +47,24 @@ class ResumePlannerTests(unittest.TestCase):
             p.call('context',second);p.call('plan',second,'point_0:6')
             p.cancel();self.assertFalse(p.call('plan',second,'point_0:6')['ok'])
 
+    def test_text_plan_requires_unique_punctuation_start_in_spoken_region(self):
+        with tempfile.TemporaryDirectory() as root:
+            p=self.planner(root);token=p.interrupt(2.5)
+            p.call('context',token)
+            for text,error in [('甲乙','ambiguous_text'),('乙，丙','not_punctuation_boundary'),
+                               ('不存在','text_not_found'),('戊己','future_boundary')]:
+                self.assertEqual(p.call('plan',token,resume_text=text)['error'],error)
+                self.assertIsNone(p.selected)
+            self.assertEqual(p.call('plan',token,'point_0:6')['error'],'future_boundary')
+            self.assertTrue(p.call('plan',token,resume_text='丙丁')['ok'])
+            p.interrupt(5.)
+            self.assertEqual(p.call('plan',token,resume_text='丙丁')['error'],'stale_interruption')
+
     def test_audio_changed_invalidates_timestamps(self):
         with tempfile.TemporaryDirectory() as root:
             self.planner(root);(Path(root)/'point_0.wav').write_bytes(b'changed')
             with self.assertRaises(ValueError):ResumePlanner(Path(root)/'point_0.timestamps.json')
 
-    def test_experiment_is_explicit_qwen_tour_voice_only(self):
-        self.assertEqual(validate_options(dict(service='tour',tour_resume_planner=True)),'tour')
-        for options in [dict(service='conversation'),dict(service='tour',voice_provider='stepfun'),
-                        dict(service='tour',gestures=True)]:
-            with self.assertRaises(ValueError):validate_options(dict(options,tour_resume_planner=True))
 
     def test_tool_rounds_do_not_end_reply_and_duplicate_calls_execute_once(self):
         async def run():
@@ -91,18 +99,4 @@ class ResumePlannerTests(unittest.TestCase):
             self.assertEqual(result['type'],'response.output_audio.done')
             self.assertEqual(len(sent),1)
             self.assertNotIn('_finish_response',sent[0]['item']['output'])
-        asyncio.run(run())
-
-    def test_no_plan_pauses_in_controller_before_finish(self):
-        from GuideBot.task.guide.qwen_resume_experiment import QwenResumeExperiment
-        async def run():
-            s=QwenResumeExperiment.__new__(QwenResumeExperiment)
-            s.tour=SimpleNamespace(point={'id':'p'},phase='NARRATING')
-            s.planners={'p':SimpleNamespace(selected=None)}
-            s.last_snapshot=dict(interaction='INTERRUPT_PENDING')
-            s._finish_speech_marks=Mock();s.report=Mock();events=[]
-            async def event(kind):events.append(kind)
-            s._tour_event=event
-            await s._finish_question()
-            self.assertEqual(events,['planner_pause','question_finish'])
         asyncio.run(run())

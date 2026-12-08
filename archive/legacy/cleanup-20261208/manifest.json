@@ -1,0 +1,25 @@
+{
+  "archived": [
+    "GuideBot/task/guide/config",
+    "GuideBot/task/guide/qwen_resume_experiment.py",
+    "test/tools/tour",
+    "test/unit/tour/test_tour_versions.py",
+    "test/unit/tour/test_resume_points.py",
+    "test/diagnostics/audio/repair_question_marks.py",
+    "test/diagnostics/audio/replay_question_matrix.py",
+    "test/diagnostics/audio/replay_qwen_questions.py",
+    "test/diagnostics/audio/report_question_matrix.py",
+    "test/unit/robot/test_question_replay.py",
+    "test/unit/robot/test_question_report.py"
+  ],
+  "snapshots": [
+    "README.md",
+    "runtime/app/launcher.py",
+    "runtime/app/services.py",
+    "test/unit/robot/test_question_capture.py",
+    "test/unit/tour/test_resume_planner.py",
+    "test/unit/tour/test_terminal_wake.py",
+    "test/unit/tour/test_tour_interruption.py"
+  ],
+  "status": "Historical source only; not executable supported entrypoints"
+}

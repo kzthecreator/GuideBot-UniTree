@@ -191,7 +191,21 @@ class GestureService:
                 elif kind == 'cancel':
                     reason=value.get('reason', 'interrupted')
                     self._cancel(rid, reason)
-                    if reason == 'tour_answer_interrupted':
+                    if reason == 'tour_navigation_handoff':
+                        # Finish all stage-local work while native ownership is
+                        # still held. Navigation may release it only after ack.
+                        pending = set(self.replies) | set(self.scheduler.replies)
+                        if self.scheduler.active:
+                            pending.add(self.scheduler.active['rid'])
+                        for previous in pending:
+                            self._cancel(previous, reason)
+                        result = self._emit('gesture.reset', response_id=rid, reason=reason)
+                        if result.get('execution_error'):
+                            raise RuntimeError('Navigation handoff could not stop upper body')
+                        self.mode, self.speaking_response = 'navigation', None
+                        self._emit('gesture.mode', mode=self.mode, reason=reason)
+                        self._emit('gesture.navigation_ready', response_id=rid)
+                    elif reason == 'tour_answer_interrupted':
                         self._listen(reason)
                     elif rid == self.speaking_response:
                         if reason == 'tour_segment_handoff':
@@ -199,8 +213,9 @@ class GestureService:
                         else:
                             self._listen(reason)
                 elif kind == 'base_pose':
-                    self.scheduler.request_base_pose(
-                        value.get('reason', 'interaction_state_change'))
+                    if self.mode != 'navigation':
+                        self.scheduler.request_base_pose(
+                            value.get('reason', 'interaction_state_change'))
                 elif kind == 'release_pose':
                     self.scheduler.release_active(value['condition'])
                 elif kind == 'execution_result':

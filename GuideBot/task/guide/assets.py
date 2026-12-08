@@ -8,7 +8,7 @@ import wave
 
 from GuideBot.configuration import USER_CONFIG_DIRECTORY
 
-CONFIG = USER_CONFIG_DIRECTORY / 'task/guide/config'
+CONFIG = USER_CONFIG_DIRECTORY.parent / 'archive/legacy/cleanup-20261208/GuideBot/task/guide/config'
 SPLITTER_VERSION = 1
 
 
@@ -103,7 +103,7 @@ def load_bundle(config=CONFIG, root=None):
     expected = plan(config)
     path = Path(root or asset_root())/'bundles'/expected['bundle_id']
     if not (path/'manifest.json').is_file():
-        raise RuntimeError('Tour audio is missing or stale; run python test/tools/tour/prepare.py')
+        raise RuntimeError('Legacy tour bundle is missing or stale; use main.py --task 2 with assets/audio scenes')
     manifest = read_json(path/'manifest.json')
     if not isinstance(manifest, dict) or manifest.get('definition') != expected:
         raise ValueError('Tour bundle does not match registered configuration')

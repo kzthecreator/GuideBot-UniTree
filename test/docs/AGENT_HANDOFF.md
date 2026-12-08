@@ -1,3 +1,121 @@
+# 2026-12-08 历史归档、旧入口退役与电梯point3统一
+
+用户确认归档清单并要求上传当前全部工作；随后明确电梯点位为point3。旧guide/config、qwen_resume_experiment.py、test/tools/tour及旧20题回放/标记修复/报告脚本归档archive/legacy/cleanup-20261208，manifest与README说明来源与非现役性质。旧流程专属测试随迁；混合测试仅移除已归档流程的用例、保留当前功能。旧launcher/services和部分测试/根README保留修改前快照。旧--service tour、--tour-config、--tour-resume-planner正式退役；main.py --task 2为正式导览，tools/test_tour_wake.py模拟/真实测试均保留。共享guide播放/控制器/注册原子写/动作验证/音频处理模块仍被正式链路依赖，不整文件搬走；旧plan默认配置路径仅指向归档副本供兼容函数/测试使用，不恢复旧入口。collect_wake_during_tour.py --detect-wake基线、采集工具和当前资产均保留。README改为当前入口，历史详细报告保持原位。
+
+电梯导航统一为point3：任务3、默认导航路线、flow.json、配置及现场点位加载不再以elevator为点位别名；任务业务名elevator保留。录音目录/ID改assets/audio/elevator_point3_departure，相关catalog/任务引用/时间戳point_id/派生hash同步；原WAV内容未改。任务3仍先播放离开录音，再导航到point3，不含按电梯操作。
+
+资源check、四场景prepare_assets --check通过；完整现役单测685项通过（旧流程专属测试已归档），日志/tmp/guidebot-archive-point3-final.log。未启动硬件/ROS/音频或调用模型API。推送目标为当前codex/competition-integration-20261208分支，包含此前所有本地未提交工作；不合并origin/main。API凭据和用户实验录音保持外部，不上传。
+
+---
+
+# 2026-12-08 Qwen文本续讲点与禁止向前跳讲
+
+用户批准改为模型在prompt看完整讲稿，context只给已讲前缀，plan通过原文选续播点且不得晚于打断位置。已保留当前手工Qwen prompt（修改前备份/home/fk/.local/state/guidebot/refactors/resume-text-20261208/qwen-prompt-before.md），仅修改续讲段并追加assets/audio当前point1/2完整text.txt的静态副本。后续素材变更须人工同步prompt，不运行时额外注入。Qwen skills.json由boundary_id改resume_text；按完整讲稿逐字唯一匹配，必须标点后分句起点，且音频时间<=冻结播放时间。错误区分text_not_found/ambiguous_text/not_punctuation_boundary/future_boundary；失败不修改selected。仍先context再plan，保留interruption_id防陈旧调用；context只有ok/point_id/interruption_id/spoken_prefix，无候选表/时长。正式Qwen及旧显式Qwen实验拒绝boundary_id参数。模拟工具也改提交完整后缀原文，仍选择最近上一个标点；回答结束/动作恢复及空问题回退逻辑不变。
+
+StepFun/豆包保留原boundary_id协议，正式FunctionResumeMixin context给它们的候选表仅保留不晚于打断位置；共享planner也硬拒绝未来位置。无API/硬件执行。完整717项单测通过，离线测试证据见/tmp/guidebot-resume-text-final.log及/tmp/guidebot-resume-text-targeted.log，task2 --check与wake --help通过。现场验收用python tools/test_tour_wake.py --point 1 --mode real（Enter授权开始，之后Enter仅标记）；自然衔接质量尚待真人验收。
+
+---
+
+# 2026-12-08 供应商目录统一与单一业务提示词来源
+
+已按用户要求把任务guide/consultant的audio目录改为providers，conversation下doubao/qwen/stepfun移入conversation/providers，生产代码、工具、测试和当前配置引用同步迁移。实际assets/audio素材不变。迁移前备份在/home/fk/.local/state/guidebot/refactors/providers-20261208-214044，含merged-inputs.json保留原抽取知识/续讲规则证据。
+
+取消park_knowledge运行时知识抽取，取消日期、搜索续答规则、导览续讲规则的隐式instructions追加。三家guide/providers/<provider>/prompt.md已合并各自原提示词、此前生效的知识与续讲规则；StepFun语音搜索规则移入guide及consultant的StepFun prompt。各供应商读取对应任务完整prompt，不要求标题、不从其他任务抽取内容。Qwen正式导览与tools/test_tour_wake.py --mode real共用guide/providers/qwen/prompt.md；技能白名单与tour_resume模型可见描述/参数定义位于同目录skills.json。导览instructions仅主prompt加技能point_id/interruption_id动态JSON，音频、工具schema与工具结果仍按协议发送。三家分别维护自身prompt，不强制共读Qwen文件。旧guide/config提示词归档archive/legacy/prompts/guide-before-provider-unification-20261208。音色/语速新位置GuideBot/conversation/providers/<provider>/config，凭据仍在/opt/api_keys。
+
+完整单测715项通过（/tmp/guidebot-provider-migration-final.log）；task2 --check、wake工具--help、prepare_assets --check、diff --check通过。未调用API或启动硬件/ROS/音频。现有会话须重启读取新目录。此轮仅合并来源与迁目录，没有修正上轮Qwen真实实验的答非所问或续播点跨越过远，不声称效果改善；保留用户其他未提交资产/导航等改动。
+
+---
+
+# 2026-12-08 正式唤醒链路向最佳诊断对齐，新增反复打断实验
+
+用户要求恢复单次“小波”，对比collect_wake_during_tour.py --detect-wake最佳现场识别与正式版，特别怀疑续播AEC失配，并在tools提供反复打断工具（默认point1/模拟，Enter只标记）。已将TourQuestionSession.interrupt_wake_words恢复('小波',)，三家共用。详细差异、方案与实测限制见test/docs/plans/tour-wake-parity-20261208.md。
+
+确认代码差异：诊断200ms块、持续AEC、采集与DSP队列分离；正式默认1000ms块、off/listen不推进AEC且每次模式/token改变discard_pending重锚时钟、Frontend.echo没有收到SDK实际stop裁剪参考。现导览默认200ms（允许显式覆盖）；Frontend在导览实例所有阶段推进AEC旁路/保持样本时钟，只在合法播放token下将AEC输出用于ASR，上传仍按原listen DSP；M260C实际playback.stopped回调转发Frontend.stop_playback裁剪未播放参考。真实大缺口仍reset，小缺口补等长静音，不加入自动延迟校准。CaptureWorker有界512帧分离串口/DSP、原时间戳保留、队列满明确失败；采集时epoch/token随帧保存，陈旧帧只advance_echo不混进新ASR/上传分帧。wake.input增加采集序号/原接收时刻/ASR样本偏移/播放token映射。采集queue peak/delay/stale统计入result。
+
+新tools/test_tour_wake.py：--point 1/2默认1；--mode simulate/real默认simulate；--pause默认2秒。单point使用正式FunctionResumeMixin+QwenTourSession+Frontend/StreamingSpeaker。模拟模式无Qwen凭据读取/网络/TTS，暂停后经本地context+plan选择打断前最近标点，用正式回复/drain过渡再续讲；real模式真实Qwen问答/函数规划。首Enter授权启动，之后Enter只写experiment.wake_mark，绝不request_wake；自动播完结束/stop提前结束，可重复多轮。均不启动ROS/导航/上肢/额外时间戳ASR，因此不声称复现完整动作负载。录音/日志/讲稿WAV与时间戳快照在~/.local/state/guidebot/experiments/tour-wake-point*-*，说明tools/README.md。
+
+回归：新测试先复现AEC暂停不推进和实际stop未转发，修复后验证参考裁剪后续播不再受旧未来参考影响、陈旧采集不污染新listen分帧、有界队列保留时戳并隔离阻塞。真实本地播放器/采集/DSP/控制器循环配假SDK/DSP跑通2次打断续播及自然结束，确认标记不触发打断、模拟不调用Qwen连接/凭据。conversation247+tour93+runtime61+原诊断baseline7共408项通过：/tmp/guidebot-wake-conversation-tests.log、/tmp/guidebot-wake-tour-tests.log、/tmp/guidebot-wake-runtime-tests.log、/tmp/guidebot-wake-baseline-tests.log；task2 --check、--help、py_compile、diff检查通过。未启动真实麦克风/扬声器/ROS/机器人、未调用API，尚无现场识别率提升结论。原诊断入口保持不打断基线，未用离线对齐偷看唤醒位置。
+
+---
+
+# 2026-12-08 全部任务录音→导航统一确认交接
+
+用户要求task1/2/3连跑也采用新动作收尾确认逻辑。TaskConversation.play（任务1欢迎和任务3离开录音共用）取消drained回调中的异步普通cancel，改为播放结束/无错误后、recording.finished返回前同步quiesce_for_navigation；确认失败则play抛错，TaskRunner不进入导航。TourSession最后一段effects=completed也先quiesce再报告结束，防止任务2尾部动作/Neutral_Rest与任务3重叠。无动作服务时路径照常，不启额外LLM；独立任务与完整任务复用相同方法。
+
+新增测试先复现旧逻辑任务1/3不确认便导航（5个子场景失败），修复后验证task1和task3各自成功/失败、完整1→2→3序列中欢迎/离开录音的真实TaskConversation.play交接；guide真实scheduler/第二段prepared命令另由原test_navigation_handoff覆盖，并新增guide completed前确认的顺序测试。runtime61项+tour91项+handoff3项共155通过，/tmp/guidebot-all-task-runtime-tests.log、/tmp/guidebot-all-task-tour-tests.log；未启动硬件、播放或调用云API。用户运行python main.py连跑验收，新进程生效。
+
+---
+
+# 2026-12-08 修复导览导航交接杀死动作服务（第二段无动作）
+
+用户foxy-utq0itgf：231秒第一段播完转导航，gesture.mode listening reason=playback.drained_estimated紧接Gesture service failed RuntimeError；264秒第二段prepared/playback仍接收但调度线程已退出。代码存在播完异步cancel→_listen请求Neutral_Rest与Navigator.release并发，native IPC拒绝已释放的控制权，RuntimeError穿透_emit终止动作服务。已用真实GestureService/Scheduler+ROSGestureService事件确认路径、模拟native归属复现交接次序错误（修复前无ack失败）。
+
+TourSession在drained且effects包含navigate时改同步gestures.quiesce_for_navigation(rid)，不发送普通播完cancel。ROSGestureService发送现有cancel通道reason=tour_navigation_handoff，等待10秒内gesture.navigation_ready；GestureService取消所有遗留stage计划/动作，明确reset并确认native stop/idle成功，转navigation模式后ack，导航才go_to→release。navigation模式抑制迟到base_pose；下一段playback正常恢复speaking，无需重启动作服务/模型。若未ack则抛错，导航不会启动，不绕过控制权。SharedGestureHandle透传该接口。测试还实际提交第二段企业墙prepared计划并断言gesture.command发出，验证非仅模式切换。
+
+另ROSGestureService传输日志从gesture.jsonl改为gesture-transport.jsonl，避免与ROS GestureService写同一路径造成覆盖/交错。完整gesture155项、tour/runtime/protocol36项共191项通过（/tmp/guidebot-handoff-gesture-tests.log及/tmp/guidebot-handoff-tour-tests.log）；task2 --check、diff检查通过。未启动实机/音频/云API；用户须先stop旧会话再python main.py --task2（实际参数--task 2）复测，旧进程中的已死动作线程不能靠新文件恢复。此前导航定位问题用户已确认运动成功，工具参数修订见下条。
+
+---
+
+# 2026-12-08 导航工具参数修订（覆盖前条默认顺序）
+
+用户改为试走默认首次Enter先到point0，再逐次Enter走point1/2/3；已在point0时显式--already-at-point0才跳过point0。旧--return-to-point0删除。录单点改为--point 0/1/2/3（特别保证0不会当作未指定而重录全部），不再用--point point2。tools/navigation/README同步；新增真实main入口参数映射与路线构造回归，工具相关13项通过/tmp/guidebot-navigation-args-tests.log，两入口--help及diff检查通过；未启动设备/导航。
+
+---
+
+# 2026-12-08 新增三个日常导航工具，迁移一次性维护脚本
+
+用户确认前轮运动成功。新要求一次性工具以后放test，tools/install_shared_credentials.py已迁test/tools/deployment/install_shared_credentials.py，setup/说明/单测导入已同步，无兼容旧入口。tools/navigation新增record_map.py（Enter启动SLAM、操作者自行移动、Enter保存，成功后归档旧地图YAML+图片至assets/maps/archive并替换assets/maps/current，Ctrl+C/q不发布；--rviz可开SLAM RViz）、record_points.py（四次Enter录新鲜map→base_link TF，point0接待位/point1沙盘前/point2企业展示墙/point3电梯；--point仅覆盖一处，无历史）、test_route.py（默认在point0，Enter逐次走point1/2/3；--return-to-point0要求先RViz校正实际定位，首次Enter回point0，不篡改初始位姿）。
+
+新GuideBot/navigation/assets.py管理地图YAML+图片指纹和assets/navigation/points.json，记录全部点时首个成功point0重置旧列表，单点修改保留其他同地图点；新地图拒绝旧坐标，正式TaskRuntime.preflight优先load_navigation读取新资产，point3映射elevator，朝向与audience_yaw相同；无新资产时兼容competition.json。Navigator新增显式point_ids供测试路线，正式任务默认路线不变。共用common工具启动/复用正确地图的定位栈，不启底盘；试走由原05 runner在Enter后管理底盘。导出当前地图时runtime/maps软链接指向新current，旧地图已归档，点位不归档。tools/navigation/README.md有完整命令/停止旧栈/地图与点位关系说明。
+
+离线navigation50项+runtime58项共108项通过，三入口--help、py_compile、main --task2 --check与git diff --check通过。日志/tmp/guidebot-navigation-all-tests.log、/tmp/guidebot-navigation-runtime-tests.log。未启动建图/容器/传感器/ROS/底盘，不含新模型或依赖安装；现场SLAM保存与新点实走仍待用户Enter验收。没有改现有地图/实际点位/用户audio素材，相关其他脏文件保持原样。
+
+---
+
+# 2026-12-08 foxy-uzk64rxw任务2导航等待定位
+
+用户point1播完后不移动。核对实际session/navigation.log及同run be849e7fdfc54cb2b9eb02bdcb1a24f9的runtime/navigation/g1_nav2/logs/tour_status.json：自动Nav2 runner确已启动目标point2，非ManualNavigator；tour.awaiting_arrival原消息不分后端误称手动arrived，已修为自动后端等待定位/到达确认，仅ManualNavigator仍提示人工。状态stage=localization_wait，departure_quality.reason=pose_footprint_intersects_map、footprint_clear false；geometry_fix.reason=invalid_recovery_inputs，5次重定位失败；桥operator_enabled false/零速度。定位估计约(.156,.045,-.683)，不可据此自动设置point1历史坐标，应操作员先stop任务，再RViz2D Pose Estimate按现场位置校正地图/激光，避免修定位后未预期运动。未绕过定位/启用底盘或发目标。另出现234秒到达导航切换后236.96秒gesture service RuntimeError，疑似上肢释放与队列尾部动作交接，尚未复现根因、未修改动作行为，不声称已修。主问题等待人工校正定位。
+
+---
+
+# 2026-12-08 foxy-jn61ztgd健康查询20秒阻断心跳
+
+用户附件98c99257日志末尾session_end/SSL Bad file descriptor不是首因。ros.log最早错误为motion_health TimeoutError；health-checks.jsonl显示该查询started_monotonic36124.060675，耗时20009.334ms；此前motion.health通常3-12ms。同一等待期间motion仍成功返回动作job33/34，不能认定动作节点已死。VoiceWorker的4秒失联watchdog先触发_deactivate，session/result.json无云端错误、completed false；ROS20秒后才报错。不能从旧日志区分该次ROS响应丢失还是回调延迟。
+
+提取真实node_control RPC策略到runtime/orchestrator/node_control.py并由SessionManager调用：只读health每次1秒、一次超时重试（service发现最多.25秒），清除超时pending future；两次仍失败停机。start/stop仍单次20秒，不重试动作授权。增重试warning与节点侧health.callback时序记录，方便下次判定请求到达/响应延迟。离线故障注入先复现原20秒单次查询策略的问题（丢首响应不恢复/无pending清理），修复后通过；runtime单测58项通过/tmp/guidebot-health-budget-tests.log，py_compile及diff检查通过。未启动ROS/硬件/音频/云API重试；这修复了明显的20秒查询与4秒watchdog预算冲突，但不声称已确定底层DDS/RCL响应丢失原因。退出清理SSL异常未独立修复。
+
+---
+
+# 2026-12-08 导览改为完整“小波小波”才打断
+
+按用户要求TourQuestionSession.interrupt_wake_words设为('小波小波',)，M260C构造时复制audio配置并覆盖仅该导览实例的wake_words，因此三家正式/兼容导览都需同一ASR窗口完整包含小波小波（分字空格会合并），单次小波/小波马板不触发；不把两个独立窗口的单次命中拼为双词。静息/任务一的配置未改，回车打断保留。StepFun导览终端提示同步从实际audio_options读取。离线真实ASR文本匹配、三家导览构造、回车/前端共20项通过/tmp/guidebot-double-wake-tests.log，未加载ASR模型/调用云API/启动硬件。重启python main.py --task 2后生效。
+
+---
+
+# 2026-12-08 导览误唤醒后的空问题恢复
+
+现场foxy-bc2qzglh/session/01-guide/events.jsonl：63.715966秒asr.transcript为“小 波 马 板”（sample_offset544000，2秒窗），63.717777秒hits1，63.724309秒client.qwen.wake_detected source=wake_word，冻结讲稿39.112509秒；不是Enter、网络断线或180秒超时。10秒无问题后FunctionResumeMixin旧逻辑因没有云端plan永久暂停。现仅在本次打断未获得非空ASR且未开始云端回复、没有选定计划时，按冻结playhead之前最近的合法标点恢复（重播当前小句、不跳过内容），记录tour.empty_question_resume；真实提问/回答缺plan继续暂停。每次捕获打断点重置question_content_seen；云端on_event非空ASR/response.created/audio标记已有内容。新增实际ResumePlanner与混入层测试，先红后绿，相关30项通过/tmp/guidebot-empty-wake-tests.log。未改变唤醒关键词、热词或识别接受阈值，误唤醒识别根因尚未通过离线声学验证，不宣称根治；未运行硬件或云API。用户可再python main.py --task 2验证空误唤醒自动续播。
+
+---
+
+# 2026-12-08 Qwen导览180秒回复空闲超时恢复
+
+用户现场任务2播报中收到Qwen response_idle_timeout（180秒未生成回复），旧逻辑_decode抛普通RuntimeError导致本地讲稿/动作和任务整体结束。新增精确异常CloudResponseIdleTimeout：真实_turns接收路径标记状态，_dialogue仅在导览idle_after_reply、ready、wake状态且没有active云端回复时重建云端连接；不调用speaker.interrupt、_finish_question或response.done，因此本地播放进度/预录动作/续播规划保留。不是用虚假回复保活。普通对话、提问/回答中或其他云端错误仍报错。新会话重新初始化prompt/工具；不承诺保留旧云端对话历史，导览进度上下文仍由本地函数提供。离线真实接收路径重放该错误，修复前失败、修复后通过；合并Qwen协议/默认、StepFun共享前端、任务/生命周期共57项通过，/tmp/guidebot-qwen-idle-tests.log，git diff --check通过。未调用云API/启动硬件，等待用户python main.py --task 2长时间现场复测。
+
+---
+
+# 2026-12-08 Task2启动健康检查竞态修复
+
+现场foxy-86rhi6mg的ROS日志18:34:47先报host_heartbeat: FileNotFoundError，资源进程已报告任务调度ready，但首段ASR/对齐预热期间持久ROSGestureService尚未start、host.sock不存在；18:35后gesture ValueError为停机后的attach失败。CompetitionSession.start现先创建并启动持久动作端点，再启动任务线程并允许ready。用真实Unix socket、模拟ROS attach和阻塞任务阶段的无硬件测试复现缺socket（修复前失败），修复后通过。任务2 --check通过；未启动实机/音频/云端复测。另将占位资产测试改为显式mock，占位测试不再依赖用户尚未生成欢迎素材这一已失效假设。用户素材未改动。NoMachine已由用户升级10.2.3激活并成功连桌面/RViz。
+
+---
+
+# 2026-12-08 已按用户确认复用云端05地图和既有点位
+
+用户已填写任务1/3文本，并确认复用云端地图与点位。competition.json已从lab05.example.json接入lab_20261130的point1、point2和起点参考；核对地图YAML SHA256与采点记录一致、两目的地四项坐标/朝向逐项一致，elevator仍null。main.py --task 2 --check通过。完整--check仍因两套新录音未prepare和电梯点未配置而失败。主机有guidebot-nav2:humble镜像，但docker ps -a为空，没有导航容器，尚未确认现场定位。只做读取与配置修改，没有启动导航/音频或调用API。用户修改的两份text.txt保持原样，未替用户运行付费素材准备。
+
+---
+
 # 2026-12-08 开场合入point1，所有模式从人工摆放起点开始
 
 用户新要求：旧legacy_opening前接正式point1；任务一无论完整/独立模式均默认已在point0，任务二开始时已在point1。已删除任务一初始navigate(point0)，完整导航目的地变为point1→point2→elevator，point0不再要求目的地坐标。任务二本来就直接从point1讲稿开始，保留该行为。

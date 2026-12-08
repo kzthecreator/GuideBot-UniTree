@@ -10,7 +10,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from GuideBot.conversation.doubao.session import DoubaoSession, settings
+from GuideBot.conversation.providers.doubao.session import DoubaoSession, settings
 
 
 async def probe(count, tour_config=None, start_point=0):

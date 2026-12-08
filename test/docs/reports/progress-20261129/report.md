@@ -288,5 +288,5 @@ Nav2 -> 受控速度桥: 全局路径与局部避障速度
 - 原日志：`/home/fk/.local/state/guidebot/ros2/foxy-d0x5sumu/session/events.jsonl`。
 - 示例回复 ID：`7f9b5845-ad65-4500-9d4a-5dcdbaed467d`。
 - 动作实现在 `GuideBot/actions/`；时间政策在 `timing.py`；提示词在 `GuideBot/actions/prompts/prompt.md`。
-- 音频处理在 `GuideBot/conversation/stepfun.py`、`playback.py` 和 `processing/`。
+- 音频处理在 `GuideBot/conversation/providers/stepfun.py`、`playback.py` 和 `processing/`。
 - 导航操作与限制见 `test/docs/autonomous-navigation.md`，当前交接见 `test/docs/AGENT_HANDOFF.md`。

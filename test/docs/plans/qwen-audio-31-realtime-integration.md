@@ -68,9 +68,9 @@ Flash专属页与系列通用打断说明存在差异：前者明确“不支持
 
 | 位置 | 计划职责 |
 | --- | --- |
-| GuideBot/conversation/qwen_m260c.py | Qwen配置/鉴权、会话握手、输入提交、下行事件归一化与错误脱敏 |
+| GuideBot/conversation/providers/qwen_m260c.py | Qwen配置/鉴权、会话握手、输入提交、下行事件归一化与错误脱敏 |
 | GuideBot/task/guide/qwen.py | 复用现有导览本地控制、M260C和续讲状态，只换云端适配 |
-| GuideBot/conversation/qwen/config/realtime.json | 模型、音色、speech_rate、turn模式、搜索模式的非密钥配置 |
+| GuideBot/conversation/providers/qwen/config/realtime.json | 模型、音色、speech_rate、turn模式、搜索模式的非密钥配置 |
 | runtime/app/launcher.py | --voice-provider增加qwen，保持默认stepfun |
 | runtime/app/services.py、conversation/session.py | 两服务显式路由Qwen，避免落入旧StepFun分支或请求StepFun密钥 |
 | test/unit/conversation/test_qwen_m260c.py | 假WebSocket事件回放、音频格式、判停/提交、工具闭环、错误/取消/迟到事件 |

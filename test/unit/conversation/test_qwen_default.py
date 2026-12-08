@@ -9,8 +9,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from GuideBot.conversation.qwen.session import QwenM260CSession, settings
-from GuideBot.conversation.qwen.protocol import QwenDialogue
+from GuideBot.conversation.providers.qwen.session import QwenM260CSession, settings
+from GuideBot.conversation.providers.qwen.protocol import QwenDialogue
 from GuideBot.task.guide.qwen import QwenTourSession
 from test.unit.tour.test_tour_interruption import AdapterTests
 
@@ -21,11 +21,10 @@ class QwenDefaultTests(unittest.TestCase):
             path=Path(root)/'config.json'
             for rate in (.5, 1., 1.3, 2., False, float('nan'), .49, 2.01, 'fast'):
                 path.write_text(json.dumps(dict(voice='longanqian_v3.1',speech_rate=rate)))
-                with patch('GuideBot.conversation.qwen.session.CONFIG',path), \
-                     patch('GuideBot.conversation.qwen.session.credentials',return_value={'secret':'fake'}), \
-                     patch('GuideBot.conversation.qwen.session.audio_settings',return_value={}), \
-                     patch('GuideBot.conversation.qwen.session.park_knowledge',return_value='facts'), \
-                     patch('GuideBot.conversation.qwen.session.read_conversation_prompt',return_value='prompt'):
+                with patch('GuideBot.conversation.providers.qwen.session.CONFIG',path), \
+                     patch('GuideBot.conversation.providers.qwen.session.credentials',return_value={'secret':'fake'}), \
+                     patch('GuideBot.conversation.providers.qwen.session.audio_settings',return_value={}), \
+                     patch('GuideBot.conversation.providers.qwen.session.read_conversation_prompt',return_value='prompt'):
                     if type(rate) not in (int,float) or not .5<=rate<=2:
                         with self.assertRaises(ValueError):settings({})
                     else:
@@ -43,7 +42,8 @@ class QwenDefaultTests(unittest.TestCase):
             original=s.tour.output_id
             s._dispatch('question_begin')
             self.assertIsNone(s.tour.output_id)
-            self.assertIn('当前播放器状态',s._dialog_instructions())
+            self.assertTrue(s._dialog_instructions().startswith(s.base_prompt+'\n\n'))
+            self.assertNotIn('facts',s._dialog_instructions())
             s._dispatch('playback_drained',response_id=original)
             s._dispatch('question_finish')
             self.assertNotEqual(s.tour.output_id,original)

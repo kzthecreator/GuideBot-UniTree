@@ -6,7 +6,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, AsyncMock
 
-from GuideBot.conversation.doubao.session import DoubaoSession
+from GuideBot.conversation.providers.doubao.session import DoubaoSession
 from runtime.app.launcher import conversation_command
 from runtime.app.workers.voice import VoiceWorker
 

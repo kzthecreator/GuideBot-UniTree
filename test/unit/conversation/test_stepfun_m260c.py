@@ -10,8 +10,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from GuideBot.conversation.stepfun.session import StepFunDialogue, StepFunM260CSession, settings
-from GuideBot.conversation.doubao.session import DoubaoSession
+from GuideBot.conversation.providers.stepfun.session import StepFunDialogue, StepFunM260CSession, settings
+from GuideBot.conversation.providers.doubao.session import DoubaoSession
 from GuideBot.conversation.realtime import ServiceRealtimeSession
 from GuideBot.conversation.speech_marks import SpeechMarks
 from runtime.app.services import prepare, build_session, voice_provider
@@ -75,10 +75,10 @@ class StepFunAdapterTests(unittest.TestCase):
 
     def test_default_conversation_factory_uses_shared_qwen_frontend(self):
         prepared=dict(secret='dummy',instructions='local facts',vector_store_id=None,audio={})
-        with patch('GuideBot.conversation.qwen.session.settings',return_value=prepared) as settings:
+        with patch('GuideBot.conversation.providers.qwen.session.settings',return_value=prepared) as settings:
             self.assertIs(prepare(dict(service='conversation')),prepared)
             settings.assert_called_once()
-        with patch('GuideBot.conversation.qwen.session.QwenM260CSession') as factory:
+        with patch('GuideBot.conversation.providers.qwen.session.QwenM260CSession') as factory:
             build_session(dict(service='conversation'),Path('/tmp/not-opened'),prepared,None)
             self.assertIs(factory.call_args.kwargs['qwen'],prepared)
         self.assertEqual(voice_provider({'service':'tour'}),'qwen')
@@ -115,15 +115,14 @@ class StepFunAdapterTests(unittest.TestCase):
         asyncio.run(exercise())
 
     def test_settings_keep_greeting_and_gesture_lead_without_doubao_auth(self):
-        with patch('GuideBot.conversation.stepfun.session.load_secret',return_value='step-secret'), \
-             patch('GuideBot.conversation.stepfun.session.audio_settings',return_value={'asr_model':'unused'}), \
-             patch('GuideBot.conversation.stepfun.session.park_knowledge',return_value='facts'), \
-             patch('GuideBot.conversation.stepfun.session.read_conversation_prompt',return_value='prompt'), \
+        with patch('GuideBot.conversation.providers.stepfun.session.load_secret',return_value='step-secret'), \
+             patch('GuideBot.conversation.providers.stepfun.session.audio_settings',return_value={'asr_model':'unused'}), \
+             patch('GuideBot.conversation.providers.stepfun.session.read_conversation_prompt',return_value='prompt'), \
              patch.dict('os.environ',{'GUIDEBOT_STEPFUN_PLAYBACK_LEAD_MS':'250','GUIDEBOT_VOICE_GREETING':'1'}):
             result=settings({})
         self.assertEqual(result['lead_ms'],250)
         self.assertEqual(result['secret'],'step-secret')
-        self.assertIn('facts',result['instructions'])
+        self.assertEqual(result['instructions'],'prompt')
         self.assertTrue(result['greeting'])
 
     def test_construction_with_gestures_keeps_shared_frontend_and_delay(self):

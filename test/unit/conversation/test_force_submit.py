@@ -10,8 +10,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from GuideBot.conversation.doubao.session import DoubaoSession
-from GuideBot.conversation.stepfun.session import StepFunDialogue, StepFunM260CSession
+from GuideBot.conversation.providers.doubao.session import DoubaoSession
+from GuideBot.conversation.providers.stepfun.session import StepFunDialogue, StepFunM260CSession
 from GuideBot.conversation.speech_marks import SpeechMarks
 from GuideBot.conversation.processing.endpoint import SpeechEndpoint
 from runtime.app.launcher import parser
@@ -19,34 +19,31 @@ from runtime.app.services import validate_options, build_session
 
 
 class ForceSubmitTests(unittest.TestCase):
-    def test_inline_knowledge_does_not_require_deleted_directory(self):
-        from GuideBot.conversation.doubao.session import park_knowledge
-        with tempfile.TemporaryDirectory() as root:
-            path=Path(root)/'conversation';path.mkdir()
-            prompt=path/'prompt.md'
-            prompt.write_text('角色说明\n\n## 知识库\n\n已确认的园区资料\n\n## 其他\n风格要求',encoding='utf-8')
-            with patch('GuideBot.conversation.m260c.USER_CONFIG_DIRECTORY',Path(root)):
-                self.assertEqual(park_knowledge(),'已确认的园区资料')
-                prompt.write_text('只有角色说明',encoding='utf-8')
-                self.assertEqual(park_knowledge(),'')
-                prompt.write_text('',encoding='utf-8')
-                self.assertEqual(park_knowledge(),'')
-                prompt.unlink()
-                with self.assertRaises(FileNotFoundError):park_knowledge()
-
-    def test_stepfun_preparation_accepts_existing_empty_or_plain_prompt_without_knowledge(self):
-        from GuideBot.conversation.stepfun.session import settings
+    def test_provider_prompt_is_read_verbatim_without_heading_extraction(self):
         from GuideBot.conversation.knowledge import read_conversation_prompt
         with tempfile.TemporaryDirectory() as root:
-            path=Path(root)/'conversation';path.mkdir()
+            prompt=Path(root)/'task/guide/providers/qwen/prompt.md'
+            prompt.parent.mkdir(parents=True)
+            for text in ('角色说明\n## 知识库\n事实\n## 其他\n风格','只有角色说明',''):
+                prompt.write_text(text,encoding='utf-8')
+                self.assertEqual(read_conversation_prompt(root,provider='qwen',task='guide'),text)
+            prompt.unlink()
+            with self.assertRaises(FileNotFoundError):
+                read_conversation_prompt(root,provider='qwen',task='guide')
+
+    def test_stepfun_preparation_accepts_existing_empty_or_plain_prompt_without_knowledge(self):
+        from GuideBot.conversation.providers.stepfun.session import settings
+        from GuideBot.conversation.knowledge import read_conversation_prompt
+        with tempfile.TemporaryDirectory() as root:
+            path=Path(root)/'task/consultant/providers/stepfun';path.mkdir(parents=True)
             prompt=path/'prompt.md'
             for text in ('','只聊天，不需要园区资料'):
                 prompt.write_text(text,encoding='utf-8')
                 with patch('GuideBot.conversation.m260c.USER_CONFIG_DIRECTORY',Path(root)), \
-                     patch('GuideBot.conversation.stepfun.session.read_conversation_prompt',side_effect=lambda:read_conversation_prompt(root)), \
-                     patch('GuideBot.conversation.stepfun.session.load_secret',return_value='test'), \
-                     patch('GuideBot.conversation.stepfun.session.audio_settings',return_value={}), \
-                     patch('GuideBot.conversation.stepfun.session.voice',return_value='voice'):
+                     patch('GuideBot.conversation.providers.stepfun.session.read_conversation_prompt',side_effect=lambda **kwargs:read_conversation_prompt(root,**kwargs)), \
+                     patch('GuideBot.conversation.providers.stepfun.session.load_secret',return_value='test'), \
+                     patch('GuideBot.conversation.providers.stepfun.session.audio_settings',return_value={}), \
+                     patch('GuideBot.conversation.providers.stepfun.session.voice',return_value='voice'):
                     prepared=settings({})
                 self.assertEqual(prepared['knowledge'],'')
                 self.assertEqual(prepared['instructions'].strip(),text)
@@ -57,12 +54,12 @@ class ForceSubmitTests(unittest.TestCase):
         for provider in ['doubao', 'stepfun']:
             options=vars(parser().parse_args(['--service','conversation','--voice-provider',provider,'--force-submit']))
             self.assertTrue(options['force_submit'])
-            cls=('GuideBot.conversation.doubao.session.DoubaoSession' if provider=='doubao'
-                 else 'GuideBot.conversation.stepfun.session.StepFunM260CSession')
+            cls=('GuideBot.conversation.providers.doubao.session.DoubaoSession' if provider=='doubao'
+                 else 'GuideBot.conversation.providers.stepfun.session.StepFunM260CSession')
             with patch(cls) as factory:
                 build_session(options,'/tmp/unused',dict(secret='dummy',vector_store_id=None,instructions='facts'),None)
                 self.assertTrue(factory.call_args.kwargs['force_submit'])
-        self.assertEqual(validate_options(dict(service='tour',voice_provider='stepfun',force_submit=True)),'tour')
+        self.assertEqual(validate_options(dict(service='competition',voice_provider='stepfun',force_submit=True)),'competition')
 
     def test_explicit_handshake_and_once_only_protocol(self):
         async def run():

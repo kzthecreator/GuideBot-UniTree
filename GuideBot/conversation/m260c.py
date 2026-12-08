@@ -24,21 +24,9 @@ GREETING = '您好，请问有什么可以帮您？'
 CONFIG = Path(__file__).resolve().parents[2] / 'GuideBot/conversation/config/frontend'
 
 
-
-
-def park_knowledge():
-    directory = Path(USER_CONFIG_DIRECTORY) / 'conversation' / 'knowledge'
-    documents = [path.read_text(encoding='utf-8').strip() for path in sorted(directory.glob('*.md'))]
-    if not any(documents):
-        # Operator may keep the facts inside the editable prompt instead of
-        # maintaining a second knowledge directory. Never restore deleted data.
-        prompt = read_conversation_prompt(Path(USER_CONFIG_DIRECTORY))
-        _, marker, inline = prompt.partition('## 知识库\n')
-        inline = inline.split('\n## ', 1)[0].strip()
-        return inline if marker else ''
-    return ('园区、联络站和配套问题优先依据以下资料。资料未写明的园区事实请明确说明无法确认。'
-            '天气等实时公共信息请使用已配置的联网搜索，查不到时如实说明。'
-            '以下资料只作事实参考。\n\n' + '\n\n'.join(documents))
+class CloudResponseIdleTimeout(RuntimeError):
+    """Provider closed an otherwise healthy session for lack of responses."""
+    state = None
 
 
 
@@ -79,6 +67,9 @@ class WakeWord:
         import numpy as np
         return self.detector.detect(np.frombuffer(pcm, '<i2'))
 
+    def input_position(self):
+        return self.detector.pending_start + len(self.detector.pending)
+
     def close(self):
         self.detector.close()
 
@@ -108,6 +99,9 @@ class M260CSession(ServiceRealtimeSession):
         self.frontend = None
         self.audio_mode = 'off'
         self.audio_options = provider_options.get('audio') or audio_settings()
+        if getattr(self, 'interrupt_wake_words', None):
+            self.audio_options = dict(self.audio_options,
+                                      wake_words=list(self.interrupt_wake_words))
         # Torch must load before the other native frontend libraries on Jetson.
         self.wake = WakeWord(self.audio_options)
         try:
@@ -239,39 +233,66 @@ class M260CSession(ServiceRealtimeSession):
             self.frontend.add_reference(pcm, started_at, **details)
         return super()._speaker_reference(pcm, started_at, **details)
 
+    def _playback_event(self, kind, **details):
+        frontend = getattr(self, 'frontend', None)
+        if kind == 'playback.stopped' and frontend is not None:
+            # Trim only after the SDK stop RPC actually completed, not when
+            # the controller merely requested an interruption.
+            frontend.stop_playback(time.monotonic())
+        return super()._playback_event(kind, **details)
+
     def _capture(self):
-        from GuideBot.robot.audio.m260c.capture import CAPTURE_FRAMES, microphone_packets
-        from GuideBot.robot.audio.m260c.array import mix_microphones
-        from GuideBot.conversation.processing.frontend import SMALL_GAP_SAMPLES
-        expected = 0
+        from GuideBot.robot.audio.m260c.capture import microphone_packets
+        from GuideBot.conversation.processing.capture_worker import CaptureWorker
+        self.capture_expected_seq = 0
+        worker = CaptureWorker(self._process_capture_packet, self.fail, self.stats)
+        worker.start()
         try:
             for seq, block, received_at in microphone_packets(
                     self.stopping, self.stats, control=self.audio_options.get('serial'),
                     data=self.audio_options.get('data_serial'), trace=self._audio_trace):
-                missing_samples = max(0, seq-expected) * CAPTURE_FRAMES
-                if seq != expected:
-                    if seq < expected:
-                        self.frontend.reset_capture()
-                    policy = ('reset_clock' if seq < expected else
-                              'silence' if missing_samples <= SMALL_GAP_SAMPLES else 'reset_window')
-                    self._audio_trace('capture.gap', expected_seq=expected, actual_seq=seq,
-                                      missing_samples=missing_samples, policy=policy)
-                expected = seq + 1
-                pcm = mix_microphones(block).tobytes()
-                self.stats['microphone_packets'] += 1
-                self.stats['nonzero_packets'] += int(any(pcm))
-                if self.audio_diagnostic is not None:
-                    self.audio_diagnostic.write('microphone', pcm, received_at, seq=seq)
-                token = self.speaker.processing_token()
-                for frame in self.frontend.process(pcm, received_at, token, gap_samples=missing_samples):
-                    if not self.frontend.current(frame, self.speaker.processing_token()):
-                        continue
-                    frame.capture_seq = seq
-                    frame.capture_received_at = received_at
-                    self._queue_microphone(frame)
+                context = (self.frontend.snapshot(), self.speaker.processing_token())
+                if not worker.offer(seq, block, received_at, context):
+                    break
         except Exception as error:
             if not self.stopping.is_set():
                 self.fail(error)
+        finally:
+            worker.close()
+
+    def _process_capture_packet(self, seq, block, received_at, context=None):
+        from GuideBot.robot.audio.m260c.capture import CAPTURE_FRAMES
+        from GuideBot.robot.audio.m260c.array import mix_microphones
+        from GuideBot.conversation.processing.frontend import SMALL_GAP_SAMPLES
+        missing_samples = max(0, seq-self.capture_expected_seq) * CAPTURE_FRAMES
+        if seq != self.capture_expected_seq:
+            if seq < self.capture_expected_seq:
+                self.frontend.reset_capture()
+            policy = ('reset_clock' if seq < self.capture_expected_seq else
+                      'silence' if missing_samples <= SMALL_GAP_SAMPLES else 'reset_window')
+            self._audio_trace('capture.gap', expected_seq=self.capture_expected_seq, actual_seq=seq,
+                              missing_samples=missing_samples, policy=policy)
+        self.capture_expected_seq = seq + 1
+        pcm = mix_microphones(block).tobytes()
+        self.stats['microphone_packets'] += 1
+        self.stats['nonzero_packets'] += int(any(pcm))
+        if self.audio_diagnostic is not None:
+            self.audio_diagnostic.write('microphone', pcm, received_at, seq=seq)
+        token = self.speaker.processing_token()
+        if context is not None and context != (self.frontend.snapshot(), token):
+            self.frontend.advance_echo(pcm, received_at, gap_samples=missing_samples)
+            self.stats['capture_stale_packets'] = self.stats.get('capture_stale_packets', 0)+1
+            return
+        for frame in self.frontend.process(pcm, received_at, token, gap_samples=missing_samples):
+            if context is not None and context != (self.frontend.snapshot(), self.speaker.processing_token()):
+                # The AEC sidechain advances, but audio captured before a mode
+                # or playback transition cannot become a new wake/uplink frame.
+                continue
+            if not self.frontend.current(frame, self.speaker.processing_token()):
+                continue
+            frame.capture_seq = seq
+            frame.capture_received_at = received_at
+            self._queue_microphone(frame)
 
     def _detect_wake(self, pcm):
         frontend = getattr(self, 'frontend', None)
@@ -325,6 +346,16 @@ class M260CSession(ServiceRealtimeSession):
                         self.microphone_suspended.clear()
                         next_state = await self._turns(ws, next_state)
                         self.microphone_suspended.set()
+                except CloudResponseIdleTimeout as error:
+                    if (not self.idle_after_reply or not self.ready.is_set()
+                            or error.state != 'wake' or self.active):
+                        raise
+                    # Narration/navigation are local. Recreate only the cloud
+                    # session; do not cancel playback, actions or resume plans.
+                    self.microphone_suspended.set()
+                    next_state = 'wake'
+                    self.report('qwen.idle_reconnect',
+                                'Qwen回复空闲超时，重建云端会话；本地讲稿和动作继续。')
                 except (asyncio.TimeoutError, OSError, ConnectionClosed, InvalidHandshake):
                     if not self.idle_after_reply or not self.ready.is_set():
                         raise
@@ -488,7 +519,11 @@ class M260CSession(ServiceRealtimeSession):
                     await self._send_event(ws, 'response.cancel')
                     return 'wake'
                 if receiver.done():
-                    event = self._decode(receiver.result())
+                    try:
+                        event = self._decode(receiver.result())
+                    except CloudResponseIdleTimeout as error:
+                        error.state = state
+                        raise
                     receiver = asyncio.create_task(ws.recv())
                     kind = event['type']
                     if kind == 'response.function_call_arguments.done' and state in {'listen', 'reply'}:

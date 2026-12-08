@@ -41,6 +41,7 @@ class ROSGestureService:
         self.virtual_end = 0
         self.error = None
         self.lock = threading.Lock()
+        self.navigation_waiters = {}
 
     def rpc(self, request, timeout=8):
         return call(self.root/'ros.sock', request, timeout)
@@ -56,7 +57,7 @@ class ROSGestureService:
         if self.server is not None:
             raise RuntimeError('Create a new ROS session per conversation')
         self.directory.mkdir(parents=True, exist_ok=True)
-        self.log = (self.directory/'gesture.jsonl').open('w', encoding='utf-8')
+        self.log = (self.directory/'gesture-transport.jsonl').open('w', encoding='utf-8')
         self.running = True
         self.last_heartbeat = time.monotonic()
         self.server = Server(self.root/'host.sock', self._host)
@@ -72,12 +73,30 @@ class ROSGestureService:
 
     def _event(self, kind, details):
         with self.lock:
+            if kind == 'gesture.navigation_ready':
+                waiter = self.navigation_waiters.get(details.get('response_id'))
+                if waiter is not None:
+                    waiter.set()
             if self.log and not self.log.closed:
                 self.log.write(json.dumps(dict(kind=kind, monotonic=time.monotonic(), **details),
                                           ensure_ascii=False, default=str) + '\n')
                 self.log.flush()
         if self.callback:
             self.callback(kind, **dict(details))
+
+    def quiesce_for_navigation(self, response_id, timeout=10):
+        if not self.running or self.failed.is_set():
+            raise RuntimeError('Gesture transport unavailable for navigation handoff')
+        ready = threading.Event()
+        with self.lock:
+            self.navigation_waiters[response_id] = ready
+        try:
+            self.submit('cancel', response_id, reason='tour_navigation_handoff')
+            if not ready.wait(timeout):
+                raise RuntimeError('Gesture navigation handoff was not acknowledged')
+        finally:
+            with self.lock:
+                self.navigation_waiters.pop(response_id, None)
 
     def _host(self, request):
         if (request.get('session_id'), request.get('generation')) != (self.session_id, self.generation):

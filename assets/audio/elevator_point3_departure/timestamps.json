@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "point_id": "elevator_point3_departure",
+  "audio": "audio.wav",
+  "audio_sha256": "b4ce06a1076eb568b4069b941c0b21444b58977fe5e51b348a88be33b119d396",
+  "text": "接下来，请随我一同前往电梯口，我为您按下电梯按钮。",
+  "sample_rate": 24000,
+  "duration_s": 5.04,
+  "units": [
+    {
+      "text": "接",
+      "text_offset": 0,
+      "start": 0.17
+    },
+    {
+      "text": "下",
+      "text_offset": 1,
+      "start": 0.35
+    },
+    {
+      "text": "来",
+      "text_offset": 2,
+      "start": 0.53
+    },
+    {
+      "text": "请",
+      "text_offset": 4,
+      "start": 0.83
+    },
+    {
+      "text": "随",
+      "text_offset": 5,
+      "start": 1.05
+    },
+    {
+      "text": "我",
+      "text_offset": 6,
+      "start": 1.17
+    },
+    {
+      "text": "一",
+      "text_offset": 7,
+      "start": 1.29
+    },
+    {
+      "text": "同",
+      "text_offset": 8,
+      "start": 1.47
+    },
+    {
+      "text": "前",
+      "text_offset": 9,
+      "start": 1.69
+    },
+    {
+      "text": "往",
+      "text_offset": 10,
+      "start": 1.93
+    },
+    {
+      "text": "电",
+      "text_offset": 11,
+      "start": 2.11
+    },
+    {
+      "text": "梯",
+      "text_offset": 12,
+      "start": 2.35
+    },
+    {
+      "text": "口",
+      "text_offset": 13,
+      "start": 2.59
+    },
+    {
+      "text": "我",
+      "text_offset": 15,
+      "start": 3.07
+    },
+    {
+      "text": "为",
+      "text_offset": 16,
+      "start": 3.25
+    },
+    {
+      "text": "您",
+      "text_offset": 17,
+      "start": 3.37
+    },
+    {
+      "text": "按",
+      "text_offset": 18,
+      "start": 3.55
+    },
+    {
+      "text": "下",
+      "text_offset": 19,
+      "start": 3.73
+    },
+    {
+      "text": "电",
+      "text_offset": 20,
+      "start": 3.95
+    },
+    {
+      "text": "梯",
+      "text_offset": 21,
+      "start": 4.13
+    },
+    {
+      "text": "按",
+      "text_offset": 22,
+      "start": 4.31
+    },
+    {
+      "text": "钮",
+      "text_offset": 23,
+      "start": 4.51
+    }
+  ],
+  "alignment": "Fresh local FunASR forced word-start alignment"
+}

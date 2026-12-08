@@ -1,0 +1,37 @@
+{
+  "tools": [
+    "search",
+    "tour_resume"
+  ],
+  "definitions": {
+    "tour_resume": {
+      "type": "function",
+      "name": "tour_resume",
+      "description": "先用context查询从本点开头到打断位置的已讲文本；用plan提交标点边界开始、且不晚于打断位置的续讲原文。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "context",
+              "plan"
+            ]
+          },
+          "interruption_id": {
+            "type": "string"
+          },
+          "resume_text": {
+            "type": "string",
+            "description": "plan时必填：从希望续播的分句开头开始，逐字引用连续原文，须足够长以在本点完整讲稿中唯一定位；起点必须已经讲过。"
+          }
+        },
+        "required": [
+          "action",
+          "interruption_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

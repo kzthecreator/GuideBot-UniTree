@@ -16,7 +16,7 @@ from GuideBot.task.runner import TaskRunner
 REQUIRED_ASSETS = {
     1: ['consultant_point0_welcome'],
     2: ['guide_point1_sandbox', 'guide_point2_company_wall'],
-    3: ['elevator_point2_departure'],
+    3: ['elevator_point3_departure'],
 }
 
 
@@ -29,7 +29,8 @@ def preflight(options):
                 assets.get(ident)
             except (OSError, ValueError, KeyError) as error:
                 issues.append(str(error))
-    navigation = json.loads((REPO / 'GuideBot/navigation/config/competition.json').read_text())
+    from GuideBot.navigation.assets import load_navigation
+    navigation = load_navigation()
     try:
         validate_waypoints(navigation, options.get('task'))
     except ValueError as error:
@@ -38,7 +39,7 @@ def preflight(options):
     for task in ([options['task']] if options.get('task') else [1, 2, 3]):
         if task == 3:
             continue
-        profile = REPO / 'GuideBot/task' / {1:'consultant',2:'guide'}[task] / 'audio' / provider
+        profile = REPO / 'GuideBot/task' / {1:'consultant',2:'guide'}[task] / 'providers' / provider
         if not (profile / 'prompt.md').is_file():
             issues.append('Missing prompt: ' + str(profile))
         try:
@@ -47,6 +48,9 @@ def preflight(options):
                 raise ValueError('Invalid tool whitelist: ' + str(profile))
             if task == 2 and 'tour_resume' not in tools:
                 raise ValueError('Guide task requires tour_resume')
+            if task == 2:
+                from GuideBot.task.guide.skills import resume_tool
+                resume_tool(provider)
         except (OSError, ValueError, KeyError) as error:
             issues.append(str(error))
     if issues:
@@ -84,10 +88,10 @@ class TaskConversation:
 
     def _options(self, task):
         from runtime.app.services import prepare
-        options = dict(self.owner.options, service='conversation')
+        options = dict(self.owner.options, service='conversation', prompt_task=task)
         prepared = prepare(options)
         provider = options['voice_provider']
-        profile = REPO / 'GuideBot/task' / task / 'audio' / provider
+        profile = REPO / 'GuideBot/task' / task / 'providers' / provider
         prepared['instructions'] = (profile / 'prompt.md').read_text(encoding='utf-8')
         tools = json.loads((profile / 'skills.json').read_text())['tools']
         prepared['web_search'] = 'search' in tools and prepared.get('web_search', False)
@@ -156,8 +160,6 @@ class TaskConversation:
             if gestures is not None:
                 if kind == 'playback.started':
                     gestures.submit('playback', rid, origin=time.monotonic())
-                elif kind == 'playback.drained_estimated':
-                    gestures.submit('cancel', rid, reason='playback.drained_estimated')
             if kind == 'playback.drained_estimated':
                 done.set()
         def error(value):
@@ -187,6 +189,11 @@ class TaskConversation:
                     raise InterruptedError('Competition stopped')
             if errors:
                 raise RuntimeError('; '.join(errors))
+            if gestures is not None:
+                # Task 1/3 navigate immediately after this method returns.
+                # Keep ownership until the persistent scheduler acknowledges
+                # that it has cancelled the recording's remaining work.
+                gestures.quiesce_for_navigation(rid)
             self.owner.event('recording.finished',asset=asset['id'])
         finally:
             speaker.close()
@@ -277,6 +284,14 @@ class CompetitionSession:
 
     def start(self):
         self.directory.mkdir(parents=True,exist_ok=True)
+        # ROS starts host health checks as soon as the task scheduler is ready.
+        # Stage-local ASR/model initialization can take tens of seconds, so the
+        # persistent endpoint must exist before the task thread reports ready.
+        if self.gesture_factory:
+            from GuideBot.actions.catalog import Catalog
+            self._gesture_factory(self.directory, None, catalog=Catalog(),
+                execution_mode='robot' if self.options.get('gesture_backend') == 'unitree'
+                else 'simulation').start()
         self.thread = threading.Thread(target=self._run,name='competition-tasks',daemon=True)
         self.thread.start()
 

@@ -1,12 +1,20 @@
+> 2026-12-08：旧--service tour、--tour-config和--tour-resume-planner入口已退役，旧配置/制作工具见archive/legacy/cleanup-20261208。当前导览使用main.py --task 2，反复打断测试使用tools/test_tour_wake.py，素材维护使用tools/prepare_assets.py。
+
 # 三任务整合验收
 
 正式入口为 `main.py`。启动仍须 Enter 授权；本轮没有启动实机、ROS、麦克风、播放或云端实验。整合前快照在 `268673f`，共享鉴权和实时动作开关的独立提交在 `da323e3`。
 
+## 供应商目录与单一提示词来源（2026-12-08更新）
+
+任务主prompt和skills.json在GuideBot/task/{consultant,guide}/providers/{qwen,stepfun,doubao}/；实时供应商代码及音色/语速配置在GuideBot/conversation/providers/。当前Qwen导览主prompt已合并先前生效的园区资料与续讲规则，直接编辑guide/providers/qwen/prompt.md即可；不再从任务一、独立knowledge目录或guide/config追加文本。正常问答的最终instructions是此完整文件加技能所需point_id/interruption_id JSON。续播函数的模型可见描述与参数定义同样由各自providers目录的skills.json控制。其他供应商也使用各自完整prompt；StepFun原搜索语音规则已移入其任务prompt，代码不再额外追加。
+
+已讲内容、候选边界与搜索结果仍是技能/供应商产生的动态数据。当前迁移不改变94个候选的续播选择策略，也不自动修改上一轮答非所问/远跳行为；后续约束需另行实现。旧配置中的独立prompt与resume_planner_prompt归archive/legacy/prompts/guide-before-provider-unification-20261208，仅供溯源。
+
 ## 先配置尚未确定的业务内容
 
-- `assets/audio/consultant_point0_welcome/text.txt`：任务一唤醒后的欢迎录音，当前“请配置”。
-- `assets/audio/elevator_point2_departure/text.txt`：任务三出发提示，当前“请配置”。
-- `GuideBot/navigation/config/competition.json`：地图ID和point1、point2、elevator的x/y/yaw/audience_yaw。point0是人工摆放的初始位置，不作为导航目的地。电梯是独立点位。
+- `assets/audio/consultant_point0_welcome/text.txt`：任务一唤醒后的欢迎录音，文字已填写，录音及派生文件待prepare_assets生成。
+- `assets/audio/elevator_point3_departure/text.txt`：任务三出发提示，文字已填写，录音及派生文件待prepare_assets生成。
+- `GuideBot/navigation/config/competition.json`：地图ID和point1、point2、elevator的x/y/yaw/audience_yaw。point0是人工摆放的初始位置，不作为导航目的地。电梯是独立点位。当前已按用户确认复用lab_20261130及云端point1/point2，elevator仍待配置。
 
 旧05实验地图和采点资料在 `assets/maps/lab_20261130`。`GuideBot/navigation/config/lab05.example.json` 给出原p1/p2/p3到逻辑point0/1/2的映射，只适用于原实验现场；elevator仍空。确认仍在原实验地图时可将例子复制为competition.json，再补电梯。比赛现场应重新采点，不能套用实验坐标。
 
@@ -44,7 +52,7 @@ python tools/prepare_assets.py
 - listen_denoise："dpdfnet"或false。
 - listen_agc：true或false。
 
-音色/语速：Qwen在 `GuideBot/conversation/qwen/config/realtime.json`；StepFun在 `GuideBot/conversation/stepfun/config/speech.json`；豆包在 `GuideBot/conversation/doubao/config/realtime.json`（SEEDUPLEX_VOICE环境变量仍可覆盖）。StepFun保留已验证的speed=1.0约束。任务prompt与工具白名单在 `GuideBot/task/{consultant,guide}/audio/{qwen,stepfun,doubao}/`。
+音色/语速：Qwen在 `GuideBot/conversation/providers/qwen/config/realtime.json`；StepFun在 `GuideBot/conversation/providers/stepfun/config/speech.json`；豆包在 `GuideBot/conversation/providers/doubao/config/realtime.json`（SEEDUPLEX_VOICE环境变量仍可覆盖）。StepFun保留已验证的speed=1.0约束。任务prompt与工具白名单在 `GuideBot/task/{consultant,guide}/providers/{qwen,stepfun,doubao}/`。
 
 静息唤醒继续降噪→SeACo 2秒窗/1秒步。任务一沙盘聆听时并行识别唤醒词：使用降噪后、AGC前音频；云端仍接收配置后的聆听音频。任务二只在预录讲稿播放时使用LocalVQE v1.4 200K→SeACo；回复、导航阶段不接受唤醒打断。回复音频排空后依函数规划的标点边界立即恢复录音。
 

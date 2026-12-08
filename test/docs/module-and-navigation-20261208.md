@@ -8,7 +8,7 @@ runtime/ros2/adapters/sensors.py在收到cloud时生成它；test/tools/navigati
 
 ## 2. 两处tools和根目录的两个脚本
 
-- tools/：正式维护命令。prepare_assets.py按当前语音供应商配置增量准备文本、录音、时间戳、预规划动作；--check只检查。install_shared_credentials.py是一次性管理员鉴权迁移工具，将实际密钥放/opt/api_keys；迁移已经完成，日常运行不必再执行。
+- tools/：正式维护命令。prepare_assets.py按当前语音供应商配置增量准备文本、录音、时间戳、预规划动作；--check只检查。test/tools/deployment/install_shared_credentials.py是一次性管理员鉴权迁移工具，将实际密钥放/opt/api_keys；迁移已经完成，日常运行不必再执行。
 - test/tools/：研发、测试、采点、诊断与复盘入口，如安装环境、构建ROS、导航预览、手势回放、旧导览实验。不会因运行main.py自动执行其中所有工具。
 
 因此两个tools目录是按用途区分；根tools当前恰好也有两个脚本。

@@ -34,7 +34,7 @@ python test/tools/guidebot_preflight.py --dependencies-only
 维护者首次迁移：
 
 ```bash
-sudo /usr/bin/python3 tools/install_shared_credentials.py --source /home/fk/.config/guidebot
+sudo /usr/bin/python3 test/tools/deployment/install_shared_credentials.py --source /home/fk/.config/guidebot
 ```
 
 工具先校验冲突，复制并验证内容后将原文件替换为指向共享文件的链接；重复运行不覆盖不同内容。个人账户不需要运行迁移工具。环境变量优先；`GUIDEBOT_CONFIG_FILE`、`QWEN_CONFIG_FILE` 可以显式指定其他文件。共享文件不存在时兼容读取本账户的 `~/.config/guidebot/`。

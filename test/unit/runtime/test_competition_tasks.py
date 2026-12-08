@@ -13,9 +13,9 @@ from GuideBot.navigation.navigator import validate_waypoints
 from GuideBot.task.context import TaskContext
 from GuideBot.task.runner import TaskRunner
 from GuideBot.task.runtime import preflight, SharedGestureHandle
-from GuideBot.conversation.doubao.session import DoubaoSession
-from GuideBot.conversation.qwen.session import QwenM260CSession
-from GuideBot.conversation.stepfun.session import StepFunM260CSession, StepFunDialogue
+from GuideBot.conversation.providers.doubao.session import DoubaoSession
+from GuideBot.conversation.providers.qwen.session import QwenM260CSession
+from GuideBot.conversation.providers.stepfun.session import StepFunM260CSession, StepFunDialogue
 from runtime.app.launcher import parser
 
 
@@ -36,7 +36,7 @@ class CompetitionTasksTests(unittest.TestCase):
         self.assertIsNone(result.next_task)
         self.assertEqual(events,[('wake','consultant'),('play','consultant_point0_welcome'),
             ('navigate','point1'),('questions','consultant'),('guide','guide_point1_sandbox'),('navigate','point2'),
-            ('guide','guide_point2_company_wall'),('play','elevator_point2_departure'),('navigate','elevator')])
+            ('guide','guide_point2_company_wall'),('play','elevator_point3_departure'),('navigate','point3')])
 
     def test_standalone_does_not_travel_to_start_or_run_next_task(self):
         for task,next_task in [(1,2),(2,3),(3,None)]:
@@ -46,8 +46,8 @@ class CompetitionTasksTests(unittest.TestCase):
                 self.assertEqual(result.next_task,next_task)
                 self.assertNotIn(('navigate','point0'),events)
                 if task==1:self.assertNotIn(('guide','guide_point1_sandbox'),events)
-                if task==2:self.assertNotIn(('navigate','elevator'),events)
-                if task==3:self.assertEqual(events,[('play','elevator_point2_departure'),('navigate','elevator')])
+                if task==2:self.assertNotIn(('navigate','point3'),events)
+                if task==3:self.assertEqual(events,[('play','elevator_point3_departure'),('navigate','point3')])
 
     def test_failure_stops_sequence(self):
         context,events=self.context()
@@ -66,8 +66,11 @@ class CompetitionTasksTests(unittest.TestCase):
         self.assertEqual(len(AssetStore().get('guide_point2_company_wall')['actions']['plans']),51)
 
     def test_placeholders_fail_before_device_or_cloud_construction(self):
-        with self.assertRaisesRegex(ValueError,'consultant_point0_welcome'):
-            preflight(dict(task=1,voice_provider='qwen'))
+        # Operator-prepared assets must not make this placeholder fixture pass.
+        with patch.object(AssetStore, 'get', side_effect=ValueError(
+                'consultant_point0_welcome: 请配置')):
+            with self.assertRaisesRegex(ValueError,'consultant_point0_welcome'):
+                preflight(dict(task=1,voice_provider='qwen'))
 
     def test_main_flag_keeps_configurable_action_backend(self):
         options=parser().parse_args(['--task','2','--no-motion','--gesture-backend','unitree'])
@@ -148,17 +151,19 @@ class ThreeProviderGuideTests(unittest.TestCase):
                     audio={},voice='longanqian_v3.1' if provider=='qwen' else 'jingdiannvsheng',speech_rate=1.,lead_ms=0,greeting=False)
                 captured=[]
                 conversation._run=lambda session,event:captured.append(session)
-                with patch.object(conversation,'_options',return_value=(owner.options,prepared)),patch('GuideBot.conversation.m260c.WakeWord'):
+                with patch.object(conversation,'_options',return_value=(owner.options,prepared)),patch('GuideBot.conversation.m260c.WakeWord') as wake_factory:
                     conversation.guide(first,second,Mock())
+                self.assertEqual(wake_factory.call_args.args[0]['wake_words'], ['小波'])
+                self.assertNotIn('wake_words', prepared['audio'])
                 session=captured[0]
                 self.assertFalse(session.voice_interrupt_enabled)
                 session.planner.interrupt(17.)
                 token=session.planner.interruption_id
                 self.assertEqual(session._tool('tour_resume',dict(action='context',interruption_id=token))['spoken_prefix'],session.planner.prefix)
-                self.assertEqual(session._tool('tour_resume',dict(action='plan',interruption_id='old',boundary_id='bad'))['error'],'stale_interruption')
+                self.assertEqual(session._tool('tour_resume',dict(action='plan',interruption_id='old',resume_text='bad'))['error'],'stale_interruption')
                 self.assertEqual(session._tool('tour_resume',dict(action='plan',interruption_id=token,boundary_id={}))['error'],'invalid_arguments')
                 boundary=next(iter(session.planner.boundaries))
-                self.assertTrue(session._tool('tour_resume',dict(action='plan',interruption_id=token,boundary_id=boundary))['ok'])
+                self.assertTrue(session._tool('tour_resume',dict(action='plan',interruption_id=token,resume_text=session.planner.text[session.planner.boundaries[boundary]['text_offset']:]))['ok'])
                 session.tour.phase='NARRATING';session.tour.interaction='ANSWERING';session.tour.output_id='reply'
                 session._set_audio_mode('tour_playback')
                 self.assertEqual(session.audio_mode,'off')
@@ -220,3 +225,31 @@ class DeferredConsultantWakeTests(unittest.TestCase):
             session.wake.reset.assert_not_called()
             self.assertGreaterEqual(session.wake.discontinuity.call_args.args[0],16000)
         asyncio.run(exercise())
+
+class CompetitionHostReadinessTests(unittest.TestCase):
+    def test_host_heartbeat_is_available_before_first_stage_initializes(self):
+        import tempfile
+        from GuideBot.task.runtime import CompetitionSession
+        from runtime.ipc.transport import ROSGestureService
+        from runtime.ipc.channel import call
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/'ipc').mkdir()
+            release = threading.Event()
+            def factory(path, callback, **kwargs):
+                transport = ROSGestureService(path, callback, root=root/'ipc',
+                    managed=True, session_id='fixture', **kwargs)
+                transport._control = Mock(return_value={'accepted': True})
+                return transport
+            owner = CompetitionSession(dict(task=2,gesture_backend='simulated'),
+                root/'session', dict(navigation={}), factory)
+            with patch('GuideBot.task.runtime.Navigator'), patch('GuideBot.task.runtime.TaskRunner') as runner:
+                runner.return_value.run.side_effect = lambda: release.wait(3)
+                try:
+                    owner.start()
+                    self.assertTrue(owner.ready.wait(1))
+                    self.assertTrue(call(root/'ipc/host.sock', dict(op='heartbeat',
+                        session_id='fixture',generation=1), 1))
+                finally:
+                    release.set()
+                    owner.stop()

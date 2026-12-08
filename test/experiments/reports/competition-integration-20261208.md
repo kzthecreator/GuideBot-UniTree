@@ -8,7 +8,7 @@
 - 任务一并行唤醒使用降噪后AGC前音频，上传仍为配置的DSP结果；测试验证两路样本不同且顺序对应。聆听旧窗口检测晚到时等待回复排空；重新收听保留此前完整ASR任务。
 - `--no-motion`测试验证不清空unitree后端、不调用实时动作planner、预录动作仍可装载。
 - `/opt/api_keys`实际文件由root持有，目录755、密钥644；源路径为符号链接；默认解析到共享文件且Qwen/StepFun凭据存在。只输出路径/权限/是否存在，不输出值。安装脚本测试含冲突拒绝和重复运行。
-- 用户版web_research（现GuideBot/conversation/stepfun/search.py）与整合前文件逐字节相同，没有改搜索内容或重跑联网实验。
+- 用户版web_research（现GuideBot/conversation/providers/stepfun/search.py）与整合前文件逐字节相同，没有改搜索内容或重跑联网实验。
 - point1原WAV哈希仍为1370e70d81fa0f592fc3c349e086816d4bc0959a3b855828d520a220dec5c5eb；point1/point2原音频保留。缓存动作43/51个在原始时间轴验证通过；旧point0的6个动作保留在legacy_opening。
 - `tools/prepare_assets.py --check --asset guide_point1_sandbox --asset guide_point2_company_wall`通过。已有两套素材执行正常增量准备，不触发TTS、对齐或动作API。
 - 对旧point0短录音，实际调用本地FunASR GPU重新对齐，64个字/文本单位起点全部有限，未改已有时间戳。临时结果 `/tmp/guidebot-fresh-alignment.json`，日志 `/tmp/guidebot-fresh-alignment.log`。长音频的新对齐仍需单独验收；无效值会拒绝发布。

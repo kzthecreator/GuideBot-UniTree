@@ -4,7 +4,7 @@ import json
 import re
 import threading
 
-from GuideBot.conversation.doubao.session import DoubaoSession
+from GuideBot.conversation.providers.doubao.session import DoubaoSession
 from GuideBot.conversation.m260c import M260CSession
 from GuideBot.conversation.core import RealtimeSession
 from GuideBot.task.guide.session import TourSession
@@ -14,10 +14,13 @@ from GuideBot.task.guide.resume import remaining_gestures, sentence_start, trans
 
 class TourQuestionSession(TourSession, M260CSession):
     idle_after_reply = True
+    interrupt_wake_words = ('小波',)
     voice_interrupt_enabled = True
     question_timeout_s = 10
 
     def __init__(self, *args, **kwargs):
+        # Match the validated live-wake diagnostic's SDK/reference cadence.
+        kwargs.setdefault('chunk_ms', 200)
         # Keep a programmatic opt-in while the tour defaults to Enter only.
         self.voice_interrupt_enabled = kwargs.pop('voice_interrupt_enabled', True)
         if type(self.voice_interrupt_enabled) is not bool:
@@ -41,16 +44,7 @@ class TourQuestionSession(TourSession, M260CSession):
             RealtimeSession._request_initial_base_pose(self)
 
     def _dialog_instructions(self):
-        return '\n\n'.join((
-            self.last_context,
-            self.provider_options['knowledge'],
-            '本轮播放器确定的续讲开头：' + (self._tour_state()['续讲开头'] or '无'),
-            '每轮回答前调用 get_tour_state 一次，重复提问也一样。以本轮工具结果为准。'
-            '用一两句口语简短回答。园区事实无法确认时，请引导游客咨询人工服务台。'
-            '避免复述续讲开头、猜测下一个点位或解释工具和播放流程。'
-            '如果有续讲开头，回答末尾加一句以“我们接着”开头的简短过渡语。'
-            '点出续讲首句的具体对象或主题，讲稿内容留给录音。没有续讲开头时只回答问题。',
-        ))
+        return self.base_prompt+'\n\n'+json.dumps(self._tour_state(), ensure_ascii=False)
 
     def _dialog_tools(self):
         return [{

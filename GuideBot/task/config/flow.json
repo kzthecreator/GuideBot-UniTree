@@ -1,4 +1,13 @@
 {
-  "tasks": ["consultant", "guide", "elevator"],
-  "waypoints": {"point0": "point0", "point1": "point1", "point2": "point2", "elevator": "elevator"}
+  "tasks": [
+    "consultant",
+    "guide",
+    "elevator"
+  ],
+  "waypoints": {
+    "point0": "point0",
+    "point1": "point1",
+    "point2": "point2",
+    "point3": "point3"
+  }
 }

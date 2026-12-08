@@ -3,6 +3,7 @@ from runtime.ros2.nodes.common import *
 
 from runtime.orchestrator.session import ROLES, SessionCoordinator
 from runtime.ipc.health import health_span
+from runtime.orchestrator.node_control import request_node_control
 
 
 class SessionManager(Node, SessionCoordinator):
@@ -25,13 +26,11 @@ class SessionManager(Node, SessionCoordinator):
     def node_control(self, role, command):
         with health_span(ROOT.parent, 'session', role+'.health', enabled=command == 'health'):
             client = self.control_clients[role]
-            if not client.wait_for_service(timeout_sec=5):
-                raise RuntimeError('Required ROS node unavailable: '+role)
-            result = wait(client.call_async(message(SessionControl.Request,
-                          dict(session_id=self.session_id, generation=self.generation,
-                               command=command, mode=self.mode))), 20)
-            if not result.accepted:
-                raise RuntimeError('ROS node rejected '+command+': '+role)
+            request_node_control(client, message(SessionControl.Request,
+                dict(session_id=self.session_id, generation=self.generation,
+                     command=command, mode=self.mode)), wait, role, health=command == 'health',
+                on_retry=lambda name: self.get_logger().warning(
+                    'ROS health response timed out; retrying once: '+name))
 
     def host_heartbeat(self):
         with health_span(ROOT.parent, 'session', 'host.heartbeat'):

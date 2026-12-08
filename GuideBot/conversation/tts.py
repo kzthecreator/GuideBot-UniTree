@@ -20,8 +20,8 @@ def settings(provider):
         from GuideBot.speech import settings as speech_settings
         return speech_settings()
     if provider == 'qwen':
-        return json.loads((REPO/'GuideBot/conversation/qwen/config/realtime.json').read_text())
-    from GuideBot.conversation.doubao.session import settings as doubao_settings
+        return json.loads((REPO/'GuideBot/conversation/providers/qwen/config/realtime.json').read_text())
+    from GuideBot.conversation.providers.doubao.session import settings as doubao_settings
     value = doubao_settings()
     return dict(voice=value['voice'],speed=value.get('speed',0))
 
@@ -29,7 +29,7 @@ def settings(provider):
 async def realtime_synthesize(provider, text):
     if provider == 'qwen':
         from websockets.asyncio.client import connect
-        from GuideBot.conversation.qwen.protocol import QwenDialogue, settings as credentials
+        from GuideBot.conversation.providers.qwen.protocol import QwenDialogue, settings as credentials
         cfg, auth = settings(provider), credentials()
         socket = await connect(auth['url'],additional_headers={'Authorization':'Bearer '+auth['secret']},
                                open_timeout=12,close_timeout=1,max_size=2**24)
@@ -46,7 +46,7 @@ async def realtime_synthesize(provider, text):
             await dialogue.close()
     if provider == 'doubao':
         import threading
-        from GuideBot.conversation.doubao.session import DoubaoSession, settings as credentials
+        from GuideBot.conversation.providers.doubao.session import DoubaoSession, settings as credentials
         session = DoubaoSession.__new__(DoubaoSession)
         session.provider_options = credentials()
         session.secret = session.provider_options['secret']
@@ -83,7 +83,7 @@ async def collect(receive):
 
 def synthesize(provider, text):
     if provider == 'stepfun':
-        from GuideBot.conversation.stepfun.tts import StepFunTTS
+        from GuideBot.conversation.providers.stepfun.tts import StepFunTTS
         from GuideBot.conversation.knowledge import load_secret
         cfg = dict(settings(provider));cfg.pop('max_segment_chars',None)
         client = StepFunTTS(load_secret())

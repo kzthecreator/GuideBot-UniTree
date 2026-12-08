@@ -124,9 +124,9 @@ TourController → 停播/播放/等待到达等效果 → TourSession执行
 | 普通对话prompt/知识 | developer/conversation/prompt.md；知识目录可选 |
 | 导览prompt/动态模板 | GuideBot/task/guide/config/prompt.md、context_template.md |
 | 函数续讲实验prompt | GuideBot/task/guide/config/resume_planner_prompt.md |
-| Qwen语速/音色/判停/搜索 | GuideBot/conversation/qwen/config/realtime.json |
+| Qwen语速/音色/判停/搜索 | GuideBot/conversation/providers/qwen/config/realtime.json |
 | 共享麦克风资源/唤醒词 | GuideBot/conversation/config/frontend/（名称仍带旧供应商） |
-| StepFun/TTS声音配置 | GuideBot/conversation/stepfun/config/speech.json |
+| StepFun/TTS声音配置 | GuideBot/conversation/providers/stepfun/config/speech.json |
 | 预录导览音频注册配置 | GuideBot/task/guide/config/speech.json |
 | 实机参数 | GuideBot/robot/config、navigation |
 | 凭据 | ~/.config/guidebot/，不入Git |
@@ -138,7 +138,7 @@ TourController → 停播/播放/等待到达等效果 → TourSession执行
 
 ## 8. 整合前需要明确的现状
 
-1. 共用会话功能实际集中在conversation/stepfun.py、doubao.py，名称不是清晰的供应商边界。QwenM260CSession和StepFunM260CSession均继承DoubaoSession；后者再继承ServiceRealtimeSession和RealtimeSession。
+1. 共用会话功能实际集中在conversation/providers/stepfun.py、doubao.py，名称不是清晰的供应商边界。QwenM260CSession和StepFunM260CSession均继承DoubaoSession；后者再继承ServiceRealtimeSession和RealtimeSession。
 2. 导览使用多重继承：QwenTourSession结合DoubaoTourSession与QwenM260CSession。共用生命周期、供应商协议和导览行为仍有耦合。
 3. Qwen内部仍使用self.provider_options保存共享准备数据，麦克风配置也仍放doubao目录。名称与当前职责不一致。
 4. prompt分布在文件、动态模板和Python补充语句；通用规则、知识和实验规则不是单一来源。

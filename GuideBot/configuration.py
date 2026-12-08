@@ -15,7 +15,5 @@ def read_prompt(name, directory=USER_CONFIG_DIRECTORY):
             config = directory / 'conversation/config/conversation.json'
             provider = json.loads(config.read_text()).get('provider', 'qwen') if config.is_file() else 'qwen'
             task = 'consultant' if name.startswith('conversation/') else 'guide'
-            return (directory / 'task' / task / 'audio' / provider / 'prompt.md').read_text(encoding='utf-8').strip()
-        if name.startswith('tour/'):
-            return (directory / 'task/guide/config' / name.split('/', 1)[1]).read_text(encoding='utf-8').strip()
+            return (directory / 'task' / task / 'providers' / provider / 'prompt.md').read_text(encoding='utf-8').strip()
     return (directory / name).read_text(encoding='utf-8').strip()

@@ -37,7 +37,7 @@ python main.py --service tour --voice-provider qwen --tour-resume-planner
 - GuideBot/task/guide/config/prompt.md：导览通用身份与问答要求，保留。
 - GuideBot/task/guide/resume_planner.py：上下文截取、标点边界和计划校验。
 - GuideBot/task/guide/qwen_resume_experiment.py：完整音频播放、打断游标、函数回调与续播。
-- GuideBot/conversation/qwen_realtime.py：可选工具调用协议；普通Qwen不配置工具时保持原路径。
+- GuideBot/conversation/providers/qwen_realtime.py：可选工具调用协议；普通Qwen不配置工具时保持原路径。
 
 ## 建议打断例子
 

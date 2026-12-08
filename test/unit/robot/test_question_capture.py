@@ -14,7 +14,6 @@ import wave
 
 import numpy as np
 from test.diagnostics.audio.collect_questions import Recorder, load_questions, main, Cancelled, REPO, collect_question
-from test.diagnostics.audio.repair_question_marks import reinterpret, repair
 from GuideBot.robot.audio.m260c.array import mix_microphones
 
 
@@ -57,32 +56,7 @@ class QuestionCaptureTests(unittest.TestCase):
                 start_elapsed=1+(160+i*320)/16000,end_elapsed=1+(320+i*320)/16000))
         return dict(samples=6560,annotations=rows,error='source shutdown error')
 
-    def test_reinterpret_operator_keys_preserves_originals_and_ignores_final_extra_key(self):
-        old=self.legacy();before=json.dumps(old)
-        rows=reinterpret(old,1.)
-        self.assertEqual((rows[0]['start_sample'],rows[0]['end_sample']),(0,160))
-        self.assertEqual((rows[1]['start_sample'],rows[1]['end_sample']),(320,480))
-        self.assertEqual((rows[-1]['start_sample'],rows[-1]['end_sample']),(6080,6240))
-        self.assertEqual(json.dumps(old),before)
-        self.assertEqual(rows[1]['original_start_sample'],480)
-        self.assertFalse(rows[1]['verbatim_verified'])
-        old['annotations'][1]['start_sample']=1
-        with self.assertRaises(ValueError):reinterpret(old)
 
-    def test_repair_exports_new_clips_without_mutating_source(self):
-        with tempfile.TemporaryDirectory() as root:
-            root=Path(root);source=root/'source';source.mkdir();old=self.legacy()
-            blob=json.dumps(old);(source/'session.json').write_text(blob)
-            (source/'capture-index.jsonl').write_text(json.dumps(dict(received_elapsed=1.016,samples=256))+'\n')
-            with wave.open(str(source/'microphone-16k.wav'),'wb') as f:
-                f.setparams((1,2,16000,0,'NONE',''));f.writeframes(np.arange(6560,dtype='<i2').tobytes())
-            fixed=repair(source,root/'corrected')
-            self.assertEqual((source/'session.json').read_text(),blob)
-            self.assertEqual(fixed['source_capture_error'],'source shutdown error')
-            self.assertEqual(len(list((root/'corrected/clips').glob('*.wav'))),20)
-            with wave.open(str(root/'corrected/clips/question-01.wav'),'rb') as f:
-                self.assertEqual(f.readframes(f.getnframes()),np.arange(6560,dtype='<i2').tobytes())
-            with self.assertRaises(FileExistsError):repair(source,root/'corrected')
 
     def test_question_counts_source_quotes_and_follow_up_dependencies(self):
         manifest=load_questions();rows=manifest['questions']

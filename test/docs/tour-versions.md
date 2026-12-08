@@ -56,7 +56,7 @@ ASR只用于离线审阅，没有接入或改变运行时唤醒词方案。
 - `GuideBot/task/guide/config/points.json`：讲解点和完整原文。
 - `GuideBot/task/guide/config/motion_plans/`：与当前音频对应的文字时间锚点及动作。
 - `GuideBot/task/guide/config/release.json`：当前发布状态、音频包ID和点位统计。
-- `GuideBot/conversation/stepfun/config/speech.json`：独立的StepFun普通问答/素材工具配置，与当前导览分开。
+- `GuideBot/conversation/providers/stepfun/config/speech.json`：独立的StepFun普通问答/素材工具配置，与当前导览分开。
 
 无需生成新语音即可检查或从已对齐的录音重新注册：
 

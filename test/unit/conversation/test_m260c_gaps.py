@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import numpy as np
-from GuideBot.conversation.doubao.session import DoubaoSession
+from GuideBot.conversation.providers.doubao.session import DoubaoSession
 from GuideBot.conversation.m260c import WakeWord
 from GuideBot.conversation.processing.frontend import Frontend, SMALL_GAP_SAMPLES
 from GuideBot.conversation.processing.wake import ASRWakeDetector

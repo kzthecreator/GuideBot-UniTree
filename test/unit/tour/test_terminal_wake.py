@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
-from runtime.app.launcher import tour_command, choose_start_point
+from runtime.app.launcher import tour_command
 from GuideBot.task.guide.doubao import DoubaoTourSession
 from GuideBot.task.guide.session import TourSession
 
@@ -56,12 +56,6 @@ class TerminalWakeTests(unittest.TestCase):
         for state in ('wake', 'reply'):
             asyncio.run(exercise(state))
 
-    def test_blank_enter_maps_to_wake_without_changing_start_point_enter(self):
-        self.assertEqual(tour_command(''), {'command': 'wake'})
-        self.assertEqual(tour_command('   '), {'command': 'wake'})
-        self.assertEqual(tour_command('wake'), {'command': 'wake'})
-        with patch('builtins.input', return_value=''):
-            self.assertEqual(choose_start_point([{'name': 'opening'}]), 0)
 
     def test_tour_control_routes_wake_to_transport_request(self):
         s = TourSession.__new__(TourSession)

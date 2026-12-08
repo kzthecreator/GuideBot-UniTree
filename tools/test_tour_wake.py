@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""反复唤醒打断与续讲；默认模拟回复，Enter仅标记，不触发打断。"""
+import argparse
+import asyncio
+from contextlib import asynccontextmanager
+from datetime import datetime
+import json
+import math
+import os
+from pathlib import Path
+import select
+import sys
+import time
+import uuid
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+
+from GuideBot.asset_store import AssetStore
+from GuideBot.configuration import REPO
+from GuideBot.task.guide.registration import atomic_json
+from GuideBot.task.guide.function_resume import FunctionResumeMixin
+from GuideBot.task.guide.qwen import QwenTourSession
+
+SCENES={1:'guide_point1_sandbox',2:'guide_point2_company_wall'}
+
+
+class TrialSession(FunctionResumeMixin,QwenTourSession):
+    """The production guide frontend, interrupt controller and function resume."""
+    pass
+
+
+class SimulatedDialogue:
+    """Local reply events only; there is no network client in this class."""
+    def __init__(self,session,pause):
+        self.session,self.pause=session,pause
+        self.events=asyncio.Queue();self.task=None
+
+    async def send(self,message):
+        event=json.loads(message);kind=event['type']
+        if kind=='input_audio_unmute.commit':
+            if self.task is None:self.task=asyncio.create_task(self.reply())
+        elif kind=='response.cancel' and self.task is not None:
+            self.task.cancel()
+        elif kind not in {'input_audio_buffer.append','input_audio_mute.commit'}:
+            raise ValueError('Unsupported simulated event: '+kind)
+
+    async def reply(self):
+        try:
+            await self._reply()
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            self.session.fail(error)
+
+    async def _reply(self):
+        await asyncio.sleep(self.pause)
+        s=self.session;p=s.planner
+        token=p.interruption_id
+        s._tool('tour_resume',dict(action='context',interruption_id=token))
+        boundary=p.previous_boundary()
+        result=s._tool('tour_resume',dict(action='plan',interruption_id=token,resume_text=p.text[boundary['text_offset']:]))
+        if not result.get('ok'):raise RuntimeError('Simulated resume plan rejected')
+        s.report('experiment.simulated_reply','模拟回答结束，从打断前最近的标点续讲。',
+                 simulated_pause_s=self.pause,**boundary)
+        rid='simulation-'+uuid.uuid4().hex
+        # Use the production reply/drain transition. No fabricated ASR result,
+        # TTS audio, cloud request, or Enter-triggered interrupt is involved.
+        for event in [dict(type='response.output_text.delta',response_id=rid,delta='模拟回答结束，继续讲解。'),
+                      dict(type='response.output_audio.done',response_id=rid,status='completed')]:
+            await self.events.put(json.dumps(event,ensure_ascii=False))
+
+    async def recv(self):return await self.events.get()
+
+    async def close(self):
+        if self.task is not None:
+            self.task.cancel();await asyncio.gather(self.task,return_exceptions=True)
+
+
+class SimulatedTrial(TrialSession):
+    simulation_pause=2.0
+
+    @asynccontextmanager
+    async def _connected_dialog(self):
+        dialogue=SimulatedDialogue(self,self.simulation_pause)
+        self.report('experiment.local_dialog','本轮使用本地模拟回复，不连接Qwen。')
+        try:yield dialogue
+        finally:await dialogue.close()
+
+    def _ready_message(self):
+        return '模拟实验就绪：说“小波”打断；Enter只标记，模拟等待后自动续讲。'
+
+
+def build_trial(args,directory):
+    from GuideBot.task.guide.assets import wav_info
+    from GuideBot.conversation.m260c import audio_settings
+    from GuideBot.conversation.configuration import apply_audio, configuration
+    asset=AssetStore().get(SCENES[args.point]);key='point_'+str(args.point)
+    if args.mode=='real':
+        from GuideBot.conversation.providers.qwen.session import settings
+        prepared=apply_audio(settings({'prompt_task':'guide'}))
+        cls=TrialSession
+    else:
+        # Read local voice/DSP settings, never load credentials in simulation.
+        cfg=json.loads((REPO/'GuideBot/conversation/providers/qwen/config/realtime.json').read_text())
+        prepared=apply_audio(dict(cfg,secret='local-simulation-only',audio=audio_settings(),
+                                  knowledge='',greeting=False,lead_ms=0))
+        cls=SimulatedTrial
+    for flag,target in [('control','serial'),('data','data_serial')]:
+        if getattr(args,flag):prepared['audio'][target]=getattr(args,flag)
+    profile=REPO/'GuideBot/task/guide/providers/qwen/prompt.md'
+    tools=json.loads((profile.parent/'skills.json').read_text())['tools']
+    if 'tour_resume' not in tools:raise ValueError('导览实验需要tour_resume技能')
+    from GuideBot.task.guide.skills import resume_tool
+    resume_tool('qwen')
+    prepared['enable_search']='search' in tools and prepared.get('enable_search',False)
+    bundle=dict(definition=dict(bundle_id='wake-repeat-trial',points=[dict(id=key,name=asset['id'],
+        script=asset['text'],segments=[dict(key=key,text=asset['text'],start=0,end=len(asset['text']))])]),
+        path=asset['path'],max_duration_s=600,
+        audio={key:wav_info(asset['audio'].read_bytes(),max_duration_s=600)},audio_paths={key:asset['audio']})
+    session=cls(prepared['secret'],directory,bundle,profile.read_text(),
+        '当前点位：{point_name}\n当前讲稿：{script}',scene_assets={key:asset},qwen=prepared,
+        gestures=False,timestamps=False,diagnose_audio=True,chunk_ms=200,
+        gain=args.gain,force_submit=configuration()['endpointing']['mode']=='local_vad' if args.mode=='real' else False)
+    session.gesture_cache_status=None
+    if args.mode=='simulate':session.simulation_pause=args.pause
+    return session,asset
+
+
+def mark_attempt(session,index,at):
+    """Record intended wake speech; deliberately does not call request_wake."""
+    rid=session.tour.output_id
+    playhead=(session.playback_offset+session.speaker.estimated_played_seconds(rid)) if rid else None
+    diagnostic=getattr(session,'audio_diagnostic',None)
+    samples=None
+    if diagnostic is not None:
+        with diagnostic.lock:samples=diagnostic.offsets['microphone']
+    row=dict(id=index,elapsed_s=at-session.started_at,marked_monotonic=at,
+             estimated_playhead_s=playhead,phase=session.tour.phase,
+             interaction=session.tour.interaction,capture_sample_offset=samples)
+    session.report('experiment.wake_mark','即将说唤醒词的人工标记（不触发打断）。',**row)
+    return row
+
+
+def main(argv=None):
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--point',type=int,choices=(1,2),default=1)
+    parser.add_argument('--mode',choices=('simulate','real'),default='simulate',
+        help='simulate：本地模拟回复；real：真实Qwen问答及函数规划续播')
+    parser.add_argument('--pause',type=float,default=2.,help='模拟回答等待秒数，默认2；真实模式忽略')
+    parser.add_argument('--gain',type=float,default=float(os.getenv('G1_SPEAKER_GAIN','1.5')))
+    parser.add_argument('--control',help='M260C控制串口')
+    parser.add_argument('--data',help='M260C原始音频串口')
+    parser.add_argument('--output',type=Path)
+    args=parser.parse_args(argv)
+    if not math.isfinite(args.pause) or not 0<=args.pause<=30:parser.error('--pause应为0到30秒')
+    if not math.isfinite(args.gain) or not 0<args.gain<=4:parser.error('--gain应在0到4之间')
+    print('播放point{}，模式{}；识别到“小波”才打断。'.format(args.point,args.mode),flush=True)
+    print('播放中Enter只标记即将说唤醒词；不接受Enter打断。stop提前结束。',flush=True)
+    if args.mode=='real':print('真实模式会连接Qwen：打断后请提问，模型回答并选择续播点。',flush=True)
+    try:
+        answer=input('按Enter授权加载模型、录音和播放；Ctrl+C取消：')
+        if answer.strip():return 0
+    except (EOFError,KeyboardInterrupt):return 0
+    directory=args.output or Path(os.getenv('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'guidebot/experiments'/(
+        'tour-wake-point{}-{}-'.format(args.point,args.mode)+datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:6])
+    directory=directory.expanduser().resolve();directory.mkdir(parents=True,exist_ok=False)
+    session=None;markers=[];reason='error';result={};status=1
+    metadata=dict(experiment='repeated-tour-wake',point=args.point,mode=args.mode,
+        cloud=args.mode=='real',wake_words=['小波'],speaker_chunk_ms=200,simulate_pause_s=args.pause,
+        speaker_gain=args.gain,speaker_volume=100,
+        enter_semantics='mark about-to-speak only; never requests wake or resume',markers=markers)
+    atomic_json(directory/'experiment.json',metadata)
+    try:
+        session,asset=build_trial(args,directory)
+        (directory/'narration-source-24k.wav').write_bytes(asset['audio'].read_bytes())
+        (directory/'narration-timestamps.json').write_bytes((asset['path']/'timestamps.json').read_bytes())
+        metadata.update(narration_asset=asset['id'],narration_audio_sha256=asset['manifest']['audio_sha256'])
+        atomic_json(directory/'experiment.json',metadata)
+        session.start()
+        metadata['session_started_monotonic']=session.started_at
+        atomic_json(directory/'experiment.json',metadata)
+        deadline=time.monotonic()+session.startup_timeout_s
+        while not session.ready.wait(.1):
+            if session.stopping.is_set():raise RuntimeError('; '.join(session.errors) or '实验启动已停止')
+            if time.monotonic()>deadline:raise TimeoutError('等待实验就绪超时')
+        print('实验已就绪；每次Enter标记后说“小波”。日志：'+str(directory),flush=True)
+        while True:
+            if session.errors:raise RuntimeError('; '.join(session.errors))
+            if session.task_completed.is_set() and not session.speaker.is_playing():
+                reason='complete';status=0;break
+            if session.stopping.is_set():raise RuntimeError('实验意外停止')
+            ready,_,_=select.select([sys.stdin],[],[],.05)
+            if not ready:continue
+            line=sys.stdin.readline();at=time.monotonic()
+            if not line or line.strip().lower()=='stop':
+                reason='operator_stop' if line else 'stdin_closed';status=0;break
+            if line.strip():print('仅空Enter作标记；stop结束。',flush=True);continue
+            markers.append(mark_attempt(session,len(markers)+1,at))
+            atomic_json(directory/'experiment.json',metadata)
+    except KeyboardInterrupt:reason='keyboard_interrupt';status=0
+    except Exception as error:
+        metadata['error']=str(error)
+        print('实验失败：'+str(error),file=sys.stderr)
+    finally:
+        if session is not None:
+            try:result=session.stop()
+            except Exception as error:metadata['cleanup_error']=str(error);status=1
+        metadata.update(stop_reason=reason,result=result)
+        atomic_json(directory/'experiment.json',metadata)
+        print('实验日志和分阶段录音：'+str(directory),flush=True)
+    return status
+
+if __name__=='__main__':raise SystemExit(main())

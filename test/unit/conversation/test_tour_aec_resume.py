@@ -1,0 +1,63 @@
+"""AEC clock/reference continuity across stop, question and resumed playback."""
+import threading
+import unittest
+from unittest.mock import Mock, patch
+import numpy as np
+from GuideBot.conversation.processing.frontend import Frontend
+from GuideBot.conversation.m260c import M260CSession
+from GuideBot.conversation.core import RealtimeSession
+
+class Identity:
+    def reset(self):pass
+    def process(self,samples):return samples
+
+class TourAECResumeTests(unittest.TestCase):
+    def test_aec_sidechain_advances_through_pause_without_changing_uploaded_audio(self):
+        echo=Mock();echo.stats={};echo.process.side_effect=lambda pcm,t:bytes(len(pcm))
+        f=Frontend({'denoise_model':'unused'},tour=True,wake=Mock(),denoiser=Identity(),echo=echo)
+        try:
+            raw=np.full(256,100,dtype='<i2').tobytes()
+            f.set_mode('tour_playback');f.process(raw,1.016,(0,'original'))
+            f.set_mode('off');self.assertEqual(f.process(raw,1.032),[])
+            f.set_mode('listen');a=f.process(raw,1.048);b=f.process(raw,1.064)
+            self.assertEqual(b''.join(a+b),raw+raw[:128])
+            f.set_mode('tour_playback');f.process(raw,1.080,(1,'resumed'))
+            self.assertEqual(echo.process.call_count,5)
+            echo.discard_pending.assert_not_called()
+        finally:f.close()
+
+    def test_actual_speaker_stop_is_forwarded_to_frontend_reference_timeline(self):
+        session=M260CSession.__new__(M260CSession);session.frontend=Mock()
+        with patch.object(RealtimeSession,'_playback_event'),patch('time.monotonic',return_value=12.5):
+            session._playback_event('playback.stopped',reason='tour_question_begin')
+        session.frontend.stop_playback.assert_called_once_with(12.5)
+
+    def test_stale_captured_packet_only_advances_echo_not_new_listening_framing(self):
+        s=M260CSession.__new__(M260CSession)
+        s.capture_expected_seq=0;s.stats={'microphone_packets':0,'nonzero_packets':0}
+        s.audio_diagnostic=None;s.frontend=Mock();s.frontend.snapshot.return_value=('listen',2)
+        s.speaker=Mock();s.speaker.processing_token.return_value=None;s._queue_microphone=Mock()
+        stale=(('tour_playback',1),(0,'old'))
+        s._process_capture_packet(0,np.ones((256,8),dtype='<i2'),1.016,stale)
+        s.frontend.process.assert_not_called();s.frontend.advance_echo.assert_called_once()
+        s._queue_microphone.assert_not_called()
+        self.assertEqual(s.stats['capture_stale_packets'],1)
+
+    def test_stopped_tail_cannot_shift_resumed_reference_into_old_stream(self):
+        from GuideBot.conversation.processing.reference import PlaybackEcho
+        from test.unit.conversation.test_localvqe import FakeProcessor
+        with patch('GuideBot.conversation.processing.localvqe.Processor',FakeProcessor):
+            echo=PlaybackEcho(delay_ms=0)
+        f=Frontend({'denoise_model':'unused'},tour=True,wake=Mock(),denoiser=Identity(),echo=echo)
+        try:
+            f.set_mode('tour_playback')
+            f.add_reference(np.full(16000,1000,dtype='<i2').tobytes(),1.,code=0)
+            f.process(bytes(512),1.016,(0,'first'))
+            f.stop_playback(1.1)
+            f.set_mode('off')
+            for i in range(2,17):f.process(bytes(512),1.+i*.016)
+            f.add_reference(np.full(3200,2000,dtype='<i2').tobytes(),1.256,code=0)
+            f.set_mode('tour_playback');f.process(bytes(512),1.272,(1,'resumed'))
+            np.testing.assert_array_equal(echo.processor.references[-1],np.full(256,2000,dtype='<i2'))
+            self.assertAlmostEqual(echo.capture_until,1.272)
+        finally:f.close()

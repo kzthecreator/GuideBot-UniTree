@@ -1,0 +1,22 @@
+{
+  "id": "elevator_point3_departure",
+  "status": "ready",
+  "voice_source": {
+    "provider": "qwen",
+    "settings": {
+      "voice": "longanqian_v3.1",
+      "speech_rate": 1.0,
+      "turn_mode": "smart_turn_v2",
+      "enable_search": true
+    }
+  },
+  "audio_sha256": "b4ce06a1076eb568b4069b941c0b21444b58977fe5e51b348a88be33b119d396",
+  "text_sha256": "81a2d9dfad78f34d031b7b308efbbfd10744e16e4583226ed102fab0ef5200ea",
+  "audio": "audio.wav",
+  "text": "text.txt",
+  "timestamps": "timestamps.json",
+  "actions": "actions.json",
+  "timestamps_sha256": "63322ed8ddd2a069ddacc9df68183cfa0520099ab5e7a6beafeb34aabf005fe0",
+  "actions_sha256": "54ab7daa444d78feb22e6a53f6e7b11057db85486939feacdaafcac661ae75fe",
+  "action_signature": "c57d8a921fefa263411a0ed822aca165a22b6afdc82315f722efb60390ce84a9"
+}
