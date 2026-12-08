@@ -4,7 +4,7 @@ from pathlib import Path
 from GuideBot.task.guide.qwen import QwenTourSession
 from GuideBot.task.guide.resume_planner import ResumePlanner, TOOL
 from GuideBot.task.guide.assets import wav_info
-from GuideBot.asset_store import scene_path
+from GuideBot.asset_store import legacy_scene_path as scene_path
 
 AUDIO=Path(__file__).resolve().parents[3]/'assets/audio'
 

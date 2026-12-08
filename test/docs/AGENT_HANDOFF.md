@@ -1,3 +1,15 @@
+# 2026-12-08 开场合入point1，所有模式从人工摆放起点开始
+
+用户新要求：旧legacy_opening前接正式point1；任务一无论完整/独立模式均默认已在point0，任务二开始时已在point1。已删除任务一初始navigate(point0)，完整导航目的地变为point1→point2→elevator，point0不再要求目的地坐标。任务二本来就直接从point1讲稿开始，保留该行为。
+
+正式guide_point1_sandbox现为原开场14.515916667秒+原point1 193.777791667秒，合计208.293708333秒（4999049帧/24kHz）。PCM逐字节连接，无DSP/合成。文本/905个单位起点/49个动作/哈希同步；第二段首动作入口按开场末姿态重算0.944秒。两份原件在archive/legacy/audio/point0-before-merge-20261208及point1-before-merge-20261208。旧分段诊断与旧Qwen实验仍用归档原件，正式TaskRuntime只用合并point1和原point2。
+
+发现并修复上轮d7407d3的遗漏：*.wav通用忽略规则使迁移后的讲稿新路径未入提交。现精确放行assets/audio/*/audio.wav及archive/legacy/audio/*/audio.wav，已逐一核对2份正式WAV和2份归档源WAV进入Git索引且与磁盘字节一致；个人运行录音继续忽略。这是本机数据完整但Git发布缺音频的修复，不能再只测本机文件存在。
+
+新增实际PCM拼接、时间/文本/动作偏移、所有模式无point0目的地的回归；全套671项单元测试通过，/tmp/guidebot-opening-merge-all-unit.log；两套素材--check通过。未调用云端API或TTS，未启动硬件。用户另问perception、两处tools、导航接入来源与audio/tour用途，详细说明在test/docs/module-and-navigation-20261208.md；包含准确的05速度/卡顿/租约条件和当前音频入口。
+
+---
+
 # 2026-12-08 三任务整合已实现，现场待配置验收
 
 用户已批准整体整合，并确认--no-motion仅禁用实时回复的LLM手势规划，导航/预录动作全部保留；本机密钥应所有用户可读。当前工作分支codex/competition-integration-20261208；整合前268673f，共享鉴权与开关独立提交da323e3。正式main默认任务1→2→3，--task独立运行并在下一任务边界退出；旧--service入口只保留诊断兼容。

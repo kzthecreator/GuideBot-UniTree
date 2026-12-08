@@ -1,5 +1,9 @@
 {
   "backend": "nav2_05",
   "map_id": "please_configure",
-  "waypoints": {"point0": null, "point1": null, "point2": null, "elevator": null}
+  "waypoints": {
+    "point1": null,
+    "point2": null,
+    "elevator": null
+  }
 }

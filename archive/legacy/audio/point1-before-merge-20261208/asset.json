@@ -1,0 +1,22 @@
+{
+  "id": "guide_point1_sandbox",
+  "point_id": "point_1",
+  "status": "ready",
+  "audio": "audio.wav",
+  "text": "text.txt",
+  "timestamps": "timestamps.json",
+  "actions": "actions.json",
+  "source": "existing recording retained byte-for-byte",
+  "audio_sha256": "1370e70d81fa0f592fc3c349e086816d4bc0959a3b855828d520a220dec5c5eb",
+  "text_sha256": "0d39a046c0b9a0cad8ad38e51e5dcd4ae019a02b211c59e56c0db5d32de4da63",
+  "voice_source": {
+    "model": "seeduplex-1.2.6.1",
+    "voice": "zh_female_vv_uranus_bigtts",
+    "speed": 0,
+    "sample_rate": 24000,
+    "response_format": "wav"
+  },
+  "timestamps_sha256": "0c9d9ebca6fb2546cb73aeff51ac450fc8180330b204a3c87139ad5dd30d9cde",
+  "actions_sha256": "6f2dd3d55d9e95eb752639c88c6e2b26c9fda67c6e2294625a8e53dea28fc5db",
+  "action_signature": "c57d8a921fefa263411a0ed822aca165a22b6afdc82315f722efb60390ce84a9"
+}

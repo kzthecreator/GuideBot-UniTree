@@ -62,6 +62,10 @@ def source_audio_path(row):
     for candidate in sorted(audio_directory.glob('*/audio.wav')):
         if hashlib.sha256(candidate.read_bytes()).hexdigest() == row['source_sha256']:
             return candidate.resolve()
+    archived = Path(__file__).resolve().parents[3]/'archive/legacy/audio'
+    for candidate in sorted(archived.glob('*/audio.wav')):
+        if hashlib.sha256(candidate.read_bytes()).hexdigest() == row['source_sha256']:
+            return candidate.resolve()
     directory = Path(__file__).resolve().parents[3]/'assets/audio/tour'
     if not (directory/'manifest.json').is_file():
         raise FileNotFoundError('Confirmed tour source audio unavailable: '+row['source_sha256'])

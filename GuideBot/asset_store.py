@@ -5,11 +5,20 @@ from pathlib import Path
 
 from GuideBot.configuration import REPO
 
-SCENES = {'point_0': 'legacy_opening', 'point_1': 'guide_point1_sandbox', 'point_2': 'guide_point2_company_wall'}
+SCENES = {'point_1': 'guide_point1_sandbox', 'point_2': 'guide_point2_company_wall'}
 
 
 def scene_path(point_id):
+    if point_id == 'point_0':
+        return REPO / 'archive/legacy/audio/point0-before-merge-20261208'
     return REPO / 'assets/audio' / SCENES[point_id]
+
+
+def legacy_scene_path(point_id):
+    """Unmerged source for the explicitly retained three-point diagnostics."""
+    if point_id == 'point_1':
+        return REPO / 'archive/legacy/audio/point1-before-merge-20261208'
+    return scene_path(point_id)
 
 
 def action_signature(catalog):

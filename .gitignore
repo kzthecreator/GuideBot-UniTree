@@ -200,3 +200,7 @@ node_modules/
 /archive/local/
 /runtime/navigation/g1_nav2/routes/generated/
 /runtime/navigation/g1_nav2/runtime/
+
+# Versioned prepared narration and its archived business sources.
+!/assets/audio/*/audio.wav
+!/archive/legacy/audio/*/audio.wav

@@ -34,7 +34,7 @@ class CompetitionTasksTests(unittest.TestCase):
         context,events=self.context()
         result=TaskRunner(context).run()
         self.assertIsNone(result.next_task)
-        self.assertEqual(events,[('navigate','point0'),('wake','consultant'),('play','consultant_point0_welcome'),
+        self.assertEqual(events,[('wake','consultant'),('play','consultant_point0_welcome'),
             ('navigate','point1'),('questions','consultant'),('guide','guide_point1_sandbox'),('navigate','point2'),
             ('guide','guide_point2_company_wall'),('play','elevator_point2_departure'),('navigate','elevator')])
 
@@ -53,7 +53,7 @@ class CompetitionTasksTests(unittest.TestCase):
         context,events=self.context()
         context.navigation.navigate=Mock(side_effect=RuntimeError('navigation failed'))
         with self.assertRaises(RuntimeError):TaskRunner(context).run()
-        self.assertEqual(events,[])
+        self.assertEqual(events,[('wake','consultant'),('play','consultant_point0_welcome')])
 
     def test_navigation_only_validates_selected_itinerary(self):
         config=dict(map_id='test',waypoints=dict(point2=dict(x=0.,y=1.,yaw=0.,audience_yaw=0.)))
@@ -62,7 +62,7 @@ class CompetitionTasksTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate_waypoints(config)
 
     def test_existing_scenes_validate_with_cached_actions(self):
-        self.assertEqual(len(AssetStore().get('guide_point1_sandbox')['actions']['plans']),43)
+        self.assertEqual(len(AssetStore().get('guide_point1_sandbox')['actions']['plans']),49)
         self.assertEqual(len(AssetStore().get('guide_point2_company_wall')['actions']['plans']),51)
 
     def test_placeholders_fail_before_device_or_cloud_construction(self):

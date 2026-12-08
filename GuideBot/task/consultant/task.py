@@ -3,8 +3,6 @@ from GuideBot.task.context import TaskOutcome
 
 
 def run(context):
-    if not context.standalone:
-        context.navigation.navigate('point0')
     context.conversation.wait_wake('consultant')
     context.conversation.play(context.assets.get('consultant_point0_welcome'))
     context.navigation.navigate('point1')

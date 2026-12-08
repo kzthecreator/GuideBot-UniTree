@@ -6,11 +6,11 @@
 
 - `assets/audio/consultant_point0_welcome/text.txt`：任务一唤醒后的欢迎录音，当前“请配置”。
 - `assets/audio/elevator_point2_departure/text.txt`：任务三出发提示，当前“请配置”。
-- `GuideBot/navigation/config/competition.json`：地图ID和point0、point1、point2、elevator的x/y/yaw/audience_yaw。电梯是独立点位。
+- `GuideBot/navigation/config/competition.json`：地图ID和point1、point2、elevator的x/y/yaw/audience_yaw。point0是人工摆放的初始位置，不作为导航目的地。电梯是独立点位。
 
 旧05实验地图和采点资料在 `assets/maps/lab_20261130`。`GuideBot/navigation/config/lab05.example.json` 给出原p1/p2/p3到逻辑point0/1/2的映射，只适用于原实验现场；elevator仍空。确认仍在原实验地图时可将例子复制为competition.json，再补电梯。比赛现场应重新采点，不能套用实验坐标。
 
-每个录音目录包含text.txt、audio.wav、timestamps.json、actions.json、asset.json。现有point1、point2音频和时间戳已迁移，43/51个动作在原始音频时间轴上通过校验；legacy_opening保留旧point0来源，未擅自作为任务一欢迎词。
+每个录音目录包含text.txt、audio.wav、timestamps.json、actions.json、asset.json。point1已合并旧开场和旧point1，时长208.294秒、49个动作；point2保留原音频和51个动作。两段原件在archive/legacy/audio中。新point1的文本、字级时间戳、动作锚点和哈希已同步更新；任务一欢迎词仍是独立待配置素材。
 
 ```bash
 conda activate GuideBot
@@ -70,9 +70,9 @@ python main.py --task 2
 python main.py --task 3
 ```
 
-`--no-motion`不是“禁止运动”：导航、预录动作、姿态交接、音频处理和任务流均保持。模拟上肢也不模拟导航。单任务默认机器人已放在起点：任务一point0、任务二point1、任务三point2，不会先去起点。
+`--no-motion`不是“禁止运动”：导航、预录动作、姿态交接、音频处理和任务流均保持。模拟上肢也不模拟导航。所有模式均默认机器人已在所选任务起点：任务一point0、任务二point1、任务三point2。完整流程也不会先导航到point0。
 
-1. 任务一：全流程先去point0；等待唤醒→欢迎录音→去point1→问答。普通问题不切任务；聆听时说唤醒词进入任务二，回答播放中不打断。
+1. 任务一：默认已在point0；等待唤醒→欢迎录音→去point1→问答。普通问题不切任务；聆听时说唤醒词进入任务二，回答播放中不打断。
 2. 任务二：point1讲稿→去point2→point2讲稿。录音播放时用唤醒词或Enter打断。模型先查询已讲前缀、回答并规划合法标点续播点，回复播放排空后续播。缺计划保持暂停；旧打断ID和错误边界不生效。回答时Enter不打断，聆听时Enter只标记发言。
 3. 任务三：出发录音→去elevator→结束。没有按电梯动作。
 4. 每个 `--task` 完成本任务后退出，打印下一任务但不执行它。导航失败、设备故障或stop不跳下一任务。
@@ -81,3 +81,7 @@ python main.py --task 3
 日志仍在 `~/.local/state/guidebot/ros2/foxy-*/session`。task-events.jsonl记录任务顺序和预录播放；分阶段子目录保存各次唤醒/问答/导览的原始音频、处理音频、上传音频和会话日志。Enter发言标记仅用于复盘。
 
 显式保留 `--service conversation` / `--service tour` 用于现有诊断脚本兼容；不带service的正式入口执行比赛任务，而不再弹旧服务菜单。
+
+## 正式音频与旧tour目录
+
+正式任务二直接读取assets/audio/guide_point1_sandbox/audio.wav和assets/audio/guide_point2_company_wall/audio.wav，通过各自audio_paths播放，不读取assets/audio/tour。tour目录包含旧11段讲稿的bundles/cache/prepare.lock，是显式--service tour兼容诊断入口使用的本机生成缓存，不作为新任务的素材源。旧--tour-resume-planner诊断读取归档的原point0/point1及原point2，保留旧实验口径。新流程测试请使用--task 2。

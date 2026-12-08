@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO))
 
 def main():
     from GuideBot.conversation.alignment.timestamps import text_units
-    from GuideBot.asset_store import scene_path
+    from GuideBot.asset_store import legacy_scene_path as scene_path
     directory=REPO/'assets/audio'
     points=json.loads((REPO/'GuideBot/task/guide/config/points.json').read_text())['points']
     for point in points:

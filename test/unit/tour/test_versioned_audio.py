@@ -10,10 +10,10 @@ from GuideBot.task.guide.registration import prepare
 
 class VersionedAudioTests(unittest.TestCase):
     def test_unreadable_source_machine_path_uses_versioned_audio(self):
-        directory = Path(__file__).resolve().parents[3]/'assets/audio'
+        directory = Path(__file__).resolve().parents[3]/'archive/legacy/audio'
         import hashlib
-        digest = hashlib.sha256((directory/'legacy_opening/audio.wav').read_bytes()).hexdigest()
-        entry = {'file':'legacy_opening/audio.wav'}
+        digest = hashlib.sha256((directory/'point0-before-merge-20261208/audio.wav').read_bytes()).hexdigest()
+        entry = {'file':'point0-before-merge-20261208/audio.wav'}
         original = Path.is_file
         def denied(path):
             if str(path) == '/inaccessible/source.wav':

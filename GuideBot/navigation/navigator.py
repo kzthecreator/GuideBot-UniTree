@@ -10,7 +10,7 @@ from GuideBot.configuration import REPO
 
 
 def itinerary(task=None):
-    return {None: ['point0', 'point1', 'point2', 'elevator'],
+    return {None: ['point1', 'point2', 'elevator'],
             1: ['point1'], 2: ['point2'], 3: ['elevator']}[task]
 
 
