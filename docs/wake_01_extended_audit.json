@@ -1,0 +1,34 @@
+[
+  {
+    "threshold": 0.02,
+    "score": 3.0,
+    "gain": 1.2,
+    "paths": 8,
+    "hits": {
+      "known_no_wake_p2": [],
+      "live_success": [
+        6.54
+      ],
+      "latest_p1": [],
+      "latest_p2": [],
+      "previous_p3": []
+    },
+    "seconds": 31.68
+  },
+  {
+    "threshold": 0.02,
+    "score": 4.0,
+    "gain": 1.2,
+    "paths": 12,
+    "hits": {
+      "known_no_wake_p2": [],
+      "live_success": [
+        6.54
+      ],
+      "latest_p1": [],
+      "latest_p2": [],
+      "previous_p3": []
+    },
+    "seconds": 33.8
+  }
+]

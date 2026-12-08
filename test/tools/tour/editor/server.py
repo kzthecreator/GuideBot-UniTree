@@ -1,5 +1,5 @@
 """Tailscale tour action editor. Explicit browser start launches an isolated robot rehearsal."""
-import io, copy, hashlib, json, sys, threading, wave, shlex, subprocess, signal, time, os, re, math
+import copy, hashlib, json, sys, threading, wave, shlex, subprocess, signal, time, os, re, math
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 ROOT=Path(__file__).resolve().parents[4]; sys.path.insert(0,str(ROOT)); sys.path.insert(0,str(ROOT/'test/experiments/gesture_from_audio'))
@@ -10,49 +10,8 @@ from GuideBot.gesture.core_timing import adaptive_transition
 from complete_plan import native_validate
 STATE=Path.home()/'.local/share/guidebot/tours/action-editor'; STATE.mkdir(parents=True,exist_ok=True)
 LOCK=threading.Lock()
-PLAN_DIR=ROOT/'developer/tour/motion_plans'
-if os.environ.get('GUIDEBOT_EDITOR_PARALLEL_EMPHASIS')=='1':
- PLAN_DIR=ROOT/'developer/tour/review/parallel-emphasis-v1'
- STATE=STATE/'parallel-emphasis-v1';STATE.mkdir(parents=True,exist_ok=True)
-from GuideBot.tour.manual import source_audio_path
-
-def sentence_sections(plans):
- result=[]
- for pid,plan in plans.items():
-  boundaries=[]; offset=0
-  for seg in plan['segments']:
-   prepared=seg['prepared']
-   boundaries.extend((offset+r['text_offset'],round(seg['start_s']*24000)+r['offset_samples'])
-                     for r in prepared['resume_points'])
-   offset+=len(prepared['text'])
-  boundaries.append((offset,round(plan['segments'][-1]['end_s']*24000)))
-  sentences=[]
-  for number,((lo,start),(hi,end)) in enumerate(zip(boundaries,boundaries[1:]),1):
-   text=plan['text'][lo:hi]
-   sentences.append(dict(id=f'{pid}_sentence_{number}',number=number,title=text,
-                         text_start=lo,text_end=hi,sample_start=start,sample_end=end))
-  result.append(dict(point_id=pid,segments=sentences))
- return result
-
-def sentence_range(pid, first_id, last_id):
- sentences=next(p['segments'] for p in sentence_sections(sources()) if p['point_id']==pid)
- ids=[s['id'] for s in sentences]
- first,last=ids.index(first_id),ids.index(last_id)
- if last<first:raise ValueError('结束句须在起始句之后')
- return sentences[first],sentences[last]
-
-def clip_audio(pid, start, end, prefix=0, suffix=0):
- source=source_audio_path(sources()[pid])
- with wave.open(str(source),'rb') as w:
-  if w.getframerate()!=24000 or end>w.getnframes():raise ValueError('原录音与逐句切点不匹配')
-  params=w.getparams(); size=w.getsampwidth()*w.getnchannels()
-  w.setpos(start); data=bytes(prefix*size)+w.readframes(end-start)+bytes(suffix*size)
- out=io.BytesIO()
- with wave.open(out,'wb') as w:w.setparams(params);w.writeframes(data)
- return out.getvalue()
-
 def digest(x):return hashlib.sha256(json.dumps(x,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
-def sources():return {p:json.loads((PLAN_DIR/(p+'.json')).read_text()) for p in ('point_1','point_2')}
+def sources():return {p:json.loads((ROOT/'developer/tour/motion_plans'/(p+'.json')).read_text()) for p in ('point_1','point_2')}
 def initial():
  plans=sources(); points={}
  for pid,p in plans.items():
@@ -63,7 +22,6 @@ def initial():
    for a in prep['plans']:
     keys=[dict(frame=k['frame'],offset=off+next(x['text_offset'] for x in aa if x['index']==k['unit'])) for k in a['keyframes']]
     actions.append(dict(id=pid+'_a'+str(len(actions)+1),action=a['action'],keyframes=keys,hold_s=a.get('hold_s',0),deleted=False))
-    if a.get('transition_s',.5)<.5:actions[-1]['transition_override_s']=a['transition_s']
    off+=len(prep['text'])
   assert off==len(p['text'])
   points[pid]=dict(text=p['text'],anchors=anchors,actions=actions)
@@ -73,15 +31,7 @@ def write(d):
  tmp=STATE/'draft.tmp';tmp.write_text(json.dumps(d,ensure_ascii=False,indent=2));tmp.replace(STATE/'draft.json')
 def validate(d):
  if d['source_hash']!=digest(sources()):raise ValueError('正式源已变化，请重新载入并人工合并草稿')
- cat=Catalog(); baseline=initial(); output={}; issues=[]; details=[]
- sections={p['point_id']:p['segments'] for p in sentence_sections(sources())}
- def issue(message,*actions,warning=False,transition_fix=None):
-  touched=[s for s in sections[pid] if any(s['text_start']<=k['offset']<s['text_end']
-           for a in actions for k in a['keyframes'])]
-  label='、'.join('第%d句「%s」'%(s['number'],s['title'][:14]) for s in touched)
-  text=pid+' '+(label+' · ' if label else '')+message
-  if not warning:issues.append(text)
-  details.append(dict(point=pid,sentences=[s['id'] for s in touched],message=text,warning=warning,action_ids=[a['id'] for a in actions],transition_fix=transition_fix))
+ cat=Catalog(); baseline=initial(); output={}; issues=[]
  for pid,p in d['points'].items():
   b=baseline['points'][pid]
   if p['text']!=b['text'] or p['anchors']!=b['anchors']:raise ValueError('不允许更改原文或时间戳')
@@ -105,60 +55,16 @@ def validate(d):
     for k in a['keyframes']:
      unit=next(i for i,x in enumerate(p['anchors']) if x['offset']==k['offset']);keys.append(dict(frame=k['frame'],unit=unit))
     asset=cat.assets[a['action']];recommended=adaptive_transition(previous,asset)
-    minimum=.5
-    if rows and rows[-1]['action']==a['action']=='B_Single_Emphasis':
-     displacement=max(abs(end-start) for end,start in zip(previous,asset['points'][0][1]))
-     minimum=min(.5,math.ceil(1000*displacement/asset['metadata']['safety']['max_velocity_rad_s'])/1000)
-    override=a.get('transition_override_s')
-    if override is not None and (type(override) not in (int,float) or not minimum<=override<=1):
-     if type(override) not in (int,float) or not math.isfinite(override):
-      raise ValueError('手动过渡必须是有效的秒数')
-     corrected=max(minimum,min(1.,override))
-     issue('%s 的过渡 %.3f 秒超出当前衔接范围 %.3f～1 秒'
-           %(a['action'],override,minimum),a,
-           transition_fix=dict(action_id=a['id'],seconds=corrected))
-     # Use the nearest valid duration to diagnose subsequent connections.
-     override=corrected
-    entry=recommended if override is None else round(override,3)
-    t=compile_intent(asset,keys,aa,a['hold_s'],allow_negative_start=not rows,transition_s=entry,minimum_transition_s=minimum);rows.append(dict(a,**t,minimum_transition_s=minimum,recommended_transition_s=recommended,transition_source='manual' if a.get('transition_override_s') is not None else 'pose_distance'));previous=asset['points'][-1][1]
-    if t['start_s']<0:
-     issue('%s 需要在录音开始前 %.3f 秒起手。试播会补足准备时间。若希望在开口后起手，请将到位词后移或缩短过渡时长。'
-           %(a['action'],-t['start_s']),a,warning=True)
-   except (ValueError,KeyError,StopIteration,IndexError) as e:
-    message=str(e)
-    if message=='intent_outside_playback_window':
-     message='动作超出播放时间范围，请检查到位词、过渡和保持时长。'
-    issue(a['action']+' · '+message,a)
-  active=[]
-  for current in sorted(rows,key=lambda row:row['start_s']):
-   active=[prior for prior in active if current['start_s']+.001<prior['deadline_s']]
-   for prior in active:
-    overlap=prior['deadline_s']-current['start_s']
-    suggested=math.floor((current['transition_s']-overlap-.005)*1000)/1000
-    fix=None
-    if (prior['keyframes'][0]['offset']<current['keyframes'][0]['offset']
-        and suggested>=current['minimum_transition_s']):
-     fix=dict(action_id=current['id'],seconds=suggested)
-    issue('%s → %s，动作窗口冲突 %.3f 秒'%(prior['action'],current['action'],overlap),
-          prior,current,transition_fix=fix)
-   active.append(current)
+    entry=adaptive_transition(previous,asset,a.get('transition_override_s'))
+    t=compile_intent(asset,keys,aa,a['hold_s'],transition_s=entry);rows.append(dict(a,**t,recommended_transition_s=recommended,transition_source='manual' if a.get('transition_override_s') is not None else 'pose_distance'));previous=asset['points'][-1][1]
+   except (ValueError,KeyError,StopIteration,IndexError) as e:issues.append(a['id']+': '+str(e))
+  rows.sort(key=lambda a:a['start_s'])
+  for prev,nxt in zip(rows,rows[1:]):
+   if nxt['start_s']+.001<prev['deadline_s']:issues.append('%s → %s：动作窗口冲突 %.3f 秒'%(prev['id'],nxt['id'],prev['deadline_s']-nxt['start_s']))
   output[pid]=rows
- return dict(ok=not issues,issues=issues,details=details,timelines=output)
-def prepare(d,pid,sid,last_id=None):
+ return dict(ok=not issues,issues=issues,timelines=output)
+def prepare(d,pid,sid):
  check=validate(d)
- if last_id is not None:
-  first,last=sentence_range(pid,sid,last_id)
-  sentence_ids={f"{pid}_sentence_{n}" for n in range(first['number'],last['number']+1)}
-  issues=[x['message'] for x in check['details'] if x['point']==pid and not x['warning']
-          and (not x['sentences'] or sentence_ids.intersection(x['sentences']))]
-  if issues:raise ValueError('\n'.join(issues))
-  lo,hi=first['text_start'],last['text_end']
-  actions=[a for a in check['timelines'][pid] if any(lo<=k['offset']<hi for k in a['keyframes'])]
-  if any(not all(lo<=k['offset']<hi for k in a['keyframes']) for a in actions):
-   raise ValueError('有动作的到位锚点跨出所选句子，请扩大播放范围以包含该动作的全部锚点')
-  start,end=first['sample_start'],last['sample_end']
-  return build_rehearsal(d,pid,f'{sid}_to_{last_id}',copy.deepcopy(actions),start,end)
-
  if not check['ok']:raise ValueError('\n'.join(check['issues']))
  sections=json.loads((ROOT/'developer/tour/review/edit_segments.json').read_text())['points']; ss=next(p['segments'] for p in sections if p['point_id']==pid); idx=next(i for i,s in enumerate(ss) if s['id']==sid)
  lo=ss[max(0,idx-1)]['text_start'];hi=ss[min(len(ss)-1,idx+1)]['text_end'];allrows=check['timelines'][pid]
@@ -166,32 +72,17 @@ def prepare(d,pid,sid,last_id=None):
  if not chosen:raise ValueError('此范围无动作可演示')
  # Include full neighbouring actions, never truncate motion at a review boundary.
  actions=copy.deepcopy(allrows[max(0,min(chosen)-1):min(len(allrows),max(chosen)+2)])
- return build_rehearsal(d,pid,sid,actions)
-
-def build_rehearsal(d,pid,sid,actions,sample_start=None,sample_end=None):
- if actions:
-  first=actions[0]
-  cat=Catalog()
-  override=first.get('transition_override_s')
-  # A clipped rehearsal starts in neutral, so a repeat-only override does not apply.
-  if override is not None and override<.5:override=None
-  warmup=adaptive_transition(cat.assets['B_Neutral_Rest']['points'][-1][1],cat.assets[first['action']],override)
-  first.update(transition_s=warmup,start_s=first['arrival_s']-warmup)
- p=d['points'][pid]; anchors=p['anchors']
- begin=sample_start/24000 if sample_start is not None else max(0,actions[0]['start_s']-1.5)
- lead=1.
- if actions:
-  lead=max(lead,math.ceil((begin-actions[0]['start_s']+.3)*24000)/24000)
- shift=lead-begin
+ first=actions[0];warmup=adaptive_transition(Catalog().assets['B_Neutral_Rest']['points'][-1][1],Catalog().assets[first['action']],first.get('transition_override_s'))
+ first.update(transition_s=warmup,start_s=first['arrival_s']-warmup)
+ p=d['points'][pid]; anchors=p['anchors']; begin=max(0,actions[0]['start_s']-1.5);shift=1.-begin
  out=STATE/'rehearsals'/('adaptive-v4-r%d-%s'%(d['revision'],sid));out.mkdir(parents=True,exist_ok=True)
- cat=Catalog(); start=actions[0]['start_s']+shift if actions else lead
+ cat=Catalog(); start=actions[0]['start_s']+shift
  steps=[dict(type=cat.assets['B_Neutral_Rest']['entry']['type'],name='B_Neutral_Rest',transition_ms=1,hold_ms=round(start*1000)-1)]
  for i,a in enumerate(actions):
   for k in ('start_s','arrival_s','end_s','deadline_s'):a[k]+=shift
   a['dispatch_s']=a['start_s'];a['start_unit']=a['arrival_unit']=0
   nxt=actions[i+1]['start_s']+shift if i+1<len(actions) else a['end_s']
-  hold=round(nxt*1000)-round(a['start_s']*1000)-round(a['transition_s']*1000)-round(a['core_s']*1000)
-  if hold < -1:raise ValueError('所选动作重新计算起始过渡后发生冲突，请调整锚点')
+  hold=round((nxt-a['start_s']-a['transition_s']-a['core_s'])*1000)
   step=dict(type=cat.assets[a['action']]['entry']['type'],name=a['action'],transition_ms=round(a['transition_s']*1000),hold_ms=max(0,hold))
   if a['core_s']:step['duration_ms']=round(a['core_s']*1000)
   if a.get('frame_durations_s'):step['core_weights']=a['frame_durations_s']
@@ -199,20 +90,18 @@ def build_rehearsal(d,pid,sid,actions,sample_start=None,sample_end=None):
  sequence=dict(sequence_name='editor_'+sid,preserve_transition=True,steps=steps);native=native_validate(sequence,out)
  import re
  trajectory=float(re.search(r'([0-9.]+) s from first entry pose',native).group(1));end=trajectory-shift+1
- source=source_audio_path(sources()[pid])
- if sample_end is None:
-  with wave.open(str(source),'rb') as w:sample_end=min(w.getnframes(),round(end*24000))
- suffix=max(0,math.ceil((trajectory+.5-lead)*24000)-(sample_end-round(begin*24000)))
- clip=clip_audio(pid,round(begin*24000),sample_end,round(lead*24000),suffix)
- (out/'audio.wav').write_bytes(clip)
- with wave.open(io.BytesIO(clip),'rb') as w:duration=w.getnframes()/w.getframerate()
- summary=dict(audio_only=not actions,execution_policy='adaptive_v4',editor_revision=d['revision'],editor_source_hash=d['source_hash'],mode='complete',replay_ready=True,action_limit=None,initial_pose='B_Neutral_Rest',audio_file='audio.wav',text=p['text'],timestamps=[dict(text=x['text'],start=x['start']+shift,text_offset=x['offset']) for x in anchors],actions=actions,sequence=sequence,trajectory_seconds=trajectory,validation=dict(audio_sha256=hashlib.sha256((out/'audio.wav').read_bytes()).hexdigest(),duration_seconds=duration),native_offline_checks=dict(status='passed',note=native),physical_execution_verified=False)
+ source=sources()[pid]['source_audio']
+ with wave.open(source,'rb') as w:
+  params=w.getparams(); rate=params.framerate;size=params.sampwidth*params.nchannels;data=w.readframes(w.getnframes());last=min(params.nframes,round(end*rate));first=round(begin*rate);clip=b'\0'*(rate*size)+data[first*size:last*size];needed=round((trajectory+.5)*rate)*size
+  clip+=b'\0'*max(0,needed-len(clip))
+ with wave.open(str(out/'audio.wav'),'wb') as w:w.setparams(params);w.writeframes(clip)
+ duration=len(clip)/(rate*size)
+ summary=dict(execution_policy='adaptive_v4',editor_revision=d['revision'],editor_source_hash=d['source_hash'],mode='complete',replay_ready=True,action_limit=None,initial_pose='B_Neutral_Rest',audio_file='audio.wav',text=p['text'],timestamps=[dict(text=x['text'],start=x['start']+shift,text_offset=x['offset']) for x in anchors],actions=actions,sequence=sequence,trajectory_seconds=trajectory,validation=dict(audio_sha256=hashlib.sha256((out/'audio.wav').read_bytes()).hexdigest(),duration_seconds=duration),native_offline_checks=dict(status='passed',note=native),physical_execution_verified=False)
  (out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2));(out/'motion-snapshot.json').write_text(json.dumps({n:{k:cat.assets[n]['metadata'][k] for k in ('sha256','version')} for n in {'B_Neutral_Rest',*(a['action'] for a in actions)}}))
  from rehearse import load_plan
  load_plan(out,cat)
  command=shlex.join(['/home/kwx/.conda/envs/GuideBot/bin/python',str(ROOT/'test/tools/tour/editor/rehearse.py'),'--result',str(out),'--robot'])
- if PLAN_DIR.name=='parallel-emphasis-v1':command='GUIDEBOT_EDITOR_PARALLEL_EMPHASIS=1 '+command
- return dict(selection=sid,command=command,path=str(out),revision=d['revision'],status='离线检查通过，等待在终端按 Enter；尚未执行真机',audio='/rehearsals/'+out.name+'/audio.wav')
+ return dict(command=command,path=str(out),revision=d['revision'],status='离线检查通过，等待在终端按 Enter；尚未执行真机',audio='/rehearsals/'+out.name+'/audio.wav')
 RUN = {'process': None, 'state': 'idle', 'log': None, 'segment': None, 'revision': None}
 def live_timeline(log_text):
  match=re.search(r'实机回放日志：([^\r\n]+)',log_text)
@@ -264,15 +153,15 @@ def run_status():
  log=RUN['log']
  log_text=Path(log).read_text(errors='replace') if log and Path(log).exists() else ''
  return dict(state=RUN['state'],segment=RUN['segment'],revision=RUN['revision'],returncode=proc.poll() if proc else None,log=log_text[-14000:],timeline=conversation_timeline(log_text) if RUN['segment']=='正式实时对话' else live_timeline(log_text) if str(RUN['segment']).startswith('实时规划') else [],conversation_active='ROS2 session active.' in log_text)
-def start_robot(d,pid,sid,last_id=None):
+def start_robot(d,pid,sid):
  if run_status()['state'] in ('running','stopping'):raise ValueError('已有真机演示在执行，请先停止或等待结束')
- package=prepare(d,pid,sid,last_id)
+ package=prepare(d,pid,sid)
  out=Path(package['path']);log=STATE/('robot-%s-%s.log'%(time.time_ns(),sid))
  # Browser start is explicit authorization. Only the dedicated child bypasses the terminal prompt.
  command=['/home/kwx/.conda/envs/GuideBot/bin/python','-u',str(ROOT/'test/tools/tour/editor/rehearse.py'),'--result',str(out),'--robot','--web-start']
  with log.open('w') as f:
   proc=subprocess.Popen(command,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT,cwd=str(ROOT),start_new_session=True)
- RUN.update(process=proc,state='running',log=str(log),segment=package.get('selection',sid),revision=d['revision'])
+ RUN.update(process=proc,state='running',log=str(log),segment=sid,revision=d['revision'])
  return dict(package=package,execution=run_status())
 def start_realtime(d,track_id):
  if run_status()['state'] in ('running','stopping'):raise ValueError('已有演示在执行，请先停止或等待结束')
@@ -298,12 +187,8 @@ def start_conversation(d):
  return run_status()
 def stop_robot():
  proc=RUN['process']
- if proc and proc.poll() is None and RUN['state']!='stopping':
-  RUN['state']='stopping'
-  try:
-   proc.send_signal(signal.SIGINT)
-  except ProcessLookupError:
-   pass
+ if proc and proc.poll() is None:
+  RUN['state']='stopping';proc.send_signal(signal.SIGINT)
  return run_status()
 class Handler(BaseHTTPRequestHandler):
  def send(self,data,status=200,kind='application/json'):
@@ -323,11 +208,7 @@ class Handler(BaseHTTPRequestHandler):
    if path=='/api/execution':
     with LOCK:return self.send(run_status())
    if path=='/api/state':
-    d=read();cat=Catalog();return self.send(dict(draft=d,sections=sentence_sections(sources()),catalog=[dict(id=n,name=cat.definitions[n].get('name',n),description=cat.definitions[n].get('description',''),frames=cat.assets[n]['frames']) for n in cat.actions],validation=validate(d)))
-   if path.startswith('/sentences/'):
-    _,_,pid,first_id,last_id=path.split('/')
-    first,last=sentence_range(pid,first_id,last_id)
-    return self.send(clip_audio(pid,first['sample_start'],last['sample_end']),kind='audio/wav')
+    d=read();cat=Catalog();return self.send(dict(draft=d,sections=json.loads((ROOT/'developer/tour/review/edit_segments.json').read_text())['points'],catalog=[dict(id=n,name=cat.definitions[n].get('name',n),description=cat.definitions[n].get('description',''),frames=cat.assets[n]['frames']) for n in cat.actions],validation=validate(d)))
    if path.startswith('/clips/'):
     f=Path('/home/kwx/guidebot-reports/action-segments-20261205')/Path(path).name
     return self.send(f.read_bytes(),kind='audio/wav')
@@ -350,15 +231,13 @@ class Handler(BaseHTTPRequestHandler):
     if body['revision']!=d['revision']:return self.send({'error':'草稿已在其他页面更新，请刷新'},409)
     if self.path=='/api/start-conversation':return self.send(start_conversation(d))
     if self.path=='/api/start-realtime':return self.send(start_realtime(d,body['track']))
-    if self.path=='/api/start':return self.send(start_robot(d,body['point'],body['segment'],body.get('end_segment')))
+    if self.path=='/api/start':return self.send(start_robot(d,body['point'],body['segment']))
     if run_status()['state'] in ('running','stopping'):raise ValueError('演示执行中，结束或停止后才能更改草稿或重新准备')
-    if self.path=='/api/validate':
-     return self.send(validate(body['draft']))
     if self.path=='/api/save':
      updated=body['draft'];updated['revision']=d['revision']+1;updated['confirmed']=[];check=validate(updated)
      if (STATE/'draft.json').exists():(STATE/('history-%d.json'%d['revision'])).write_text(json.dumps(d,ensure_ascii=False))
      write(updated);return self.send(dict(revision=updated['revision'],validation=check))
-    if self.path=='/api/prepare':return self.send(prepare(d,body['point'],body['segment'],body.get('end_segment')))
+    if self.path=='/api/prepare':return self.send(prepare(d,body['point'],body['segment']))
     if self.path=='/api/confirm':
      check=validate(d)
      if not check['ok']:raise ValueError('冲突未解决，不能确认')
@@ -367,11 +246,4 @@ class Handler(BaseHTTPRequestHandler):
   except Exception as e:self.send({'error':str(e)},400)
 if __name__=='__main__':
  import argparse
- parser=argparse.ArgumentParser();parser.add_argument('--host',default='100.101.36.77');parser.add_argument('--port',type=int,default=8780)
- parser.add_argument('--parallel-emphasis',action='store_true')
- args=parser.parse_args()
- if args.parallel_emphasis:
-  PLAN_DIR=ROOT/'developer/tour/review/parallel-emphasis-v1'
-  STATE=STATE/'parallel-emphasis-v1';STATE.mkdir(parents=True,exist_ok=True)
-  os.environ['GUIDEBOT_EDITOR_PARALLEL_EMPHASIS']='1'
- ThreadingHTTPServer((args.host,args.port),Handler).serve_forever()
+ parser=argparse.ArgumentParser();parser.add_argument('--host',default='100.101.36.77');parser.add_argument('--port',type=int,default=8780);args=parser.parse_args();ThreadingHTTPServer((args.host,args.port),Handler).serve_forever()

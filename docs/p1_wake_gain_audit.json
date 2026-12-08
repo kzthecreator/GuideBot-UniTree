@@ -1,0 +1,21 @@
+[
+  {
+    "threshold": 0.01,
+    "score": 3.0,
+    "gain": 1.5,
+    "paths": 8,
+    "hits": {
+      "p1_raw": [
+        12.3
+      ],
+      "p1_aec": [],
+      "p1_agc": [],
+      "p1_no_call_agc": [],
+      "p1_no_call_raw": [
+        8.14
+      ],
+      "p2_no_call_agc": []
+    },
+    "seconds": 17.09
+  }
+]

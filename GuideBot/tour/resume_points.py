@@ -54,10 +54,6 @@ def validate_resume_points(text, points, duration=None):
         if index == 0:
             if offset != 0 or start != 0 or cut != 0:
                 raise ValueError('Cached resume points must begin at segment start')
-        elif (complete and row.get('kind')=='segment_start'
-              and row.get('selection_reason')=='independent_segment_start' and cut==start):
-            # A retained boundary from a previously independent PCM segment.
-            pass
         else:
             quiet_start, quiet_end = row['quiet_start_s'], row['quiet_end_s']
             if (not all(type(v) in (int, float) and math.isfinite(v) for v in (quiet_start, quiet_end))

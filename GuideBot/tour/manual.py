@@ -50,8 +50,12 @@ def definition(config, point):
 def source_audio_path(row):
     """Keep published plan identities; use versioned audio on another machine."""
     original = Path(row['source_audio']).expanduser()
-    if original.is_file():
-        return original
+    try:
+        if original.is_file():
+            return original
+    except PermissionError:
+        # Another account's original path can be inaccessible after cloning.
+        pass
     directory = Path(__file__).resolve().parents[2]/'assets/audio/tour'
     manifest = read_json(directory/'manifest.json')
     if manifest.get('schema_version') != 1:

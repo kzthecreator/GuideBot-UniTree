@@ -14,12 +14,10 @@ from test.unit.tour.test_tour_registration import config
 
 
 class VersionRoutingTests(unittest.TestCase):
-    def test_cli_defaults_to_doubao_and_preserves_explicit_provider(self):
+    def test_cli_selects_doubao_for_tour_and_retains_stepfun_for_conversation(self):
         self.assertIsNone(parser().parse_args(['--service', 'tour']).tour_config)
         self.assertEqual(voice_provider(vars(parser().parse_args(['--service', 'tour']))), 'doubao')
-        self.assertEqual(voice_provider(vars(parser().parse_args(['--service', 'conversation']))), 'doubao')
-        self.assertEqual(voice_provider({}), 'doubao')
-        self.assertEqual(voice_provider(dict(service='conversation', voice_provider='stepfun')), 'stepfun')
+        self.assertEqual(voice_provider(vars(parser().parse_args(['--service', 'conversation']))), 'stepfun')
         args = parser().parse_args(['--service', 'tour', '--tour-config', '/tmp/new-tour'])
         self.assertEqual(args.tour_config, '/tmp/new-tour')
         with self.assertRaisesRegex(ValueError, 'requires the tour service'):

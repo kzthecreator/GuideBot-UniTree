@@ -1,14 +1,198 @@
-# 2026-12-05 正式实时对话默认豆包
+# 当前05已按用户后续授权增加出发容差与缓行
 
-按用户要求，runtime/app/services.py统一默认voice_provider=doubao，conversation与tour均生效，显式stepfun仍保留。launcher帮助、conversation-controls启动命令及tour-versions同步。正式CLI、菜单及未指定供应商的网页子进程沿用同一默认解析；未重启任何运行中会话，未调用云端或真机。路由测试覆盖conversation/tour/空options默认及显式stepfun。conversation145、tour60、runtime28测试通过，diff check通过。后续启动main.py --service conversation --gesture-backend unitree即可使用豆包，仍需Python3.8。此前tokens_lifetime额度问题未在本轮复测，不能声称已恢复。
+先读docs/VERSION_05.md当前全文。原05只改唤醒已备份，本修订不再与02导航逐字相同：
+05出发unknown上限0.08、行走限速0.4m/s、无障碍报警卡顿2秒后尝试刷新（原8秒）。
+仍采3帧，不改AMCL/到点门槛/定位恢复/真实避障，也不强行把零速度改成向前。
+限速经Nav2 SpeedLimit和05指令两处实施，退出清除，按run有父进程清理兜底。
+只改独立05脚本，不改02和原共享模块/配置。旧02冻结备份及本地副本保留。
+86导览测试和3点11段Mock通过；硬件效果仍未验收。用户Enter启动，禁止自行启动行走。
+下方为05首次创建时历史说明，以本段和VERSION_05当前内容为准。
 
 ---
 
-# 2026-12-05 豆包45000292：累计Token额度触顶
+# 当前任务版本：05，基于02只改唤醒参数
 
-用户会话foxy-nt_6lxlt在TLS成功后session.create失败。原_decode只保留code，丢失message。现保留服务端message/msg（单行、最长1500字符），用当前headers及secret脱敏，不记录原始事件。新增2项原因保留/凭证脱敏/无message兼容测试，conversation全145项通过。
+用户明确要求保留02原样并满意其行走/走廊恢复，禁止继续改02或影响它的共享依赖。
+05从机器人现有02直接复制，只降低KWS threshold到0.005、提高gain到1.8。
+先读docs/VERSION_05.md。独立05 runner仅自调用文件名与02不同；不合并03/04导航恢复。
+02保存目录/home/lxy/guidebot_backups/02_frozen_20261206_211559，含项目、导航快照、原生动作程序和清单。
+02原859项目文件、94导航文件和动作二进制保持原样；05测试79+10通过，三点11段Mock流程通过。
+后续修改05不得写入02或其共享资源；若需改共享模块，要先隔离05版本。
+现场唤醒识别提升尚未验证，不启动实机，仍由用户Enter出发。
+下面是02历史交接，仅作历史，不是05新增改动。
 
-使用Python3.8仅构造DoubaoSession.__new__、settings、_connected_dialog做一次独立云端建会话检查，没有构造音频/动作运行时，没有麦克风/扬声器/真机调用。实测TLS成功，服务端明确返回：SeedDuplex 服务错误 45000292: quota exceeded for types: tokens_lifetime。当前凭证对应服务累计Token额度触顶，非本轮终端wake修改造成；未确认是免费试用额度还是其他套餐上限，须控制台核查对应豆包实时语音服务额度/开通状态。未购买、充值、切换凭证或改云配置，业务仍受额度阻塞，不能称已恢复。
+---
+
+# 当前为02版
+
+## 最新现场：foxy-734h_hwk三点全部完成，仍有P1等待和漏唤醒体验问题
+
+tour.completed在elapsed651.185出现，result.errors=[]；P1/P2/P3各一次唤醒问答后续讲，
+本次不再以“尚未完成三点实机”描述功能状态，质量问题仍未验收。
+转向completed到tour.narrating：P1 14.306秒，P2 3.075秒，P3 3.305秒。
+P1初次score1.589/inliers.835不达静止讲解边界，2次匹配仅改善2厘米均未应用，
+最终stationary_multiscan_confirmed通过；重复恢复链仍阻塞讲解，用户明确抱怨。
+KWS当前threshold.01/gain1.5；P1score5/paths16，其余3/8。
+已有录音离线对照：阈值.005及gain1.8均未增加检出，见机器人
+docs/wake_734h_hwk_comparison.json。不凭成功事件推断全部喊话都检出；用户漏识别反馈有效。
+实际wake到listen分别1.840/1.704/1.349秒，包含新云端连接准备。
+本轮仅检查和离线对照，未改阈值、未启动设备。已询问漏识别主要点位，待回复。
+
+---
+
+## 2026-12-06 回位短时腿速超限改为暂停待稳，已部署
+
+foxy-7pvm_l6y：P1两次唤醒问答及续讲成功，P1结束回位0.479秒时
+leg_speed=.183415超过.18，gyro=.017、ready=1、跟随误差/时效正常。
+前次只上调腿速值未消除单帧触发整场退出的问题。本次不再上调继续回位阈值。
+return_home对腿速[.18,.25)立即冻结轨迹、保持上一手臂目标，低于.18连续.2秒才续行；
+每次连续暂停最多3秒、累计最多5秒。>=.25（沿用接管爬升的明显运动界限）、
+gyro>=.15、NaN、急停、状态过期、循环超时、跟随误差仍立即退出。
+只有回位完成且降权到0后才报告released，原Python导航放行条件不变。
+新二进制：~/.local/share/guidebot/deps-doubao-02-settle/motion/build-guidebot-layout。
+源码/旧二进制备份：/home/lxy/guidebot_backups/02_before_return_settle_20261206_102241.tar.gz。
+本机及机器人原生保护测试、9项相关Python测试、3点11段模拟流通过；未启动实机。
+唤醒/到点/导航健康阈值没有随本次修改。
+
+---
+
+## 2026-12-06 10:16 重复ROS图导致motion拒绝start已处理
+
+失败会话foxy-6tnyrz5o。发现旧版主进程8760（cwd为20261205原版本）及
+8809/8811/8813/8815 ROS节点仍运行，同一domain54服务冲突。
+旧foxy-wv3sbpaz的IPC health确认session=None，随后仅对该旧主进程发SIGINT正常清理。
+确认旧节点消失，原导航容器guidebot-nav-guard仍保留，没有启动新的硬件会话。
+02启动器增加全局flock及check_session_conflicts.py，能发现尚未使用新锁的旧版图。
+进程识别单元测试、真实文件锁拒绝重复入口检查通过；均在启动ROS前拒绝。
+备份：/home/lxy/guidebot_backups/02_before_duplicate_guard_20261206_101627.tar.gz。
+
+---
+
+## 2026-12-06 10:06 SSL清理补丁已同步机器人
+
+机器人已上线；部署前核对源码哈希与上次包一致，备份为
+`/home/lxy/guidebot_backups/02_before_ssl_cleanup_20261206_100644.tar.gz`。
+仅同步GuideBot/conversation/doubao.py和关闭回归测试。机器人Python3.8下22项相关
+对话/关闭测试、78项tour测试与3点11段模拟流通过。没有启动ROS、音频或运动。
+下方“未部署”是昨晚历史记录，现已完成同步。定位协方差超限的导航保护上限未改，
+现场需重新启动原导航栈和RViz确认实际定位，再由用户Enter启动02实测。
+
+---
+
+## 本机未部署更新：机器人关机充电
+
+最新故障foxy-wu2zdqeq在前往P1途中odom约5.79米时，AMCL X协方差.261045超过.25，
+健康保护退出；不是之前上肢回位腿速故障。没有修改导航健康上限或自动重新使能。
+完整日志打包时SSH已超时，已读关键证据见本机
+`/home/rourou/repo_review/guidebot_evidence/wu2zdqeq/analysis.md`。
+本机GuideBot/conversation/doubao.py准备了TLS清理修复：cancel幂等、shield等待close、
+loop关闭前排空.25秒；4项隔离回归通过，但未在机器人Python3.8验证、未同步。
+机器人上02仍为上一轮已部署实现。上线后先备份并同步此补丁，再做相关connection/tour回归。
+不自动启动运动或音频，不把清理修复当成已经解决导航定位越界。
+
+---
+
+2026-12-05 02修订已部署：先读docs/VERSION_02.md顶部，旧诊断版在下方历史。
+底层回位因leg_speed=.130276超过.12退出已取证；02腿速上限.18，加gyro<.15。
+P1开场专用AEC后KWS score5/paths16；阈值.01/gain1.5，其他点score3/paths8。
+新runner tour_integrated_02.py允许静止讲解使用既有行走监控几何边界；出发仍严格复核。
+现场复测待用户人工启动。不要把历史“只加诊断未修复”或原01参数当成当前实现。
+
+先读 docs/VERSION_02.md；下方是01历史记录。
+
+---
+
+# 2026-12-05 集成01版
+
+本目录为新01版，旧版未覆盖。当前变更与验证以 `docs/VERSION_01.md` 为准。
+备份位于机器人 `/home/lxy/guidebot_backups/20261205_224321`。
+当前唤醒参数 .02/score3/gain1.2/paths8；使用独立tour_integrated_01.py、
+station_relocalization_01.py与arrival_latency_01.py。未启动实机，现场效果待复测。
+用户确认漏唤醒发生在到点后已经讲解时，不是行走或转身阶段。
+原Connection refused异常仍未查实/修复。下方记录为历史，不代表01当前参数。
+
+---
+
+# 2026-12-05 p2 自停确认误唤醒，最终参数完成实录/合成正样本对照
+
+用户明确p2停顿时无人说唤醒词。当前会话foxy-h4affpu5在p2记录5次wake_word事件，
+每次进入question_begin、停止播放器、收听约10秒无问题后question_finish续讲。
+这不是导航失败或正常分段停顿。现导览KWS原参数threshold.02/score7/gain1.5/paths24过于激进。
+
+最终导览参数：threshold.25/score2/gain1/paths4；普通conversation的默认参数保持原状。
+WakeWord构造函数新增可选score/max_active_paths供导览选择。唤醒事件日志记录参数供核对。
+默认仍支持“小创小创”与终端回车；start_full_tour.sh新增--terminal-interrupt可选确定入口。
+不自动重启当前会话，下次启动载入新参数。P1提前离站问题按用户最新要求暂不处理。
+
+验证：已有实录AGC PCM（从音频索引定位p2约107.7~239秒），旧参数离线复现3次误唤醒，
+最终参数0次；五个局部窗口最终候选也0次（严格score1被正样本否决，未作为最终方案）。
+调用豆包合成“小创小创”正样本，仅生成不播放；最终参数在3档输入音量、两种前缀共6次
+均检出。合成正样本不等于真实人声/房间噪声下的召回保证；需用户现场复测。
+相关10项conversation与71项tour回归、3点11段Mock联动通过。
+
+证据：/home/lxy/guidebot_p2_wake_full_audit_20261205.json（旧与严格score1），
+/home/lxy/guidebot_p2_wake_selected_audit_20261205.json（最终score2负样本），
+/home/lxy/.local/state/guidebot/wake-audit-20261205/selected-positive.json（最终正样本6/6）。
+没有采集新的麦克风、播放音频、重启正式服务或移动机器人。
+
+---
+
+# 2026-12-05 导航有指令但实机完全不动：修正控制权时序，待复测
+
+用户确认完全没动没转。会话foxy-hhg33vkn，导航run611c5ffb9b844876b1d563be2cf7f4a6。
+桥FSM801、启用正常、API响应无错，日志含非零旋转和前进请求；odom_m=0.0。
+出发转向原先最多等待120秒，之后仍可继续发Nav2目标。用户已stop，最终零速退出。
+
+发现确定接线问题：VoiceWorker在启动时MotionRuntime.start立即接管上肢，整个导航阶段持有。
+已改集成模式start(acquire=False)，服务保持released；TourSession在narrate之前acquire，
+navigate和finish_navigation之前确认release。非集成会话默认行为不变。
+准备片段交接/导航交接取消手势时避免额外异步neutral与release冲突；status直接读取缓存，
+不会因停稳接管/释放阻塞控制队列而误判心跳失败。取得控制权失败不会播放；释放失败不会出发。
+
+集成专用align增加基于odom的TurnProgress：保护输出有非零转向、但8秒无足够里程计进展则
+抛错并走现有停车finally。guard阻挡等待不计为运动进展失败；超时未到朝向不再标记aligned。
+每秒更新yaw_error/turn_elapsed_s/turn_odom_yaw。未提高速度、改FSM或绕过保护。
+原始070401不改，只更新新增tour_integrated.py和full_tour_protocol.py（原文件已备份）。
+
+机器人验证：71项tour单元、5项MotionRuntime/VoiceWorker生命周期测试通过；
+实际11段PCM和动作的Mock三点导航流通过，并断言每次出发released、播放owned，3次到点接管。
+容器只读挂载内新脚本语法检查通过。没有重新启动硬件或发运动请求。
+控制权冲突是优先修正的疑点，尚无现场对照证明它是唯一原因；用户下一次手动Enter复测。
+
+---
+
+# 2026-12-05 首次真机启动路径错误修复
+
+用户实际启动在语音就绪后报full_tour.lock目录不存在，随后正常释放上肢。
+根因：IntegratedNavigator._start创建self.nav_root/runtime，却从模块级NAV/runtime打开锁，
+在外部navigation_root配置下指向了另一个不存在的目录。已统一用self.nav_root打开锁。
+
+新增回归：实际创建外部导航根目录与真实flock，以模拟Popen/Thread启动首段；验证lease、
+命令和脚本路径均使用配置根目录，且第二客户端被同一真实锁拒绝。
+机器人70项tour测试通过；3点11段实际PCM/动作的Mock导航打断续讲通过；
+还用实际robot配置目录跑了启动smoke（Popen/Thread均mock），锁路径和单次启动通过。
+未重新启动音频、机器人或真实运动子进程。原导航容器仍运行，由用户确认定位后重跑入口。
+
+同步改进准备就绪和出发提示：先前往第一点，到点转向后讲解，避免将语音服务ready误当开始讲解。
+此次只覆盖软件路径与模拟启动，尚不代表完整真机行走验收通过。
+
+---
+
+# 2026-12-05 已接入三点真实导航入口，等待用户现场Enter验收
+
+当前项目 /home/lxy/GuideBot_full_flow_doubao_20261205，运行start_full_tour.sh。
+导航p1/p2/p3分别绑定开场/沙盘前/企业墙前；到点转向及复核后讲解与手势，
+“小创小创”或空回车打断→提问回答→句首续讲→点位讲完放行下一站→末站清理结束。
+行走时不接受问题/动作；手动跳点与人工arrived禁用。原导航参数和070401不改。
+
+lxy自己的API配置改为App ID+Access Token，旧无效SEEDUPLEX_API_KEY已清空。
+豆包session.create认证成功、DeepSeek HTTP200；不记录值。69项tour测试、三点11段
+实际PCM/动作的模拟导航打断续讲、真实ROS+原生模拟执行器验收均通过。
+新接口含frame_durations_s，在lxy foxt-core-v2安装；新原生二进制单独构建。
+完整命令、证据和限制见docs/FULL_TOUR_NAVIGATION_20261205.md。
+
+没有启动正式音频、麦克风、导航容器或机器人运动。启动器先做无硬件云认证检查，
+随后按需起只读导航预览栈；手动Enter才授权硬件。须确认地图定位与现场准备。
 
 ---
 

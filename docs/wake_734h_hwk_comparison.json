@@ -1,0 +1,89 @@
+[
+  {
+    "threshold": 0.01,
+    "gain": 1.5,
+    "opening_score_paths": [
+      5,
+      16
+    ],
+    "other_score_paths": [
+      3,
+      8
+    ],
+    "hits": {
+      "p1_agc": [
+        9.74
+      ],
+      "p1_raw": [
+        9.1
+      ],
+      "p2_agc": [
+        64.14,
+        69.1
+      ],
+      "p3_agc": [
+        83.66
+      ],
+      "p2_no_call_agc": []
+    },
+    "seconds": 26.96
+  },
+  {
+    "threshold": 0.005,
+    "gain": 1.5,
+    "opening_score_paths": [
+      5,
+      16
+    ],
+    "other_score_paths": [
+      3,
+      8
+    ],
+    "hits": {
+      "p1_agc": [
+        9.74
+      ],
+      "p1_raw": [
+        9.1
+      ],
+      "p2_agc": [
+        64.14,
+        69.1
+      ],
+      "p3_agc": [
+        83.66
+      ],
+      "p2_no_call_agc": []
+    },
+    "seconds": 27.92
+  },
+  {
+    "threshold": 0.005,
+    "gain": 1.8,
+    "opening_score_paths": [
+      5,
+      16
+    ],
+    "other_score_paths": [
+      3,
+      8
+    ],
+    "hits": {
+      "p1_agc": [
+        9.74
+      ],
+      "p1_raw": [
+        9.1
+      ],
+      "p2_agc": [
+        64.14,
+        69.1
+      ],
+      "p3_agc": [
+        83.66
+      ],
+      "p2_no_call_agc": []
+    },
+    "seconds": 28.42
+  }
+]

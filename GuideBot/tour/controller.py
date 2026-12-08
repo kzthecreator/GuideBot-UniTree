@@ -3,9 +3,10 @@ import uuid
 
 
 class TourController:
-    def __init__(self, points, bundle_id, session_id=None):
+    def __init__(self, points, bundle_id, session_id=None, integrated=False):
         if not points or any(not p['segments'] for p in points):
             raise ValueError('Tour needs registered points with audio segments')
+        self.integrated = integrated
         self.points, self.bundle_id = points, bundle_id
         self.session_id = session_id or uuid.uuid4().hex
         self.phase, self.interaction = 'READY', 'LISTENING'
@@ -66,10 +67,30 @@ class TourController:
             self.output_id = self.answer_id = None
             return [dict(kind='interrupt'), dict(kind='cancel_navigation')]
         if self.phase == 'FAULT': return []
+        if kind == 'navigation_finished' and self.integrated and self.phase == 'FINISHING':
+            self.phase = 'COMPLETED'
+            return [dict(kind='completed')]
+        if self.integrated and self.phase in {'FINISHING', 'COMPLETED'}:
+            return []
+        if kind == 'start' and self.phase == 'READY' and self.integrated:
+            self.phase = 'NAVIGATING'
+            self.nav_target = self.point['id']
+            self.nav_task = self.token('nav')
+            return [dict(kind='navigate', point_id=self.nav_target, task_id=self.nav_task)]
         if kind == 'start' and self.phase == 'READY':
             self.phase = 'NARRATING'
             return self._play()
         if self.phase == 'READY': return []
+        if self.integrated and self.phase == 'NAVIGATING' and kind in {
+                'speech_started','speech_interrupted','speech_stopped','committed','backchannel',
+                'candidate_timeout','answer_started','answer_audio','answer_done','answer_timeout'}:
+            if kind == 'answer_started':
+                return [dict(kind='discard_answer', response_id=event['response_id'])]
+            return []
+        if self.integrated and kind == 'play_point':
+            raise ValueError('自动导览禁止手动跳点')
+        if self.integrated and self.phase == 'NAVIGATING' and kind in {'question_begin','question_finish'}:
+            return []
         if kind == 'question_begin':
             self.turn += 1
             self.interaction = 'INTERRUPT_PENDING'
@@ -153,6 +174,9 @@ class TourController:
             self.segment_index += 1
             if self.segment_index < len(self.point['segments']): return self._play()
             if self.point_index+1 == len(self.points):
+                if self.integrated:
+                    self.phase = 'FINISHING'
+                    return [dict(kind='finish_navigation')]
                 self.phase = 'COMPLETED'
                 return [dict(kind='context'), dict(kind='completed')]
             self.phase = 'NAVIGATING'
@@ -164,8 +188,9 @@ class TourController:
             if (not self.nav_task or event['task_id'] != self.nav_task or event['point_id'] != self.nav_target
                     or self.phase not in {'NAVIGATING','PAUSED'}): return []
             paused = self.phase == 'PAUSED'
+            target = self.nav_target
             self.nav_task = self.nav_target = None
-            self.point_index += 1
+            self.point_index = next(i for i,p in enumerate(self.points) if p['id'] == target)
             self.segment_index = 0
             if paused:
                 self.resume_phase = 'NARRATING'
@@ -175,6 +200,8 @@ class TourController:
             return [dict(kind='context')]
         if kind == 'navigation_failed' and self.nav_task and event['task_id'] == self.nav_task:
             return self._pause('navigation_failed')
+        if kind == 'pause' and self.integrated and self.phase == 'NAVIGATING':
+            return self.dispatch('fault', reason='Paused during navigation; restart tour after inspection')
         if kind == 'pause':
             # During an answer keep the answer, but suppress subsequent narration.
             if self.phase != 'PAUSED': self.resume_phase = self.phase

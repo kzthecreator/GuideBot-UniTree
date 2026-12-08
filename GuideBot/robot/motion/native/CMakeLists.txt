@@ -36,6 +36,8 @@ add_executable(demo_standing_waist_gesture "${GUIDEBOT_TOOLS}/demo_standing_wais
 target_link_libraries(demo_standing_waist_gesture ${UNITREE_LIBS})
 
 enable_testing()
+add_executable(test_release_guard ${GUIDEBOT_TESTS}/test_release_guard.cpp)
+add_test(NAME release_guard COMMAND test_release_guard)
 add_executable(test_standing_motion ${GUIDEBOT_TESTS}/test_standing_motion.cpp)
 add_test(NAME standing_motion COMMAND test_standing_motion)
 

@@ -15,7 +15,8 @@ class DoubaoTourSession(TourSession, DoubaoSession):
     idle_after_reply = True
     voice_interrupt_enabled = False
     question_timeout_s = 10
-    wake_options = {"threshold": 0.02, "gain": 1.5}
+    wake_options = {"threshold": 0.005, "gain": 1.8, "score": 3.0, "max_active_paths": 8}
+    opening_wake_options = {"threshold": 0.005, "gain": 1.8, "score": 5.0, "max_active_paths": 16}
 
     def __init__(self, *args, **kwargs):
         # Keep a programmatic opt-in while the tour defaults to Enter only.
@@ -23,9 +24,35 @@ class DoubaoTourSession(TourSession, DoubaoSession):
         if type(self.voice_interrupt_enabled) is not bool:
             raise ValueError('voice_interrupt_enabled must be boolean')
         super().__init__(*args, **kwargs)
+        from GuideBot.conversation.doubao import WakeWord
+        self.opening_wake = WakeWord(self.doubao['wake_files'], **self.opening_wake_options) if self.voice_interrupt_enabled else None
+        self.opening_wake_active = False
         self.resume_point = None
         self.resume_catalog = None
         self.resume_segments = (self.prepared_gestures or {}).get('segments', {})
+
+    def _detect_wake(self, pcm):
+        if getattr(self, 'opening_wake', None) is None:
+            return self.wake.detect(pcm)
+        snapshot = self.last_snapshot
+        opening = (getattr(self, 'opening_wake', None) is not None
+                   and snapshot['phase'] == 'NARRATING'
+                   and snapshot['interaction'] == 'LISTENING'
+                   and snapshot['point_id'] == self.tour.points[0]['id'])
+        if opening != getattr(self, 'opening_wake_active', False):
+            self.wake.reset()
+            if getattr(self, 'opening_wake', None) is not None:
+                self.opening_wake.reset()
+        self.opening_wake_active = opening
+        return (self.opening_wake if opening else self.wake).detect(pcm)
+
+    def _ready_message(self):
+        if getattr(getattr(self, 'tour', None), 'integrated', False):
+            return '语音服务已就绪，接下来前往第一讲解点；到点转向后开始讲解。'
+        return super()._ready_message()
+
+    def _can_begin_question(self):
+        return not getattr(getattr(self, 'tour', None), 'integrated', False) or self.last_snapshot['phase'] in {'NARRATING','PAUSED'}
 
     def on_event(self, event):
         # The transport owns the cloud turn. The tour thread owns narration and controls.
@@ -109,7 +136,8 @@ class DoubaoTourSession(TourSession, DoubaoSession):
         if source == 'terminal_enter':
             self.report('doubao.terminal_wake', '已收到终端回车，正在准备收音。', source=source)
         else:
-            self.report('doubao.wake_detected', '已识别唤醒词，正在准备收音。', source=source)
+            self.report('doubao.wake_detected', '已识别唤醒词，正在准备收音。', source=source,
+                        wake_options=dict(self.opening_wake_options if getattr(self, 'opening_wake_active', False) else self.wake_options))
         await self._tour_event('question_begin')
         # Each question carries a newly captured cue. Reusing a dialog can retain the old topic.
         self.dialog_id = None

@@ -1,0 +1,10 @@
+# 运行产物：不提交
+runtime/
+backups/
+__pycache__/
+*.pyc
+*.log
+
+# logs 只保留路线文件
+logs/*
+!logs/lab_route_20261130.json

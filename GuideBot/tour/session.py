@@ -13,15 +13,18 @@ from GuideBot.tour.registration import atomic_json
 
 
 class TourSession(ServiceRealtimeSession):
-    def __init__(self, secret, directory, bundle, prompt, context_template, navigator_factory=None, start_point=0, **kwargs):
+    def __init__(self, secret, directory, bundle, prompt, context_template, navigator_factory=None, start_point=0, integrated=False, **kwargs):
         self.events = queue.Queue(maxsize=512)
         self.tour_thread = None
+        self.motion_runtime = None
         self.bundle = bundle
         self.prepared_gestures = None
         self.gesture_cache_status = None
-        self.tour = TourController(bundle['definition']['points'], bundle['definition']['bundle_id'])
+        self.tour = TourController(bundle['definition']['points'], bundle['definition']['bundle_id'], integrated=integrated)
         if type(start_point) is not int or not 0 <= start_point < len(self.tour.points):
             raise ValueError('起播点位超出范围')
+        if integrated and start_point != 0:
+            raise ValueError('自动导览从第一导航点开始')
         self.tour.point_index = start_point
         if kwargs.get('gestures'):
             from GuideBot.tour.gestures import load_gestures
@@ -84,6 +87,8 @@ class TourSession(ServiceRealtimeSession):
             self._enqueue('drained', details)
 
     def control(self, command, **fields):
+        if command == 'status':
+            return dict(self.last_snapshot)
         if not self.control_ready.is_set() or self.stopping.is_set():
             raise RuntimeError('Tour is not active')
         reply = queue.Queue(maxsize=1)
@@ -102,9 +107,9 @@ class TourSession(ServiceRealtimeSession):
     def _dispatch(self, kind, **fields):
         before = self.tour.snapshot()
         effects = self.tour.dispatch(kind, **fields)
-        if kind == 'playback_drained' and self.gestures is not None:
+        if kind == 'playback_drained' and self.gestures is not None and fields['response_id'] == before['output_id']:
             rid = fields['response_id']
-            if self.prepared_gestures is not None and any(e['kind'] == 'narrate' for e in effects):
+            if self.prepared_gestures is not None and any(e['kind'] == 'narrate' or (self.tour.integrated and e['kind'] in {'navigate','finish_navigation'}) for e in effects):
                 self.gestures.submit('cancel', rid, reason='tour_segment_handoff')
             else:
                 super()._cancel_drained_gestures(rid)
@@ -122,6 +127,8 @@ class TourSession(ServiceRealtimeSession):
                     self._send('session.update', session={'instructions': context})
                     self.last_context = context
             elif action == 'narrate':
+                if self.motion_runtime is not None and self.motion_runtime.acquire():
+                    self.report('tour.upper_body_owned', '已到点停稳，上肢已接管，开始讲解。')
                 offset_s, segment = self._narration(effect['key'])
                 if self.gestures is not None and segment is not None:
                     import json
@@ -131,10 +138,18 @@ class TourSession(ServiceRealtimeSession):
                             point_id=self.tour.point['id'], segment_index=self.tour.segment_index,
                             offset_s=offset_s)
             elif action == 'navigate':
+                self.report('tour.handoff_release', '当前点讲解结束，正在确认上肢释放。')
+                if self.motion_runtime is not None and self.motion_runtime.release():
+                    self.report('tour.upper_body_released', '上肢已释放，准备前往下一点。')
                 self.navigator.go_to(effect['point_id'], effect['task_id'])
                 self.report('tour.awaiting_arrival',
-                            '请移动到下一讲解点；到达后输入 arrived '+effect['point_id'],
+                            ('正在前往 '+next(p['name'] for p in self.tour.points if p['id'] == effect['point_id'])+'；到点转向后开始讲解' if self.tour.integrated else
+                             '请移动到下一讲解点；到达后输入 arrived '+effect['point_id']),
                             point_id=effect['point_id'], task_id=effect['task_id'])
+            elif action == 'finish_navigation':
+                if self.motion_runtime is not None:
+                    self.motion_runtime.release()
+                self.navigator.finish()
             elif action == 'cancel_navigation':
                 self.navigator.cancel()
             elif action == 'discard_answer':
@@ -276,6 +291,11 @@ class TourSession(ServiceRealtimeSession):
                     self.answer_deadline = None
                     self._dispatch('answer_timeout', response_id=self.tour.answer_id)
         except Exception as error:
+            import traceback
+            frames = traceback.extract_tb(error.__traceback__)
+            self.report('tour.failure_location', '导览控制调用失败，已记录调用位置。',
+                        error_type=type(error).__name__,
+                        frames=[dict(file=f.filename, line=f.lineno, function=f.name) for f in frames])
             self.fail(error)
         finally:
             self._dispatch('stop')

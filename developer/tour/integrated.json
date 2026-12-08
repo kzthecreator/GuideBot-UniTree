@@ -1,0 +1,8 @@
+{
+  "route": "developer/config/navigation/routes/enter_test_05.json",
+  "stations": [
+    {"navigation_id": "p1", "speech_id": "point_0"},
+    {"navigation_id": "p2", "speech_id": "point_1"},
+    {"navigation_id": "p3", "speech_id": "point_2"}
+  ]
+}

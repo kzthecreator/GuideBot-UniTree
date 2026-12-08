@@ -1,0 +1,1 @@
+../../../../test/tools/navigation/cancel_preview_goals.py

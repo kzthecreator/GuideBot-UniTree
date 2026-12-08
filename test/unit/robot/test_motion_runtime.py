@@ -80,6 +80,55 @@ class MotionRuntimeTests(unittest.TestCase):
             self.assertIn('reasons=leg_speed', (Path(directory)/'motion-native.log').read_text())
             self.assertEqual(process.returncode, 0)
 
+    def test_navigation_starts_released_and_acquires_only_at_stations(self):
+        state={'ownership':'released'};commands=[];first=[True];process=Process()
+        def request(payload):
+            command=next(iter(payload));commands.append(command)
+            if command=='状态' and first[0]:first[0]=False;raise OSError('no server')
+            if command=='接管':state['ownership']='owned'
+            if command=='释放':state['ownership']='released'
+            return {'status':dict(state)}
+        runtime=MotionRuntime(request=request,popen=lambda *a,**k:process,sleep=lambda _:None)
+        runtime.start(acquire=False)
+        self.assertEqual(state['ownership'],'released')
+        self.assertNotIn('接管',commands)
+        self.assertFalse(runtime.release())
+        self.assertTrue(runtime.acquire())
+        self.assertFalse(runtime.acquire())
+        self.assertEqual(state['ownership'],'owned')
+        self.assertTrue(runtime.release())
+        self.assertEqual(state['ownership'],'released')
+        self.assertTrue(runtime.acquire())
+        runtime.stop()
+        self.assertEqual([c for c in commands if c!='状态'],
+                         ['接管','停止','释放','接管','停止','释放','退出'])
+
+    def test_integrated_voice_activation_defers_native_ownership(self):
+        import threading
+        from unittest.mock import MagicMock,patch
+        from runtime.app.workers.voice import VoiceWorker
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);(root/'session').mkdir()
+            session=MagicMock();session.ready=threading.Event();session.stopping=threading.Event()
+            session.stop.return_value={'errors':[]}
+            motion=MagicMock()
+            def start():
+                motion.start.assert_called_once_with(acquire=False)
+                self.assertIs(session.motion_runtime,motion)
+                session.ready.set()
+            session.start.side_effect=start
+            with patch('runtime.app.workers.voice.build_session',return_value=session), \
+                 patch('runtime.app.workers.voice.MotionRuntime',return_value=motion):
+                worker=VoiceWorker(dict(service='tour',voice_provider='doubao',gesture_backend='unitree',
+                    tour_navigation='config.json'),root,'test',{})
+                request=dict(session_id='test',generation=1)
+                try:
+                    worker.rpc(dict(request,op='authorize'))
+                    self.assertTrue(worker.rpc(dict(request,op='activate')))
+                    motion.acquire.assert_not_called()
+                finally:worker.close()
+                motion.stop.assert_called_once_with()
+
     def test_existing_server_is_not_taken_over(self):
         runtime = MotionRuntime(request=lambda _: {'status': {'ownership': 'released'}},
                                 popen=lambda *a, **k: self.fail('must not start'))

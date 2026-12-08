@@ -22,11 +22,6 @@ def adaptive_transition(previous_pose, asset, override_s=None):
  delta=max(abs(a-b) for a,b in zip(previous_pose,target))
  return round(min(1.,max(.5,delta/d['offline_reference_speed_rad_s'])),3)
 
-def repeat_transition_minimum(asset):
- start, end = asset['points'][0][1], asset['points'][-1][1]
- speed = asset['metadata']['safety']['max_velocity_rad_s']
- return math.ceil(1000 * max(abs(a-b) for a,b in zip(start,end)) / speed) / 1000
-
 def enabled(asset):
  return True  # Compatibility helper: the shared policy now applies to every asset.
 def minimum_core_ms(meta,frames):
@@ -40,8 +35,8 @@ def preview_profile(core_ms,frames):
  core_ms=core_ms if frames>1 else 0
  # Legacy native protocol adapter: fixed 0.5s entry + core, no hold; round-trip preview adds a separate return.
  return dict(phase_weights=dict(transition=TRANSITION_S,core=core_ms/1000,hold=0),minimum_total_ms=TRANSITION_MS+core_ms,frame_weights=[1.]*(frames-1) if frames>=3 else [])
-def compile_core(asset,keyframes,anchors,hold_s,allow_negative_start,transition_s=TRANSITION_S, minimum_transition_s=TRANSITION_S):
- if type(transition_s) not in (int,float) or not math.isfinite(transition_s) or not minimum_transition_s<=transition_s<=1.:raise ValueError("Invalid transition duration")
+def compile_core(asset,keyframes,anchors,hold_s,allow_negative_start,transition_s=TRANSITION_S):
+ if type(transition_s) not in (int,float) or not math.isfinite(transition_s) or not .5<=transition_s<=1.:raise ValueError("Invalid transition duration")
  n=asset['frames'];floor=minimum_core_ms(asset['metadata'],n)/1000
  if not keyframes:raise ValueError('missing_keyframes')
  frames=[k['frame'] for k in keyframes]; targets=[anchors[k['unit']]['start'] for k in keyframes]

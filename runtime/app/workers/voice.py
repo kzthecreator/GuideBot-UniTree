@@ -70,7 +70,11 @@ class VoiceWorker:
                     if self.options.get('gesture_backend') == 'unitree':
                         self.motion = MotionRuntime()
                         self.motion.log_directory = directory
-                        self.motion.start()
+                        if self.options.get('tour_navigation'):
+                            self.motion.start(acquire=False)
+                            self.session.motion_runtime = self.motion
+                        else:
+                            self.motion.start()
                     if not gestures:
                         self.host_lifecycle = HostLifecycleEndpoint(
                             self.root/'ipc', self.session_id, self.generation)

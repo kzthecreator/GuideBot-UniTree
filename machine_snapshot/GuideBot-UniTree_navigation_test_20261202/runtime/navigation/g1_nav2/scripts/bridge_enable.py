@@ -1,0 +1,1 @@
+../../../../test/tools/navigation/bridge_enable.py

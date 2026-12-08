@@ -1,0 +1,16 @@
+"""Integration-only navigation lease; stdlib, works in host and container."""
+import json
+import math
+import time
+
+
+def require_lease(path, run, now=None):
+    try:
+        lease = json.loads(path.read_text())
+        expires = lease.get('expires')
+        valid = (lease.get('run') == run and type(expires) in (int,float)
+                 and math.isfinite(expires) and expires > (time.time() if now is None else now))
+    except (OSError, ValueError, TypeError, AttributeError):
+        valid = False
+    if not valid:
+        raise RuntimeError('Voice tour lease expired; stop navigation')

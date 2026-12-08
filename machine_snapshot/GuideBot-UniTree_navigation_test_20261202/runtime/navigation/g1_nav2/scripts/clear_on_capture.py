@@ -1,0 +1,1 @@
+../../../../test/tools/navigation/clear_on_capture.py

@@ -1,0 +1,1 @@
+../../../../test/tools/navigation/read_amcl_pose.py

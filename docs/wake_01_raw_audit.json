@@ -1,0 +1,15 @@
+[
+  {
+    "threshold": 0.02,
+    "score": 3.0,
+    "gain": 1.2,
+    "paths": 8,
+    "hits": {
+      "known_no_wake_p2_raw": [],
+      "latest_p1_raw": [],
+      "latest_p2_raw": [],
+      "previous_p3_raw": []
+    },
+    "seconds": 31.07
+  }
+]

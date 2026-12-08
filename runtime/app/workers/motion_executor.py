@@ -60,12 +60,8 @@ class MotionExecutor:
         if event.get('timing_mode') == 'semantic_keyframes':
             from GuideBot.gesture.timing import phases
             expected_entry=arrival-start
-            minimum_entry=.5
-            if action=='B_Single_Emphasis' and expected_entry<.499:
-                from GuideBot.gesture.core_timing import repeat_transition_minimum
-                minimum_entry=repeat_transition_minimum(asset)
             if (not all(type(v) in (int,float) and math.isfinite(v) for v in (start,arrival,end))
-                    or not minimum_entry-.001<=expected_entry<=1.001 or end <= arrival):
+                    or not .499<=expected_entry<=1.001 or end <= arrival):
                 raise ValueError('Invalid semantic wall timing')
             from GuideBot.gesture.timing import phases
             _, minimum, minimum_hold = phases(asset)
@@ -133,16 +129,6 @@ class MotionExecutor:
                 raise ValueError('Motion service ownership is not owned')
             if status.get('state') != 'idle':
                 raise ValueError('Motion service is busy')
-            if (event.get('timing_mode')=='semantic_keyframes' and
-                    event['action']=='B_Single_Emphasis' and event['arrival_monotonic']-event['start_monotonic']<.499):
-                asset=self.catalog.assets[event['action']]
-                actual=status.get('commanded_arm')
-                target=asset['points'][0][1]
-                limit=asset['metadata']['safety']['max_velocity_rad_s']*round(
-                    event['arrival_monotonic']-event['start_monotonic'],3)
-                if (not isinstance(actual,list) or len(actual)!=len(target) or
-                        any(not math.isfinite(a) or abs(a-b)>limit+1e-6 for a,b in zip(actual,target))):
-                    raise ValueError('Short emphasis transition requires the expected preceding arm pose')
             # Status IPC can consume the remaining window. Recompute last.
             payload = self.sequence(event)
             result = self.request(payload)

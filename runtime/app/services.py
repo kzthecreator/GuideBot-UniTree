@@ -6,7 +6,7 @@ from GuideBot.configuration import read_prompt
 
 
 def voice_provider(options):
-    return options.get('voice_provider') or 'doubao'
+    return options.get('voice_provider') or ('doubao' if options.get('service') == 'tour' else 'stepfun')
 
 
 def validate_options(options):
@@ -18,6 +18,10 @@ def validate_options(options):
     if voice_provider(options) == 'doubao':
         if options.get('sync_knowledge_before_start') or options.get('voice'):
             raise ValueError('豆包使用本地园区资料，音色通过 SEEDUPLEX_VOICE 配置。')
+    if options.get('tour_navigation'):
+        if service != 'tour': raise ValueError('--tour-navigation requires tour')
+        if not (options.get('gestures') or options.get('gesture_backend')):
+            raise ValueError('完整导览需要 --gestures 或 --gesture-backend unitree')
     if service == 'tour' and options.get('sync_knowledge_before_start'):
         raise ValueError('Tour does not use conversation knowledge sync')
     return service
@@ -64,8 +68,16 @@ def build_session(options, directory, prepared, gesture_service_factory):
     if voice_provider(options) == 'doubao':
         from GuideBot.tour.doubao import DoubaoTourSession
         session_type, extra = DoubaoTourSession, {'doubao': prepared['doubao']}
+    navigator_factory = None
+    if options.get('tour_navigation'):
+        from GuideBot.tour.integrated_navigation import IntegratedNavigator, load_config
+        config = load_config(options['tour_navigation'], prepared['bundle'])
+        navigator_factory = lambda emit: IntegratedNavigator(config, emit, directory)
+        if voice_provider(options) == 'doubao':
+            extra['voice_interrupt_enabled'] = options.get('tour_voice_interrupt', 'wake') == 'wake'
     return session_type(prepared['secret'], Path(directory), prepared['bundle'], prepared['prompt'],
-        prepared['context_template'], start_point=options.get('start_point', 0), voice=options.get('voice'),
+        prepared['context_template'], navigator_factory=navigator_factory,
+        integrated=bool(options.get('tour_navigation')), start_point=options.get('start_point', 0), voice=options.get('voice'),
         chunk_ms=200, gain=float(os.environ.get('G1_SPEAKER_GAIN','1.5')),
         diagnose_audio=options.get('diagnose_audio', True), vad_energy=options.get('vad_energy',4999),
         aec=True, aec_model=STANDARD_AEC_MODEL, mic_gate_dbfs=None, agc=True,

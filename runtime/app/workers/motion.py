@@ -1,5 +1,4 @@
 """Own the local motion server for one conversation session."""
-import signal
 import subprocess
 import threading
 from pathlib import Path
@@ -22,8 +21,17 @@ class MotionRuntime:
         self.log_directory = None
         self.output_thread = None
 
+    def _request(self, payload):
+        try:
+            return self.request(payload)
+        except OSError as error:
+            code = self.process.poll() if self.process is not None else None
+            raise OSError(error.errno,
+                'Local upper-body socket failed: command='+next(iter(payload))+
+                ', native_exit_code='+str(code)) from error
+
     def _status(self):
-        return self.request({'状态': True})['status']
+        return self._request({'状态': True})['status']
 
     def _wait(self, ownership, timeout):
         deadline = self.clock() + timeout
@@ -38,7 +46,7 @@ class MotionRuntime:
             self.sleep(.1)
         raise TimeoutError(f'Motion server did not reach {ownership}')
 
-    def start(self):
+    def start(self, *, acquire=True):
         binary = BUILD / 'motion_library_server'
         if not binary.is_file():
             raise FileNotFoundError(f'{binary}; build the motion library first')
@@ -53,30 +61,13 @@ class MotionRuntime:
         if self.log_directory is not None:
             Path(self.log_directory).mkdir(parents=True, exist_ok=True)
             output_options = dict(stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        self.process = self.popen([str(binary), '--start-released', *server_arguments()], cwd=MOTION_ROOT,
+                                  stdin=subprocess.PIPE, text=True, **output_options)
+        if self.log_directory is not None:
+            self.output_thread = threading.Thread(target=self._capture_output,
+                args=(self.process,), daemon=True, name='motion-native-log')
+            self.output_thread.start()
         try:
-            # Defer Ctrl+C until we have the child handle needed for cleanup.
-            interrupted = False
-
-            def defer_interrupt(signum, frame):
-                nonlocal interrupted
-                interrupted = True
-
-            previous_handler = None
-            if threading.current_thread() is threading.main_thread():
-                previous_handler = signal.signal(signal.SIGINT, defer_interrupt)
-            try:
-                self.process = self.popen(
-                    [str(binary), '--start-released', *server_arguments()],
-                    cwd=MOTION_ROOT, stdin=subprocess.PIPE, text=True, **output_options)
-            finally:
-                if previous_handler is not None:
-                    signal.signal(signal.SIGINT, previous_handler)
-            if self.log_directory is not None:
-                self.output_thread = threading.Thread(target=self._capture_output,
-                    args=(self.process,), daemon=True, name='motion-native-log')
-                self.output_thread.start()
-            if interrupted:
-                raise KeyboardInterrupt
             self.process.stdin.write('RUN\n')
             self.process.stdin.flush()
             self.process.stdin.close()
@@ -93,12 +84,33 @@ class MotionRuntime:
                     self.sleep(.1)
             if status['ownership'] != 'released':
                 raise RuntimeError('Motion server did not start released')
-            self.sleep(1.5)
-            self.request({'接管': True})
-            self._wait('owned', 15)
+            if acquire:
+                self.sleep(1.5)
+                self.acquire()
         except BaseException:
             self.stop()
             raise
+
+    def acquire(self):
+        status = self._status()
+        if status['ownership'] == 'owned':
+            return False
+        if status['ownership'] != 'released':
+            raise RuntimeError('Upper-body ownership transition already in progress')
+        self.request({'接管': True})
+        self._wait('owned', 15)
+        return True
+
+    def release(self):
+        status = self._status()
+        if status['ownership'] == 'released':
+            return False
+        if status['ownership'] != 'owned':
+            raise RuntimeError('Upper-body ownership is not ready for release')
+        self._request({'停止': True})
+        self._request({'释放': True})
+        self._wait('released', 30)
+        return True
 
     def _capture_output(self, process):
         with (Path(self.log_directory)/'motion-native.log').open('w', encoding='utf-8') as log:
@@ -123,8 +135,6 @@ class MotionRuntime:
         if process is None or process.poll() is not None:
             return
         try:
-            if process.stdin is not None:
-                process.stdin.close()
             status = self._status()
             if status['ownership'] == 'owned':
                 self.request({'停止': True})
@@ -140,6 +150,13 @@ class MotionRuntime:
             self.request({'退出': True})
             process.wait(timeout=10)
         except (OSError, ValueError, subprocess.TimeoutExpired, TimeoutError):
+            # A closed socket can mean the native guard already initiated its
+            # two-second weight ramp-down. Let our child finish before signalling.
+            try:
+                process.wait(timeout=3)
+                return
+            except subprocess.TimeoutExpired:
+                pass
             process.terminate()
             try:
                 process.wait(timeout=10)

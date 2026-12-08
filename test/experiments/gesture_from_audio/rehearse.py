@@ -31,10 +31,7 @@ def load_plan(result,catalog):
         raise ValueError('报告音频与生成规划时的音频不一致')
     snapshot=json.loads((result/'motion-snapshot.json').read_text(encoding='utf-8'))
     actions=summary['actions'];previous_end=0.
-    if not actions and not (summary['mode']=='complete' and summary.get('audio_only')
-                            and len(summary['sequence']['steps'])==1
-                            and summary['sequence']['steps'][0]['name']=='B_Neutral_Rest'):
-        raise ValueError('方案没有可执行动作')
+    if not actions:raise ValueError('方案没有可执行动作')
     for action in actions:
         name=action['action']
         if name not in catalog.actions:raise ValueError('动作未启用或未验收: '+name)

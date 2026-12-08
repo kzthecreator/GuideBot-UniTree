@@ -2,6 +2,7 @@
 #include "sequence_library.hpp"
 #include "motion_deadline.hpp"
 #include "controller_lock.hpp"
+#include "release_guard.hpp"
 
 #include <array>
 #include <atomic>
@@ -780,9 +781,19 @@ bool control_loop(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
 
     while (true) {
         const auto now = std::chrono::steady_clock::now();
-        if (now - wake > std::chrono::milliseconds(50) || !server.healthy()) return false;
+        if (now - wake > std::chrono::milliseconds(50) || !server.healthy()) {
+            std::cerr << "[CONTROL-FAIL] lag_ms="
+                      << std::chrono::duration<double, std::milli>(now-wake).count()
+                      << " socket_healthy=" << server.healthy() << std::endl;
+            return false;
+        }
         const Snapshot measured = snapshot();
-        if (!ready(measured)) return false;
+        if (!ready(measured)) {
+            std::cerr << "[CONTROL-FAIL] lowstate_not_ready age_ms="
+                      << std::chrono::duration<double, std::milli>(now-measured.time).count()
+                      << " interrupted=" << g_interrupted << " keys=" << measured.keys << std::endl;
+            return false;
+        }
         // Acquisition is operator-authorized, independent of measured motion.
         // Keep ready(), remote stop, finite-state and control-loop health checks.
 
@@ -1052,17 +1063,57 @@ bool return_home(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
     const auto start = std::chrono::steady_clock::now();
     auto wake = start;
     double play_elapsed = 0.0;
+    double return_elapsed = 0.0;
+    auto return_previous = start;
+    release_guard::Settling release_settling;
+    bool return_holding = false;
     std::cout << "Returning to startup pose in " << plan.total_duration << " s.\n";
     while (true) {
         const auto now = std::chrono::steady_clock::now();
+        const double return_dt = std::chrono::duration<double>(now-return_previous).count();
+        return_previous = now;
         const Snapshot state = snapshot();
+        const auto release_decision = check_leg_motion ? release_settling.update(
+            std::chrono::duration<double>(now.time_since_epoch()).count(),
+            state.max_leg_speed, state.max_gyro_speed) : release_guard::Decision::Continue;
         if (now - wake > std::chrono::milliseconds(50) || !ready(state) ||
-            (check_leg_motion && state.max_leg_speed >= 0.12) ||
-            std::abs(state.yaw - yaw_command) > 0.12) return false;
+            release_decision == release_guard::Decision::Abort ||
+            std::abs(state.yaw - yaw_command) > 0.12) {
+            std::cerr << "[RETURN-FAIL] elapsed_s="
+                      << std::chrono::duration<double>(now-start).count()
+                      << " lag_ms=" << std::chrono::duration<double, std::milli>(now-wake).count()
+                      << " ready=" << ready(state) << " leg_speed=" << state.max_leg_speed
+                      << " check_leg_motion=" << check_leg_motion
+                      << " gyro_speed=" << state.max_gyro_speed << " leg_limit=0.18 gyro_limit=0.15"
+                      << " yaw_error=" << std::abs(state.yaw-yaw_command)
+                      << " lowstate_age_ms=" << std::chrono::duration<double,std::milli>(now-state.time).count()
+                      << " interrupted=" << g_interrupted << " keys=" << state.keys << std::endl;
+            return false;
+        }
         for (size_t i = 0; i < standing_motion::kArmJoints; ++i)
-            if (std::abs(state.arm[i] - arm_command[i]) > 0.30) return false;
+            if (std::abs(state.arm[i] - arm_command[i]) > 0.30) {
+                std::cerr << "[RETURN-FAIL] arm_index=" << i
+                          << " tracking_error=" << std::abs(state.arm[i]-arm_command[i]) << std::endl;
+                return false;
+            }
+        if (release_decision == release_guard::Decision::Hold) {
+            if (!return_holding)
+                std::cerr << "[RETURN-HOLD] pausing return; leg_speed=" << state.max_leg_speed
+                          << "; require 0.2s stable; hold_limit=3s total_pause_limit=5s" << std::endl;
+            return_holding = true;
+            // Freeze the trajectory clock and keep its last target. All state,
+            // tracking, stop and loop-deadline checks above still run every tick.
+            publish(publisher, cmd, initial, arm_command, yaw_command, 1.0);
+            wake = now+kTick;
+            std::this_thread::sleep_until(wake);
+            continue;
+        }
+        if (return_holding)
+            std::cerr << "[RETURN-RESUME] stable again; continuing held return trajectory" << std::endl;
+        return_holding = false;
+        return_elapsed += return_dt;
         const double elapsed = play_return ? play_elapsed :
-            std::chrono::duration<double>(now - start).count();
+            return_elapsed;
         const auto sample = standing_motion::sample(plan, elapsed);
         arm_command = sample.arm;
         yaw_command = sample.yaw;

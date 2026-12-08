@@ -1,0 +1,66 @@
+{
+  "ok": true,
+  "points": 3,
+  "segments": 11,
+  "bundle_id": "3985f917fcfb18f5f172f8294d12d6bf483facadabbd97ce9fecc82d621f896f",
+  "checked": [
+    {
+      "point": "point_0",
+      "segment": 0,
+      "interruption_resume": true
+    },
+    {
+      "point": "point_1",
+      "segment": 0,
+      "interruption_resume": true
+    },
+    {
+      "point": "point_1",
+      "segment": 1,
+      "interruption_resume": true
+    },
+    {
+      "point": "point_1",
+      "segment": 2,
+      "interruption_resume": true
+    },
+    {
+      "point": "point_1",
+      "segment": 3,
+      "interruption_resume": true
+    },
+    {
+      "point": "point_1",
+      "segment": 4,
+      "interruption_resume": true
+    },
+    {
+      "point": "point_1",
+      "segment": 5,
+      "interruption_resume": true
+    },
+    {
+      "point": "point_1",
+      "segment": 6,
+      "interruption_resume": true
+    },
+    {
+      "point": "point_2",
+      "segment": 0,
+      "interruption_resume": true
+    },
+    {
+      "point": "point_2",
+      "segment": 1,
+      "interruption_resume": true
+    },
+    {
+      "point": "point_2",
+      "segment": 2,
+      "interruption_resume": true
+    }
+  ],
+  "cloud": false,
+  "hardware": false,
+  "io": "mocked"
+}

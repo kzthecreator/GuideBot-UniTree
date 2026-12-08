@@ -1,7 +1,7 @@
 {
   "status": "active",
   "provider": "doubao",
-  "bundle_id": "32f33db0c53107f18cca160ee2383937c0e534115738d2c5b7fa7c49be79e8d8",
+  "bundle_id": "3985f917fcfb18f5f172f8294d12d6bf483facadabbd97ce9fecc82d621f896f",
   "speech": {
     "model": "seeduplex-1.2.6.1",
     "voice": "zh_female_vv_uranus_bigtts",
@@ -19,15 +19,15 @@
     },
     {
       "id": "point_1",
-      "segments": 5,
-      "actions": 71,
-      "duration_s": 193.7777916666667
+      "segments": 7,
+      "actions": 43,
+      "duration_s": 193.77779166666667
     },
     {
       "id": "point_2",
-      "segments": 2,
-      "actions": 65,
-      "duration_s": 208.547
+      "segments": 3,
+      "actions": 51,
+      "duration_s": 208.54699999999997
     }
   ],
   "wake_options": {
@@ -51,6 +51,5 @@
     "offline_transition_min_s": 0.5,
     "offline_transition_max_s": 1.0,
     "offline_reference_speed_rad_s": 1.0
-  },
-  "web_draft_revision": 143
+  }
 }

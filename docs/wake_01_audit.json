@@ -1,0 +1,47 @@
+[
+  {
+    "threshold": 0.1,
+    "score": 2.0,
+    "gain": 1.2,
+    "paths": 4,
+    "hits": {
+      "known_no_wake_p2": [],
+      "live_success": [
+        6.54
+      ],
+      "latest_p1": [],
+      "latest_p2": []
+    },
+    "seconds": 18.34
+  },
+  {
+    "threshold": 0.05,
+    "score": 3.0,
+    "gain": 1.2,
+    "paths": 8,
+    "hits": {
+      "known_no_wake_p2": [],
+      "live_success": [
+        6.54
+      ],
+      "latest_p1": [],
+      "latest_p2": []
+    },
+    "seconds": 19.53
+  },
+  {
+    "threshold": 0.02,
+    "score": 3.0,
+    "gain": 1.2,
+    "paths": 8,
+    "hits": {
+      "known_no_wake_p2": [],
+      "live_success": [
+        6.54
+      ],
+      "latest_p1": [],
+      "latest_p2": []
+    },
+    "seconds": 19.17
+  }
+]

@@ -28,10 +28,13 @@ def parser():
     result.add_argument('--sync-knowledge', dest='sync_knowledge_before_start', action='store_true')
     result.add_argument('--service', choices=('conversation','tour'), help='Choose a business service; omitted opens a menu')
     result.add_argument('--tour-config', help='Use a separate registered tour directory; omitted retains the original tour')
+    result.add_argument('--tour-navigation', help='Bind prepared narration to the navigation route')
+    result.add_argument('--tour-voice-interrupt', choices=('wake','terminal'), default='wake',
+                        help='Integrated tour: wake word or Enter to interrupt')
     result.add_argument('--voice')
     boolean_option(result, 'timestamps', default=None)
     result.add_argument('--voice-provider', choices=('stepfun', 'doubao'),
-                        help='Defaults to doubao for both tours and conversation')
+                        help='Defaults to doubao for tours, stepfun for conversation')
     result.add_argument('--gestures', action='store_true', help='Enable simulated gesture planning')
     result.add_argument('--gesture-backend', choices=('simulated','unitree'))
     return result
@@ -129,7 +132,12 @@ def main(argv=None):
     validate_options(vars(args))
     if args.service == 'tour':
         from GuideBot.tour.assets import CONFIG, load_bundle
-        tour_points = load_bundle(args.tour_config or CONFIG)['definition']['points']
+        bundle = load_bundle(args.tour_config or CONFIG)
+        tour_points = bundle['definition']['points']
+        if args.tour_navigation:
+            from GuideBot.tour.integrated_navigation import load_config
+            args.tour_navigation = str(Path(args.tour_navigation).resolve())
+            load_config(args.tour_navigation, bundle)
     # Import-only bootstrap: no SDK initialization, models, recording or playback.
     from GuideBot.conversation.knowledge import load_secret
     if args.voice_provider == 'doubao':
@@ -156,7 +164,7 @@ def main(argv=None):
     planner_server = PlannerServer(runtime.root) if gestures else None
     try:
         if args.service == 'tour':
-            args.start_point = choose_start_point(tour_points)
+            args.start_point = 0 if args.tour_navigation else choose_start_point(tour_points)
         if planner_server:
             planner_server.start()
         runtime.start()
@@ -176,7 +184,12 @@ def main(argv=None):
             time.sleep(.1)
         print(f'ROS2 system ready (standby). Session logs: {runtime.root}/session', flush=True)
         print(f'{args.voice_provider} · LocalVQE v1.2 → AGC2 · Mode: {mode}', flush=True)
-        if args.service == 'tour':
+        if args.tour_navigation:
+            try:
+                input('按 Enter 出发前往第一点；到点转向后自动讲解和做手势；Ctrl+C取消：')
+            except EOFError:
+                raise RuntimeError('必须手动 Enter，未启用硬件') from None
+        elif args.service == 'tour':
             print('播放中空回车可打断并提问，输入点位编号切换，输入 stop 并回车停止。', flush=True)
         else:
             try:
@@ -191,7 +204,10 @@ def main(argv=None):
         (runtime.root/'session.json').write_text(json.dumps(index), encoding='utf-8')
         print('ROS2 session active.', flush=True)
         if args.service == 'tour':
-            print('空回车打断提问，看到“正在听”后开口；stop 回车退出。', flush=True)
+            print((('正在前往第一点；到点转向后自动讲解。'+
+                    ('讲解时可说“小创小创”或回车提问。' if args.tour_voice_interrupt == 'wake' else '本轮仅回车打断提问。')+
+                    'stop 回车退出。')
+                   if args.tour_navigation else '空回车打断提问，看到“正在听”后开口；stop 回车退出。'), flush=True)
         else:
             print('输入 wake 并回车打断并提问；空回车或 stop 停止会话。' if args.voice_provider=='doubao' else 'Press Enter to stop.',flush=True)
         while True:
@@ -200,6 +216,14 @@ def main(argv=None):
             health = check_session_health(runtime.root, session_id, mode)
             if health['state'] != 'active':
                 raise RuntimeError('ROS session ended: '+health['state'])
+            if args.tour_navigation:
+                tour_status = call(runtime.root/'ipc/resources.sock', dict(op='tour', session_id=session_id,
+                    generation=1, command='status'), 5)
+                if tour_status.get('phase') == 'COMPLETED':
+                    print('三点完整导览已结束。', flush=True)
+                    break
+                if tour_status.get('phase') == 'FAULT':
+                    raise RuntimeError('导览故障：'+str(tour_status.get('reason')))
             readable, _, _ = select.select([sys.stdin], [], [], .2)
             if readable:
                 raw_line = sys.stdin.readline()

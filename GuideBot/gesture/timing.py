@@ -14,9 +14,9 @@ def phases(asset, *, realtime=False):
     return (REALTIME_TRANSITION_S if realtime else TRANSITION_S), minimum_core_ms(asset['metadata'], asset['frames'])/1000., 0.
 
 
-def compile_intent(asset, keyframes, anchors, hold_s=0., *, allow_negative_start=False, transition_s=TRANSITION_S, minimum_transition_s=TRANSITION_S):
+def compile_intent(asset, keyframes, anchors, hold_s=0., *, allow_negative_start=False, transition_s=TRANSITION_S):
     """Compile independent anchors using an explicit offline or realtime entry."""
-    return compile_core(asset,keyframes,anchors,hold_s,allow_negative_start,transition_s,minimum_transition_s)
+    return compile_core(asset,keyframes,anchors,hold_s,allow_negative_start,transition_s)
 
 
 GRACE_SUBMIT_LEAD_S = .1

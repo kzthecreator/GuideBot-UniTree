@@ -1,11 +1,9 @@
 # 豆包实时对话：终端打断
 
-正式实时对话默认使用豆包；如需StepFun，显式添加`--voice-provider stepfun`。
-
 从方案A根目录启动：
 
 ```bash
-/home/kwx/.conda/envs/GuideBot-timestamps-gpu/bin/python main.py --service conversation --gesture-backend unitree
+/home/kwx/.conda/envs/GuideBot-timestamps-gpu/bin/python main.py --service conversation --voice-provider doubao --gesture-backend unitree
 ```
 
 启动就绪后按Enter激活，看到“正在听”即可直接说话，无需说“小创小创”。当前临时关闭语音关键词唤醒和打断，保留程序内voice_interrupt_enabled=True的恢复入口。

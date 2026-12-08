@@ -94,11 +94,10 @@ inline int integer_field(const nlohmann::json& object, const char* key,
 }
 
 inline Definition parse(const nlohmann::json& input) {
-    constexpr size_t kMaxSequenceSteps = 128;
     if (!input.is_object() || !input.contains("sequence_name") ||
         !input.contains("steps") || !input.at("steps").is_array() ||
-        input.at("steps").empty() || input.at("steps").size() > kMaxSequenceSteps)
-        throw std::runtime_error("sequence needs sequence_name and 1.." + std::to_string(kMaxSequenceSteps) + " steps");
+        input.at("steps").empty() || input.at("steps").size() > 64)
+        throw std::runtime_error("sequence needs sequence_name and 1..64 steps");
     for (auto it = input.begin(); it != input.end(); ++it)
         if (it.key() != "sequence_name" && it.key() != "steps" && it.key() != "preserve_transition")
             throw std::runtime_error("unknown sequence fields");

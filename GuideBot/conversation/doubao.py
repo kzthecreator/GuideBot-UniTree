@@ -89,11 +89,11 @@ def settings():
 
 
 class WakeWord:
-    def __init__(self, files, *, threshold=0.02, gain=2.0):
+    def __init__(self, files, *, threshold=0.02, gain=2.0, score=7.0, max_active_paths=24):
         import sherpa_onnx
         self.spotter = sherpa_onnx.KeywordSpotter(
-            **files, keywords_threshold=threshold, keywords_score=7.0,
-            max_active_paths=24, num_threads=1)
+            **files, keywords_threshold=threshold, keywords_score=score,
+            max_active_paths=max_active_paths, num_threads=1)
         self.gain = gain
         self.reset()
 
@@ -136,6 +136,7 @@ class DoubaoSession(ServiceRealtimeSession):
         self.microphone_suspended = threading.Event()
         self.terminal_wake = threading.Event()
         self.loop = self.transport_task = None
+        self.transport_cancel_requested = False
 
     def _request_initial_base_pose(self):
         if not (self.voice_interrupt_enabled and self.gesture_enabled and self.doubao['greeting']):
@@ -161,17 +162,44 @@ class DoubaoSession(ServiceRealtimeSession):
 
     def _run_doubao(self):
         try:
-            asyncio.run(self._dialogue())
+            asyncio.run(self._dialogue_with_shutdown())
         except asyncio.CancelledError:
             pass
         except Exception as error:
             if not self.stopping.is_set():
                 self.fail(error)
 
+    async def _dialogue_with_shutdown(self):
+        try:
+            await self._dialogue()
+        finally:
+            # Python 3.8 SSL transports finish their connection_lost callbacks
+            # asynchronously. Keep the loop alive after closing the websocket.
+            await asyncio.sleep(.25)
+
+    async def _close_dialog(self, ws):
+        closing = asyncio.ensure_future(ws.close())
+        try:
+            await asyncio.shield(closing)
+        except asyncio.CancelledError:
+            # A stop that arrives during a normal dialog close must not cancel
+            # that close and strand TLS callbacks on the soon-to-close loop.
+            await asyncio.shield(closing)
+            raise
+
     def _close_socket(self):
-        if self.loop is not None and not self.loop.is_closed():
-            # fail() can run on either the audio capture thread or the transport thread.
-            self.loop.call_soon_threadsafe(self.transport_task.cancel)
+        loop, task = self.loop, self.transport_task
+        if loop is None or loop.is_closed() or task is None:
+            return
+        def cancel_once():
+            if not getattr(self, 'transport_cancel_requested', False) and not task.done():
+                self.transport_cancel_requested = True
+                task.cancel()
+        try:
+            loop.call_soon_threadsafe(cancel_once)
+        except RuntimeError:
+            if not loop.is_closed():
+                raise
 
     async def _connection_socket(self):
         """Limit this connection's MSS for paths that drop full-size TCP packets.
@@ -228,7 +256,7 @@ class DoubaoSession(ServiceRealtimeSession):
                 break
             except (asyncio.TimeoutError, OSError, ConnectionClosed, InvalidHandshake) as error:
                 if ws is not None:
-                    await ws.close()
+                    await self._close_dialog(ws)
                     ws = None
                 elif raw is not None:
                     raw.close()
@@ -243,14 +271,14 @@ class DoubaoSession(ServiceRealtimeSession):
                 await asyncio.sleep(attempt)
             except BaseException:
                 if ws is not None:
-                    await ws.close()
+                    await self._close_dialog(ws)
                 elif raw is not None:
                     raw.close()
                 raise
         try:
             yield ws
         finally:
-            await ws.close()
+            await self._close_dialog(ws)
 
     def _ready_message(self):
         if self.voice_interrupt_enabled:return f'豆包已就绪，请说{self.doubao["wake_hint"]}。'
@@ -305,24 +333,12 @@ class DoubaoSession(ServiceRealtimeSession):
     async def _send_event(ws, kind, **fields):
         await ws.send(json.dumps(dict(type=kind, **fields), ensure_ascii=False))
 
-    def _decode(self, message):
+    @staticmethod
+    def _decode(message):
         event = json.loads(message)
         if event['type'] == 'error':
             detail = event.get('error') or event
-            code = str(detail.get('code', detail.get('status_code', 'unknown')))
-            description = str(detail.get('message') or detail.get('msg') or '')
-            # Do not dump the event: it can include request/authentication data.
-            for value in getattr(self, 'doubao', {}).get('headers', {}).values():
-                if value:
-                    description = description.replace(str(value), '[redacted]')
-            secret = getattr(self, 'secret', None)
-            if secret:
-                description = description.replace(secret, '[redacted]')
-            description = ' '.join(description.split())[:1500]
-            reason = 'SeedDuplex 服务错误 ' + code
-            if description:
-                reason += ': ' + description
-            raise RuntimeError(reason)
+            raise RuntimeError('SeedDuplex 服务错误 ' + str(detail.get('code', detail.get('status_code', 'unknown'))))
         if event['type'] == 'session.closed':
             raise RuntimeError('SeedDuplex 会话已结束')
         return event
@@ -376,10 +392,18 @@ class DoubaoSession(ServiceRealtimeSession):
     question_timeout_s = None
     idle_after_reply = False
 
+    def _can_begin_question(self):
+        return True
+
+    def _detect_wake(self, pcm):
+        return self.wake.detect(pcm)
+
     def request_wake(self):
         """Queue a terminal wake; transport owns cancellation and question setup."""
         if self.stopping.is_set() or not self.ready.is_set() or self.loop is None:
             raise ValueError('豆包尚未就绪，不能开始提问')
+        if not self._can_begin_question():
+            raise ValueError('当前正在导航或结束，停稳后再提问')
         self.terminal_wake.set()
 
     async def _wake_tour(self, ws, state, rid, source):
@@ -421,6 +445,8 @@ class DoubaoSession(ServiceRealtimeSession):
                 terminal_wake = getattr(self, 'terminal_wake', None)
                 if terminal_wake is not None and terminal_wake.is_set():
                     terminal_wake.clear()
+                    if not self._can_begin_question():
+                        continue
                     if state == 'listen' and not awaiting_reply:
                         self.report('doubao.already_listening', '当前已在收听，请直接提问。')
                     else:
@@ -541,7 +567,7 @@ class DoubaoSession(ServiceRealtimeSession):
                         uploaded = True
                         self.report('doubao.first_uplink', '已发送本轮首帧麦克风音频。',
                                     turn=self.current_turn + 1)
-                elif self.voice_interrupt_enabled and self.wake.detect(pcm):
+                elif self.voice_interrupt_enabled and self._can_begin_question() and self._detect_wake(pcm):
                     if self.idle_after_reply:
                         await self._wake_tour(ws, state, rid, 'wake_word')
                         return 'listen'

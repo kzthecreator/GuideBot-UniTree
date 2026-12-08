@@ -7,7 +7,7 @@ ASSETS = REPO / 'assets/motions'
 DRIVER = REPO / 'GuideBot/robot/motion/native'
 LIMITS = REPO / 'developer/config/robot/arm_joint_limits.json'
 BUILD = Path(os.environ.get('GUIDEBOT_MOTION_BUILD_DIR',
-                         Path.home()/'.local/share/guidebot/deps/motion/build-live-a-core-v2'))
+                         Path.home()/'.local/share/guidebot/deps-doubao-02-settle/motion/build-guidebot-layout'))
 
 
 def server_arguments():
