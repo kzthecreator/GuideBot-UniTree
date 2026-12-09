@@ -1,3 +1,35 @@
+# 2026-12-09 当前工作上传
+
+用户授权上传全部当前工作：包括导航栈/RViz/初始点初始化、任务一独立问答测试、用户移动后的任务二测试路径及只读M260C USB诊断工具。推送前完整700项单测通过（/tmp/guidebot-pre-push-20261209.log），main --check和四场景prepare_assets --check通过，暂存文件密钥特征扫描无命中，未调用云API或启动真实硬件。提交至当前codex/competition-integration-20261208，不合并main。下方“未提交/推送”是各轮实施时的历史状态，由本条覆盖。
+
+---
+
+# 2026-12-09 新增任务一独立问答/唤醒退出工具
+
+新增tools/task1:consultant/test_conversation.py，首Enter授权真实云端/录音播放后直接进入listen，复用TaskConversation._options('consultant')加载三家正式prompt/工具白名单和共同DSP配置，复用conversation.build_session及正式detect_listen_wake/_task_wake回调。关闭欢迎语、timestamps、gestures；不导入/启动ROS或导航运行栈，不切任务二。聆听时唤醒结束为wake_detected成功，即使正式_task_wake也同时设置stopping不误判错误；回复期间不打断，正式迟到结果处理保持不变。Enter仅mark_speech，stop/Ctrl+C退出。默认全局供应商和判停，支持--voice-provider及--force-submit/--no-force-submit临时覆盖。实验目录在外部~/.local/state/guidebot/experiments/consultant-conversation-*，保存prompt/skills快照、experiment.json、result.json及会话原有日志/音频。脚本从祖先定位repo，支持VS Code直接运行。目录README含命令和范围。
+
+5项专属测试验证三家正式profile与listen配置、生产_task_wake成功退出、Enter仅标记、启动取消无连接以及结果/清理；日志/tmp/guidebot-consultant-trial-tests.log。关联正式任务回归见/tmp/guidebot-consultant-trial-regression.log。未实际调用API/启动麦克风、播放或机器人。用户自行Enter现场验收；未提交/推送本轮。
+
+---
+
+# 2026-12-09 正式任务导航初始化、桌面RViz与点位初始定位
+
+用户暂停M260C恢复，要求main.py初始化自动启动定位导航栈/打开RViz并交互设置初始位置。新增GuideBot/navigation/stack.py承接原tools/navigation/common.py的共用实现，工具保留同名导出；生产代码不依赖tools。初始化先检查/启动当前地图guidebot-nav-guard，等map_server和amcl active（不等需要map→odom的规划节点，避免未设初始位置互锁），检查当前地图一致性；同地图复用、不同地图明确拒绝。新GuideBot/navigation/initialization.py发现调用者或当前用户已有图形桌面DISPLAY/XAUTHORITY（支持SSH启动时寻找NoMachine已有会话），用xdpyinfo验证，再检查同显示器中的容器rviz2，已存在复用，否则后台打开并保存rviz.log。未找到可访问桌面时停止并提示先连接NoMachine，不启动运动。尚未真机验证自动桌面发现。
+
+初始化提示0/1/2/3使用已录点坐标与yaw作为当前位置估计；y不发布initialpose，仅检查新鲜TF；空Enter默认None/1→point0、2→point1、3→point2。点0来自reference_start_point0，其他来自当前map绑定的waypoints。新容器helper initialize_task_pose.py（保留原set_initial_pose.py接口不改）等订阅者后发布map帧初始位姿，等待发布时间之后的AMCL反馈及新鲜TF；失败重选。成功后再等规划/控制/bt节点active。最后沿用main原Enter授权后才启动正式任务/运动/音频。--check在任何Docker/GUI/位置输入之前退出；conversation不触发导航初始化。定位初始化不证明物理位置正确，需用户在RViz核对激光与地图。导航定位栈与RViz退出任务后保留。
+
+同时保留用户手工移动的tools/task2:guide/test_tour_wake.py，并将现役测试导入适配该路径；未恢复旧tools/test_tour_wake.py。完整695项单测通过；离线验证日志/tmp/guidebot-nav-bootstrap-final.log和/tmp/guidebot-nav-initialization-tests.log；main --check、--task3 --check通过。未启动真实导航容器、RViz、ROS、机器人运动/音频，未调用云API。本轮未提交/推送。
+
+M260C问题证据：/tmp/guidebot-m260c-usb-root.json显示上电时整个1-2.1下游Hub缺席，开机1983秒插拔才出现，1994秒数据串口出现，不能归因于串口检测太快；用户要求先搁置。只读采集脚本test/tools/audio/diagnose_m260c_usb.py保留，未验证的恢复草稿已删除，没有安装USB复位或自启服务。
+
+---
+
+# 2026-12-09 VS Code直接运行唤醒工具的导入修复
+
+用户已手工把tools/test_tour_wake.py移动到tools/task2:guide/test_tour_wake.py；旧parents[1]把tools误作仓库根导致ModuleNotFoundError。已保留用户移动，改为沿脚本祖先查找同时含main.py和GuideBot目录的根并加入sys.path，不依赖cwd或固定层数。从/tmp使用GuideBot Python运行新绝对路径--help通过；未启动音频/设备或调用API。原文档与测试中的旧入口引用尚未随用户此次手工移动整体迁移；此轮只修直接运行。未提交/推送此轮改动。
+
+---
+
 # 2026-12-08 历史归档、旧入口退役与电梯point3统一
 
 用户确认归档清单并要求上传当前全部工作；随后明确电梯点位为point3。旧guide/config、qwen_resume_experiment.py、test/tools/tour及旧20题回放/标记修复/报告脚本归档archive/legacy/cleanup-20261208，manifest与README说明来源与非现役性质。旧流程专属测试随迁；混合测试仅移除已归档流程的用例、保留当前功能。旧launcher/services和部分测试/根README保留修改前快照。旧--service tour、--tour-config、--tour-resume-planner正式退役；main.py --task 2为正式导览，tools/test_tour_wake.py模拟/真实测试均保留。共享guide播放/控制器/注册原子写/动作验证/音频处理模块仍被正式链路依赖，不整文件搬走；旧plan默认配置路径仅指向归档副本供兼容函数/测试使用，不恢复旧入口。collect_wake_during_tour.py --detect-wake基线、采集工具和当前资产均保留。README改为当前入口，历史详细报告保持原位。

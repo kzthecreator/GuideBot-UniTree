@@ -12,7 +12,11 @@ import select
 import sys
 import time
 import uuid
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+# Resolve from the script, independently of VS Code's working directory and
+# the number of tool subdirectories.
+_repo_root = next(parent for parent in Path(__file__).resolve().parents
+                  if (parent / 'main.py').is_file() and (parent / 'GuideBot').is_dir())
+sys.path.insert(0, str(_repo_root))
 
 from GuideBot.asset_store import AssetStore
 from GuideBot.configuration import REPO

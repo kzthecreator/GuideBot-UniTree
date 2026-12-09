@@ -1,3 +1,5 @@
+> 2026-12-09 导航初始化更新：main.py比赛任务现在自动启动/复用地图定位栈，并在可访问的NoMachine桌面打开/复用RViz。初始化输入0/1/2/3设置对应位置与朝向，y保留RViz手动设置；Enter默认全流程/任务1→point0、任务2→point1、任务3→point2。定位反馈确认后，再Enter授权任务运动和收音。--check仍纯资源检查；--service conversation不启动导航栈。
+
 > 2026-12-08：旧--service tour、--tour-config和--tour-resume-planner入口已退役，旧配置/制作工具见archive/legacy/cleanup-20261208。当前导览使用main.py --task 2，反复打断测试使用tools/test_tour_wake.py，素材维护使用tools/prepare_assets.py。
 
 # 三任务整合验收

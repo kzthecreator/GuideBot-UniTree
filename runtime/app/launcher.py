@@ -143,7 +143,7 @@ def main(argv=None):
         args.force_submit = common['endpointing']['mode'] == 'local_vad'
     if args.service == 'competition':
         from GuideBot.task.runtime import preflight
-        preflight(vars(args))
+        navigation_prepared = preflight(vars(args))
         if args.check:
             print('比赛资源检查通过；未启动设备或调用API。')
             return 0
@@ -175,6 +175,9 @@ def main(argv=None):
     if gestures and not args.no_motion:
         from GuideBot.actions.provider import validate_configuration
         validate_configuration()
+    if args.service == 'competition':
+        from GuideBot.navigation.initialization import initialize_navigation
+        args.navigation_initialization = initialize_navigation(navigation_prepared['navigation'], args.task)
     mode = 'robot' if args.gesture_backend == 'unitree' else 'simulation' if gestures else 'voice'
     runtime = LocalRuntime(timing=os.environ.get('GUIDEBOT_GESTURE_TIMING_MODE', 'immediate'),
                            prepared_only=args.no_motion)

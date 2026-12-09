@@ -46,7 +46,7 @@ case "$action" in
     ;;
   rviz)
     if [[ -z "${DISPLAY:-}" ]]; then
-      echo '当前终端没有图形转发。请从 WSL 用 ssh -X 登录后再运行。' >&2; exit 2
+      echo '未找到图形桌面。请先连接NoMachine桌面，或配置SSH X11转发。' >&2; exit 2
     fi
     auth_file="$ROOT/runtime/rviz_guard_auth_$$"
     touch "$auth_file"; chmod 600 "$auth_file"

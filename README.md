@@ -11,6 +11,8 @@ python main.py --service conversation
 python main.py --task 2 --voice-provider stepfun
 ```
 
+正式任务初始化会自动启动或复用当前地图的定位栈，并在当前用户的NoMachine桌面打开或复用RViz。请先连接NoMachine。按提示输入0/1/2/3设置对应点的位置和朝向，输入y保留RViz手动定位；直接Enter时，全流程/任务1默认point0、任务2默认point1、任务3默认point2。确认定位反馈后，仍需最后一次Enter授权开始任务；初始化不会导航移动。--check不启动上述服务。
+
 --task接受1/2/3；--voice-provider接受qwen/stepfun/doubao。--no-motion仅关闭实时回复的LLM手势规划，导航及预录动作不变。凭据读取本机共享/opt/api_keys，不提交Git。
 
 ## 当前目录
@@ -28,8 +30,8 @@ python main.py --task 2 --voice-provider stepfun
 ```bash
 python tools/prepare_assets.py --check
 python tools/prepare_assets.py --help
-python tools/test_tour_wake.py --point 1 --mode simulate
-python tools/test_tour_wake.py --point 2 --mode real
+python "tools/task2:guide/test_tour_wake.py" --point 1 --mode simulate
+python "tools/task2:guide/test_tour_wake.py" --point 2 --mode real
 python test/diagnostics/audio/collect_wake_during_tour.py --detect-wake
 ```
 

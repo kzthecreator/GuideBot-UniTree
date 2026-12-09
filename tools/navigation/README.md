@@ -37,7 +37,7 @@ python tools/navigation/record_points.py --point 2
 
 点位覆盖保存到`assets/navigation/points.json`，不创建历史文件。完整重录在第一次成功保存point0时清空旧点，之后逐个保存；中途退出会保留已录点。指定`--point`只修改该点，保留同地图其他点。地图换过后必须完整重录，不能把旧地图的坐标混入新地图。
 
-到达朝向和讲解朝向均使用录入时的朝向。正式任务优先读取这份素材，point3映射为任务三的`elevator`；没有新素材时仍兼容原`GuideBot/navigation/config/competition.json`。
+到达朝向和讲解朝向均使用录入时的朝向。正式任务优先读取这份素材，point3就是任务三的电梯目的地；没有新素材时仍兼容原`GuideBot/navigation/config/competition.json`。
 
 ## 3. Enter逐点导航
 
@@ -62,3 +62,5 @@ bash runtime/navigation/g1_nav2/run_guard_055_squeeze_07_turn.sh stop
 ```
 
 试走日志在`~/.local/state/guidebot/navigation/tools/route-*/navigation.log`。
+
+正式main.py比赛任务已自动启动/复用同一定位栈并打开RViz，无需另开终端启动。初始化选择0/1/2/3设置已录点为当前位置；y保留手动定位；Enter按task默认point0/point1/point2。定位与RViz在任务结束后保留用于观察，可用上面的stop命令结束。

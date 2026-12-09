@@ -10,7 +10,9 @@ import unittest
 from unittest.mock import Mock,patch
 import wave
 import numpy as np
-from tools.test_tour_wake import build_trial,mark_attempt,main
+import importlib
+wake_trial=importlib.import_module('tools.task2:guide.test_tour_wake')
+build_trial,mark_attempt,main=wake_trial.build_trial,wake_trial.mark_attempt,wake_trial.main
 
 class Identity:
     def __init__(self,*args,**kwargs):self.stats={}
@@ -52,7 +54,7 @@ class WakeTrialTests(unittest.TestCase):
                 while not stopping.wait(.016):
                     yield seq,np.ones((256,8),dtype='<i2'),time.monotonic();seq+=1
             client=Mock();client.SetVolume.return_value=0;client.GetVolume.return_value=(0,{'volume':100});client.PlayStream.return_value=(0,None)
-            with patch('tools.test_tour_wake.AssetStore') as store, \
+            with patch.object(wake_trial,'AssetStore') as store, \
                     patch('GuideBot.conversation.m260c.WakeWord',Wake), \
                     patch('GuideBot.conversation.m260c.audio_settings',return_value={'denoise_model':'unused','listen_denoise':False,'listen_agc':False,'aec_threads':1}), \
                     patch('GuideBot.conversation.configuration.apply_audio',side_effect=lambda value:value), \
@@ -83,6 +85,6 @@ class WakeTrialTests(unittest.TestCase):
             self.assertEqual(sum(e['type']=='client.tour.narrating' for e in events),3)
 
     def test_cancel_before_start_never_loads_models_or_cloud(self):
-        with patch('builtins.input',side_effect=EOFError),patch('tools.test_tour_wake.build_trial') as build,patch('builtins.print'):
+        with patch('builtins.input',side_effect=EOFError),patch.object(wake_trial,'build_trial') as build,patch('builtins.print'):
             self.assertEqual(main([]),0)
             build.assert_not_called()
