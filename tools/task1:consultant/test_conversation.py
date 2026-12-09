@@ -45,6 +45,10 @@ def build_trial(args, directory):
     session.task_wake_callback = on_wake
     session.detect_listen_wake = True
     session._initial_dialog_state = lambda: 'listen'
+    session._ready_message = lambda: (
+        '任务一问答已就绪，请直接提问，无需先唤醒；聆听时说“{}”结束测试；'
+        '回复期间不打断，空Enter仅标记发言，stop退出。'.format(
+            ' / '.join(session.audio_options['wake_words'])))
     profile = REPO/'GuideBot/task/consultant/providers'/options['voice_provider']
     for name in ('prompt.md','skills.json'):
         (directory/name).write_bytes((profile/name).read_bytes())
