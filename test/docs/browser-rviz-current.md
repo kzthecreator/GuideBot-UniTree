@@ -6,6 +6,15 @@
 
 ## 当前使用
 
+首次使用浏览器监控的机器人账户（包括 Windows 启动器）需要准备本账户的组件。用 SSH 登录实际运行监控的账户，在含有 `tools/navigation/prepare_monitor.py` 的仓库内执行：
+
+```bash
+conda activate GuideBot
+python test/tools/navigation/browser_rviz.py setup
+```
+
+该命令将 Ubuntu 软件包解压到本账户的 `~/.local/share/guidebot/deps/browser-rviz`。看到 `Private desktop dependencies ready` 后即可重试启动器。启动器要求运行中的导航栈与所选仓库一致。
+
 机器人终端一仍按既定流程手动启动当前地图：
 
 ```bash
