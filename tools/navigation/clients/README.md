@@ -27,6 +27,10 @@ ssh -S "$(cat "$HOME/.guidebot-monitor/unitree/control-path")" -O exit unitree
 
 ## Windows
 
+只看 `fk` 已打开的界面时，将同目录的 `Watch-GuideBot-Monitor.cmd` 保存到 Windows 桌面，一次下载后即可双击使用。它用 `kwx@100.101.36.77` 将机器人上的 6080 转发至本地 16080，检测到 noVNC 页面后以旁观模式打开浏览器。保留 SSH 窗口，在浏览器输入当前 VNC 会话密码。看完关闭 SSH 窗口。
+
+双击后如果看到 `Could not resolve hostname unitree`，请在 Windows 本地 PowerShell 运行 `ssh.exe -G unitree | Select-String '^(hostname|user) '` 检查 Windows OpenSSH 实际使用的地址和账户。若输出仍是 `hostname unitree`，检查 Windows 用户目录下的 `.ssh\config`，以及 VS Code 是否使用了单独的 SSH 配置文件。也可以从桌面运行 `.\Open-GuideBot-Monitor.cmd -SshHost 用户名@机器人地址 -Repository 仓库目录名`，显式传入 SSH 地址和已包含 `tools/navigation/prepare_monitor.py` 的仓库。
+
 在本地PowerShell下载两个文件到桌面：
 
 ```powershell

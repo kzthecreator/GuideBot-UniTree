@@ -1,6 +1,7 @@
 """Qwen native realtime cloud over the shared M260C policy."""
 import asyncio
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 import json
 import math
 import threading
@@ -45,6 +46,10 @@ class QwenM260CSession(M260CSession):
     def __init__(self, *args, qwen, **kwargs):
         self.qwen = qwen
         super().__init__(*args, provider_options=qwen, **kwargs)
+
+    def _dialog_instructions(self):
+        date = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
+        return super()._dialog_instructions().replace('{beijing_date}', date)
 
     def _speech_configuration(self, requested_voice):
         return self.qwen['voice'], self.qwen['speech_rate']
