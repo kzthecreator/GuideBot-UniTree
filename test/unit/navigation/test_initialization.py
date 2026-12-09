@@ -1,5 +1,8 @@
 """Main's stack/desktop/pose bootstrap, without Docker, ROS or motion."""
 import subprocess
+import json
+import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 from types import SimpleNamespace
@@ -11,6 +14,10 @@ from GuideBot.navigation import stack
 class InitializationTests(unittest.TestCase):
     def setUp(self):
         self.ready=patch.object(init,'wait_navigation_ready').start()
+        self.browser=patch('GuideBot.navigation.browser_monitor.require_browser_if_running',return_value=None).start()
+        patch.object(init,'ssh_forwarded_environments',return_value=[]).start()
+        self.render_error=patch.object(init,'rviz_render_error',return_value=None).start()
+        patch.object(init,'RVIZ_WINDOW_SETTLE_S',0).start()
         self.addCleanup(patch.stopall)
 
     def test_default_points_and_explicit_overrides(self):
@@ -31,8 +38,8 @@ class InitializationTests(unittest.TestCase):
     def test_stack_then_rviz_then_pose_with_all_task_defaults(self):
         for task, point in [(None,'point0'),(1,'point0'),(2,'point1'),(3,'point2')]:
             events=[]
-            with patch.object(init,'ensure_navigation',side_effect=lambda m:events.append(('stack',m))), \
-                 patch.object(init,'ensure_rviz',side_effect=lambda:events.append(('rviz',))), \
+            with patch.object(init,'require_navigation',side_effect=lambda m:events.append(('stack',m))), \
+                 patch.object(init,'require_rviz',side_effect=lambda:events.append(('rviz',))), \
                  patch('builtins.input',side_effect=lambda _:events.append(('prompt',)) or ''), \
                  patch.object(init,'run',side_effect=lambda argv,**kw:events.append(('pose',argv))),patch('builtins.print'):
                 result=init.initialize_navigation(self.config(),task)
@@ -43,7 +50,7 @@ class InitializationTests(unittest.TestCase):
             self.assertEqual(float(argv[argv.index('--x')+1]),int(point[-1]))
 
     def test_manual_pose_is_not_overwritten(self):
-        with patch.object(init,'ensure_navigation'),patch.object(init,'ensure_rviz'), \
+        with patch.object(init,'require_navigation'),patch.object(init,'require_rviz'), \
              patch('builtins.input',return_value='y'),patch.object(init,'run') as publish, \
              patch.object(init,'read_pose',return_value=dict(x=8,y=9,yaw=1)) as read,patch('builtins.print'):
             result=init.initialize_navigation(self.config(),2)
@@ -52,7 +59,7 @@ class InitializationTests(unittest.TestCase):
 
     def test_missing_point_and_failed_feedback_require_reselection(self):
         config=self.config();config['waypoints'].pop('point3')
-        with patch.object(init,'ensure_navigation'),patch.object(init,'ensure_rviz'), \
+        with patch.object(init,'require_navigation'),patch.object(init,'require_rviz'), \
              patch('builtins.input',side_effect=['3','1','y']),patch('builtins.print'), \
              patch.object(init,'run',side_effect=subprocess.TimeoutExpired('pose',35)) as publish, \
              patch.object(init,'read_pose',return_value=dict(x=0,y=0,yaw=0)):
@@ -60,11 +67,33 @@ class InitializationTests(unittest.TestCase):
         publish.assert_called_once();self.assertIsNone(result['point'])
 
     def test_rviz_reuses_only_the_selected_desktop(self):
-        with patch.object(init,'desktop_environment',return_value={'DISPLAY':':7'}), \
-             patch.object(init.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as inspect, \
+        with patch.object(init,'x11_environment',return_value={'DISPLAY':':7'}), \
+             patch.object(init,'rviz_window_visible',return_value=True) as visible, \
              patch.object(init.subprocess,'Popen') as start,patch('builtins.print'):
             init.ensure_rviz()
-        self.assertIn(':7',inspect.call_args.args[0]);start.assert_not_called()
+        visible.assert_called_once_with({'DISPLAY':':7'});start.assert_not_called()
+
+    def test_rviz_does_not_report_success_for_a_failed_launcher(self):
+        with tempfile.TemporaryDirectory() as folder, \
+             patch.object(init,'STATE',Path(folder)), \
+             patch.object(init,'x11_environment',return_value={'DISPLAY':':7'}), \
+             patch.object(init,'rviz_window_visible',return_value=False), \
+             patch.object(init.subprocess,'Popen',return_value=Mock(poll=Mock(return_value=1))), \
+             patch('builtins.print') as message:
+            with self.assertRaisesRegex(RuntimeError,'未成功打开'):
+                init.ensure_rviz()
+        self.assertFalse(any('已确认RViz窗口' in str(call) for call in message.call_args_list))
+
+    def test_rviz_requires_a_real_window_before_confirming_open(self):
+        with tempfile.TemporaryDirectory() as folder, \
+             patch.object(init,'STATE',Path(folder)), \
+             patch.object(init,'x11_environment',return_value={'DISPLAY':':7'}), \
+             patch.object(init,'rviz_window_visible',side_effect=[False,False,True]) as visible, \
+             patch.object(init.subprocess,'Popen',return_value=Mock(poll=Mock(return_value=None))), \
+             patch.object(init.time,'sleep'),patch('builtins.print') as message:
+            init.ensure_rviz()
+        self.assertEqual(visible.call_count,3)
+        self.assertTrue(any('已确认RViz窗口' in str(call) for call in message.call_args_list))
 
     def test_wrong_map_is_rejected_without_starting_another_container(self):
         with patch.object(stack,'container_running',return_value=True), \
@@ -107,3 +136,82 @@ class InitializationTests(unittest.TestCase):
     def test_navigation_readiness_is_checked_after_pose(self):
         with patch.object(stack,'run',return_value=SimpleNamespace(stdout='active [3]\n'*3)),patch('builtins.print'):
             stack.wait_navigation_ready()
+
+
+
+
+
+
+
+    def test_missing_forwarding_fails_without_launching_anything(self):
+        with patch.object(init,'nav_environment',return_value={}), \
+             patch.object(init.subprocess,'Popen') as start:
+            with self.assertRaisesRegex(init.DesktopUnavailable,'ssh -X'):
+                init.x11_environment()
+        start.assert_not_called()
+
+    def test_windows_uses_only_current_ssh_display(self):
+        env={'DISPLAY':'localhost:12.0','XAUTHORITY':'/current/ssh/auth'}
+        with patch.object(init,'nav_environment',return_value=env), \
+             patch.object(init.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as probe:
+            self.assertEqual(init.x11_environment(),env)
+        self.assertEqual(probe.call_args.kwargs['env']['DISPLAY'],'localhost:12.0')
+
+
+    def test_vscode_can_reuse_unique_live_ssh_forwarding_session(self):
+        with patch.object(init,'nav_environment',return_value={}), \
+             patch.object(init,'ssh_forwarded_environments',create=True,return_value=[{'DISPLAY':'localhost:10.0'}]), \
+             patch.object(init.subprocess,'run',return_value=SimpleNamespace(returncode=0,stderr='')),patch('builtins.print'):
+            self.assertEqual(init.x11_environment()['DISPLAY'],'localhost:10.0')
+
+    def test_multiple_forwarded_displays_require_explicit_selection(self):
+        with patch.object(init,'nav_environment',return_value={}), \
+             patch.object(init,'ssh_forwarded_environments',return_value=[{'DISPLAY':'localhost:10.0'},{'DISPLAY':'localhost:11.0'}]), \
+             patch.object(init.subprocess,'run',return_value=SimpleNamespace(returncode=0,stderr='')):
+            with self.assertRaisesRegex(init.DesktopUnavailable,'多个有效SSH'):
+                init.x11_environment()
+
+    def test_forwarding_error_includes_actual_display_and_probe_failure(self):
+        with patch.object(init,'nav_environment',return_value={'DISPLAY':'localhost:99.0'}), \
+             patch.object(init.subprocess,'run',return_value=SimpleNamespace(returncode=1,stderr='unable to open display')):
+            with self.assertRaisesRegex(init.DesktopUnavailable,'localhost:99.0.*unable to open display'):
+                init.x11_environment()
+
+    def test_glx_failure_does_not_report_window_as_usable(self):
+        with patch.object(init,'x11_environment',return_value={'DISPLAY':':7'}), \
+             patch.object(init,'rviz_window_visible',return_value=True),patch('builtins.print') as output:
+            self.render_error.return_value='OpenGL/GLX渲染失败'
+            with self.assertRaisesRegex(RuntimeError,'GLX'):
+                init.ensure_rviz()
+        self.assertFalse(any('复用现有窗口' in str(call) for call in output.call_args_list))
+
+    def test_main_requires_existing_stack_and_does_not_start_it(self):
+        with patch.object(stack,'container_running',return_value=False), \
+             patch.object(stack.subprocess,'Popen') as start:
+            with self.assertRaisesRegex(RuntimeError,'请先手动运行'):
+                stack.require_navigation('test-map')
+        start.assert_not_called()
+
+    def test_main_requires_existing_rviz_and_does_not_launch_it(self):
+        with patch.object(init,'x11_environment',return_value={'DISPLAY':'localhost:10.0'}), \
+             patch.object(init,'rviz_window_visible',return_value=False), \
+             patch.object(init.subprocess,'Popen') as start:
+            with self.assertRaisesRegex(RuntimeError,'先.*手动打开RViz'):
+                init.require_rviz()
+        start.assert_not_called()
+
+    def test_initialization_does_not_publish_before_manual_prerequisites(self):
+        with patch.object(init,'require_navigation',side_effect=RuntimeError('stack absent')), \
+             patch.object(init,'require_rviz') as rviz,patch.object(init,'run') as publish, \
+             patch('builtins.input') as prompt,patch('builtins.print'):
+            with self.assertRaisesRegex(RuntimeError,'stack absent'):
+                init.initialize_navigation(self.config(),1)
+        rviz.assert_not_called();publish.assert_not_called();prompt.assert_not_called()
+
+    def test_browser_monitor_satisfies_manual_rviz_without_xquartz(self):
+        state={'state':'running','monitor_only':True}
+        self.browser.return_value=state
+        with patch.object(init,'x11_environment',side_effect=AssertionError('No XQuartz needed')), \
+             patch.object(init.subprocess,'Popen') as launch:
+            self.assertEqual(init.require_rviz(),state)
+        launch.assert_not_called()

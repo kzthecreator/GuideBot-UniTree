@@ -34,7 +34,8 @@ def build_trial(args, directory):
     owner = SimpleNamespace(options=options)
     options, prepared = TaskConversation(owner)._options('consultant')
     prepared['greeting'] = False
-    prepared['audio']['listen_wake'] = True
+    from GuideBot.task.consultant.wake import configure_exit
+    configure_exit(prepared)
     session = build_session(options, directory, prepared, None)
     finished = threading.Event()
     wake = {}

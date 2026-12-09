@@ -62,7 +62,7 @@ def stop(process):
 
 
 def open_rviz():
-    if not os.environ.get('DISPLAY'):raise RuntimeError('--rviz需要在NoMachine桌面终端运行')
+    if not os.environ.get('DISPLAY'):raise RuntimeError('--rviz需要在SSH X11转发终端运行')
     auth=NAV/'runtime'/('mapping-xauth-'+uuid.uuid4().hex)
     auth.touch(mode=0o600)
     data=run(['xauth','nlist',os.environ['DISPLAY']],capture_output=True).stdout
@@ -78,13 +78,13 @@ def open_rviz():
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--name',default='competition',help='新地图名，默认competition')
-    parser.add_argument('--rviz',action='store_true',help='同时在NoMachine桌面打开建图RViz')
+    parser.add_argument('--rviz',action='store_true',help='同时通过SSH X11转发打开建图RViz')
     args=parser.parse_args()
     if not re.fullmatch('[A-Za-z0-9_-]+',args.name):parser.error('地图名仅允许字母、数字、下划线和短横线')
     with tool_lock():
         for name in ('guidebot-nav-guard','guidebot-mapping','guidebot-nav-preview','guidebot-nav-preview-04'):
             if container_running(name):raise RuntimeError('请先在原终端停止 '+name+'；建图不能与旧定位同时运行')
-        if args.rviz and not os.environ.get('DISPLAY'):raise RuntimeError('--rviz请在NoMachine桌面终端使用')
+        if args.rviz and not os.environ.get('DISPLAY'):raise RuntimeError('--rviz请在SSH X11转发终端使用')
         try:old=active_map()
         except FileNotFoundError:old=None
         MAPS.mkdir(parents=True,exist_ok=True)

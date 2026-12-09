@@ -1,3 +1,5 @@
+> 本文是2026-11旧导航浏览器工具的历史说明，不直接适用于当前05导航栈。2026-12-09新监控入口为tools/navigation/browser_rviz.py，见browser-rviz-current.md；新入口不启动另一套导航/传感器，沿用人工启动和main的point初始化。
+
 # Mac 浏览器使用原生 RViz
 
 导航更新：`start --navigation` 已接入Nav2目标、路径和点云代价地图；当前后台桌面使用该模式。

@@ -44,18 +44,13 @@ def nav_environment():
 
 
 def ensure_navigation(map_id):
-    """Start localization only; this command does not enable the velocity bridge."""
-    process = None
+    """Validate localization manually started by the operator; never launch it."""
     STATE.mkdir(parents=True,exist_ok=True)
     log=STATE/'navigation-stack.log'
     if not container_running(CONTAINER):
-        with log.open('a') as out:
-            process=subprocess.Popen(['bash',str(NAV/'run_guard_055_squeeze_07_turn.sh'),'start',map_id],
-                cwd=str(REPO),env=nav_environment(),stdout=out,stderr=subprocess.STDOUT,start_new_session=True)
+        raise RuntimeError('导航栈尚未启动。请先手动运行：bash '+str(NAV/'run_guard_055_squeeze_07_turn.sh')+' start '+map_id)
     deadline=time.monotonic()+60
     while time.monotonic()<deadline:
-        if process is not None and process.poll() is not None:
-            raise RuntimeError('导航启动失败；查看 '+str(log))
         if container_running(CONTAINER):
             try:
                 result=run(['docker','exec',CONTAINER,'bash','-c',
@@ -75,8 +70,6 @@ def ensure_navigation(map_id):
             except (subprocess.SubprocessError, OSError):
                 pass
         time.sleep(.5)
-    if process is not None:
-        process.terminate()
     raise RuntimeError('导航定位栈60秒内未就绪；查看 '+str(log))
 
 
@@ -112,3 +105,8 @@ def wait_navigation_ready():
             pass
         time.sleep(.5)
     raise RuntimeError('设置位置后导航节点仍未就绪；请查看导航栈日志')
+
+
+def require_navigation(map_id):
+    """Validate an operator-started stack; never launch or restart it."""
+    return ensure_navigation(map_id)

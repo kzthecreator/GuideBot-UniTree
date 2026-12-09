@@ -56,6 +56,8 @@ class WakeWord:
     def __init__(self, options):
         from GuideBot.conversation.processing.wake import ASRWakeDetector
         self.detector = ASRWakeDetector(Path(options['asr_model']), keywords=options.get('wake_words', ['小创']))
+        if options.get('wake_hotwords'):
+            self.detector.hotwords = options['wake_hotwords']
 
     def reset(self):
         self.detector.reset()

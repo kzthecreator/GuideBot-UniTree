@@ -45,19 +45,7 @@ case "$action" in
       "/work/runtime/$(basename "$SENSOR_SOCKET")" "/work/maps/$map_name.yaml"
     ;;
   rviz)
-    if [[ -z "${DISPLAY:-}" ]]; then
-      echo '未找到图形桌面。请先连接NoMachine桌面，或配置SSH X11转发。' >&2; exit 2
-    fi
-    auth_file="$ROOT/runtime/rviz_guard_auth_$$"
-    touch "$auth_file"; chmod 600 "$auth_file"
-    trap 'rm -f -- "$auth_file"' EXIT
-    xauth nlist "$DISPLAY" | sed 's/^..../ffff/' | xauth -f "$auth_file" nmerge -
-    docker exec -e DISPLAY="$DISPLAY" \
-      -e XAUTHORITY="/work/runtime/$(basename "$auth_file")" \
-      -e QT_X11_NO_MITSHM=1 -e LIBGL_ALWAYS_SOFTWARE=1 -e LP_NUM_THREADS=2 \
-      -e QT_AUTO_SCREEN_SCALE_FACTOR=0 -e QT_ENABLE_HIGHDPI_SCALING=0 -e QT_SCALE_FACTOR=1 \
-      "$container" /bin/bash -c \
-      'source /opt/ros/humble/setup.bash; exec rviz2 -d "$1"' bash /work/config/navigation_preview.rviz
+    exec bash "$ROOT/scripts/run_rviz_viewer.sh"
     ;;
   stop)
     docker stop -t 3 "$container"

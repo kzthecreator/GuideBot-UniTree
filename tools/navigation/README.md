@@ -1,66 +1,172 @@
-# 导航现场工具
+# 日常打开监控：Windows / Mac
 
-在仓库根目录、`GuideBot` Conda 环境运行。`--help`不启动任何设备。工具复用已验证的05导航栈、传感器桥和运动保护，不安装新依赖。
+先手动启动导航栈，再打开监控，最后运行 `main.py`。以下使用本地已经配置的 SSH 别名 `unitree`；各用户应连接自己的机器人账户，并使用自己的仓库路径。
 
-## 1. 录制并替换地图
+## 两个平台共用：启动导航栈
 
-先结束正在运行的比赛任务，并在导航栈终端Ctrl+C；不能让旧定位与SLAM同时运行。在NoMachine桌面终端：
+在机器人终端（SSH 或 VS Code 远程终端）运行：
+
+```bash
+cd ~/GuideBot-UniTree
+conda activate GuideBot
+bash runtime/navigation/g1_nav2/run_guard_055_squeeze_07_turn.sh start lab_20261130
+```
+
+保留该终端。`lab_20261130` 是当前地图；换地图后以 `assets/navigation/map.json` 中的 `map_id` 为准。如果提示已有 `guidebot-nav-guard`，先确认是当前仓库和地图的栈；不要直接停止别人正在使用的栈。
+
+## Windows：SSH X11 打开 RViz
+
+本地使用启用 X11 转发的 MobaXterm，或者已配置 WSLg / X Server 的 WSL 终端：
+
+```bash
+ssh -X -C unitree
+```
+
+在这条 SSH 会话中执行：
+
+```bash
+cd ~/GuideBot-UniTree
+conda activate GuideBot
+xdpyinfo >/dev/null && echo 'X11连接正常'
+bash runtime/navigation/g1_nav2/run_guard_055_squeeze_07_turn.sh rviz
+```
+
+保持 SSH 和本地 X Server 开启，确认 RViz 实际显示地图后，再按下方步骤运行任务。`xdpyinfo` 成功只代表 X11 连通，不代表 RViz 已渲染成功。
+
+## Mac：浏览器打开 RViz
+
+当前 Mac 的 XQuartz 间接 OpenGL 实测为 1.4，无法满足当前 RViz 的要求，因此采用机器人端渲染、浏览器查看；不需要 XQuartz 或 NoMachine。
+
+在机器人另一个终端执行：
+
+```bash
+cd ~/GuideBot-UniTree
+conda activate GuideBot
+python tools/navigation/browser_rviz.py start
+```
+
+然后在 **Mac 本地终端** 建立隧道：
+
+```bash
+ssh -N -o ExitOnForwardFailure=yes -L 6080:127.0.0.1:6080 unitree
+```
+
+成功时没有输出，保留这个终端。在 **Mac 另一个本地终端** 打开浏览器：
+
+```bash
+open "$(ssh unitree cat .local/state/guidebot/navigation/rviz-monitor/current/url)"
+```
+
+如果建立隧道提示 `Address already in use`，可能已有先前的隧道；先直接执行 `open`，如果网页实际显示 RViz 地图，就复用现有隧道，无需重复建立。`open` 命令成功本身只说明已打开浏览器。若页面连不上，在 Mac 检查端口占用，不要直接结束未知进程：
+
+```bash
+lsof -nP -iTCP:6080 -sTCP:LISTEN
+```
+
+URL 包含本次监控密码，不要贴到聊天或提交到 Git。机器人端可检查或关闭自己的浏览器监控：
+
+```bash
+python tools/navigation/browser_rviz.py status
+python tools/navigation/browser_rviz.py stop
+```
+
+`stop` 只关闭该浏览器监控，不停止导航栈。浏览器组件必须已在当前机器人账户安装；缺少时工具会明确报错，不自动安装。
+
+## 看到地图后：运行正式任务
+
+在机器人终端或 VS Code 远程终端运行：
+
+```bash
+cd ~/GuideBot-UniTree
+conda activate GuideBot
+python main.py
+# 仅运行任务二：python main.py --task 2
+```
+
+`main.py` 不自动启动导航栈或监控。初始化时输入：
+
+- `0` / `1` / `2` / `3`：将对应 point 的已录位置和朝向设为当前位置估计，不是移动到该点。
+- `y`：保留已经在 RViz 用 `2D Pose Estimate` 设置的初始位置。
+- 直接 Enter：全流程 / 任务一默认 point0；任务二默认 point1；任务三默认 point2。
+
+核对 RViz 中机器人位置、朝向和激光与地图是否吻合；初始位置尚未设置时，激光缺 TF 不一定是监控故障。完成初始化后，仍需最后一次 Enter 才开始任务音频和运动。多人可以监控，但不要同时运行机器人任务控制。
+
+---
+
+# 导航与RViz：统一手动启动、SSH X11监控
+
+所有用户使用同一流程；不再按Mac/Windows或用户名选择NoMachine。main.py不启动导航栈、不打开RViz、不调用桌面恢复。
+
+## 正式任务前的三个步骤
+
+Mac先打开XQuartz，从本地终端连接：
+
+```bash
+ssh -Y -C -o XAuthLocation=/opt/X11/bin/xauth <用户>@<机器人IP>
+```
+
+Windows从已配置X Server/WSLg的WSL或启用X11转发的MobaXterm连接：
+
+```bash
+ssh -X -C <用户>@<机器人IP>
+```
+
+**第一步：人工启动定位导航栈。** 在机器人终端进入本次运行main.py的同一份仓库：
+
+```bash
+cd <仓库目录>
+bash runtime/navigation/g1_nav2/run_guard_055_squeeze_07_turn.sh start lab_20261130
+```
+
+保留该终端运行。当前绑定地图为lab_20261130；重录地图后使用assets/navigation/map.json指定的map_id，不要继续硬编码旧地图。已有栈时先确认它使用的地图及仓库；不要擅自停止其他人的导航。
+
+**第二步：在另一条带X11转发的SSH会话人工打开RViz。**
+
+```bash
+cd <同一仓库目录>
+conda activate GuideBot
+xdpyinfo >/dev/null && echo 'X11连接正常'
+bash runtime/navigation/g1_nav2/run_guard_055_squeeze_07_turn.sh rviz > /tmp/guidebot-rviz-${USER}.log 2>&1 &
+```
+
+看到RViz在自己电脑上正常显示后再继续。也可用python tools/navigation/open_rviz.py显式打开窗口；该工具不会自动启动缺失的导航栈。RViz使用当前用户的显示认证和独立监控容器，不发送导航目标。
+
+**第三步：启动正式任务并发送初始位置。**
+
+```bash
+python main.py
+# 或
+python main.py --task 2
+```
+
+main先验证已有栈地图和AMCL、已有RViz窗口，然后询问：
+
+- 0/1/2/3：把该point的已录位置和朝向作为当前位置估计，不是移动到该点。
+- y：保留已在RViz用2D Pose Estimate设置的位置，检查新鲜定位反馈。
+- Enter：全流程/任务1默认point0，任务2默认point1，任务3默认point2。
+
+反馈确认后仍需最后一次Enter才开始任务运动/音频。--check只检查文件资源，不要求启动这些服务。多个用户可以分别监控，但机器人任务控制不能并发。
+
+## XQuartz与VS Code
+
+xdpyinfo通过只证明X11连通，不保证RViz的OpenGL可用。GLX失败时，在Mac本地执行defaults write org.xquartz.X11 enable_iglx -bool true，完全退出/重开XQuartz并重新SSH连接。当前终端没有DISPLAY时，可接用同用户唯一有效的SSH环回转发；多条有效转发不随机选择。请保持原SSH连接和本地X Server开启。
+
+## 日常导航工具
 
 ```bash
 python tools/navigation/record_map.py --rviz
-```
-
-第一次Enter启动建图；使用原有遥控方式移动机器人，尽量覆盖所有路线并回到起点闭环。第二次Enter保存地图。只有map_saver成功且文件可读才替换；Ctrl+C或q放弃，不发布新地图。
-
-- 当前地图：`assets/maps/current/`，默认名称`competition`（可用`--name`修改）。
-- 旧地图：`assets/maps/archive/<时间>-<编号>/`，仅归档地图YAML和图片，不归档点位。
-- 当前地图绑定：`assets/navigation/map.json`。
-- 建图日志：`~/.local/state/guidebot/navigation/tools/`。
-- 此工具不发送运动命令，需要操作者自行移动机器人。
-
-## 2. 按顺序录点或覆盖一个点
-
-```bash
 python tools/navigation/record_points.py
-# 仅调整企业展示墙点位：
 python tools/navigation/record_points.py --point 2
-```
-
-工具启动或复用当前地图的定位栈，**不会启用底盘运动**。如果尚未打开导航RViz，在NoMachine另一个终端运行工具打印的`rviz`命令；在RViz确认定位和朝向，必要时用2D Pose Estimate校正。
-
-每次提示后按一次Enter就读取此刻的新鲜`map → base_link`变换并保存，没有额外的开始/结束标记：
-
-1. 录入point0（接待位）
-2. 录入point1（沙盘前）
-3. 录入point2（企业展示墙）
-4. 录入point3（电梯）
-
-点位覆盖保存到`assets/navigation/points.json`，不创建历史文件。完整重录在第一次成功保存point0时清空旧点，之后逐个保存；中途退出会保留已录点。指定`--point`只修改该点，保留同地图其他点。地图换过后必须完整重录，不能把旧地图的坐标混入新地图。
-
-到达朝向和讲解朝向均使用录入时的朝向。正式任务优先读取这份素材，point3就是任务三的电梯目的地；没有新素材时仍兼容原`GuideBot/navigation/config/competition.json`。
-
-## 3. Enter逐点导航
-
-```bash
 python tools/navigation/test_route.py
-```
-
-默认第一次Enter先前往point0，后续每次Enter只走下一站：point1 → point2 → point3。到达确认后才出现下一次Enter提示，不自动连续前进；q或Ctrl+C退出并撤销本轮导航。
-
-如果确认机器人已经在point0，使用以下选项，第一次Enter直接前往point1：
-
-```bash
 python tools/navigation/test_route.py --already-at-point0
 ```
 
-此时顺序为point1 → point2 → point3。如果定位不对，先退出工具，通过RViz校正实际当前位置和朝向，再用默认命令先走point0。工具不会把当前位置强行设置为point0，也不会绕过定位、避障和控制权检查。
+录点与试走也要求先手动启动当前地图的定位栈，不再自动拉起。建图是显式启动SLAM的独立操作；建图前先停止旧定位栈，按Enter开始和保存；保存新地图会归档旧地图到assets/maps/archive。录点依次point0接待位、point1沙盘前、point2企业展示墙、point3电梯；--point 0/1/2/3只覆盖指定点，点位不保存历史。地图改变后须重新录点。
 
-定位栈在录点/导航工具退出后保留，方便继续用RViz。需要停止时：
+试走默认首次Enter先到point0，然后逐次Enter到point1/2/3；--already-at-point0跳过point0。到达后才接受下一次Enter，q/Ctrl+C退出。地图定位应先在RViz核对，不强行把实际位置当成point0。
 
 ```bash
 bash runtime/navigation/g1_nav2/run_guard_055_squeeze_07_turn.sh stop
 ```
 
-试走日志在`~/.local/state/guidebot/navigation/tools/route-*/navigation.log`。
-
-正式main.py比赛任务已自动启动/复用同一定位栈并打开RViz，无需另开终端启动。初始化选择0/1/2/3设置已录点为当前位置；y保留手动定位；Enter按task默认point0/point1/point2。定位与RViz在任务结束后保留用于观察，可用上面的stop命令结束。
+仅在确认无人使用该共享栈时停止。日志见~/.local/state/guidebot/navigation/tools/和正式任务日志中的navigation.log。

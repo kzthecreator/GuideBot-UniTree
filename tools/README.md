@@ -8,11 +8,11 @@
 
 ```bash
 # 默认point1，本地模拟回复，无Qwen API调用
-python tools/test_tour_wake.py
+python tools/task2:guide/test_tour_wake.py
 # point2，仍使用本地模拟回复
-python tools/test_tour_wake.py --point 2
+python tools/task2:guide/test_tour_wake.py --point 2
 # 真实Qwen问答与函数规划续讲
-python tools/test_tour_wake.py --point 1 --mode real
+python tools/task2:guide/test_tour_wake.py --point 1 --mode real
 ```
 
 - 第一处Enter授权启动模型、录音和播放。

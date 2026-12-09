@@ -133,12 +133,17 @@ class TaskConversation:
         options, prepared = self._options(task)
         prepared['greeting'] = False
         prepared['audio']['listen_wake'] = listening
+        if task == 'consultant' and listening:
+            from GuideBot.task.consultant.wake import configure_exit
+            configure_exit(prepared)
         session = build_session(options, self._directory('consultation' if listening else 'wait-wake'), prepared,
                                 self.owner.gesture_factory)
         finished = threading.Event()
         session.task_wake_callback = lambda state: finished.set()
         session.detect_listen_wake = listening
         session._initial_dialog_state = lambda: 'listen' if listening else 'wake'
+        if task == 'consultant' and listening:
+            session._ready_message = lambda: '任务一问答已就绪，请直接提问；聆听时说“小波小波”结束问答，回复期间不打断。'
         self._run(session, finished)
 
     def wait_wake(self, task):

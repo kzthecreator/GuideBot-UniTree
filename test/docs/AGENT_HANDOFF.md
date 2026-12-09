@@ -1,3 +1,141 @@
+# 2026-12-09 监控流程文档与Mac启动器修复，准备上传
+
+用户已确认Mac启动器可用，并要求将当前工作上传云端。tools/navigation/README.md开头现在分别说明Windows SSH X11、Mac浏览器监控与共享的main初始化流程。原Mac socket路径实机仍过长，现改为用户专属、拒绝符号链接/异主目录的/tmp/gbm-UID/20位哈希，control-path仅存路径供停止连接使用；预留OpenSSH临时后缀。另修复macOS Bash3.2对$(...)内heredoc/case的解析问题，将远端heredoc移至remote_prepare函数。用户实机回复“可以”。8项启动器测试通过，含长HOME路径、远端脚本语法、重复隧道复用、失败不打开浏览器和私有URL不输出；未运行机器人音频/运动。用户Qwen speech_rate=1.2改动保留。下面较早条目中的长HOME socket路径说明已被本条取代。 上传前按文档执行全量unittest discover -s test -t .：775项中4个集成测试报错，均仍调用已归档service=tour（test_ros_managed_lifecycle/test_tour_lifecycle），相关入口与测试本次未改；不为通过测试恢复旧入口。日志/tmp/guidebot-pre-push-tests-correct.log。当前单元测试discover -s test/unit -t .全部735项通过，日志/tmp/guidebot-pre-push-unit.log。
+
+---
+
+# 2026-12-09 Mac/Windows本地一键监控启动器（默认unitree）
+
+用户批准简化方案并说明所有本地已有SSH别名unitree。新增tools/navigation/clients/Open-GuideBot-Monitor.command、Open-GuideBot-Monitor.ps1及双击.cmd包装，均独立可复制到本地，无需本地clone或Python。默认remote repo ~/GuideBot-UniTree，可用--repo/-Repository覆盖；远端bootstrap查找本账户/opt的GuideBot Python。Mac使用私有SSH ControlMaster（短路径~/.guidebot-monitor/unitree/ssh-%C，避免macOS Unix socket路径长度限制），复用隧道、端口自动避冲突、私有URL只在变量中传给open，不打印密码。Windows支持SSH密码，准备后弹出独立ssh隧道窗口认证，验证PID+启动时间复用自己的隧道；.cmd仅本次PowerShell进程Bypass策略，不改全局；未在Windows实机/PowerShell运行，机器人上无pwsh。两端都显式绑定127.0.0.1，不误用任意已占用端口。
+
+远端tools/navigation/prepare_monitor.py为显式一键准备入口，不改变main被动前置检查：依赖先检查，正确栈复用，不存在才后台启动当前地图栈；检查scripts/config/runtime/routes挂载属于当前checkout，其他checkout明确拒绝、不停止替换。复用/启动本用户浏览器监控，端口优先existing，缺省fk6080/kwx6081/lxy6082。--connection-info是本地脚本私有协议，startup日志stderr，stdout仅port/url标记（含VNC密码，不人工粘贴）。不运行main、不发布point/目标/速度、不启动速度桥、无云API/音频。依赖缺失不自动安装，说明给出一次性用户私有browser组件setup；其他账户环境仍须已配置。源NoMachine仍归档，不恢复。
+
+6项准备/跨checkout拒绝/启动边界/Mac实际Bash配fake ssh-nc-open端到端测试通过/tmp/guidebot-monitor-launcher-tests.log：含单引号+命令替换样式repo安全引用、重复两次仅建一次隧道、失败不打开网页及不泄露URL到控制台。远端bootstrap已在真实当前栈/监控上执行并返回有效私有连接信息（值隐藏），未重启栈或移动机器人。完整733项回归通过/tmp/guidebot-monitor-launchers-all.log；随后显式loopback绑定和启动后checkout重核由6项针对性测试再次通过。Mac尚未实际双击/Windows尚未实际运行，需用户下载本地验收。clients/README.md含scp命令与关闭隧道。未提交/推送。
+
+---
+
+# 2026-12-09 Mac浏览器监控已适配现有Nav2并真实渲染
+
+用户问Mac应如何使用，因XQuartz实测OpenGL1.4不满足RViz要求，为其实现机器人本地渲染+浏览器传图。新增GuideBot/navigation/browser_monitor.py与tools/navigation/browser_rviz.py start/status/stop，复用已存在的用户私有browser-rviz组件与现有Humble镜像，无安装/依赖变更。旧test/tools/navigation/browser_rviz.py会拉起独立旧导航/传感器和ROS域，未直接使用；只复用其RFB无键鼠验证工具，旧文档顶部标历史。
+
+新工具先require手动现有定位栈，启动用户私有Xvfb/Fluxbox/x11vnc/websockify+viewer容器，ROS_DOMAIN_ID42/同Cyclone读取现有导航图，不起另一套Nav2/传感器、不发键鼠/initialpose/目标/速度。HTTP只127.0.0.1:6080，VNC仅本地且随机8字符密码，url口令fragment/私有Xauthority在700状态目录，秘密文件600，未在聊天/工具输出暴露。状态目录~/.local/state/guidebot/navigation/rviz-monitor/current，支持stop清理自己创建进程/容器，导航栈不停止；NoMachine不恢复/重启。main.require_rviz新增确认人工已运行且归本用户的browser worker+viewer容器路径，先用它通过前置检查，不要求DISPLAY/XQuartz；未启动浏览器时仍保留原X11。point选择与人工启动约定不变。
+
+已真实启动fk浏览器监控，当前保持运行供用户使用：端口6080，目录desktop-j31g4xpf（用status/current核对而非写死）。RViz日志OpenGL4.5，读到实际454×395地图；noVNC RFB认证/1600×1000完整帧接收通过，错误密码拒绝；浏览器截图实际查看地图渲染，无键盘鼠标事件。地图shader日志警告但像素图已确认地图可见；扫描仍缺map TF，因为尚未做用户point初始化。没有移动机器人、没有调用云API。Mac尚需用户SSH转发6080并open从current/url读取的私有URL；随后普通SSH/VSCode可main，不需要XQuartz。
+
+说明test/docs/browser-rviz-current.md包含完整Mac隧道/打开命令及边界。5项新browser状态/归属/不自动起栈测试+main前置测试共27通过/tmp/guidebot-browser-monitor-tests.log；完整727项回归通过/tmp/guidebot-browser-monitor-all.log。main --check通过。未提交/推送。
+
+---
+
+# 2026-12-09 XQuartz间接OpenGL实测1.4：RViz最低1.5，不是命令错误
+
+用户重开脚本后Exit133/新后台PID再次消失。/tmp/guidebot-rviz.log首个有效错误为OpenGL 1.5 is not supported，后续OgreWindow already exists是重试中的内部窗口残留，不是用户开了两个窗口。扩大只读probe_glx.py：创建不可见1x1 GLX pixmap绑定上下文，glGetString(GL_VERSION)实测“1.4 (2.1 Metal - 90.5)”。之前仅GLX1.4/indirectcontext=true不能证明OpenGL版本或RViz兼容；用户+iglx已生效仍无法提高这条协议能力。没有尝试伪造MESA_GL_VERSION_OVERRIDE或继续反复RViz启动。
+
+run_rviz_viewer.sh改为在同环境先运行probe_glx.py --require-rviz；已知实际OpenGL<1.5时明确报错退出2，不再进入100次初始化崩溃；无法获得版本但上下文存在时不假称版本不足，由RViz继续验证。补HOME/XDG_RUNTIME_DIR到可写/tmp路径，消除UID无passwd导致//.rviz2目录错误。rviz_render_error识别OpenGL1.5错误而不反复建议enable_iglx。真实手动脚本对同SSH代理测试：x11true/contexttrue/OpenGL1.4，立即清晰退出2，无可见新窗口/无运动，导航仍运行。版本解析测试锁定实测字符串前导1.4不可被括号2.1误判；共23项通过/tmp/guidebot-xquartz-version-tests.log，bash语法/diff通过。
+
+当前Mac原始XQuartz SSH方案已证实不满足该RViz/OGRE最低要求。若继续实现Mac监控，需要用户决定允许服务器端渲染再传图（浏览器/VirtualGL等）或其他兼容RViz环境；不得宣称仅开iglx已修好，不得擅自恢复已归档NoMachine。未变导航算法/人工栈启动/point初始化；未调用API或运动。未提交/推送。
+
+---
+
+# 2026-12-09 XQuartz重启后间接GLX已恢复
+
+用户贴Mac defaults=1、Xquartz进程+iglx/+extension GLX，并说明使用Mac终端非xterm。确认不必使用xterm，标准Mac终端/VS Code本地终端ssh -Y均可。机器人端检测到两个有效同UID转发localhost10/11；仅做不建窗口的独立GLX探针，两者均x11=true、GLX1.4、rgba_visual=true、indirect_context=true、errors0，说明用户此次重启后服务器已允许基本间接GLX，覆盖前条失败状态。未随机选择多会话启动窗口。为SSH专用run_rviz_viewer.sh追加LIBGL_ALWAYS_INDIRECT=1（保留软件渲染），避免GL尝试直接渲染；bash -n/diff检查通过。当前无localhost viewer残留，下一次手动rviz会使用新设置。完整RViz地图渲染尚待用户在目标SSH会话重开验证，导航栈未重启，未发送位姿或运动；未提交/推送。
+
+---
+
+# 2026-12-09 XQuartz RViz Initializing后退出：独立GLX探针失败
+
+用户手动启动导航+SSH X11 RViz后Initializing消失。/tmp/guidebot-rviz.log确认100次GLXContext/OpenGL创建失败后RuntimeError退出，当前对应guidebot-rviz-1002-localhost_10_0容器已自动删除；导航guidebot-nav-guard仍正常。没有停止/重启导航或NoMachine。rviz2 --help（离屏临时容器）无--opengl命令行选项，不能建议不存在参数。
+
+新增只读test/tools/navigation/probe_glx.py，经临时Xauth/当前SSH localhost:10.0在同image以LIBGL_ALWAYS_INDIRECT=1执行（不建窗口不发送任何位姿/运动），输出x11=true、glx_available=true、glx_version[1,4]、vendor SGI、rgba_visual=true、indirect_context=false、x11_errors1。说明SSH连通/GLX扩展存在，但XQuartz拒绝基本间接上下文；不能靠等待地图或发送point修复。需要用户Mac本机检查enable_iglx和XQuartz实际启动参数、彻底退出/重开XQuartz后重建SSH，机器人端无法代改Mac服务。不能声称已证实该偏好一定关闭，或开启后一定解决版本兼容。未改导航配置/模型代码、未调用API。脚本可复用作为后续对照探针。
+
+---
+
+# 2026-12-09 统一手动导航栈与SSH X11；NoMachine联动归档
+
+用户明确归档NoMachine，所有用户统一最初转发方案：先人工开栈与RViz，才启动main，保留当前point初始化。归档至archive/legacy/nomachine-monitoring-20261209：NoMachine诊断/恢复/安装脚本、平台用户monitoring.json、专属测试，以及旧initialization与测试的完整快照。当前代码无NoMachine/用户名平台分流/恢复调用/桌面快捷方式生成。没有卸载/停止系统NX或GDM，之前root-owned helper/sudoers仍可能存在但现役代码不再引用；归档README明确残留状态，不宣称撤销或卸载。
+
+GuideBot/navigation/stack.ensure_navigation与require_navigation统一仅验证已运行容器地图/地图服务器/AMCL，不再Popen；录点/试走同样要求人工启动定位栈。initialize_navigation先require_navigation→require_rviz（只检查当前/同用户唯一SSH X11显示上的已开窗口及已知GLX错误），通过才询问0/1/2/3、y、Enter默认初始位置。默认None/1→point0、2→point1、3→point2不变，先AMCL/TF确认再等规划节点ready，最后main原Enter授权任务不变。缺栈或窗口明确报手动命令，绝不自动启动。--check仍纯资源检查。tools/navigation/open_rviz.py保留为显式人工开窗工具，先验证已有栈；原run_guard... start地图/rviz脚本保留，通过独立当前用户显示容器修复跨checkout认证，不隐式NX。建图显式SLAM流程保留，文案统一SSH X11。
+
+当前绑定地图lab_20261130。建议终端1在同一checkout手动bash runtime/navigation/g1_nav2/run_guard_055_squeeze_07_turn.sh start lab_20261130；终端2经ssh -Y(Mac/XQuartz)或ssh -X(WindowsXServer)连接，手动rviz（可后台运行），确认正常画面后在该终端python main.py选择初始point。tools/navigation/README.md改为权威逐步流程，README和验收文档顶部同步覆盖历史自动化描述。保留用户Qwen语速等其他未提交改动。
+
+34项导航/人工前置/不自动launch/point初始化/录点工具回归通过/tmp/guidebot-manual-x11-tests.log；完整719项回归通过/tmp/guidebot-manual-x11-final.log。未启动/停止真实导航栈、GUI、NoMachine或机器人，未调用API。未提交/推送。
+
+---
+
+# 2026-12-09 VS Code接用已建立SSH X11与XQuartz GLX失败
+
+用户Mac ssh -Y/xdpyinfo通过但main报Windows监控无X11。读代码确认load_dotenv override=False，nav_environment保留DISPLAY/XAUTHORITY；定位同用户仍运行的bash进程DISPLAY=localhost:10.0，原始/清理环境的xdpyinfo均通过。未证明同一进程的环境被覆盖，旧报错未带DISPLAY无法确认main是否来自另一VSCode终端。先用新回归重现“当前无DISPLAY但同用户已有有效转发”旧代码失败，再增加ssh_forwarded_environments：仅同UID、localhost/127.0.0.1:端口显示，绝不选择NoMachine :1001；当前会话优先，失效时测试候选，唯一可用自动复用并告知保持SSH/XQuartz开启，多个可用则明确要求用户选择，错误打印实际DISPLAY/xdpyinfo原因。windows模式保留用户当前fk=windows配置，测试改用临时monitoring fixture不依赖用户实际配置。
+
+真实探测从无DISPLAY agent环境复用localhost:10.0成功；真实ensure_rviz在Mac XQuartz创建了RViz窗口，但日志持续OpenGL/GLXContext创建失败。已关闭本轮自己创建的失败viewer guidebot-rviz-1002-localhost_10_0，未影响NoMachine viewer/导航栈。新增rviz_render_error读取当前用户/display容器日志；已有窗口渲染失败不报可用，新启动窗口需稳定2秒且无已知GLX错误。提示用户在Mac本机defaults write org.xquartz.X11 enable_iglx -bool true后彻底重开XQuartz并重建ssh；此客户端动作无法在机器人代做，画面渲染仍待后续验收。没有设置初始位姿或运动。
+
+25项初始化/复用/多会话/错误诊断/GLX拒绝测试通过/tmp/guidebot-x11-vscode-tests.log；完整726项回归通过/tmp/guidebot-x11-vscode-all.log。用户环境的dotenv首行警告未修改，非本次已验证X11故障根因。未提交/推送。
+
+---
+
+# 2026-12-09 fk专用恢复权限已安装确认
+
+用户执行更新后的install_nomachine_recovery.py并回复已更新。sudo -n -l已核实当前系统的固定NOPASSWD恢复规则仅fk；/usr/local/libexec/guidebot/nomachine_headless.py与仓库当前仅接受fk版本SHA256一致。kwx/lxy代码监控路径仅Windows X11，不会调用或回退NoMachine。此次安装未重启桌面；下方“系统仍可能保留旧权限/待执行”的历史记录由本条覆盖。
+
+---
+
+# 2026-12-09 Windows X11与Mac NoMachine监控按用户隔离
+
+用户明确NoMachine只保留fk，kwx/lxy恢复最初Windows X11方案，代码两套路径互不影响。新增GuideBot/navigation/config/monitoring.json：fk=mac，kwx/lxy=windows，其他用户默认windows。ensure_rviz按模式分流：Windows windows_environment只验证当前SSH的DISPLAY/XAUTHORITY，不扫描/proc找NX、不wait_desktop、不recover、不生成机器人桌面快捷方式；缺X11时报ssh -X/MobaXterm/WSLg步骤，不回退NX。Mac维持fk NoMachine无头恢复60秒等待与现有窗口复用/桌面图标。两路径共用独立当前UID/display的RViz viewer容器和同ROS域；原run_guard...sh rviz命令保留，Windows从有DISPLAY的X11 SSH中运行。没有重启服务、没有影响当前fk桌面或WindowsSSH。
+
+recover_desktop代码入口仅fk，源恢复helper同样仅接受fk。安装器sudoers_rule从fk/kwx/lxy改为只fk；需用户再次sudo执行install_nomachine_recovery.py覆盖现有系统规则/更新root helper，当前系统仍可能保留上一轮三用户手动执行权限，不要声称已撤销。Windows代码路径已经保证不调用它。工具README与根README写明两套命令及单机器人任务控制仍互斥。
+
+24项分流/窗口/固定授权回归通过/tmp/guidebot-monitor-modes-tests.log；完整722项回归通过/tmp/guidebot-monitor-modes-all.log。未连接真实Windows X Server，Windows路径由环境隔离与不得调用NX的测试验证；Mac窗口上一轮真实启动确认。未提交/推送。
+
+---
+
+# 2026-12-09 RViz跨用户/跨checkout显示修复与桌面入口
+
+用户确认安装自动恢复权限，反馈main打印RViz已打开但实际无窗口，并允许桌面点击入口。sudo -n -l核实fk固定命令已授权，root-owned系统helper存在（安装器源为fk/kwx/lxy三用户固定规则）。日志No protocol specified；当前guidebot-nav-guard为UID1001，挂载来自/home/kwx/GuideBot-live-A-7933f83，而fk当前repo写入的600认证文件不在该容器/work/runtime中。测试旧docker exec默认UID/换fk UID均XOpenDisplay失败，证明仅改UID不够。独立docker run挂载自己认证文件、X11 socket、配置并按当前UID执行XOpenDisplay探针成功。
+
+新增runtime/navigation/g1_nav2/scripts/run_rviz_viewer.sh，由原stack脚本rviz动作委派；每用户/显示器独立guidebot-rviz-<uid>-<display>容器，现有guidebot-nav2:humble镜像、host网络/ROS_DOMAIN_ID42/同Cyclone配置，不启硬件桥或修改导航容器。cookie临时文件600、不输出cookie，生命周期后清理。ensure_rviz以xwininfo检测当前桌面真实窗口，取代1秒进程存活就报成功；失败记录rviz.log并明确报错，不再假成功。已真实启动fk监控容器并检测到RViz窗口/地图话题接收，未发送初始位置、导航目标或机器人运动。日志仍有缺TF导致激光排队（未初始化定位）与软件GL地图shader警告，未据此更改地图或定位；截图工具超时，不能声称完成画面内容验收。
+
+新增tools/navigation/open_rviz.py（--help不启动服务）：独立启动/复用地图定位栈并打开监控，既不初始化位置也不发送目标。main.ensure_rviz为当前用户自动生成Desktop/GuideBot-RViz.desktop及应用菜单入口，使用当前解释器/checkout；尝试gio信任标记。已为fk真实创建图标，kwx/lxy运行含本更新的main后各自创建；未越权写其他用户桌面，也未修改他们独立checkout。单个共享NoMachine无头桌面属恢复调用者，未声称三人独立同时远程桌面。29项导航/窗口确认测试通过/tmp/guidebot-rviz-viewer-tests.log，完整717项回归通过/tmp/guidebot-rviz-viewer-all.log。未提交/推送。
+
+---
+
+# 2026-12-09 main自动无头恢复与三用户固定免密权限（安装待用户sudo）
+
+用户确认nomachine_headless.py --apply解决黑屏，要求main无可用桌面时自动执行该恢复并提示60秒内连接，随后补充fk/kwx/lxy均免密。已将wait_desktop默认120→60：先检查可访问桌面，存在直接复用；缺失则只执行一次sudo -n /usr/bin/python3 -I /usr/local/libexec/guidebot/nomachine_headless.py --apply，恢复完成后再开始60秒桌面发现等待/提示。恢复失败明确停止，不盲目循环重启。已有可用虚拟桌面会直接继续，不额外验证Mac客户端网络连接状态。
+
+test/tools/deployment/install_nomachine_recovery.py需用户sudo执行一次：验证三个账户，复制stdlib-only恢复程序到root拥有0755系统目录，使用visudo校验后发布/etc/sudoers.d/guidebot-nomachine（fk,kwx,lxy只可免密执行上述固定-I/--apply命令，不可执行仓库脚本或任意root参数）。main检查helper及全部祖先root拥有且不可被其他用户写。恢复程序从sudo设置的SUDO_USER选择DisplayOwner（白名单fk/kwx/lxy），60秒提示也使用当前用户。恢复仍会影响共享NoMachine连接，无头配置与回滚备份沿用已验证方案，不自动禁用GDM开机服务。安装器自身不重启服务。当前账户sudo -n要求密码，因此系统授权尚未安装，等待用户执行一次sudo安装后再检查root权限/规则；不要宣称已安装。
+
+17项初始化/多用户配置/固定授权回归通过/tmp/guidebot-auto-headless-tests.log；临时规则visudo -cf语法通过，未写系统sudoers或重启桌面。未提交/推送。
+
+---
+
+# 2026-12-09 NoMachine黑屏诊断与可回滚无头试验（尚未应用）
+
+读取用户sudo采集/tmp/guidebot-nomachine-root.json：NoMachine开机曾DNS解析license.nomachine.com失败并标离线授权过期，但当前getent/curl已可达，nxserver --subscriptioninfo返回valid subscription，不能把启动时历史错误当作当前已确认根因。Xorg记录DFP0/DFP1断开、NULL模式640x480，当前仅gdm greeter，无fk图形桌面；NX fk会话成功连接物理显示但黑屏。其他用户转圈的确切直接原因尚未锁定。准备test/tools/deployment/nomachine_headless.py：默认只打印计划；--apply需sudo，备份/var/backups配置+GDM活动状态，临时stop gdm后设置CreateDisplay1、DisplayOwner fk、1920x1080并nxserver --restart。断全部NX/图形会话，SSH保留；不修改Xorg/驱动、不禁用GDM开机服务。失败尝试自动恢复，可--rollback备份目录。仅适用于当前开机试验，成功后再讨论持久化/多用户策略，不能宣称已修复。配置去重/幂等验证通过，系统配置与服务尚未修改。用户须在SSH自行sudo执行并从Mac重连验收。
+
+---
+
+# 2026-12-09 桌面登录等待与GDM状态诊断
+
+用户main导航初始化报找不到桌面。直接执行desktop_environment复现；ps/loginctl显示只有gdm的gnome-shell/nxnode和root Xorg(:0)，无fk图形桌面，fk .Xauthority零字节。DISPLAY=:0用gdm auth测试仍No protocol specified，/run/user/124受限；因此当前是NoMachine连接GDM登录界面，不是fk已有会话被遗漏。不能用sudo拷贝gdm cookie或开放xhost绕过。新增DesktopUnavailable及wait_desktop(120)：main定位栈就绪后若无当前用户可访问桌面，提示在NoMachine内登录相同用户的Ubuntu桌面，并每2秒重新发现，最多120秒，成功后自动RViz继续；Ctrl+C取消，超时明确报错。已有可用桌面立即复用。专属12项测试通过/tmp/guidebot-desktop-login-tests.log，包含登录后继续和超时不启动RViz；未实际打开GUI或发送定位/运动指令，待用户登录后现场验收。未提交/推送。
+
+---
+
+# 2026-12-09 任务一结束仅接受完整“小波小波”
+
+用户确认静息双词效果后要求只把任务一结束条件改为完整双词，其他场景保留单“小波”。新增task/consultant/wake.py configure_exit：复制阶段audio配置，设wake_words=['小波小波']，wake_hotwords='小波 小波小波'。正式TaskConversation._wake_stage仅task=consultant且listening=True调用，wait_wake(False)不变；独立tools/task1:consultant/test_conversation.py使用同一配置函数。M260C WakeWord支持可选wake_hotwords覆盖，防止只改接受关键词却自动生成四连词ASR提示。其他会话不传此字段，维持原行为；全局wake_words.txt仍小波，导览interrupt_wake_words仍小波。聆听结束的ASR严格匹配/异步迟到结果/回复不打断机制不变。修正正式任务一聆听阶段ready提示。
+
+专属新2项+任务一独立测试/静息双词/正式任务/导览单词回归共31项通过/tmp/guidebot-task1-double-exit.log；完整708项回归通过/tmp/guidebot-task1-double-exit-all.log。未调用API/启动录音/机器人，未提交/推送。用户使用原main.py或独立任务一问答工具重新启动验证。
+
+---
+
+# 2026-12-09 静息完整“小波小波”唤醒采集测试
+
+新增tools/task1:consultant/test_idle_wake.py，首Enter授权后不连接云端/播放/导航，只运行正式idle Frontend(mode=wake,tour=False)的DPDFNet→SeACo两秒窗一秒步进。局部WakeWord keywords仅小波小波，hotwords保持小波+小波小波（不新增四连热词）；不改全局配置、不拼接不同ASR窗，只忽略ASR分字空白，标点不跨接。Enter仅wake.mark即将发声，确认后持续测试，stop/Ctrl+C结束。Recorder保存原始8ch/混音，Frontend保存denoise/wake-input轨道；CaptureWorker有界队列分离采集DSP，gap走正式Frontend静音补齐/重置策略。ASR转录/耗时、采集序号/缺口、标记/确认均记events；退出先停采集再排空DSP/ASR后关日志，补尾窗确认有final_flush标记。外部实验目录idle-wake-double-*，session/result记录处理链路、识别耗时和跳窗；模型/串口失败也保留partial录音/日志。
+
+测试6项覆盖单词拒绝/完整词接受、不能跨窗拼词、字级时戳、热词提示保持、标记无识别副作用及首Enter取消不触发录音，另9项正式缺口回归；15项通过/tmp/guidebot-idle-double-tests.log。--help跨cwd通过；未启动真实录音/模型/云API，用户现场验证。尚未提交/推送。
+
+---
+
 # 2026-12-09 当前工作上传
 
 用户授权上传全部当前工作：包括导航栈/RViz/初始点初始化、任务一独立问答测试、用户移动后的任务二测试路径及只读M260C USB诊断工具。推送前完整700项单测通过（/tmp/guidebot-pre-push-20261209.log），main --check和四场景prepare_assets --check通过，暂存文件密钥特征扫描无命中，未调用云API或启动真实硬件。提交至当前codex/competition-integration-20261208，不合并main。下方“未提交/推送”是各轮实施时的历史状态，由本条覆盖。

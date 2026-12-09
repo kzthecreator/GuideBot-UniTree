@@ -26,6 +26,8 @@ class ConsultantTrialTests(unittest.TestCase):
                     built,finished,wake,selected=trial.build_trial(args,Path(directory))
                 profile.assert_called_once_with('consultant')
                 self.assertFalse(prepared['greeting']);self.assertTrue(prepared['audio']['listen_wake'])
+                self.assertEqual(prepared['audio']['wake_words'],['小波小波'])
+                self.assertEqual(prepared['audio']['wake_hotwords'],'小波 小波小波')
                 self.assertIsNone(build.call_args.args[3])
                 self.assertEqual(session._initial_dialog_state(),'listen')
                 self.assertTrue(session.detect_listen_wake)

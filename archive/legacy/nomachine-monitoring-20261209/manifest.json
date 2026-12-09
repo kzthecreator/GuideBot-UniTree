@@ -1,0 +1,10 @@
+{
+  "archived": [
+    "test/tools/deployment/diagnose_nomachine.py",
+    "test/tools/deployment/install_nomachine_recovery.py",
+    "test/tools/deployment/nomachine_headless.py",
+    "test/unit/runtime/test_nomachine_recovery.py",
+    "GuideBot/navigation/config/monitoring.json"
+  ],
+  "reason": "Retired NoMachine automation; manual navigation stack and SSH X11 RViz precede main; point initialization retained"
+}

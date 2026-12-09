@@ -32,7 +32,7 @@ def main():
     args=parser.parse_args()
     with tool_lock():
         identity=active_map();ensure_navigation(identity['map_id'])
-        print('如尚未打开RViz，请在NoMachine桌面终端运行：\n'+rviz_command())
+        print('如尚未打开RViz，请在SSH X11转发终端运行：\n'+rviz_command())
         print('录制的是map坐标；讲解朝向与此处录入的朝向相同。正式任务自动读取本文件。')
         collect(identity,'point'+str(args.point) if args.point is not None else None)
     return 0
