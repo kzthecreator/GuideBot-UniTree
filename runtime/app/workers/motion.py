@@ -11,8 +11,10 @@ from GuideBot.robot.motion.client import request as socket_request, SOCKET_NAME
 class MotionRuntime:
     def __init__(self, *, request=None, popen=subprocess.Popen, clock=time.monotonic,
                  sleep=time.sleep):
+        self.control_pid=None
+        self.inspect_lock=request is None
         if request is None:
-            request = lambda payload: socket_request(SOCKET_NAME, payload)
+            request = lambda payload: socket_request(SOCKET_NAME, payload,expected_pid=self.control_pid)
         self.request = request
         self.popen = popen
         self.clock = clock
@@ -22,7 +24,13 @@ class MotionRuntime:
         self.output_thread = None
 
     def _status(self):
-        return self.request({'状态': True})['status']
+        try:
+            return self.request({'状态': True})['status']
+        except OSError as error:
+            if self.process is not None and self.process.poll() is not None:
+                raise RuntimeError('Motion server exited: {}; inspect motion-native.log [CONTROL-EXIT]'.format(
+                    self.process.returncode)) from error
+            raise
 
     def _wait(self, ownership, timeout):
         deadline = self.clock() + timeout
@@ -41,19 +49,15 @@ class MotionRuntime:
         binary = BUILD / 'motion_library_server'
         if not binary.is_file():
             raise FileNotFoundError(f'{binary}; build the motion library first')
-        # The fixed socket must be free; an existing controller is never taken over.
-        try:
-            self._status()
-        except OSError:
-            pass
-        else:
-            raise RuntimeError('A motion server is already running')
+        from GuideBot.robot.motion.takeover import retire_existing
+        retire_existing(self.request,clock=self.clock,sleep=self.sleep,inspect_lock=self.inspect_lock)
         output_options = {}
         if self.log_directory is not None:
             Path(self.log_directory).mkdir(parents=True, exist_ok=True)
             output_options = dict(stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         self.process = self.popen([str(binary), '--start-released', *server_arguments()], cwd=MOTION_ROOT,
                                   stdin=subprocess.PIPE, text=True, **output_options)
+        self.control_pid=getattr(self.process,'pid',None)
         if self.log_directory is not None:
             self.output_thread = threading.Thread(target=self._capture_output,
                 args=(self.process,), daemon=True, name='motion-native-log')
@@ -117,6 +121,7 @@ class MotionRuntime:
         try:
             self._stop_process()
         finally:
+            self.control_pid=None
             if self.output_thread is not None:
                 self.output_thread.join(timeout=3)
 
@@ -140,7 +145,7 @@ class MotionRuntime:
                     raise TimeoutError('Upper-body release timed out')
             self.request({'退出': True})
             process.wait(timeout=10)
-        except (OSError, ValueError, subprocess.TimeoutExpired, TimeoutError):
+        except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired, TimeoutError):
             process.terminate()
             try:
                 process.wait(timeout=10)

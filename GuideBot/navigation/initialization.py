@@ -8,7 +8,7 @@ import time
 
 from GuideBot.navigation.assets import LABELS, valid_pose
 from GuideBot.navigation.stack import (CONTAINER, NAV, STATE, require_navigation,
-    nav_environment, read_pose, run, wait_navigation_ready)
+    nav_environment, read_pose, run, wait_navigation_ready, wait_pose_confirmation)
 
 
 class DesktopUnavailable(RuntimeError):
@@ -167,6 +167,7 @@ def initialize_navigation(config, task=None):
         point = select_initial_point(task)
         try:
             if point is None:
+                wait_pose_confirmation()
                 pose = read_pose()
                 print('已确认手动定位具有新鲜map→base_link反馈；请在RViz核对物理位置。',flush=True)
             else:

@@ -54,14 +54,26 @@ class SpeechMarks:
             if self.active is not None:
                 mark = self._end(at, 'enter')
                 return dict(handled=True, status='end', mark_id=mark['id'])
-            if not listening:
-                self._emit('ignored', marked_at=at, reason='not_listening')
-                return dict(handled=False, status='not_listening')
-            self.counter += 1
-            self.active = dict(id=self.counter, start=at)
-            self.pending.append(self.counter)
-            self._emit('start', marked_at=at, mark_id=self.counter)
-            return dict(handled=True, status='start', mark_id=self.counter)
+            return self._start(listening, at)
+
+    def start(self, listening, pressed_at=None):
+        at = self.clock() if pressed_at is None else pressed_at
+        with self.lock:
+            if self.closed:
+                return dict(handled=False, status='inactive')
+            if listening and self.active is not None:
+                self._end(at, 'next_question')
+            return self._start(listening, at)
+
+    def _start(self, listening, at):
+        if not listening:
+            self._emit('ignored', marked_at=at, reason='not_listening')
+            return dict(handled=False, status='not_listening')
+        self.counter += 1
+        self.active = dict(id=self.counter, start=at)
+        self.pending.append(self.counter)
+        self._emit('start', marked_at=at, mark_id=self.counter)
+        return dict(handled=True, status='start', mark_id=self.counter)
 
     def transcript(self, text, turn):
         with self.lock:

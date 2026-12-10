@@ -53,7 +53,7 @@ for candidate in "$HOME/.conda/envs/GuideBot/bin/python" "$HOME/miniconda3/envs/
   if [ -x "$candidate" ]; then py="$candidate"; break; fi
 done
 if [ -z "$py" ]; then echo 'GuideBot Python environment not found.' >&2; exit 2; fi
-exec "$py" tools/navigation/prepare_monitor.py --port "$2" --connection-info
+exec "$py" tools/navigation/prepare_monitor.py --port "$2" --watch-existing --connection-info
 REMOTE
 }
 response="$(remote_prepare)"
@@ -78,7 +78,6 @@ if [[ ! -f "$record" || "$master_running" != 1 || "$(cat "$record")" != "$local_
 fi
 url="http://127.0.0.1:$local_port/${url#http://127.0.0.1:$actual_port/}"
 open "$url"
-echo '浏览器监控已打开。保持SSH隧道运行；在VS Code机器人终端执行：'
-echo '  conda activate GuideBot'
-echo '  python main.py'
+echo '浏览器监控已打开，已有导航栈会直接复用。'
+echo '如导航栈由别人启动，请协调后再运行任务，不要同时控制机器人。'
 echo '本脚本不会设置初始point或启动机器人运动。'

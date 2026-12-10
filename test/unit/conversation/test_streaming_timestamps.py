@@ -378,5 +378,26 @@ class TimestampTests(unittest.TestCase):
         self.assertEqual(len(converted),speaker.responses['r'].received_bytes)
 
 
+
+class TimestampPauseTests(unittest.TestCase):
+    def test_pause_clears_queued_responses_without_inference(self):
+        incoming,outgoing=queue.Queue(),queue.Queue()
+        for action,payload in [('text','你好'),('audio',bytes(32000)),('pause',None),('stop',None)]:
+            incoming.put((action,'old',payload,time.monotonic()))
+        backend=Mock();backend.warmup.return_value={}
+        with tempfile.TemporaryDirectory() as folder,patch('GuideBot.conversation.alignment.timestamps.MonotonicBackend',return_value=backend):
+            _worker(incoming,outgoing,'/unused',str(Path(folder)/'worker.log'))
+        backend.align.assert_not_called()
+        kinds=[]
+        while not outgoing.empty():kinds.append(outgoing.get()['kind'])
+        self.assertEqual(kinds,['alignment.ready','alignment.idle'])
+
+    def test_pause_requires_worker_acknowledgement(self):
+        worker=StreamingTimestamps('/unused',Mock());worker.enabled=True;worker.incoming=queue.Queue()
+        with patch.object(worker.idle_ack,'wait',return_value=False):
+            with self.assertRaisesRegex(RuntimeError,'become idle'):worker.pause(timeout=.01)
+        self.assertEqual(worker.incoming.get()[0],'pause')
+
+
 if __name__=='__main__':
     unittest.main()

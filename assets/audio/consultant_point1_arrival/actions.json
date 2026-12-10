@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "prepared": {
+    "text": "这里是中心沙盘，欢迎您向我提问！",
+    "anchors": [
+      {
+        "index": 0,
+        "text": "这",
+        "text_offset": 0,
+        "start": 0.17
+      },
+      {
+        "index": 1,
+        "text": "里",
+        "text_offset": 1,
+        "start": 0.39
+      },
+      {
+        "index": 2,
+        "text": "是",
+        "text_offset": 2,
+        "start": 0.47
+      },
+      {
+        "index": 3,
+        "text": "中",
+        "text_offset": 3,
+        "start": 0.65
+      },
+      {
+        "index": 4,
+        "text": "心",
+        "text_offset": 4,
+        "start": 0.83
+      },
+      {
+        "index": 5,
+        "text": "沙",
+        "text_offset": 5,
+        "start": 0.95
+      },
+      {
+        "index": 6,
+        "text": "盘",
+        "text_offset": 6,
+        "start": 1.19
+      },
+      {
+        "index": 7,
+        "text": "欢",
+        "text_offset": 8,
+        "start": 1.49
+      },
+      {
+        "index": 8,
+        "text": "迎",
+        "text_offset": 9,
+        "start": 1.61
+      },
+      {
+        "index": 9,
+        "text": "您",
+        "text_offset": 10,
+        "start": 1.73
+      },
+      {
+        "index": 10,
+        "text": "向",
+        "text_offset": 11,
+        "start": 1.83
+      },
+      {
+        "index": 11,
+        "text": "我",
+        "text_offset": 12,
+        "start": 1.97
+      },
+      {
+        "index": 12,
+        "text": "提",
+        "text_offset": 13,
+        "start": 2.07
+      },
+      {
+        "index": 13,
+        "text": "问",
+        "text_offset": 14,
+        "start": 2.15
+      }
+    ],
+    "plans": [],
+    "excluded": []
+  },
+  "reason": "Short arrival readiness announcement; keep neutral, no gesture LLM"
+}

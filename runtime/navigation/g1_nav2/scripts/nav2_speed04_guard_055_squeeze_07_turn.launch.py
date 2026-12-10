@@ -8,7 +8,9 @@ the BT are untouched. No hardware bridge here; the faster turn is the tour
 runner's host_velocity_bridge_turn4.py, not this launch.
 """
 from launch import LaunchDescription
-from launch.actions import ExecuteProcess
+from launch.actions import ExecuteProcess,DeclareLaunchArgument
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 import os
 
@@ -36,5 +38,5 @@ def generate_launch_description():
     nodes.append(ExecuteProcess(
         cmd=['python3', '/work/scripts/velocity_guard_turn4.py',
              '--ros-args', '--params-file', params[0]],
-        name='velocity_guard', output='screen'))
-    return LaunchDescription(nodes)
+        name='velocity_guard', output='screen', condition=IfCondition(LaunchConfiguration('guard'))))
+    return LaunchDescription([DeclareLaunchArgument('guard',default_value='true')]+nodes)

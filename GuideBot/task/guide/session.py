@@ -273,6 +273,8 @@ class TourSession(ServiceRealtimeSession):
                     if command == 'start':
                         self.control_ready.set()
                     acknowledgement.set()
+                tick = getattr(self, '_departure_tick', None)
+                if tick is not None:tick()
                 now = time.monotonic()
                 if self.candidate_deadline and now >= self.candidate_deadline:
                     self.candidate_deadline = None

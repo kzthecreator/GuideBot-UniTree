@@ -18,6 +18,40 @@ CLIENT=prepare.REPO/'tools/navigation/clients/Open-GuideBot-Monitor.command'
 
 
 class PrepareMonitorTests(unittest.TestCase):
+    def setUp(self):
+        cleanup=patch.object(prepare,'cleanup_viewers')
+        self.cleanup=cleanup.start();self.addCleanup(cleanup.stop)
+
+    def test_active_competition_cannot_be_disturbed_by_monitor_launcher(self):
+        with patch('GuideBot.navigation.lifecycle.competition_active',return_value=True), \
+             patch.object(prepare,'container_running') as inspect,patch.object(prepare.browser,'start') as start:
+            with self.assertRaisesRegex(RuntimeError,'正式任务运行中'):prepare.prepare(watch=True)
+        inspect.assert_not_called();start.assert_not_called()
+    def test_watch_other_checkout_reuses_shared_monitor_without_starting_stack(self):
+        shared=dict(port=6081,url='http://127.0.0.1:6081/vnc.html?autoconnect=1')
+        with patch.object(prepare,'container_running',return_value=True), \
+             patch.object(prepare.subprocess,'run',return_value=SimpleNamespace(stdout='String value is: /work/maps/other_map.yaml')), \
+             patch.object(prepare,'require_navigation') as require, \
+             patch.object(prepare.browser,'current',return_value=None), \
+             patch.object(prepare,'shared_monitor',return_value=shared), \
+             patch.object(prepare,'assert_same_checkout') as same, \
+             patch.object(prepare.browser,'start') as start, \
+             patch.object(prepare.subprocess,'Popen') as spawn:
+            self.assertEqual(prepare.prepare(watch=True),shared)
+        require.assert_called_once_with('other_map')
+        same.assert_not_called();start.assert_not_called();spawn.assert_not_called()
+
+    def test_watch_existing_without_viewer_creates_only_monitor_for_actual_map(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);(root/'url').write_text('http://127.0.0.1:6080/vnc.html?autoconnect=1')
+            with patch.object(prepare.subprocess,'run',return_value=SimpleNamespace(stdout='/work/maps/other_map.yaml')), \
+                 patch.object(prepare,'require_navigation'), \
+                 patch.object(prepare.browser,'current',side_effect=[None,(root,dict(port=6080))]), \
+                 patch.object(prepare,'shared_monitor',return_value=None), \
+                 patch.object(prepare.browser,'start') as start:
+                self.assertEqual(prepare.watch_existing(6080)['port'],6080)
+            start.assert_called_once_with(6080,map_id='other_map')
+
     def test_existing_correct_stack_and_monitor_are_reused_without_restart(self):
         with tempfile.TemporaryDirectory() as folder:
             directory=Path(folder);(directory/'url').write_text('http://127.0.0.1:6080/vnc.html?autoconnect=1#password=test-secret')
@@ -60,6 +94,25 @@ class PrepareMonitorTests(unittest.TestCase):
         with patch.object(prepare,'prepare',return_value=dict(port=6080,url='http://127.0.0.1:6080/#password=do-not-print')),redirect_stdout(output):
             prepare.main([])
         self.assertNotIn('do-not-print',output.getvalue())
+
+
+class ViewerCleanupTests(unittest.TestCase):
+    def test_cleanup_keeps_selected_viewer_and_never_stops_navigation(self):
+        rows=[dict(Name='/guidebot-browser-rviz-1002-current',Config=dict(Labels={'guidebot.rviz.port':'6080'},Cmd=['rviz2'])),
+              dict(Name='/guidebot-browser-rviz-1001-old',Config=dict(Labels={},Cmd=['rviz2'])),
+              dict(Name='/guidebot-rviz-1002-_1001',Config=dict(Cmd=['exec rviz2']))]
+        listing='guidebot-nav-guard\nguidebot-browser-rviz-1002-current\nguidebot-browser-rviz-1001-old\nguidebot-rviz-1002-_1001\nunrelated\n'
+        with patch.object(prepare.browser,'current',return_value=None), \
+             patch.object(prepare.subprocess,'run',side_effect=[SimpleNamespace(stdout=listing),SimpleNamespace(stdout=json.dumps(rows)),SimpleNamespace(),SimpleNamespace()]) as run:
+            prepare.cleanup_viewers(6080)
+        stops=[c.args[0] for c in run.call_args_list if c.args[0][:2]==['docker','stop']]
+        self.assertEqual([c[-1] for c in stops],['guidebot-browser-rviz-1001-old','guidebot-rviz-1002-_1001'])
+
+    def test_no_verified_keeper_means_no_cleanup(self):
+        with patch.object(prepare.browser,'current',return_value=None), \
+             patch.object(prepare.subprocess,'run',side_effect=[SimpleNamespace(stdout='guidebot-rviz-1002-old'),SimpleNamespace(stdout='[{"Name":"/guidebot-rviz-1002-old","Config":{"Cmd":["rviz2"]}}]')]) as run:
+            with self.assertRaisesRegex(RuntimeError,'未清理'):prepare.cleanup_viewers(6080)
+        self.assertEqual(run.call_count,2)
 
 
 class MacLauncherTests(unittest.TestCase):

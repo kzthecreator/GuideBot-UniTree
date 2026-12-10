@@ -14,10 +14,17 @@ from GuideBot.task.context import TaskContext
 from GuideBot.task.runner import TaskRunner
 
 REQUIRED_ASSETS = {
-    1: ['consultant_point0_welcome'],
+    1: ['consultant_point0_welcome','consultant_point1_arrival'],
     2: ['guide_point1_sandbox', 'guide_point2_company_wall'],
     3: ['elevator_point3_departure'],
 }
+
+
+def tour_resume_mode():
+    mode = os.getenv('GUIDEBOT_TOUR_RESUME_MODE', 'hybrid')
+    if mode not in {'hybrid', 'legacy'}:
+        raise ValueError('GUIDEBOT_TOUR_RESUME_MODE must be hybrid or legacy')
+    return mode
 
 
 def preflight(options):
@@ -26,7 +33,11 @@ def preflight(options):
     for task in ([options['task']] if options.get('task') else [1, 2, 3]):
         for ident in REQUIRED_ASSETS[task]:
             try:
-                assets.get(ident)
+                asset = assets.get(ident)
+                if task == 2 and tour_resume_mode() == 'hybrid':
+                    from GuideBot.task.guide.resume_planner import ResumePlanner
+                    ResumePlanner(asset['path'] / 'timestamps.json',
+                                  cuts_file=asset['path'] / 'resume_cuts.json')
             except (OSError, ValueError, KeyError) as error:
                 issues.append(str(error))
     from GuideBot.navigation.assets import load_navigation
@@ -90,6 +101,8 @@ class TaskConversation:
         from runtime.app.services import prepare
         options = dict(self.owner.options, service='conversation', prompt_task=task)
         prepared = prepare(options)
+        resources=getattr(self.owner,'audio_resources',None)
+        if resources is not None:prepared['_resident_audio']=resources
         provider = options['voice_provider']
         profile = REPO / 'GuideBot/task' / task / 'providers' / provider
         prepared['instructions'] = (profile / 'prompt.md').read_text(encoding='utf-8')
@@ -106,12 +119,38 @@ class TaskConversation:
         path.mkdir(parents=True, exist_ok=True)
         return path
 
-    def _run(self, session, finished):
+    def _run(self, session, finished, readiness_prompt=None):
+        timestamps=getattr(session,'timestamps',None)
+        if timestamps is not None:
+            session.timestamps=self.owner.timestamp_runtime.lease(timestamps,session._alignment_event)
         self.owner.current = session
+        if readiness_prompt is not None:
+            session.listening_gate = threading.Event()
+            session._ready_message = lambda: '到达提示语已结束，问答收听已开放。'
+        original_report = getattr(session,'report',lambda *a,**k:None)
+        def report(stage, message, *args, **fields):
+            result=original_report(stage,message,*args,**fields)
+            if stage.endswith('.first_uplink'):
+                self.owner.event('voice.input_ready',provider=self.owner.options['voice_provider'],
+                    stage=session.directory.name,turn=fields.get('turn'),criterion='cloud_initialized_and_first_pcm_upload_completed')
+            return result
+        session.report = report
         try:
             session.start()
+            if readiness_prompt is not None:
+                # Cloud handshake/audio startup overlap the fixed announcement.
+                # The input gate keeps speaker pickup out of the cloud buffer.
+                self.play(readiness_prompt)
+                session.listening_gate.set()
+            if timestamps is not None:
+                self.owner.event('timestamps.stage_started',**self.owner.timestamp_runtime.status())
+            resources=getattr(self.owner,'audio_resources',None)
+            if resources is not None:self.owner.event('audio.resources',**resources.status())
             deadline = time.monotonic() + session.startup_timeout_s
-            while not session.ready.wait(.05):
+            ready = session.ready
+            if getattr(session, 'listen_ready', None) is not None and session._initial_dialog_state() == 'listen':
+                ready = session.listen_ready
+            while not ready.wait(.05):
                 if self.owner.stopping.is_set() or session.stopping.is_set():
                     raise RuntimeError('Voice stage stopped before ready')
                 if time.monotonic() > deadline:
@@ -123,17 +162,24 @@ class TaskConversation:
                     raise RuntimeError('Voice stage ended unexpectedly: ' + '; '.join(session.errors))
         finally:
             result = session.stop()
+            if timestamps is not None:
+                self.owner.event('timestamps.stage_detached',**self.owner.timestamp_runtime.status())
             (session.directory / 'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
             self.owner.current = None
         if session.errors:
             raise RuntimeError('; '.join(session.errors))
 
-    def _wake_stage(self, task, listening):
+    def _wake_stage(self, task, listening, readiness_prompt=None):
         from GuideBot.conversation.session import build_session
         options, prepared = self._options(task)
         prepared['greeting'] = False
         prepared['audio']['listen_wake'] = listening
         if task == 'consultant' and listening:
+            if options.get('voice_provider') == 'qwen':
+                if options.get('diagnose_audio') is None:
+                    options['diagnose_audio'] = False
+                prepared['hybrid_endpointing'] = not (
+                    options.get('force_submit') or prepared.get('answer_after_final_asr'))
             from GuideBot.task.consultant.wake import configure_exit
             configure_exit(prepared)
         session = build_session(options, self._directory('consultation' if listening else 'wait-wake'), prepared,
@@ -144,13 +190,14 @@ class TaskConversation:
         session._initial_dialog_state = lambda: 'listen' if listening else 'wake'
         if task == 'consultant' and listening:
             session._ready_message = lambda: '任务一问答已就绪，请直接提问；聆听时说“小波小波”结束问答，回复期间不打断。'
-        self._run(session, finished)
+        self._run(session, finished, readiness_prompt=readiness_prompt)
 
     def wait_wake(self, task):
         self._wake_stage(task, False)
 
     def questions_until_wake(self, task):
-        self._wake_stage(task, True)
+        arrival = AssetStore().get('consultant_point1_arrival') if task == 'consultant' else None
+        self._wake_stage(task, True, readiness_prompt=arrival)
 
     def play(self, asset):
         from GuideBot.conversation.playback import StreamingSpeaker
@@ -161,7 +208,15 @@ class TaskConversation:
         stopping = threading.Event()
         gestures = None
         rid = uuid.uuid4().hex
+        preparation_started = threading.Event()
         def event(kind, **fields):
+            if kind == 'playback.started' and not preparation_started.is_set():
+                preparation_started.set()
+                destination = {'consultant_point0_welcome':'point1', 'elevator_point3_departure':'point3'}.get(asset['id'])
+                navigator = getattr(self.owner, 'navigator', None)
+                if destination and navigator is not None:
+                    try:navigator.prepare(destination)
+                    except Exception as exc:error(exc)
             if gestures is not None:
                 if kind == 'playback.started':
                     gestures.submit('playback', rid, origin=time.monotonic())
@@ -171,6 +226,8 @@ class TaskConversation:
             errors.append(str(value)); done.set()
         speaker = StreamingSpeaker(stopping, error, chunk_ms=200,
                                    gain=float(os.getenv('G1_SPEAKER_GAIN','1.5')), on_event=event)
+        resources=getattr(self.owner,'audio_resources',None)
+        if resources is not None:speaker.client_factory=resources.speaker_client
         try:
             self.owner.event('recording.started',asset=asset['id'],audio_sha256=asset['manifest']['audio_sha256'])
             if self.owner.gesture_factory:
@@ -224,10 +281,12 @@ class TaskConversation:
         extra = {provider if provider != 'stepfun' else 'stepfun':prepared}
         session = session_type(prepared['secret'],self._directory('guide'),bundle,prepared['instructions'],
             '当前点位：{point_name}\n当前讲稿：{script}',scene_assets=scenes,
+            resume_mode=tour_resume_mode(),
             navigator_factory=lambda emit:TourNavigation(navigation,emit),
             force_submit=bool(options.get('force_submit')),gestures=bool(self.owner.gesture_factory),
             gesture_backend=options.get('gesture_backend') or 'simulated',
-            gesture_service_factory=self.owner.gesture_factory,diagnose_audio=options.get('diagnose_audio',True),**extra)
+            gesture_service_factory=self.owner.gesture_factory,diagnose_audio=options.get('diagnose_audio') is not False,**extra)
+        session.departure_prepare = lambda: navigation.prepare('point2',before_prepare=session.pause_for_navigation)
         session.gesture_cache_status = None
         self._run(session,session.task_completed)
 
@@ -247,6 +306,17 @@ class CompetitionSession:
         self.started_at = time.monotonic()
         self.errors = []
         self.log_lock = threading.Lock()
+        from GuideBot.conversation.alignment.resident import ResidentTimestamps
+        self.timestamp_runtime=ResidentTimestamps(self.directory/'timestamp-runtime')
+        from GuideBot.conversation.processing.resident import ResidentAudio
+        self.audio_resources=ResidentAudio()
+        self.stationary_stack=None
+
+    def _before_navigation(self):
+        if self.current is not None:self.current.pause_for_navigation()
+
+    def _after_navigation(self):
+        if self.current is not None:self.current.resume_after_navigation()
 
     def _gesture_factory(self, directory, callback, **kwargs):
         self.gesture_callback = callback
@@ -262,7 +332,7 @@ class CompetitionSession:
             callback(kind, **fields)
 
     def event(self, kind, **fields):
-        row = dict(event=kind, elapsed=round(time.monotonic()-self.started_at,3), **fields)
+        row = dict(event=kind, elapsed=round(time.monotonic()-self.started_at,3), monotonic=time.monotonic(), **fields)
         with self.log_lock:
             with (self.directory / 'task-events.jsonl').open('a') as output:
                 output.write(json.dumps(row,ensure_ascii=False)+'\n')
@@ -270,10 +340,16 @@ class CompetitionSession:
 
     def _run(self):
         try:
+            checkpoint=self.options.get('navigation_initialization',{}).get('checkpoint')
+            extra={}
+            if checkpoint:
+                from GuideBot.navigation.lifecycle import StationaryStack
+                self.stationary_stack=StationaryStack(self.prepared['navigation'],checkpoint,self.event,stopping=self.stopping)
+                extra=dict(lifecycle=self.stationary_stack,before_move=self._before_navigation,after_move=self._after_navigation)
             self.navigator = Navigator(self.prepared['navigation'],self.directory,self.stopping,
                 self.options.get('task'),
                 release=self.motion_runtime.release if self.motion_runtime else None,
-                acquire=self.motion_runtime.acquire if self.motion_runtime else None)
+                acquire=self.motion_runtime.acquire if self.motion_runtime else None,**extra)
             context = TaskContext(self.navigator, TaskConversation(self), AssetStore(), self.event, stopping=self.stopping)
             self.ready.set()
             TaskRunner(context,self.options.get('task')).run()
@@ -283,9 +359,14 @@ class CompetitionSession:
         except Exception as error:
             self.fail(error)
         finally:
-            if self.navigator:
-                self.navigator.close()
-            self.stopping.set()
+            try:
+                if self.navigator:
+                    self.navigator.close()
+            finally:
+                try:self.timestamp_runtime.close()
+                finally:
+                    self.audio_resources.close()
+                    self.stopping.set()
 
     def start(self):
         self.directory.mkdir(parents=True,exist_ok=True)

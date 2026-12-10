@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
-"""Keep AMCL publishing while the robot moves slowly; no motion output.
+"""Continuously request AMCL updates paced by fresh scans, even at rest.
 
-The stationary maintainer only requests no-motion updates when odometry is
-still. During slow walking (G1 in-place turns measure ~2 deg/s) AMCL's
-update_min_d/a triggers can be more than 5s apart, so /amcl_pose goes stale,
-the bridge interlock zeroes the output and the tour aborts with
-localization_ns_stale. This helper calls the existing
-/request_nomotion_update service whenever /amcl_pose is older than --max-age,
-as long as scan and odom are fresh. It publishes no velocity.
+Stability confirmation remains independent of update cadence. No velocity,
+goal or initial pose is published. Legacy cadence arguments are ignored.
 """
 import argparse
-from collections import deque
 import json
 import math
 import time
@@ -21,80 +15,85 @@ from nav_msgs.msg import Odometry
 from sensor_msgs.msg import LaserScan
 from std_srvs.srv import Empty
 from rclpy.qos import QoSProfile, DurabilityPolicy, qos_profile_sensor_data
+from localization_confirmation import ConfirmationControl,REQUEST,STATUS,read_json,atomic_json
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--duration', type=float, default=0)
-    parser.add_argument('--max-age', type=float, default=2.0)
-    parser.add_argument('--min-interval', type=float, default=1.0)
-    args = parser.parse_args()
-    rclpy.init()
-    node = rclpy.create_node('guidebot_motion_localization_updates')
-    latest = {'odom': 0., 'scan': 0., 'pose': False, 'pose_stamp': 0.}
-    pending = None
-    last_request = 0.
-    count = 0
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--duration',type=float,default=0)
+    parser.add_argument('--max-age',type=float,default=2.0,help='Ignored compatibility option; updates follow scans')
+    parser.add_argument('--min-interval',type=float,default=1.0,help='Ignored compatibility option; updates follow scans')
+    args=parser.parse_args()
+    rclpy.init();node=rclpy.create_node('guidebot_motion_localization_updates')
+    control=ConfirmationControl();pending=None;last_request=-math.inf;last_status=-math.inf
+    count=0;reported=None
 
-    def fresh(header, limit):
-        age = (node.get_clock().now().nanoseconds
-               - header.stamp.sec*10**9 - header.stamp.nanosec)/1e9
-        return -.1 <= age <= limit
-
+    def stamp(header):return header.stamp.sec*10**9+header.stamp.nanosec
+    def fresh(header,limit):
+        age=(node.get_clock().now().nanoseconds-stamp(header))/1e9
+        return -.1<=age<=limit
     def odom(msg):
-        if msg.header.frame_id != 'odom' or msg.child_frame_id != 'base_link':
-            return
-        if fresh(msg.header, .5):
-            latest['odom'] = time.monotonic()
-
+        if msg.header.frame_id=='odom' and msg.child_frame_id=='base_link' and fresh(msg.header,.5):
+            p,q=msg.pose.pose.position,msg.pose.pose.orientation
+            if not all(math.isfinite(v) for v in (p.x,p.y,q.x,q.y,q.z,q.w)):return
+            if not .9<=q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w<=1.1:return
+            yaw=math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))
+            control.odom(time.monotonic(),p.x,p.y,yaw,stamp(msg.header))
     def scan(msg):
-        if msg.header.frame_id != 'base_link' or not fresh(msg.header, .5):
-            return
-        if any(math.isfinite(r) and msg.range_min <= r <= msg.range_max for r in msg.ranges):
-            latest['scan'] = time.monotonic()
-
+        if msg.header.frame_id=='base_link' and fresh(msg.header,.5) and any(
+                math.isfinite(r) and msg.range_min<=r<=msg.range_max for r in msg.ranges):
+            control.scan(stamp(msg.header),time.monotonic())
     def pose(msg):
-        if msg.header.frame_id == 'map' and msg.header.stamp.sec > 0:
-            latest['pose'] = True
-            latest['pose_stamp'] = time.monotonic()
+        if msg.header.frame_id!='map' or not fresh(msg.header,control.cfg['maximum_data_age_s']):return
+        p,q=msg.pose.pose.position,msg.pose.pose.orientation
+        if not all(math.isfinite(v) for v in (p.x,p.y,q.x,q.y,q.z,q.w)):return
+        if not .9<=q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w<=1.1:return
+        yaw=math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))
+        control.pose(stamp(msg.header),time.monotonic(),p.x,p.y,yaw)
+    def initial(msg):
+        if msg.header.frame_id!='map' or not fresh(msg.header,1.):return
+        p,q=msg.pose.pose.position,msg.pose.pose.orientation
+        if not all(math.isfinite(v) for v in (p.x,p.y,q.x,q.y,q.z,q.w)):return
+        if not .9<=q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w<=1.1:return
+        now=time.monotonic()
+        control.request(read_json(REQUEST),now)
+        control.initial_pose(stamp(msg.header),now)
 
-    subs = [node.create_subscription(Odometry, '/odom', odom, qos_profile_sensor_data),
-            node.create_subscription(LaserScan, '/scan', scan, qos_profile_sensor_data),
-            node.create_subscription(PoseWithCovarianceStamped, '/amcl_pose', pose,
-                QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))]
-    client = node.create_client(Empty, '/request_nomotion_update')
-    end = time.monotonic()+args.duration if args.duration > 0 else float('inf')
+    subs=[node.create_subscription(Odometry,'/odom',odom,qos_profile_sensor_data),
+          node.create_subscription(LaserScan,'/scan',scan,qos_profile_sensor_data),
+          node.create_subscription(PoseWithCovarianceStamped,'/amcl_pose',pose,
+              QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)),
+          node.create_subscription(PoseWithCovarianceStamped,'/initialpose',initial,10)]
+    client=node.create_client(Empty,'/request_nomotion_update')
+    end=time.monotonic()+args.duration if args.duration>0 else math.inf
     try:
-        while rclpy.ok() and time.monotonic() < end:
-            rclpy.spin_once(node, timeout_sec=.05)
-            now = time.monotonic()
+        while rclpy.ok() and time.monotonic()<end:
+            rclpy.spin_once(node,timeout_sec=.02);now=time.monotonic()
+            control.request(read_json(REQUEST),now)
+            state=(control.token,control.confirming,control.confirmed,control.motion.state)
+            changed=state!=reported
+            if changed:
+                reported=state
+                if control.token is not None:node.get_logger().info('AMCL confirmation '+json.dumps(control.status(now)))
+            period=.1 if control.confirming or control.lease_live else 1.
+            if changed or now-last_status>=period:
+                atomic_json(STATUS,control.status(now));last_status=now
             if pending is not None:
                 if pending.done():
-                    if pending.exception():
-                        node.get_logger().error('AMCL forced update failed')
-                    else:
-                        count += 1
-                        if count == 1 or count % 10 == 0:
-                            print(json.dumps(dict(forced_updates=count)), flush=True)
-                    pending = None
-                elif now-last_request > 2:
-                    node.get_logger().error('AMCL forced update timeout')
-                    pending = None
+                    if pending.exception():node.get_logger().error('AMCL forced update failed')
+                    else:count+=1
+                    pending=None
+                elif now-last_request>2:
+                    node.get_logger().error('AMCL forced update timeout');pending=None
                 continue
-            age = now-latest['pose_stamp'] if latest['pose'] else math.inf
-            if (age >= args.max_age and now-latest['odom'] <= .5
-                    and now-latest['scan'] <= .5 and now-last_request >= args.min_interval
-                    and client.service_is_ready()):
-                pending = client.call_async(Empty.Request())
-                last_request = now
-    except KeyboardInterrupt:
-        pass
+            if control.request_due(now) and client.service_is_ready():
+                pending=client.call_async(Empty.Request());last_request=now
+                control.sent(now)
+    except KeyboardInterrupt:pass
     finally:
-        print(json.dumps(dict(forced_updates=count, stopped=True)), flush=True)
+        atomic_json(STATUS,dict(control.status(time.monotonic()),confirming=False,stable=False,stopped=True))
+        print(json.dumps(dict(forced_updates=count,stopped=True)),flush=True)
         node.destroy_node()
-        if rclpy.ok():
-            rclpy.shutdown()
+        if rclpy.ok():rclpy.shutdown()
 
-
-if __name__ == '__main__':
-    main()
+if __name__=='__main__':main()

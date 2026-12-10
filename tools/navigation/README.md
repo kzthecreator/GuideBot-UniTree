@@ -1,3 +1,5 @@
+> 正式任务采用导航常驻待机：初始化确认后关闭RViz，保留地图、AMCL和Nav2进程，停输入及高频计算；移动前恢复新数据和定位检查，到达后再次待机。任务期间不要重新打开监控。更新代码后须停止旧导航栈并重新start一次。详见[现场验收](../../test/docs/stationary-navigation-acceptance.md)。
+
 # 日常打开监控：Windows / Mac
 
 先手动启动导航栈，再打开监控，最后运行 `main.py`。以下使用本地已经配置的 SSH 别名 `unitree`；各用户应连接自己的机器人账户，并使用自己的仓库路径。
@@ -63,7 +65,7 @@ open "$(ssh unitree cat .local/state/guidebot/navigation/rviz-monitor/current/ur
 lsof -nP -iTCP:6080 -sTCP:LISTEN
 ```
 
-URL 包含本次监控密码，不要贴到聊天或提交到 Git。机器人端可检查或关闭自己的浏览器监控：
+浏览器监控已取消 VNC 密码，只监听机器人本地地址，经 SSH 隧道访问；SSH 仍需正常认证。其他人可通过自己的 SSH 账户转发同一个端口，共享这套 RViz，无需再启动导航栈。机器人端可检查或关闭自己的浏览器监控：
 
 ```bash
 python tools/navigation/browser_rviz.py status
@@ -83,7 +85,7 @@ python main.py
 # 仅运行任务二：python main.py --task 2
 ```
 
-`main.py` 不自动启动导航栈或监控。初始化时输入：
+首次定位仍需人工启动导航与监控；main从第二次导航起自动管理每段启停。初始化时输入：
 
 - `0` / `1` / `2` / `3`：将对应 point 的已录位置和朝向设为当前位置估计，不是移动到该点。
 - `y`：保留已经在 RViz 用 `2D Pose Estimate` 设置的初始位置。
@@ -95,7 +97,7 @@ python main.py
 
 # 导航与RViz：统一手动启动、SSH X11监控
 
-所有用户使用同一流程；不再按Mac/Windows或用户名选择NoMachine。main.py不启动导航栈、不打开RViz、不调用桌面恢复。
+所有用户使用同一任务生命周期；NoMachine不再联动。main.py不自动打开RViz；首次定位人工启动导航，后续移动自动按段恢复。
 
 ## 正式任务前的三个步骤
 
@@ -170,3 +172,43 @@ bash runtime/navigation/g1_nav2/run_guard_055_squeeze_07_turn.sh stop
 ```
 
 仅在确认无人使用该共享栈时停止。日志见~/.local/state/guidebot/navigation/tools/和正式任务日志中的navigation.log。
+
+### 比赛点位交接时延（只读日志）
+
+```bash
+python tools/navigation/report_transitions.py --logs /home/fk/.local/state/guidebot/ros2/foxy-本次日志
+```
+
+输出到达确认→Qwen首包上传，以及出发请求→硬件桥首非零/首平移指令，含阶段耗时。缺失显示null；固定导览未提问、任务三结束后无收音阶段时不制造0秒结果。需要本版main生成的monotonic日志。硬件桥发指令不等于机器人已发生物理位移，完整现场验收口径见`test/experiments/reports/flow-overlap-20261210.md`。
+
+### 单独测试原地转向与TF超时
+
+无需运行`main.py`。先按原方式启动导航栈，在RViz设置当前位置；可把机器人放在此前point1出现问题的位置。工具不会前往任何点位，也不播放讲稿、不采音、不连接Qwen。
+
+```bash
+python tools/navigation/test_turn.py
+```
+
+默认相对当前朝向向左转150°，沿用正式版的`align()`、转向guard、0.8rad/s速度桥和0.5秒新鲜度保护。会先询问Enter授权；q取消，运行中Ctrl+C停止。授权后会安全退出已有motion上肢控制器，再确认站稳并开始原地转向。
+
+```bash
+# 向右转150°
+python tools/navigation/test_turn.py --angle -150
+
+# 旧版共用执行器的对照；仍使用同样的保护规则
+python tools/navigation/test_turn.py --angle 150 --health-mode shared
+
+# 只检查参数，完全不连接ROS、设备或云端
+python tools/navigation/test_turn.py --check
+```
+
+角度绝对值支持10～170°，正数向左、负数向右；`--timeout 30`控制转向本身的超时，准备/站稳等待另计。默认`--health-mode independent`是正式修复版，`shared`仅供定位问题；对照时尽量保持相同位置与起始朝向。保持RViz监控即可，测试结束保留导航栈。
+
+终端会打印本轮日志目录，默认在`~/.local/state/guidebot/navigation/tools/turn-*`：
+
+- `turn-trace.jsonl`：执行器TF缓存的两段及合成时间戳、独立观察节点实际收到的TF/odom/scan/AMCL时间与数量、TF发布节点、采样间隔和系统负载。
+- `bridge.jsonl`：实际请求的速度、归零和故障原因。
+- `navigation.log`：正式转向执行器及健康检查日志。
+- `experiment.json`、`result.json`：本轮参数和完成/停止原因。
+
+默认约10Hz记日志，健康状态变化时额外记录。AMCL的map→odom可能有约0.3秒未来时间戳，这是原配置的transform_tolerance；分段负年龄是诊断值，不用来放宽合成TF的0.5秒门槛。机器人原地转向时可能有脚步调整；本工具不发送导航目标或非零平移速度请求。

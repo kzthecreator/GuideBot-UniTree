@@ -147,10 +147,11 @@ class GapTests(unittest.TestCase):
         s.stats={'microphone_packets':0,'nonzero_packets':0};s.audio_options={};s.audio_diagnostic=None
         s.speaker=Mock();s.speaker.processing_token.return_value=None
         s._audio_trace=Mock();s._queue_microphone=Mock();s.fail=Mock()
-        packets=[(seq,np.ones((256,8),dtype='<i2'),seq*.016) for seq in [0,2,8]]
+        from GuideBot.robot.audio.m260c.capture import CAPTURE_FRAMES
+        packets=[(seq,np.ones((CAPTURE_FRAMES,8),dtype='<i2'),seq*CAPTURE_FRAMES/16000) for seq in [0,2,8]]
         with patch('GuideBot.robot.audio.m260c.capture.microphone_packets',return_value=iter(packets)):s._capture()
         s.fail.assert_not_called()
-        self.assertEqual([c.kwargs['policy'] for c in s._audio_trace.call_args_list],['silence','reset_window'])
+        self.assertEqual([c.kwargs['policy'] for c in s._audio_trace.call_args_list if c.args[0]=='capture.gap'],['silence','reset_window'])
         queued=[c.args[0] for c in s._queue_microphone.call_args_list]
-        self.assertEqual([v.gap_samples for v in queued],[0,0,0,1280,0])
+        self.assertEqual([v.gap_samples for v in queued],[0,0,0,5*CAPTURE_FRAMES,0])
         self.assertTrue(all(f.current(v) for v in queued))

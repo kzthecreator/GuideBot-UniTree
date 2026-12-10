@@ -1,3 +1,5 @@
+> 本文为整合初期记录；当前导航生命周期与验收以[站定按需导航](stationary-navigation-acceptance.md)为准。
+
 > 2026-12-09 当前流程：NoMachine及自动启动栈/RViz联动已归档。先人工启动地图导航栈，通过SSH X11打开RViz，再运行main.py选择point初始位置。以tools/navigation/README.md为准，下方旧自动化说明为历史记录。
 
 > 2026-12-09 导航初始化更新：main.py比赛任务现在自动启动/复用地图定位栈，并在可访问的NoMachine桌面打开/复用RViz。初始化输入0/1/2/3设置对应位置与朝向，y保留RViz手动设置；Enter默认全流程/任务1→point0、任务2→point1、任务3→point2。定位反馈确认后，再Enter授权任务运动和收音。--check仍纯资源检查；--service conversation不启动导航栈。

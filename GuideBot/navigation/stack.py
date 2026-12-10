@@ -43,7 +43,7 @@ def nav_environment():
     return env
 
 
-def ensure_navigation(map_id):
+def ensure_navigation(map_id,stopping=None):
     """Validate localization manually started by the operator; never launch it."""
     STATE.mkdir(parents=True,exist_ok=True)
     log=STATE/'navigation-stack.log'
@@ -51,6 +51,7 @@ def ensure_navigation(map_id):
         raise RuntimeError('导航栈尚未启动。请先手动运行：bash '+str(NAV/'run_guard_055_squeeze_07_turn.sh')+' start '+map_id)
     deadline=time.monotonic()+60
     while time.monotonic()<deadline:
+        if stopping is not None and stopping.is_set():raise InterruptedError('Navigation stopped')
         if container_running(CONTAINER):
             try:
                 result=run(['docker','exec',CONTAINER,'bash','-c',
@@ -73,11 +74,14 @@ def ensure_navigation(map_id):
     raise RuntimeError('导航定位栈60秒内未就绪；查看 '+str(log))
 
 
-def read_pose():
+def read_pose(snapshot=False, check_footprint=False):
+    command = 'source /opt/ros/humble/setup.bash; exec python3 /work/scripts/read_current_pose.py'
+    if snapshot:
+        command += ' --snapshot'
+    if check_footprint:
+        command += ' --check-footprint'
     try:
-        result=run(['docker','exec',CONTAINER,'bash','-c',
-            'source /opt/ros/humble/setup.bash; exec python3 /work/scripts/read_current_pose.py'],
-            capture_output=True,timeout=12)
+        result=run(['docker','exec',CONTAINER,'bash','-c',command],capture_output=True,timeout=12)
     except subprocess.SubprocessError:
         raise RuntimeError('读取当前定位失败；请确认导航已启动并在RViz校正定位') from None
     for line in reversed(result.stdout.splitlines()):
@@ -86,14 +90,22 @@ def read_pose():
     raise RuntimeError('无法读取当前map→base_link位置；请在RViz确认定位后重试')
 
 
+def wait_pose_confirmation():
+    """Keep the operator's RViz pose; request only fresh AMCL updates."""
+    run(['docker','exec',CONTAINER,'bash','-c',
+         'source /opt/ros/humble/setup.bash; exec python3 /work/scripts/wait_localization_confirmation.py'],
+        capture_output=True,timeout=25)
+
+
 def rviz_command():
     return 'bash '+str(NAV/'run_guard_055_squeeze_07_turn.sh')+' rviz'
 
 
-def wait_navigation_ready():
+def wait_navigation_ready(stopping=None):
     """Wait after initial pose, since global costmaps need map/odom TF."""
     deadline=time.monotonic()+45
     while time.monotonic()<deadline:
+        if stopping is not None and stopping.is_set():raise InterruptedError('Navigation stopped')
         try:
             result=run(['docker','exec',CONTAINER,'bash','-c',
                 'source /opt/ros/humble/setup.bash; for node in planner_server controller_server bt_navigator; do ros2 lifecycle get /"$node" || exit 1; done'],
@@ -107,6 +119,6 @@ def wait_navigation_ready():
     raise RuntimeError('设置位置后导航节点仍未就绪；请查看导航栈日志')
 
 
-def require_navigation(map_id):
+def require_navigation(map_id,stopping=None):
     """Validate an operator-started stack; never launch or restart it."""
-    return ensure_navigation(map_id)
+    return ensure_navigation(map_id) if stopping is None else ensure_navigation(map_id,stopping=stopping)

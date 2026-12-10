@@ -27,20 +27,42 @@ TOPICS = {
 
 
 class Relay(Node):
-    def __init__(self, server):
+    def __init__(self, server, flow_file=None, flow_token=None):
         super().__init__('guidebot_foxy_sensor_relay')
         self.server = server
+        self.flow_file,self.flow_token=flow_file,flow_token
+        self.enabled=True;self.sensor_subscriptions={}
         self.client = None
         self.last = {}
         self.counts = {}
         self.create_timer(0.1, self.accept)
+        self.create_timer(.1,self.check_flow)
         for key, (topic, cls, interval) in TOPICS.items():
-            self.create_subscription(cls, topic,
+            self.sensor_subscriptions[key]=self.create_subscription(cls, topic,
                 lambda msg, key=key, interval=interval: self.forward(key, interval, msg),
                 qos_profile_sensor_data)
 
+    def check_flow(self):
+        if self.flow_file is None:return
+        try:
+            with open(self.flow_file) as stream:data=json.load(stream)
+        except (OSError,ValueError):return
+        if data.get('token')!=self.flow_token:return
+        enabled=data.get('enabled') is True
+        if enabled==self.enabled:return
+        self.enabled=enabled
+        if not enabled:
+            for sub in self.sensor_subscriptions.values():self.destroy_subscription(sub)
+            self.sensor_subscriptions.clear()
+            if self.client is not None:self.client.close();self.client=None
+        else:
+            self.last.clear()
+            for key,(topic,cls,interval) in TOPICS.items():
+                self.sensor_subscriptions[key]=self.create_subscription(cls,topic,
+                    lambda msg,key=key,interval=interval:self.forward(key,interval,msg),qos_profile_sensor_data)
+
     def accept(self):
-        if self.client is not None:
+        if not self.enabled or self.client is not None:
             return
         try:
             self.client, _ = self.server.accept()
@@ -52,7 +74,7 @@ class Relay(Node):
             pass
 
     def forward(self, key, interval, msg):
-        if self.client is None:
+        if not self.enabled or self.client is None:
             return
         now = time.monotonic()
         if now - self.last.get(key, 0) < interval:
@@ -76,7 +98,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--socket', required=True)
     ap.add_argument('--duration', type=float, default=0)
+    ap.add_argument('--flow-file')
+    ap.add_argument('--flow-token')
     args = ap.parse_args()
+    if bool(args.flow_file)!=bool(args.flow_token):ap.error('flow file and token must be supplied together')
     os.makedirs(os.path.dirname(os.path.abspath(args.socket)), exist_ok=True)
     # Refuse to overwrite an existing socket: no accidental duplicate relay.
     server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -85,7 +110,7 @@ def main():
     server.listen(1)
     server.setblocking(False)
     rclpy.init()
-    node = Relay(server)
+    node = Relay(server,args.flow_file,args.flow_token)
     end = time.monotonic()+args.duration if args.duration > 0 else float('inf')
     try:
         while rclpy.ok() and time.monotonic() < end:

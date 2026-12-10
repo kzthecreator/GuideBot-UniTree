@@ -126,6 +126,7 @@ class Trial:
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--detect-wake',action='store_true',help='Live LocalVQE14 delay=0 + SeACo; only print hits, do not interrupt')
+    parser.add_argument('--quiet-run', action='store_true', help='Record a full playback baseline without spoken wake attempts')
     parser.add_argument('--output',type=Path)
     parser.add_argument('--control',help='M260C control serial path')
     parser.add_argument('--data',help='M260C raw audio serial path')
@@ -139,17 +140,23 @@ def main(argv=None):
         pcm=stream.readframes(stream.getnframes());duration=stream.getnframes()/24000
     words=[x.strip() for x in (REPO/'GuideBot/conversation/config/frontend/wake_words.txt').read_text().splitlines()
            if x.strip() and not x.lstrip().startswith('#')]
-    if args.detect_wake:words=['小波']
+    if args.detect_wake:
+        from GuideBot.task.guide.doubao import TourQuestionSession
+        words = list(TourQuestionSession.interrupt_wake_words)
     print('完整播放point_1，约{:.2f}秒；{}，不打断讲稿。'.format(duration,
           '实时LocalVQE v1.4 → SeACo（仅打印检测）' if args.detect_wake else '仅录音，不启用识别'),flush=True)
-    print('播放中每按一次Enter，表示即将说唤醒词（{}）；无需标结束。'.format(' / '.join(words)),flush=True)
+    if args.quiet_run:
+        print('请全程保持安静，等讲稿自动播完。', flush=True)
+    else:
+        print('播放中每按一次Enter，表示即将说唤醒词（{}）；无需标结束。'.format(' / '.join(words)),flush=True)
     try:enter('按Enter授权录音并开始播放；Ctrl+C取消：')
     except (Cancelled,KeyboardInterrupt):return 0
     directory=args.output or Path(os.getenv('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'guidebot/experiments'/(
         'wake-point1-'+datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:6])
     recorder=WakeRecorder(directory,control=args.control,data=args.data)
     recorder.metadata.update(narration_sha256=hashlib.sha256(data).hexdigest(),narration_duration_s=duration,
-                             wake_words=words,speaker_gain=args.gain,speaker_volume=100)
+                             wake_words=words,speaker_gain=args.gain,speaker_volume=100,
+                             quiet_run=args.quiet_run)
     (directory/'narration-source-24k.wav').write_bytes(data)
     trial=Trial(recorder,gain=args.gain);reason='error';status=1
     try:
@@ -158,12 +165,13 @@ def main(argv=None):
             print('正在加载实时唤醒模型……',flush=True)
             trial.monitor=LiveWakeMonitor(recorder,trial.fail)
             recorder.packet_observer=trial.monitor.offer
-            recorder.metadata.update(wake_detection=True,wake_words=['小波'],
+            recorder.metadata.update(wake_detection=True,
                 wake_detection_processing='LocalVQEEcho14 200K threads1 delay0 -> SeACo 2s/1s; no AGC/additional DN')
             recorder.checkpoint()
             trial.monitor.start()
         recorder.start();trial.start(pcm)
-        print('播放及录音已启动。每次按Enter后说一个唤醒词；stop提前结束。',flush=True)
+        print('播放及录音已启动。' + ('请保持安静。' if args.quiet_run else '空Enter后说一次唤醒词。')
+              + '输入 stop 可提前结束。', flush=True)
         while not trial.completed():
             trial.check()
             ready,_,_=select.select([sys.stdin],[],[],.05)
@@ -173,6 +181,8 @@ def main(argv=None):
                 reason='operator_stop' if line else 'stdin_closed';status=0;break
             if line.strip():
                 print('仅空Enter标记；stop结束。',flush=True);continue
+            if args.quiet_run:
+                continue
             if trial.completed():
                 reason='complete';status=0;break
             row=trial.mark(at)

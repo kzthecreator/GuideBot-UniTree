@@ -67,10 +67,11 @@ class WakeTrialTests(unittest.TestCase):
                     patch('GuideBot.conversation.providers.qwen.session.settings') as credentials,patch('builtins.print'):
                 store.return_value.get.return_value=asset
                 session,_=build_trial(args,directory)
+                self.assertEqual(session.audio_options['wake_words'],['小波小波'])
                 try:
                     session.start();self.assertTrue(session.ready.wait(2),str(session.errors))
                     self.assertFalse(session.terminal_wake.is_set())
-                    mark_attempt(session,1,time.monotonic())
+                    mark_attempt(session,1,time.monotonic(), '小波')
                     self.assertFalse(session.terminal_wake.is_set())
                     self.assertTrue(session.task_completed.wait(7),str(session.errors))
                     self.assertEqual(session.errors,[])
@@ -81,7 +82,11 @@ class WakeTrialTests(unittest.TestCase):
             self.assertEqual(sum(e['type']=='client.qwen.wake_detected' for e in events),2)
             self.assertEqual(sum(e['type']=='client.experiment.simulated_reply' for e in events),2)
             self.assertEqual(sum(e['type']=='frontend.playback_stopped' for e in events)>=2,True)
-            self.assertEqual(sum(e['type']=='client.experiment.wake_mark' for e in events),1)
+            marks = [e for e in events if e['type'] == 'client.experiment.wake_mark']
+            self.assertEqual([e['expected_phrase'] for e in marks], ['小波'])
+            for track in ('microphone', 'microphone-aec', 'wake-input'):
+                with wave.open(str(directory / (track + '-16k.wav'))) as recording:
+                    self.assertGreater(recording.getnframes(), 0)
             self.assertEqual(sum(e['type']=='client.tour.narrating' for e in events),3)
 
     def test_cancel_before_start_never_loads_models_or_cloud(self):

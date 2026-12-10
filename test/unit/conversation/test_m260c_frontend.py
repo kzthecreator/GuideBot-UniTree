@@ -87,6 +87,15 @@ class FrontendTests(unittest.TestCase):
                 self.assertEqual(self.listen_denoiser.resets,0)
             finally:f.close()
 
+    def test_consultant_exit_preserves_listening_denoise(self):
+        from GuideBot.task.consultant.wake import configure_exit
+
+        prepared = {'audio': {'listen_denoise': True, 'listen_agc': True}}
+        configure_exit(prepared)
+        self.assertTrue(prepared['audio']['listen_denoise'])
+        self.assertTrue(prepared['audio']['listen_agc'])
+        self.assertTrue(prepared['audio']['listen_wake'])
+
     def test_static_wake_always_denoises_without_agc_or_vad(self):
         f = self.frontend(denoise=False, agc=True)
         try:

@@ -15,6 +15,7 @@ import wave
 import numpy as np
 from test.diagnostics.audio.collect_questions import Recorder, load_questions, main, Cancelled, REPO, collect_question
 from GuideBot.robot.audio.m260c.array import mix_microphones
+from GuideBot.robot.audio.m260c.capture import CAPTURE_FRAMES
 
 
 class QuestionCaptureTests(unittest.TestCase):
@@ -84,19 +85,19 @@ class QuestionCaptureTests(unittest.TestCase):
             while not stopping.is_set():
                 try:yield packets.get(timeout=.02)
                 except queue.Empty:continue
-        block=np.tile(np.arange(8,dtype='<i2')*111,(256,1))
+        block=np.tile(np.arange(8,dtype='<i2')*111,(CAPTURE_FRAMES,1))
         with tempfile.TemporaryDirectory() as root:
             r=Recorder(Path(root)/'run',load_questions(),[1,1.5,2,2.5],source=source)
             packets.put((0,block,time.monotonic()));r.start()
             row=load_questions()['questions'][0];r.begin(row,time.monotonic())
             packets.put((2,block,time.monotonic()))
             deadline=time.monotonic()+1
-            while r.samples<512 and time.monotonic()<deadline:time.sleep(.005)
-            self.assertEqual(r.samples,512)
+            while r.samples<2*CAPTURE_FRAMES and time.monotonic()<deadline:time.sleep(.005)
+            self.assertEqual(r.samples,2*CAPTURE_FRAMES)
             r.end(time.monotonic());r.finish('complete')
             meta=json.loads((r.directory/'session.json').read_text())
-            self.assertEqual(meta['annotations'][0]['start_sample'],256)
-            self.assertEqual(meta['annotations'][0]['end_sample'],512)
+            self.assertEqual(meta['annotations'][0]['start_sample'],CAPTURE_FRAMES)
+            self.assertEqual(meta['annotations'][0]['end_sample'],2*CAPTURE_FRAMES)
             self.assertIsNone(meta['annotations'][0]['actual_distance_m'])
             self.assertFalse(meta['cloud']);self.assertFalse(meta['playback'])
             for name,channels,expected in [('microphone-16k.wav',1,mix_microphones(block).tobytes()*2),
@@ -108,7 +109,7 @@ class QuestionCaptureTests(unittest.TestCase):
                     self.assertEqual(f.readframes(f.getnframes()),expected)
             events=[json.loads(line) for line in (r.directory/'events.jsonl').read_text().splitlines()]
             gaps=[e for e in events if e['type']=='capture.gap']
-            self.assertEqual(gaps[0]['missing_samples'],256)
+            self.assertEqual(gaps[0]['missing_samples'],CAPTURE_FRAMES)
             self.assertEqual([e['type'] for e in events if e['type'].startswith('speech.')],['speech.start','speech.end'])
 
     def test_source_failure_and_interrupted_question_are_saved(self):

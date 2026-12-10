@@ -2,5 +2,23 @@
   "voice": "longanqian_v3.1",
   "speech_rate": 1.2,
   "turn_mode": "smart_turn_v2",
-  "enable_search": true
+  "consultant_timeouts": {
+    "commit_s": 5,
+    "first_response_s": 25,
+    "later_response_s": 12,
+    "content_s": 25,
+    "search_s": 60
+  },
+  "enable_search": true,
+  "answer_after_final_asr": false,
+  "final_asr_timeout_s": 5,
+  "vocabulary": {
+    "香洲创港中心": 50
+  },
+  "max_history_turns": 50,
+  "consultant_fact_routing": false,
+  "voiceprint_enrollment": {
+    "enabled": true,
+    "single_visitor": true
+  }
 }

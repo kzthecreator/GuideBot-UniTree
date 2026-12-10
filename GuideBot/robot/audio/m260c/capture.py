@@ -1,4 +1,4 @@
-"""Read 16 ms packets independently of DSP/network work."""
+"""Read 16 ms packets independently of DSP and network work."""
 import queue
 import threading
 import time
@@ -12,6 +12,9 @@ CAPTURE_QUEUE_PACKETS = 128
 def microphone_packets(stopping, stats, *, control=None, data=None, trace=None):
     if stopping.is_set():
         return
+    stats['capture_packet_samples']=CAPTURE_FRAMES
+    stats['capture_packet_ms']=CAPTURE_FRAMES/16
+    stats['capture_queue_budget_ms']=CAPTURE_QUEUE_PACKETS*CAPTURE_FRAMES/16
     packets = queue.Queue(maxsize=CAPTURE_QUEUE_PACKETS)
     finished = threading.Event()
 

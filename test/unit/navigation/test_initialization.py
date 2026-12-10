@@ -14,6 +14,7 @@ from GuideBot.navigation import stack
 class InitializationTests(unittest.TestCase):
     def setUp(self):
         self.ready=patch.object(init,'wait_navigation_ready').start()
+        self.confirmation=patch.object(init,'wait_pose_confirmation').start()
         self.browser=patch('GuideBot.navigation.browser_monitor.require_browser_if_running',return_value=None).start()
         patch.object(init,'ssh_forwarded_environments',return_value=[]).start()
         self.render_error=patch.object(init,'rviz_render_error',return_value=None).start()
@@ -55,6 +56,7 @@ class InitializationTests(unittest.TestCase):
              patch.object(init,'read_pose',return_value=dict(x=8,y=9,yaw=1)) as read,patch('builtins.print'):
             result=init.initialize_navigation(self.config(),2)
         publish.assert_not_called();read.assert_called_once()
+        self.confirmation.assert_called_once()
         self.assertIsNone(result['point']);self.assertEqual(result['pose']['x'],8)
 
     def test_missing_point_and_failed_feedback_require_reselection(self):
@@ -120,6 +122,8 @@ class InitializationTests(unittest.TestCase):
              patch('GuideBot.conversation.knowledge.load_environment'), \
              patch('GuideBot.conversation.providers.qwen.session.settings'), \
              patch.object(init,'initialize_navigation',return_value=dict(point='point2')) as initialize, \
+             patch('GuideBot.navigation.lifecycle.prepare_stationary_start',side_effect=lambda config,initial:initial), \
+             patch('GuideBot.navigation.lifecycle.acquire_owner'), \
              patch('runtime.app.launcher.LocalRuntime',side_effect=RuntimeError('runtime boundary')):
             with self.assertRaisesRegex(RuntimeError,'runtime boundary'):
                 main(['--task','3','--no-motion','--voice-provider','qwen'])

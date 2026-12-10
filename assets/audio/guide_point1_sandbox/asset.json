@@ -17,7 +17,7 @@
     "response_format": "wav"
   },
   "timestamps_sha256": "5f21d9feb1b4c98307477cd3065ae4a8dc7f0f647a44b8efb7599f8479a63813",
-  "actions_sha256": "5c59bad9e837948a89b36b91135fbaa5afef5ab0bff5a158540629a5a7b90ede",
+  "actions_sha256": "30c3d86e70ea08810671bd98e774554de29194a3e1c0037fc2ef97ee3a93b868",
   "action_signature": "c57d8a921fefa263411a0ed822aca165a22b6afdc82315f722efb60390ce84a9",
   "components": [
     {

@@ -1,3 +1,443 @@
+# 2026-12-10 done早交接、后台清理、1秒上肢接管（待现场验收）
+
+用户授权worker done即交接，退出后台做，接管100×10ms。实现：turn4新增run-fenced mission-status/handoff-file；done无error/限速清理错误且已撤销授权、桥无fault时锁quiesced，清pending并禁止后续tick/send_velocity及finally零速，继续排空UDP避免worker清理阻塞。bridge_handoff.py写独立runtime/handoff-run.json。IntegratedNavigator传入该文件，finish_and_wait只等done+quiesced回执，finishing轮询20ms，monitor继续收尾；wait_cleanup独立join核对returncode。无回执旧模式仍等完整退出。Navigator成功路径不再finally cancel/join，旧driver/route退休到后台reaper；下一_create_leg和close必须drain，异常发cleanup_failed并置stopping，不隐藏故障。父runner成功handoff后不再晚发全局cancel_goals，检查worker非零退出；新旧run共享文件/锁待旧清理收完才交接新段。保留0.4s flush、到达/健康/授权保护。没有新增硬件最终零速回执门槛，遵照用户done边界；静默只代表软件不会再发运动请求。
+
+motion_library_server.cpp ramp_up100步×10ms，ramp_down不变。已编译默认~/.local/share/guidebot/deps/motion/build-live-a-core-v2/motion_library_server，并编译所有原生目标。876单测通过/tmp/early-handoff-final-unit.log；6项原生CTest全过（工作目录build目录；老ctest不支持--test-dir）。原生测试原先两项过期：developer关节限制路径、已替换的prosody动作名，已更新测试到现有路径和动作名，未修改素材。8项early_handoff回归含真实tick/handoff/finally函数合成执行、错误run/授权/故障拒绝、done在进程存活时放行、后台失败暴露、下一段等待旧清理及正式Navigator音频先于后台结束。main --check/diff通过。无云调用/真实运动/新音频实测。
+
+功能：main每段到达→parallel_stop_and_pose→worker done→桥静默→park/save与约1s arm acquire并行→任务。理想约2秒到任务可开始，非现场实测；point1到提示音结束后才Qwen首帧上传，另计提示音。已在amcl-confirmation-current.md记载。用户追加要求当前全部工作推送云端main，正在按非强推方式整合远端fde3809（本地分支领先13落后1），保留用户改动、密钥/诊断录音不入Git。
+
+---
+
+# 2026-12-10 arrived改为0.3秒站稳与0.5秒AMCL稳定并行
+
+用户授权实现：首次里程计停止候选起，同时累计站稳短窗与AMCL稳定窗口。新arrival_stability.py纯策略类；tour_integrated_05.py到点转向退出后，启用作用域内/odom与/amcl_pose回调，只接受新鲜、正确frame和此后源时间戳。里程计覆盖≥.3s、位置<2cm/yaw<.03rad、间隔≤.15s；AMCL覆盖≥.5s、至少3独立帧、两两位置≤2cm/yaw≤2°、间隔≤.3s且新鲜。停止候选是暂定锚点，不等.3s通过才开始AMCL；后续移动/odom断流重置两窗，AMCL跳变需新稳定窗。ConfirmationLease仅维持作用域/反馈，不使用维护器原串行判定。新决策证据在tour_status.arrival_confirmation_policy=parallel_stop_and_pose、arrival_stability、arrival_confirmation_s。
+
+已删除旧_finish_station_after_turn到达三帧几何复核/恢复/重走分支，保留行走近点停滞恢复recover_geometry及出发几何检查。新finish仅并行稳定后检查原目标到达半径和最终朝向容差、独立线程健康、stop/lease；30s不满足则零速失败。转向pending/blocked拒绝成功。after_ns阻隔转向前历史。保留停桥确认→导航待机/保存实际快照与上肢接管并行→恢复音频/提示音后Qwen上传。没有改默认初始化、AMCL更新频率、云端/音频算法或上肢接管。新订阅仅存在导航worker，不常驻语音任务。
+
+验证：10项新测试覆盖真实helper、实际runner嵌套函数和实际订阅回调（抽取后合成时间执行，不启动ROS），.5s并行通过、重移动、缓慢平移/旋转、重复旧帧/错frame/旧源时间、断流、定位跳变、跨π、目标距离/朝向/健康拒绝与30s超时。完整868单测通过/tmp/arrival-parallel-final-unit.log；main --check、py_compile、diff --check通过。更新test/docs/amcl-confirmation-current.md和stationary-navigation-acceptance.md。未触发机器人、播放、采音或云API；无新策略实机总时延证据，不承诺实际.5s即开始任务。现场仍按原流程手动启导航+RViz再main并Enter授权，重启旧栈以载入代码。稳定不等于地图绝对正确；arrived_position_verified此时表示稳定+距离通过，arrival_geometry_required=false区分策略。所有改动保留未提交推送，用户其他编辑未动。
+
+---
+
+# 2026-12-10 Task 2 恢复本地打断判定
+
+Qwen、StepFun、豆包正式导览和打断实验工具均使用本地完整双词匹配，沿用 2 秒识别窗、1 秒步长及默认热词生成。Task 2 不设置 600 ms 字间隙上限。沙盘固定收尾关闭唤醒并开始准备离站。PlayStop 后的处理器重置和回答后的审定续讲切点采用云端实现。
+
+GuideBot Python 3.8 的 34 项专项与 868 项全量单测均通过，Task 2 资源预检通过。日志为 `/tmp/guidebot-local-interruption-targeted.log`、`/tmp/guidebot-local-interruption-unit.log` 和 `/tmp/guidebot-local-interruption-check.log`。现场采播待人工 Enter 验收。
+
+---
+
+# 2026-12-10 point1几何恢复6.812秒已找到精确触发
+
+补查tour_status_01_history.jsonl/run a5197c发现最初样本完整保留：转向后首轮1.077s，两帧内点84.700/84.772%略低85%门槛；进入恢复后重新采样仍一帧失败，恢复搜索1.474s，候选2cm/1°、gain6.98%不够可信未应用。失败后固定retry_interval=3s，再采样全过，applied=false/verified=true。6.812s按状态分段约1.119+1.841+3.426+0.427，非AMCL2秒保活。之后还有外层.37s才arrived。前轮“原始失败样本未保留”不准确，现已更正。详见test/diagnostics/session/reports/point1-geometry-6812.md，生产逻辑未改。
+
+---
+
+# 2026-12-10 接入云端语音链路与 16 ms 采集分包
+
+在本地工作区接入 `34b3a99..71ba48b`。正式任务仍由 Enter 授权。Task 1 在到点提示结束后开放收听，Qwen 首轮声学判停，首答播完后切换语义判停，并接入声纹注册、无效轮补答和超时重连。Task 2 使用完整双词打断，接入审定续讲切点、动作素材和续播 AEC 重置。本地沙盘收尾准备离站，导航恢复时清理旧 AEC 参考与挂起重置状态。
+
+M260C 在 16 kHz 以 256 样本（16 ms）交付采集块，保留采集和 DSP 队列的时长预算。问答前端继续按云端实现组装 20 ms 上传帧。比赛级音频资源、对齐 worker、导航驻停和 motion 接管沿用本地链路。
+
+GuideBot Python 3.8 全量 858 项单测通过。Task 1、2、3 的 `main.py --task N --check` 均通过。日志为 `/tmp/guidebot-71ba48b-unit.log` 与 `/tmp/guidebot-71ba48b-taskN-check.log`。实机采播、真实 Qwen 问答及完整导航联跑待现场 Enter 验收。
+
+---
+
+# 2026-12-10 main实机完整通过与日志审查
+
+foxy-zsrlq3t3任务1→2→3完成，competition_completed/errors=[]，三段导航到达、归零和退出成功，无运动中TF超时，117条动作执行结果无拒绝。仅审查未改生产代码。报告：test/diagnostics/session/reports/zsrlq3t3-audit.md。主要隐患：导览问题聆听时连续AEC后台处理叠加DPDFNet+AGC，DSP最大排队782.967ms/40包，原始采集队列2包且无序号缺口；导航当时待机，不能归因于运动。两次唤醒到上传1.548/1.516s，重连和清理采音造成潜在问题开头损失；首次无转录后超时，未核实用户实际是否提问。外层健康5s超时、内部120s未取消，重试16.6ms成功，BrokenPipe疑为迟到响应，时间未证实。Qwen180s idle两次成功恢复。point1到达→真正上传7.689s；三段出发请求→非零指令4.326/4.546/4.423s，平移指令5.128/5.191/7.423s（不是物理起步）。完整证据与限制见报告。
+
+---
+
+# 2026-12-10 独立转向诊断入口已就绪（不跑比赛流程）
+
+用户要求单独转向test。新增`python tools/navigation/test_turn.py`：复用正式tour05的align()/arrival_turn_guard0704/host_velocity_bridge_turn4及0.5s健康门槛，默认相对当前左转150°、正式0.8rad/s；--angle负数右转，绝对值10～170，--timeout 5～60，默认30。已有手动导航栈+RViz定位，不启动main、不导航到point1、不采音/播放/连云端。Enter前只检查/读位姿；Enter后安全retire已有motion控制器，确认1.2s站稳再放行；Ctrl+C按原桥协议撤销enable并归零。完成后保留导航栈。assert_checkout核对实际挂载本仓库，防止旧/其他仓库worker不认识turn-only而误走正常路线。
+
+IntegratedNavigator仅工具配置带turn_only_degrees时给runner传--turn-only-degrees；Docker worker env绑定runUUID。turn_only.py分支在MPPI limiter/点位循环前运行且return，完全不发送NavigateToPose/ComputePath目标，复用align及原停止确认、lease/完成协议。crowd/重定位helper关闭，转向guard/健康/地图感知预热保留。正式任务未带标志不走分支。
+
+--health-mode independent默认正式修复版；shared仅工具对照旧共用executor；导航Health新增可选independent参数默认true，shared不创建/销毁外部控制node。turn_diagnostics独立观察node记录两段原始TF收到时间/源龄/计数，odom/scan/AMCL，TF发布节点；同一trace记录worker TF缓存时间戳、xy/yaw、健康和阶段、采样间隔/负载。graph查询放观察线程，不阻塞控制。日志默认~/.local/state/guidebot/navigation/tools/turn-*，含experiment/result、turn-trace.jsonl、bridge.jsonl、navigation.log。README已写用法。
+
+822全量单测通过/tmp/turn-trial-all-unit.log；之后assert_checkout与诊断元数据局部调整，7项相关回归通过。真实Humble隔离ROS93验证independent/shared两种模式和原始TF观察字段，最新结果~/.local/state/guidebot/diagnostics/health-executor-20261210/turn-observer-final.{json,jsonl}，无observer错误，tf/odom/scan/amcl均有数据、源位姿可读。控制线程停顿.65s independent健康、真实停源和停健康executor仍不健康，shared对照过期。main --check、工具--check、runner --check-route及compile/diff通过。实际机器人没有转向，用户需Enter现场验证。新模式实验没有模拟主流程全部模型/动作负载，单独不复现不等于主流程已解决。未提交推送。
+
+---
+
+# 2026-12-10 sttewag6转向TF超时：健康订阅独立执行器
+
+用户反馈point1转向约2.5s后退出，foxy-sttewag6 run25a4682c0813461fb5023c1205616458。确认合成TF在worker缓存年龄0.50005s首次拒绝，保存失败0.510744s；odom/scan/AMCL年龄约.138/.291/.291，协方差有效，桥约9ms归零。0.5门槛本来就有，并非本轮新加。恢复后到失败无再次standby，现有证据不支持误停全部感知；但未记录当时两段TF，不能证明唯一根因是消费或发布端延迟。
+
+发现并隔离验证Health和控制业务共用executor的调度耦合风险。navigation_health_turn09改为独立ROS节点+SingleThreadedExecutor线程；RLock保护健康快照，使用源时间戳，阈值/首次异常停桥/终止规则不改，executor异常fail closed，worker finally health.close并join。worker health_error调用先snapshot再取now，避免并发更新后旧now误判未来。故障日志新增map→odom与odom→base_link两段源时间戳、年龄和线程状态。AMCL分段TF可能postdate为负龄，仅诊断不作放宽门槛证据。
+
+真实Humble隔离ROS93合成消息A/B：控制线程停spin .65s，旧TF日志age约.664s且不健康，新TF约.030s且健康；真正停传感器.65s仍不健康；停健康executor立即不健康。并非现场精确重放，尚需用户Enter实机转向验收，不能宣称唯一现场根因已证实/不会再停。复盘test/diagnostics/navigation/reports/sttewag6-tf-health.md，脚本resource_study/verify_health_executor.py，证据~/.local/state/guidebot/diagnostics/health-executor-20261210。817单测通过/tmp/health-executor-all-unit.log，main --check/diff通过，隔离容器退出，无真实运动/现场播放/API调用，用户prompt未改。未提交推送。
+
+---
+
+# 2026-12-10 main默认接管已有motion，而不是因占用直接退出
+
+用户明确授权覆盖其他成员motion。MotionRuntime.start改为先retire_existing，再启动自己的native服务；新GuideBot/robot/motion/takeover.py按共享flock设备号/inode识别持锁PID、已知motion程序及自定义--socket-name，优先发送退出，等锁真正释放。控制接口不可用时，只向身份一致的已知旧motion发SIGTERM，最多35s，无SIGKILL/删除锁。正常抽象Unix控制接口支持跨本地用户自行退出；其他用户无端口工具且无信号权限仍需该用户停止，未增sudo权限。没有实际停止任何成员的控制器。
+
+client.request新增expected_pid，用SO_PEERCRED发命令前核对目标PID；MotionRuntime整个控制/清理期间保留control_pid，避免旧实例清理误关新的默认socket服务。原C++互斥、站稳门禁、released启动和归位释放均保留，不需重编译。默认/自定义端口及flock延迟释放用隔离Python模拟控制器实际验证，不发SDK/机器人运动。
+
+详情test/docs/motion-controller-takeover.md。全量814项通过/tmp/motion-takeover-final-unit.log；之后补自然退出竞态，24项相关回归通过/tmp/motion-takeover-focused.log，main --check/diff通过。全量回归顺手更新三供应商task2构造测试的旧单小波期望为用户已要求的双词（正式行为没再改）。所有工作未提交推送，保留前轮修改和用户prompt。
+
+---
+
+# 2026-12-10 修复真实Foxy宿主relay启动失败
+
+用户启动导航时receiver退出。实际主因是host_nav_guard.log中的`AttributeError: can't set attribute`：host_sensor_bridge.Relay给Foxy Node只读subscriptions属性赋值。容器receiver的ConnectionRefused只是后果。将relay自有映射改名sensor_subscriptions，未改ROS依赖或导航/运动参数。新增只读属性构造回归旧代码先失败后通过；原测试只抽取check_flow方法、隔离导航实验用fixture relay，未覆盖真实Foxy Relay构造，这是前轮验证缺口。
+
+真实Foxy ROS93构造4订阅；pause→0、resume→4、重复resume不重复、再pause/resume通过。实际Foxy Relay到真实Humble receiver的隔离跨版本传输通过：cloud157包、odom156包、暂停/恢复后重连1次，数据年龄约1～2ms，无运动接口。证据~/.local/state/guidebot/diagnostics/relay-foxy-fix-20261210/result.json及humble-receiver.log；复现脚本test/diagnostics/navigation/resource_study/verify_host_relay.py。144项navigation单测通过/tmp/relay-navigation-tests.log，回归构造测试包含本轮修复。实验容器和节点已退出，未重启用户正式导航栈。用户直接重试原start命令即可；没有改task2双词唤醒和用户prompt。更改未提交推送。
+
+---
+
+# 2026-12-10 task2正式导览与实验工具统一完整双唤醒词
+
+用户要求task2打断必须完整转录“小波小波”。已将三家导览共同继承的TourQuestionSession.interrupt_wake_words设为仅小波小波；对应tools/task2:guide/test_tour_wake.py的模拟/真实模式共用该规则，终端提示与experiment.json同步。单小波不打断；两秒窗/一秒hop、AEC、Enter语义、固定收尾禁止唤醒逻辑均不变。task1初始唤醒与完整双词退出规则未改。仅本地无设备测试，不播放/采音/调用API。
+
+---
+
+# 2026-12-10 点位交接并行/提前准备与task1到达收音闸门
+
+本轮已实现，未提交/推送，保留全部前轮和用户prompt/config修改。详见`test/experiments/reports/flow-overlap-20261210.md`。用户最新口径：站定→任务可开始以Qwen可收音计算，不以提示语开始；task1 point1可播“这里是中心沙盘，欢迎您向我提问！”。已新增`assets/audio/consultant_point1_arrival`完整素材，当前Qwen同音色2.8s，离线字时间戳、空动作列表（无动作LLM），真实TTS生成但没有现场播放。
+
+正式Navigator.prepare两阶段出发：task1 point0欢迎播报开始→point1；task3开场播报→point3；guide point1在204.312s指定收尾句（总长208.294s）按实际播放id+续播偏移触发→point2，关闭point1后续唤醒并先停采音/ASR/对齐。point2唤醒保持。旧目标取消用常驻Nav runtime客户端回执；bootstrap(run绑定)确认取消完成后，05导入/DDS/健康与costmap重建和lifecycle恢复并行。桥`--defer-control`只查询FSM，enable前连零速7105都不发。固定播报排空/动作quiesce后，剩余准备与上肢释放并行；全部通过才写run+expiry commit文件。worker用最新站定/几何/路径再验证后才ready_for_enable，仍先零速ACK。已匹配复核用既有1.2s站定，需位姿恢复仍原3.2s；AMCL0.5s稳定和几何阈值没放松。05段内执行器仍按段创建，未共享旧目标/租约/几何缓存。
+
+到达先退出速度桥，再并行导航待机和上肢acquire。两lifecycle manager并行pause。guard/updates/receiver保留PID、SIGSTOP待机/CONT恢复，close先CONT正常退出；host flow仍断订阅。stationary watcher整场复用，checkpoint id切换后重置epoch并等新raw odom，resume前后两次位移检查保持。
+
+task1到达提示与Qwen连接/本地音频初始化并行；`listening_gate`在提示及动作收尾后才开，listen会清掉提示期间缓存。统一monotonic日志含arrived_confirmed/arrival_handoff_ready/departure_requested/departure_committed/voice.input_ready，最后一个在每轮实际首包PCM发送成功后输出。`tools/navigation/report_transitions.py --logs <本次ROS目录>`只读取数，缺失保留null，桥首非零指令不冒充物理开始运动。guide固定播报仍只本地唤醒、不上传麦克风；不能把播报开始当Qwen已聆听。
+
+最终隔离域93真实Nav2/CDR三轮：standby含watcher交接1.179/1.182/1.125s，resume含0.5s新估计稳定和新costmap3.259/4.687/3.431s；standby取消旧目标0.096s；恢复+05并行到几何检查入口4.761s（主动结束，未规划放行或移动）。旧fixture完整预规划一次因pose_footprint_intersects_map保持等待75s，无非零速度，不能报完整出发时延。证据`~/.local/state/guidebot/diagnostics/flow-overlap-20261210-final`，容器/fixture/watcher已由trap清理。
+
+语音A/B 30s相同录音，真实DPDFNet+AGC+每秒SeACo、20ms/32ms burst：导航冻结/本版待机/本版待机+正式配置GPU时间戳常驻暂停，均1500包、0错误、无持续积压，输出PCM SHA256完全相同f941b086...9576924；输出就绪P99 52.55/52.28/51.42ms，队列峰4/3/3。闲置10s导航2.69%单核、watcher1.19%、timestamp0.40%，不含实际SDK/宿主relay。真实Qwen初始化/首包专项0.350s/2.804s（模拟2.8s提示闸门，640字节20ms；不含真实硬件启动/上肢，不要求回复）。两次完整单题云回放未得到可用回复验证，不能宣称云端问答通过；第一次诊断错误等待未经规范化response.done，第二次仍超时，日志保留。正式Qwen协议/prompt/自动判停没改，不用强制提交来凑成功。证据`.../flow-overlap-20261210`。非正式默认timestamp参数warmup NaN属setup pilot，正式actions.timing单线程/reuse_predictor加载/预热/暂停已成功，未改默认历史参数。
+
+完整物理“站定→Qwen首包”与“播报结束→实际出发”没有实机总值；必须用户Enter授权现场流程。下一次先按原命令stop/start导航栈加载新节点，main.py正常运行，报告工具取新monotonic日志。不要把1.16s子阶段或2.804s模拟提示当总时延，也不要删除地图匹配以完成测时。全量809单测通过/tmp/flow-final-complete-unit.log；之后缓存结尾时间戳并补日志取数测试，10项相关回归通过，main --check/编译/diff通过。实验容器、fixture、watcher和GPU时间戳实验进程已清理。报告记录串行依赖及测量边界。
+
+---
+
+# 2026-12-10 已接入20ms软件分块与正式导航常驻待机
+
+用户要求改20ms并报告最终启停时延，本轮实现正式链路并用隔离域验证，非仅分析原型。capture.CAPTURE_FRAMES=320，采集队列102包约2.04s，CaptureWorker默认409包约8.18s，保持旧缓冲时间不扩大；缺口换算动态用CAPTURE_FRAMES，64ms小缺口上限/ASR两秒窗不改。此前把16ms称硬件协议不准确：foxy-kzztee2h串口kind6 payload8192字节/8通道PCM16=512采样/32ms原生帧，16/20都是软件重组。LocalVQE内部256/16ms hop不改。
+
+新增Humble scripts/navigation_standby.py常驻PID1监督：保留inputs/map/AMCL/Nav2进程，pause lifecycle并停guard/update/receiver，host_sensor_bridge按随机token对应flow文件取消全部传感器订阅并关client；恢复数据后resume定位，发布退出前保存实际位姿，等0.5s新反馈稳定/TF/raw，resume Nav2并等新两套costmap/防护。无硬件速度桥或目标在监督节点内。nav2 launch guard参数默认true；监督节点用guard:=false并单独拥有guard子进程，避免关辅助进程牵连所有节点。原/plan→selected_goal.json观察合入监督节点。mapping_inputs空闲spin .5秒，输入事件可提前唤醒。
+
+宿主runtime_client.py为token/seq/有效期/跨进程flock原子文件RPC，不再每段起ros2 CLI/读位姿子进程。lifecycle.prepare确认后停监控、RPC standby取实际快照、启动站定watcher；StationaryStack改为复用同一容器resume/suspend，仍校验地图摘要、容器实例Args令牌/挂载、watcher位移与freshness。Navigator既有速度桥正常退出/上肢release-acquire/05几何路径规则不改。取消初始授权会清理待机栈，失败也清自己实例；会话最终close停止自己容器并停watcher，拒绝接管replacement。旧运行栈必须用新代码stop/start一次；旧节点无常驻服务会明确报重启提示。进入单点待机不是2秒降频：导航启用时仍持续新scan更新，站点任务显式停整个数据通路。
+
+最终真实宿主生命周期(含快照和真实Foxy站定watcher)隔离域93+固定CDR回放三轮：standby3.611/3.666/3.611秒；resume3.854/3.981/3.543秒（含注入位姿/0.5s稳定/新costmap与watcher交接）。整场导航销毁+停watcher5.410秒。不是arrived到播报或播报到实际移动总时长，不含真实上肢/SDK速度桥、05几何规划。CPU闲置10s导航约3.70%单核(含协调器)，watcher约2.50%，合计约6.19%，未含真实宿主relay/其他服务。
+
+16vs20软件块按观测32ms原生突发回放，普通32秒/保守AEC并发压力40秒，真实每秒ASR。输出PCM SHA256两种分块在各组均完全一致。共同首样本时间模型的20ms输出P99：普通16=62.72ms、20=62.50ms；压力16=75.06ms、20=110.60ms。不是旧15ms处理调用P99，不含USB额外抖动/滤波群延迟/云端；20ms不保证性能更快，压力尾延迟反而略高。普通均无持续积压、队列峰值2，压力20峰值4。真实非零播放参考AEC/唤醒与完整main仍需人工Enter现场验收，未启动音频设备、底盘、SDK或云API。
+
+800项全量单测通过/tmp/guidebot-packet20-retained-complete-unit.log，之后补回只读plan观察兼容，17项关键回归/py_compile/shell语法/main --check/diff检查通过。报告test/experiments/reports/packet20-retained-navigation-20261210.md，验收test/docs/stationary-navigation-acceptance.md。证据~/.local/state/guidebot/diagnostics/packet20-retained-20261210（host-cycles/packet-comparison/full-close/idleCPU/manifest）。实验容器guidebot-retained-study已删、fixture与watcher已退出，无后台模型试验进程。当前更改未提交推送，保留全部用户prompt/config与前轮未提交工作。
+
+---
+
+# 2026-12-10 导航站定待机资源实验完成；正式生命周期尚未替换
+
+用户要求重点分析降噪实时性，授权实验。用3秒只读cloud/odom捕获+隔离域93/loopback一次性Humble容器回放，真实Nav2/map/AMCL/输入转换/guard/update节点；音频用正式Frontend+CaptureWorker按16ms回放foxy-kzztee2h录音，含真实SeACo两秒窗/每秒一次ASR。未创建硬件速度桥/SDK/导航目标/音频设备/云对话API。临时容器guidebot-resource-study已停止并删除，模型/实验进程均已退出。原始数据~/.local/state/guidebot/diagnostics/navigation-resource-20261210（summary/manifest/逐包CPU/transition/CLI成本）。脚本test/diagnostics/navigation/resource_study，报告test/experiments/reports/navigation-standby-resource-20261210.md。
+
+导航CPU单核100%：完整约122～138%，仅Nav2 pause仍约90%，loc pause/停输入但helper轮询仍在约13%；进一步停helpers+取消回放timer+Inputs阻塞等待，定位active待机约5.6%，定位也lifecycle pause的深待机约0.94%。CPU账单排除人工回放器，未含真实Foxy relay/raw odom watcher；watcher前轮约5%单核，不能漏算。保留状态/内存，停输入和高频计算，stateless更新维护器和velocity guard可退出，速度桥须先安全退出。map/AMCL/Nav2 inactive空闲低CPU，不应整组销毁。
+
+普通聆听DPDFNet+AGC+每秒ASR：完整P99 22.49ms/max36.90/队列2；浅待机P99 15.47/max23.28/队列1。保守压力组额外连续AEC，不等于单一正式播放阶段：完整30s P99 1063ms/队列66，音频0-1导航2-7分核仍1307ms/队列81；仅生命周期pause45s P99 777ms；浅待机45s P99 145ms；深待机45s P99 222ms；完全退出45s P99 44.74ms/max67.13/队列4。深待机CPU更低但P99不单调，短样本/未锁频/背景任务，不宣称硬实时无损。压力组平均每16ms包处理完整16.49ms、深待机15.47ms、完全退出15.30ms，余量薄；普通待机9.57ms。没有加载时间戳模型或动作SDK，非完整main验收。早期all-paused-asr与unit回归并发按excluded.json排除，pilot-1为日志故障试运行，均不用作主证据。
+
+恢复实测：Nav2 pause约1.0～1.4s，loc pause .23～.41s，helper/guard退出 .64s；浅待机恢复helper/输入到新scan/AMCL/guard .774s；loc resume到新AMCL .22s，Nav2 resume到新costmap1.42～1.49s。initialpose计数保持1。AMCL lifecycle reactivation可重收地图，不能承诺粒子状态逐位保留，仍需.5秒稳定和几何检查。实验cold stop(grace3s)3.17s/start到活跃新数据5.18s；已就绪时原样串行CLI查询地图2.51s+定位lifecycle3.45s+导航lifecycle4.84s+新节点snapshot1.60s=12.41s。main此前20秒大量为重复进程/DDS发现，应改常驻协调客户端与已有节点输出快照，而非删除检查。
+
+发现并修复mapping_inputs.report_health动态INFO/WARN共用调用点，在Humble暂停输入时ValueError Logger severity cannot be changed between calls导致节点退出。分开调用位置，真实暂停恢复验证通过；新回归旧代码先红后绿。全量791单测通过/tmp/guidebot-nav-resource-unit.log，main --check/py_compile/diff通过。除此之外正式main的StationaryStack全停全启未更改，只提供组合原型与建议。下一步若用户授权整合，保留原零输出/桥退出/新鲜数据/位移监测/0.5稳定+几何门槛；导航启用时持续newscan更新，不重引2秒降频；站点明确暂停整个数据通路。全部更改未提交推送。
+
+---
+
+# 2026-12-09 用户再次确认取消静止2秒降频
+
+用户在诊断出发确认漏快速更新后明确认可导航运行期间持续更新。本轮已取消维护循环2秒普通分支，request_due不再受confirming门控；保留新scan/新鲜传感器/反馈等待/单异步请求机制。旧max-age/min-interval只兼容命令，help注明忽略。稳定0.5秒仍用于初始化/arrived判定，不再控制降频。19项确认测试通过，main --check与diff通过；未启动导航或硬件，旧栈需重启。此条覆盖以下所有恢复2秒策略的历史记录。
+
+用户当前关注冷启动含义与耗时：第一段在point0恢复，用于point0→point1，22.129秒仅navigation.restoring→restored，非播报结束→运动总时长。该轮主流程还有此前4.299秒释放/清理，以及恢复后的runner启动、健康联锁、costmap、出发匹配与规划。第二段冷恢复20.272秒。旧日志未完整细分每个内部调用，新phase计时已在前轮加入。尚未改冷启动生命周期。
+
+---
+
+# 2026-12-09 完整main转换慢与task3退出诊断
+
+分析foxy-kzztee2h：冷恢复两段22.129/20.272秒；point1出发前几何恢复35.467秒，5次invalid_recovery_inputs。根因每段只一目标，tour05在出发前把route设为单点走廊，wide search要求>=2点。已在实际relocalize构造器无有效走廊时改走既有bounded stationary matcher，有走廊仍wide；未伪造直线路径或放宽定位检查。提取实际函数的两项回归先红后绿。实际几何是否快速恢复未现场测。
+
+到达arrived到下一语音约13.63/14.02秒，包含速度桥退出/新进程读位姿快照/watcher/停栈/上肢接管；guide两点播报间隔101.988秒。语音模型复用正常。task3播报结束后2.249秒ConnectionRefusedError，未启动leg3；motion-native最后RELEASE+Returning to startup pose in2s+Released arm_sdk，缺少正常释放完成行，表明返回过程退出/清理，但旧日志不足以确认具体安全检查项。新增原生CONTROL-EXIT主循环与return_home原因日志（调度延迟/ready/年龄/腿速/腰误差/手臂误差），阈值与所有权不变，原生目标已cmake -j2编译成功，未运行硬件。MotionRuntime子进程已退出时报告退出码与日志提示，不自动重启。新增状态错误回归先红后绿。
+
+StationaryStack/Navigator新增navigation.phase_started/finished/failed分阶段耗时，不改顺序。完整790项单元测试通过/tmp/guidebot-transition-unit-final.log，main --check/编译/diff检查通过。未运行设备/导航/音频/API/机器人。整栈关闭策略仍在，冷启动20秒开销尚未消除；建议后续评估保留定位层、只停导航控制层，未擅自改生命周期。报告test/diagnostics/navigation/reports/main-transitions-kzztee2h.md；页面~/.answer-me-with-html/pages/main-task3-20261209-223418.html。当前修改未提交推送。
+
+---
+
+# 2026-12-09 恢复0.5秒稳定后2秒保活
+
+用户撤回上一轮“永远动态更新”：恢复初始化/arrived/每次运动后站定时scan节奏快速确认，新AMCL估计连续0.5秒稳定后回2秒保活（普通最小请求间隔1秒）；显式租约保持到调用方退出，重新运动清空证据。request_due恢复confirming门控，维护循环恢复普通age/max-age/min-interval分支。19项定位确认测试通过，含实际维护循环mock验证稳定后转2秒保活；main --check与diff检查通过。未启动导航/运动；旧运行栈须重启加载。此条覆盖下面持续更新说明。全部修改未提交推送。
+
+---
+
+# 2026-12-09 取消2秒保活，持续AMCL更新
+
+最新用户要求覆盖前轮降频策略：导航栈运行时，无论运动/静止/稳定确认完成，维护节点持续随新有效scan请求request_nomotion_update。ConfirmationControl.request_due不再以confirming为门控；实际维护循环取消age>=2/min_interval分支，每次请求均记录scan与反馈基线。旧max-age/min-interval仅兼容命令，不再生效。新鲜传感器、不同scan、反馈等待/有界重试及原异步服务处理保留。0.5秒稳定仍服务于初始化/arrived等确认，但不再控制更新频率；站定任务关闭导航栈的生命周期不改。19项定位确认测试通过，含真实维护主循环mock验证稳定后仍持续约10Hz；main --check、diff检查通过。全量测试日志/tmp/guidebot-amcl-continuous-unit.log。未现场运行导航或运动，旧栈须重启加载，未提交推送。现状test/docs/amcl-confirmation-current.md，以下2秒保活描述均为历史。
+
+---
+
+# 2026-12-09 每次运动后站定均快速确认
+
+新增运动→满足静止阈值触发post_motion确认，不限于初始化/arrived。沿用0.45秒历史、覆盖至少0.3秒、2cm/0.03rad站稳判据，另要求里程计连续反馈间隔不超过0.15秒；初始已经静止不触发。停下后重新累计至少0.5秒独立AMCL新估计稳定，才回2秒保活；再次运动清掉旧窗口，租约不被覆盖、退出仍有待确认则接续自动确认。普通运动更新阈值、停车转向与到达几何判据不改。配置与细节见test/docs/amcl-confirmation-current.md。19项定位确认测试通过，完整787项单元测试通过（/tmp/guidebot-amcl-post-motion-unit.log），main --check、编译与diff检查通过。未现场启动导航或机器人运动，旧节点需重启加载。当前全部修改仍未提交推送。
+
+---
+
+# 2026-12-09 AMCL快速确认已按用户缩小范围实现
+
+用户仅要求初始化（main/RViz2D）和arrived确认时随运动输入节奏快速更新，连续0.5秒估计基本不变后结束。未采用前轮固定5Hz、禁用宽松到达或重排停车转向等提议。新增scripts/localization_confirmation.py（纯策略、0.5s/2cm/2度/至少3条独立反馈、反馈最大间隔0.3s）、config/localization_confirmation.json；maintain_motion_localization监听/initialpose自动触发，显式main/arrived用带锁与TTL2秒、0.4秒心跳的ConfirmationLease。新有效scan驱动request_nomotion_update，最多一请求在途，跟踪AMCL反馈防堆积；没有新估计不算稳定。RViz自动确认稳定后回普通2秒保活；显式到达作用域在既有检查结束前保持新反馈，最后稳定才发arrived。
+
+initialize_task_pose发布初值后等稳定；新wait_localization_confirmation.py用于main选择y，仅确认不改人工初值。tour05原finish_station_after_turn封装确认作用域，其位置/转身/宽松几何分支本身不改。估计稳定不等于地图匹配正确。普通运动阈值5cm/0.05rad与保活2秒/min1秒不变。日志localization_confirmation_status/request.json、nav_guard_motion_updates.log、arrival_estimate_stable标志。现状test/docs/amcl-confirmation-current.md；旧计划注明未采用内容。
+
+13项含真实维护主循环模拟ROS测试通过，模拟10Hz输入确认快速请求/0.5秒稳定/退出后2秒普通保活，另覆盖旧重复反馈/跳变/间断/租约/超时；完整781项单元测试通过（/tmp/guidebot-amcl-confirmation-unit-final.log），main --check通过。未实际启动导航或发布初值/目标/速度；旧运行节点须重启导航栈加载。全部当前修改仍未提交推送。
+
+---
+
+# 2026-12-09 AMCL站定快速确认：讨论方案，尚未实施
+
+用户提出站定AMCL约两秒更新导致arrived确认慢，要求讨论规划。已核对update_min_d=.05m/update_min_a=.05rad、maintain_motion_localization --max-age2/default min-interval1；三帧激光检查并非三次AMCL更新，慢还包括静止/转身/匹配/重定位/代价地图填充，尚未测出各部分耗时。建议保留普通运动阈值，仅初值注入/导航恢复/到达未确认期间用request_nomotion_update目标5Hz，跟踪新scan与AMCL反馈、单请求在途、带TTL；收敛要严格多帧匹配+位姿稳定+新鲜数据+协方差，不以小协方差代替正确性。建议正式arrived禁用宽松presentation_station路径；超时有界恢复，不无限高频或不断重发initialpose。稳定窗口0.6～1秒、2～3cm/2度仅候选未验证。计划test/docs/amcl-confirmation-plan.md；可视化~/.answer-me-with-html/pages/amcl-20261209-203918.html。未修改AMCL/helper参数/运行行为，未发初值或运动，等待用户后续决定。
+
+---
+
+# 2026-12-09 站定退出导航、逐段恢复与语音模型常驻已实现
+
+用户明确要求落实page-20261209-171134.html全方案。本轮完成：main先持有跨用户只读flock（/tmp/guidebot-competition-navigation.lock，644，FD传给资源worker避免父进程退出提前释放），原人工导航/RViz和0/1/2/3/y定位保留；增加用户Enter确认后保存实际map位姿/36项协方差/地图摘要/原始里程计参考，启动只读监测，关闭GuideBot监控和导航，再进入原最终Enter授权流程。任务进行中监控启动器与手动nav start拒绝重开；每段自动恢复有内部leg标记。
+
+新增GuideBot/navigation/lifecycle.py、stationary.py、系统Python stationary_watch.py。站定只订阅/dog_odom，DDS深度1、10Hz取最新值，位移>8cm或yaw>8度/时钟退跳/坐标系变化/失联锁存异常，下段不沿用旧先验。实际只读10秒采样约单核5%；未发布位姿/目标/速度。原始里程计看不出的搬动仍无法保证检出，文档有边界。read_current_pose新增--snapshot，initialize_task_pose支持协方差并设置不确定度下限。恢复必须新鲜AMCL/TF/raw odom、Nav2就绪且未位移，才建立一目标路线。Navigator正式任务采用每段新05 driver，正常finish_and_wait确认runner/速度桥成功退出后保存最终朝向、启动watcher并停栈，等宿主启动进程退出再恢复站定语音。故障先cancel_and_wait；启动途中取消会清理自己启动的进程组。非比赛的录点/试走工具仍保留原手动栈生命周期。
+
+语音新增processing/resident.py：SeACo权重整场一次，但窗口/关键词/任务线程每阶段独立（strict双词只限task1退出）；两套DPDFNet、AGC库、AEC模型、扬声器SDK复用，流状态与回调清理。串口在阶段/行走切换时关闭再打开以丢弃旅行期输入，不保留旧音频；不是永久开启采音。导览移动前join采音、quiesce ASR、时间戳pause握手确认idle，后恢复采音和新讲稿唤醒。时间戳worker新增pause清状态/ack和租用重复关闭隔离。单点录音继续用离线动作和时间戳；云端允许现有空闲重连。
+
+资源验证发现默认短空闲采样的声学线程有高占用，ASR明确ncpu=1，sdk_environment设OPENBLAS/OMP=1、PASSIVE/GOMP_SPINCOUNT=0；宿主传感器桥及站定监测也避免BLAS自旋。相同权重真实加载、30秒空闲、第二阶段复用验证：声学模型组首次16.52s、复用1.94ms、PSS3869MiB、CPU约单核0.0002%；时间戳首次12.97s、复用0.05ms、PSS3071MiB、CPU约单核0.47%。两组分别测，不当作并行峰值；没有启动扬声器SDK硬件来验证客户端，SDK复用由mock验证。诊断证据~/.local/state/guidebot/diagnostics/acoustic-resident、timestamp-resident、stationary-probe。所有测试进程已退出。
+
+新增capture.dsp_health每2秒与DSP分阶段耗时，audio.resources加载次数/宿主PSS等日志。完整768项单元测试通过（/tmp/guidebot-stationary-unit-final.log），main.py --check通过。实际导航启停/先验恢复/到达与音频效果未现场验收；未启动导航、云API、录音播放或机器人运动。当前浏览器监控仍保留供用户初始化使用，程序只在用户确认后关闭。验收文档test/docs/stationary-navigation-acceptance.md，README和监控文档已同步。所有当前更改未提交推送；用户手改prompt、Qwen语速配置未改。
+
+---
+
+# 2026-12-09 时间戳worker整场常驻已实现
+
+用户在时间戳初始化/常驻讨论后要求行动，本轮范围为时间戳复用，未实施站定关导航等前轮方案。新增alignment/resident.py，CompetitionSession持有worker并在TaskConversation._run给阶段租用；detach取消阶段回复，回调按独立前缀隔离，整场finally关闭worker。配置不匹配/worker死亡明确失败。新增首次backend加载耗时、reused日志与阶段PID/PSS/RSS/Swap/CPU累计量日志。预录讲稿不提交对齐，空闲不跑模型；已进入CUDA推理的调用不能中途取消，迟到结果被隔离。
+
+真实当前CUDA模型验证：首次21.405秒=backend19.139秒+预热2.081秒；第二阶段借用约0.031ms（不代表整个语音初始化），同一PID；空闲4秒CPU单核0.5%、PSS3101MiB约3.03GiB、RSS3597MiB、Swap0；整场关闭后进程已退出。报告test/experiments/reports/resident-timestamps-20261209.md。本机证据~/.local/state/guidebot/diagnostics/timestamp-resident/，未采音/播放/云API/运动。6项复用隔离与真实TaskConversation阶段集成测试通过；完整749项单元测试通过，日志/tmp/guidebot-resident-unit-tests-final.log。未提交推送。
+
+---
+
+# 2026-12-09 清理多余RViz与启动检查
+
+用户明确要求“加入检查，清理所有旧实例”。prepare_monitor.finish新增cleanup_viewers，在已选监控验证后只保留一套；按精确GuideBot容器名+rviz2命令识别，保留由端口label或本账户current确认的容器，无法确认不清理。不停止Nav2/任意宿主进程。停止浏览器viewer后原worker自动清理其X/VNC/web。实际已清理kwx的guidebot-browser-rviz-1001-6l_dtg和fk旧桌面guidebot-rviz-1002-_1001；仅保留fk浏览器6080 guidebot-browser-rviz-1002-tbl23z，docker/进程复查确实只一套RViz，导航容器仍在。12项启动器测试通过，含跨用户重复清理/不动导航/无保留对象不清理；README补多人连接迁移说明。当前更改尚未提交推送。此前免VNC修改已实际重启监控并RFB None认证通过，未发送键鼠。
+
+---
+
+# 2026-12-09 导航数据停更诊断与时钟恢复
+
+用户报告浏览器RViz点不更新。只读探测原始cloud约10Hz、body_odom约47Hz仍更新，但/scan和/odom五秒无输出，map-base_link TF缺失；AMCL日志显示odom TF停于1796799465.874，后来initialpose仍失败。主机NTP inactive，源/主机偏移约588秒。FixedSensorClock原fault永久锁存是高可能原因，但旧进程未输出fault，因此未声称最终证实。用户要求修改：sensor_clock在fault后使用原offset基准，至少1秒25帧连续新鲜稳定数据才恢复，只允许有界向过去调整，绝不增加offset刷新积压数据；超限/旧数据仍拒绝。mapping_inputs新增即时fault/recovered日志及每5秒sensor_health（原始输入/输出/拒收/offset/恢复样本/odom年龄）。4项恢复测试先复现旧锁存失败，再通过；导航共93项通过。没有停止栈、发位姿或运动；既有进程须人工重启导航后加载代码。变更未提交推送。
+
+---
+
+# 2026-12-10 正式导览离线打断回归
+
+通过 TaskConversation.guide 和正式 Qwen 导览会话，以原采集节奏注入 18:00 验收场的 AEC 音轨。使用真实 SeACo，本地模拟导航、扬声器和云端回答。三个双词均触发，单词时段未触发，共三次暂停、模拟回答、续讲和 AEC 重置事件。会话无错误。音频来自录制后的 AEC 输出，物理采播和实时消回声以先前真机场为准。Python 3.8 全量 770 项单元测试通过。正式 Task2 资源预检通过。离线证据保存在本机状态目录 task2-production-offline-dqRvXD。
+
+## 本次分支改动
+
+- Task1 咨询接入首轮声学判停及后续语义判停，完善声纹采样、会话切换、超时恢复、无效轮补答和诊断录音。
+- Task2 使用严格双唤醒，暂停后续讲重置 LocalVQE，补齐时序诊断和现场验收工具。
+- 更新沙盘与企业墙动作素材、连续轨迹检查和动作编辑器，补充续讲切点对照及离线测试。
+- 同步测试、工具使用说明与交接记录。
+
+---
+
+# 2026-12-10 正式 Task 2 采用已验收的打断逻辑
+
+正式 `main.py --task 2` 按 Enter 启动后，沙盘和企业墙讲解共用验收脚本的打断链路。M260C 经 LocalVQE 和 SeACo 确认完整「小波小波」，暂停讲解并进入提问。扬声器执行 PlayStop 后，下一次讲解开始时重置一次 LocalVQE，访客可以在续讲后再次打断。Qwen、StepFun、豆包共用这条链路，正式入口默认生效。
+
+18:00 沙盘真机模拟问答场记录了三次双词成功打断、三次续讲和三次 AEC 重置，单词标记后未打断。证据位于本机 `experiments/tour-wake-point1-simulate-20261210-180013-4cf6a7/events.jsonl`。本轮正式 Task2 资源预检和 25 项专项测试通过，覆盖三个供应商的正式会话构造和双词配置。正式整机导航、动作和云端问答联验待现场完成。
+
+---
+
+# 2026-12-10 Task 2 续讲 AEC 恢复
+
+**功能与链路**。人工 Enter 启动导览。StreamingSpeaker 完成 PlayStop 后裁剪旧参考尾部，下一次有效讲解播放由 M260C Frontend 进入 PlaybackEcho 时重置一次 LocalVQE 处理器。参考队列和采样时钟继续按原时间线工作，SeACo 接收 AEC 后的 PCM 并按完整双词打断。日志增加流 ID、代次、RPC 起止时间、参考入队时刻、参考末端、采集进度和迟到量。
+
+**真机录音离线对照**。17:32 交互场首次实际说的是双词，实验标记误填成单词。使用同一原始麦克风、同一实际送入 AEC 的参考轨和原录制窗口，基线复现续讲段 0.53 dB 输入输出能量差，仅重置处理器得到 11.49 dB。保留首次双词，续讲四处从 0/4 恢复至 4/4，44 个录制窗的确认均靠近已知尝试。离线将续讲参考提前 47 ms 也改善能量差，但属于依赖本录音的对照，生产 delay 为 0。两段 PlayStream RPC 中位约 3 ms，现存日志未发现参考迟到的迹象，保留入队诊断用于现场核对。证据位于本机 `experiments/tour-wake-point1-simulate-20261210-173252-d41082` 的 `aec-retest.log` 和 `wake-retest-all.log`。
+
+**验证边界**。专项 22 项和单元回归 770 项全过，Task2 资源预检通过。历史录音检验了转写恢复，模拟测试覆盖连续打断和续讲。重复 PlayStop 后实机采播待人工 Enter 现场复验。
+
+---
+
+# 2026-12-10 Task 2 双唤醒现场验收准备
+
+先运行 `python test/diagnostics/audio/collect_wake_during_tour.py --detect-wake --quiet-run`，按 Enter 后保持安静，等 point1 整段播完，记录 SDK 播放参考、混音、AEC、ASR 转写和每次命中。再运行 `python 'tools/task2:guide/test_tour_wake.py' --point 1`，按 Enter 授权启动，讲解中输入 single 按 Enter 后说一次“小波”，空 Enter 后说“小波小波”。单词预期继续讲解，双词预期暂停并模拟回答后续讲。两种标记都带预期短语、采样位置和播放位置。可用 --point 2 重复，也可用 --mode real 验收 Qwen 回答与续讲。
+
+M260C → LocalVQE → SeACo → 导览状态机的证据可用采样索引与事件时间对照。ASR 事件增加超间距拒绝、时间戳回退和去重后确认。现场输出目录在终端显示，保存在本机 guidebot/experiments 下。安静场使用观察器，交互场使用正式导览前端及模拟回答，正式导航和手势在整机验收时覆盖。
+
+Python 3.8 专项 33 项通过，模拟链路验证了两个打断续讲循环和可读的原声、AEC、唤醒输入 WAV。Task2 资源预检、两个验收入口帮助、本地 SeACo 预热和 LocalVQE PCM 处理均通过。实际收音、扬声器及现场成功率待人工 Enter 验收。
+
+---
+
+# 2026-12-10 Task 1 正式接入混合判停与声纹
+
+## 2026-12-10 导览动作与网页编辑器整合
+
+正式 `main.py --task 2` 通过 AssetStore 读取沙盘和企业墙场景，接入 GuideBot-live-A 的 fde3809 审阅动作。沙盘保留合并开场并包含 77 个动作，企业墙 65 个。逐个比对源动作姿态对应文字和时间后重新绑定场景单位索引。连续单次强调的短过渡按动作安全速度校验，实机执行额外检查当前指令姿态与目标姿态之间的距离。
+
+旧包使用 GuideBot-live-A 确认音频的 SHA256 对应素材恢复，三份原音频已分别纳入归档开场、归档沙盘和正式企业墙目录。重建并读回 3 点 11 段音频和动作，空缓存回归通过。
+
+[导览动作编辑器](http://100.101.36.77:8785/) 直接使用正式场景音频、字时间戳、动作注册表及已审阅动作。选句、逐个调动作、试听和时间线均在网页，草稿存本机，终端试播按 Enter 启动。完整沙盘 77 个和企业墙 65 个动作都通过原生连续轨迹检查，Tailscale HTTP 实测可取得页面、音频和整点演示。正式 Task 2 资源预检及 770 个单元测试通过。另测的旧导览集成套件有 3 项仍调用已移除的 `--service tour` 或同名 Worker 配置。实机动作、唤醒续讲和导航待现场联验。
+
+
+正式任务人工按 Enter 启动，抵达后进入 Qwen 自动判停问答。M260C 经 DPDFNet 和 AGC 上传，首轮 server_vad，播报结束后同步历史到 smart_turn_v2，继续自动问答。声纹样本达到至少两个合格轮次且累计有效语音 4.5 秒即后台注册。成功后在播报结束时切换，准备失败时继续当前普通问答。
+
+15:15 完整录音 8179 帧按原时序分别回放至真实 Qwen，模拟扬声器。正常组第二轮达到 6.22 秒合格样本，40.305 秒触发注册，41.779 秒注册完成，50.963 秒切换并继续应答。故障组模拟 OSS 上传失败，40.700 秒记录回退，之后仍返回 8 次回复。每组共收到 10 次回复。日志位于 151558-359292 的 production-voiceprint-replay 和 production-voiceprint-failure-replay。
+
+Python 3.8 单元回归 770 项中 769 项通过，唯一错误是既有旧导览音频包缺失或过期。新增回归覆盖正式入口作用范围及第二轮达标即注册。main.py --task 1 --check 通过，正式整机导航、实际收音与播放待人工 Enter 实测。
+
+---
+
+# 2026-12-10 Qwen 回复超时诊断
+
+Task 1 问答超时会在关闭原连接前记录判停模式、连接编号、WebSocket 状态和关闭码、已有 Pong 往返延迟、最后云端事件及距今时间、最近提交与最终转写的条目编号。原连接超时、发起重连和新连接就绪共用 timeout_id。Pong 延迟取现有心跳观测，尚无测量时为空。
+
+Python 3.8 专项 50 项通过，包含模拟提交后回复启动超时及诊断字段。真实云端发生超时时的日志待实机复验。
+
+---
+
+# 2026-12-10 Task 1 声纹生效前后的补答条件
+
+普通咨询及独立验收的 Qwen smart_turn_v2 会话共用补答规则。同一连接内同一 item_id 收到 turn_invalid 和通过问句规则的最终转写，且尚未提交或开始回复时，使用转写触发一次语音补答。园区词、称呼和声纹状态均已从条件中移除。Python 3.8 专项 49 项通过，覆盖未启用声纹时「今天的天气怎么样？」触发一次、两种事件顺序、含糊短句和已提交轮次。此次条件调整待现场验收。
+
+---
+
+# 2026-12-10 Task 1 无效轮次补答与声纹采样复算
+
+Qwen Task 1 普通咨询和独立入口在 smart_turn_v2 中按连接及 item_id 匹配 turn_invalid 与最终转写。当前轮尚未提交或回复且文字能通过问句规则时，将转写作为用户文本发给当前 Qwen 会话并请求一次语音回答。声纹生效前要求园区相关词或明确称呼。Enter 仍为测试标记。环境转写和含糊短句只记录。声纹生效仅代表增强会话状态。
+
+14:40 整场 5114 帧按原有发帧时序输入真实 Qwen，模拟扬声器及问答状态机实际上传 4435 帧。48.800 秒复现 turn_invalid，49.129 秒触发一次补答，50.020 秒收到首包。全场五次正常提交及一次补答，共六个回复。补答复测关闭声纹，现场采播与声纹会话补答待验收。Python 3.8 专项 49 项通过。
+
+同一场按上传索引与事件顺序离线重跑原声纹采样器。前两次提交累计采集窗口超过 8 秒，上一次开启聆听后的零散声音进入缓存。第三次通过，有效语音 1.68 秒。第四次只有 1.10 秒，低于 1.2 秒门槛。最终 1 个样本，累计 1.68 秒，低于至少 2 个样本及累计 4.5 秒的要求。证据位于该场次 enrollment-audit.txt 和 invalid-recovery-replay/result.json。
+
+---
+
+# 2026-12-10 Task 1 声纹样本不足时继续问答
+
+14:40 实机首轮 server_vad 应答成功，随后切换 smart_turn_v2。产业问题两次漏答，一次云端标记 turn_invalid，一次返回环境转写。另一次楼层问题已提交，但回复内容与最终转写不符。末轮便利店回复刚开始播放，四个提交轮次用尽而声纹只接受一个 1.68 秒样本，独立验收入口因 insufficient_samples 提前退出。整场录音已保留。
+
+独立入口收到 insufficient_samples 后提示继续普通问答，用户停止时仍记录声纹未通过及原因。Python 3.8 专项 16 项通过，包含样本不足后可以继续交互的回归。待再次人工按 Enter 验收实际播放和声纹。真机 DSP 最长排队约 4.52 秒，漏答与 DSP 积压的关系待整场时序对照。
+
+---
+
+# 2026-12-10 Task 1 单次提问标记与整场录音复现
+
+独立测试按 Enter 启动。随后每题开口前按一次空 Enter。下一次标记会结束上一条尚打开的标记并开始新标记。标记只用于日志定位。Qwen 默认保存会话全程的原始、降噪、AGC、上传和播放音轨及帧索引。后续离线复测使用整场录音和原发帧时序，保留背景声、停顿和会话切换。
+
+11:51 实机的 turn_invalid 出现在语义判停切换后、声纹切换前，也在声纹切换后出现。云端撤回了轮次，转写仍可到达。Python 3.8 专项 27 项通过，单次标记实机使用待验收。
+
+---
+
+# 2026-12-10 Task 1 混合判停真机验收入口
+
+在独立咨询入口传入 `--hybrid-endpointing`，按 Enter 启动。M260C 混音经 DPDFNet 和 AGC 上传，首轮使用 Qwen server_vad（800 毫秒）。首轮播放排空后建立 smart_turn_v2 会话，同步首轮问答并重新聆听。该入口默认关闭声纹以匹配连续回放条件，可通过 `--verify-voiceprint` 加测。正式 Task 1 仍使用原配置。
+
+每次提问前后用空 Enter 标记。诊断保存原始、降噪、AGC、实际上传及扬声器音轨和时间索引。切换事件记录耗时、历史条数，失败记录连接、会话初始化、历史同步或交接阶段。用 qwen.dialog_ready 核对首轮，用 qwen.semantic_turn_ready 核对切换。
+
+使用接入后的 QwenM260CSession 回放 11:26 完整录音全部 2394 帧，按原时序输入，状态机实际上传 1934 帧。首轮及后两轮均提交并收到回复，25.194 秒完成切换并同步一组问答。云端真实，麦克风以录音代替，扬声器模拟播放时长。证据在场次目录 continuous-hybrid-acceptance/result.json。Python 3.8 专项 37 项通过，模型和串口可见，实机采播与实时 DSP 待人工验收。
+
+---
+
+# 2026-12-10 Task 1 首问复测口径
+
+11:26 真机持续会话已启用 DPDFNet 和 smart_turn_v2。Qwen 完整转写首问，但将其记为环境语音，重问后才提交和应答。真机排查以连续会话的音轨、帧时序和事件为依据。
+
+server_vad 按声学静音判停。截取问句、重排上传时序和补静音会改变判停条件。历史截片结果仅用于排查音频可识别性，从首问验收依据中撤下。后续 server_vad 如需对照，使用完整连续输入并保留开口前背景、自然停顿和原始发帧时序。
+
+---
+
+# 2026-12-10 Task 1 恢复聆听降噪
+
+正式 Task 1 与独立 Qwen 测试在人工按 Enter 后按配置使用 M260C 混音 → DPDFNet → AGC → Qwen smart_turn_v2。退出词使用降噪后、AGC 前的音频。
+
+11:17 漏答场次的原始收音通过当前 Frontend 处理，再按 20 毫秒帧发往三个新 Qwen 会话。三次均提交并收到首包及完整回复，两次在回复结束前收到最终转写，内容均为完整问句。提交到首包 0.029–0.737 秒。离线处理 10.208 秒音频耗时 5.742 秒。上轮原上传 PCM 的两个判停模式均无提交。证据在该场次 cloud-replay-restored/results.jsonl。Python 3.8 专项 49 项通过。现场实时采集、DSP 队列与声纹验收待人工复测。
+
+---
+
+# 2026-12-10 Task 1 恢复全程语义判停
+
+正式 Task 1 与独立 Qwen 测试由人工按 Enter 启动。M260C 经 AGC 和上传队列进入 Qwen，普通会话从首问起使用 smart_turn_v2，首轮播完继续使用同一条连接，声纹注册完成后按原流程切换到增强会话。独立测试保留逐轮标记与音轨。Python 3.8 专项 47 项通过，实机待用户复测，可用 qwen.dialog_ready 中的 turn_detection.type 核对首轮配置。
+
+---
+
+# 2026-12-10 M260C 上传队列积压
+
+11:00 真机堆栈确认 M260C DSP 线程向已满的 100 帧队列写入时抛出 queue.Full，会话在 21.931 秒退出。该场 DSP 排队最长约 2.21 秒，退出后出现 SSL 清理异常。
+
+M260C 采集 → DSP → 上传队列 → Qwen 的上传循环在积压时临时缩短发帧间隔，追上实时采集后恢复正常节奏。队列仍满时淘汰最旧帧并在 events.jsonl 记录 capture.uplink_queue_drop 和丢弃帧序号，result.json 累计丢帧。本轮 Python 3.8 专项 53 项通过，包含队列满时继续接收新帧的回归。实机长时间问答与声纹验收待人工 Enter 启动。
+
+---
+
+# 2026-12-10 Task 1 空白异常诊断
+
+异常消息为空时，终端和 events.jsonl 现在显示异常类型，日志额外记录文件名、行号和函数名。10:57 真机失败前 M260C 仍收帧，上传持续到 19.925 秒，19.944 秒会话报错。云端无语音开始或提交，扬声器音轨为空。旧日志缺异常类型和栈位置，退出后的 SSL 异常不能定位最初故障。专项通过，下一次人工 Enter 真机测试验证新增字段。
+
+---
+
+# 2026-12-10 Task 1 独立真机测试逐轮取证
+
+独立 Qwen 测试按 Enter 启动，默认在本机私有实验目录同时保存 M260C 原始收音、上传 PCM、扬声器音轨、音频帧索引和云端事件，声纹注册可同时验收。每次提问前后用空 Enter 标记。同一时间轴可核对采集、上传、云端提交、回复和播放。正式入口沿用现有诊断设置。
+
+10:32 真机日志确认本地录到产业问题，两种判停均漏提交，只有「你好，你好」得到回复。此前录音复测直接注入上传队列，只覆盖后半段链路。旧真机轮次缺实际上传音轨，漏判原因待逐轮证据确认。Python 3.8 专项 35 项通过，录音与声纹并行的现场验收待人工启动。
+
+---
+
+# 2026-12-10 Task 2 讲解双唤醒
+
+**功能与链路**。人工按 Enter 启动 Task 2，播放讲稿时 M260C → 原 LocalVQE AEC → 本地 SeACo → 导览打断及提问。豆包、Qwen、StepFun 共用完整“小波小波”匹配，热词只传完整短语。两秒识别窗口内忽略分字空格，有有效时间戳时相邻匹配 token 间距上限为 600 毫秒。时间戳不可用时仍要求同一转写包含完整短语。回车可打断，AEC 沿用原配置。旁路诊断启用相同的唤醒规则，命中只写日志。
+
+**本轮复测**。用本地 SeACo 对 4 段历史 point1 AEC 输出（129.552 秒）做新旧对照。以 Enter 标记后 3 秒内开始的匹配为标记命中，录音范围内 8 个标记两版均命中 7 个，另有 1 个标记在录音结束之后。标记窗外命中从 6 次降至 4 次，全部命中从 14 次降至 11 次。标记窗外命中未逐一核实来源。逐窗转写与命中保存在本机状态目录 `experiments/task2-strict-wake-6rJEt7/results.jsonl`。Python 3.8 专项 55 项全过，单元回归 763 项中 762 项通过，既有旧导览音频包缺失或过期仍报错。Task 2 资源预检和诊断工具帮助入口通过。
+
+**待现场验收**。完整无人讲话的讲解播放和真人即时打断。诊断入口为 `python test/diagnostics/audio/collect_wake_during_tour.py --detect-wake`，须人工按 Enter 开始录放。
+
+---
+
+# 2026-12-10 Task 1 首轮声学判停、后续语义判停
+
+**功能与链路**。正式 Task 1 或独立测试手动按 Enter → M260C/AGC → Qwen 首轮 `server_vad`（800 毫秒）→ 首轮回答播完 → 新建 `smart_turn_v2` 会话并同步首轮问答 → 恢复聆听。两条连接共用声纹采集器，连续保留采样阶段。后续声纹候选会话继续使用语义判停。
+
+**复测**。历史首问在三次真实 Qwen 会话中均收到音频，三次都同步了一组问答并切换语义判停。开启声纹的两场均从后续问题接受两个样本，完成注册、OSS 临时对象清理和声纹会话切换。一场切换后的录音只有转写，无匹配提交。另一场在切换后重放已提交过的两段录音，均应答。复测用录音和模拟扬声器时长，实机待验收。追加复测退出时 Python 3.8 记录一次 SSL 清理异常。回放 `http://100.101.36.77:8769/hybrid.html`。
+
+**回归**。专项 34 项通过，单元回归 762 项中 761 项通过，唯一错误仍为旧导览音频包缺失或过期。
+
+---
+
+# 2026-12-10 恢复 Task 1 语义判停并对照复测
+
+**功能**。正式 Task 1 和独立测试在人工按 Enter 后使用 `smart_turn_v2`。继续使用聆听切换后提示就绪、分阶段超时和重试提示。普通咨询与声纹候选会话均使用语义判停。
+
+**链路与复测**。12 月 9 日 22:54 的同一段首问上传音轨 → 更新后的 Task 1 问答状态机 → 真实 Qwen 新会话。五轮均在就绪后上传首帧，随后收到环境转写。每轮观察 12 秒，均无提交、回复创建或音频。四轮声纹开启，一轮关闭。上一轮 `server_vad` 用同一片段五轮均收到回复音频。当前语义判停配置下，单靠就绪和超时修改仍会复现这段录音的漏答。音轨直接注入上传队列，现场采集、DSP 和扬声器待实测。结果页 `http://100.101.36.77:8769/smart-turn.html` 已验证 HTTP 200。
+
+**回归**。Python 3.8 专项 56 项通过。单元回归 762 项中 761 项通过，唯一错误仍为旧导览音频包缺失或过期。
+
+---
+
+# 2026-12-10 任务一首问就绪、超时恢复与录音复测
+
+**功能**。正式问答与独立测试仍由人工按 Enter 启动。云端会话建立、本地设备初始化及聆听切换完成后提示提问。首轮提交后等待响应创建 25 秒，后续轮 12 秒，内容等待 25 秒。显式搜索等待 60 秒。提交确认、内容和播放按阶段记录。超时后关闭旧连接，重连并播放本地重试提示，再开放收听。
+
+**链路**。Task 1 正式入口与独立测试 → M260C 混音及 AGC、退出词检测 → Qwen Realtime 普通咨询 `server_vad`（800 毫秒）→ 音频入播放队列。普通咨询跳过聆听 DPDFNet。启用聆听降噪的路径在开麦前用静音预热并重置。声纹默认开启，候选会话仍用 `smart_turn_v2`。
+
+**已有证据**。12 月 9 日 22:54 旧场次的第一次提问只有环境转写，重问才提交。23:37 场次未保存麦克风音轨。本轮用 22:54 场次上传音轨第 10–15 秒做对照，旧模式复现环境转写且未提交，新模式 5/5 返回音频，提交至首包音频 0.095–0.910 秒。更新后的状态机对接真实 Qwen，声纹开关各一次均完成首问，收音与播放为测试替身。Python 3.8 专项 56 项全过，单元回归 762 项中 761 项通过，唯一错误仍是旧导览音频包缺失或过期。M260C 实机立即提问、重试提示实播及声纹采样交接待现场验收。复测音频和时序位于本机状态目录 `experiments/task1-cold-start-retest`。
+
+---
+
+# 2026-12-10 任务一默认声纹与身份回复
+
+正式 Task 1 和独立问答测试均在人工按 Enter 后启动。Qwen 咨询默认启用单访客声纹，自动判停且默认关闭音频诊断，无需设置额外授权变量。普通会话从 M260C 采集素材，经私有 OSS 临时对象注册候选会话，回答播完后交接，注册失败继续普通问答。三个供应商的咨询提示词统一使用内部称呼“小波”，仅在问身份、名字或要求自介时使用固定身份句，并禁止在回复中说出自己的名字。
+
+已有独立测试完成注册、切换和切换后应答。本轮 Python 3.8 单元回归 759 项中 758 项通过，唯一错误为旧版导览音频包缺失或过期。正式入口按新默认值的实机声纹交接和云端身份回复待现场验收。
+
+---
+
+# 2026-12-09 任务一 Qwen 首问漏答和收音积压
+
+任务一正式咨询和独立测试在自动判停时使用 `consultant_turn_mode=server_vad`，云端静音阈值 800 毫秒。M260C 混音经 AGC 上传，退出词检测使用混音原始帧，沿用工作区中咨询聆听跳过 DPDFNet 的改动，以减轻 DSP 积压。现场仍按 Enter 授权开始。取得访客授权后可从普通会话采集声纹素材，注册成功的候选会话使用 `smart_turn_v2`，在回答播放结束后交接。
+
+真实 Qwen WebSocket 回显模式和阈值。用本地合成英语首问以 20 毫秒帧实时上传，无显式提交，云端在 3.227 秒判停并提交，3.462 秒收到首包回复音频。专项回归 48 项通过。Python 3.8 环境单元测试 759 项中 758 项通过，唯一错误是旧导览音频 bundle 缺失或过期。现场 M260C、扬声器、退出词、DSP 队列和真实声纹交接仍待人工 Enter 启动验收。
+
+---
+
 # 2026-12-09 监控流程文档与Mac启动器修复，准备上传
 
 用户已确认Mac启动器可用，并要求将当前工作上传云端。tools/navigation/README.md开头现在分别说明Windows SSH X11、Mac浏览器监控与共享的main初始化流程。原Mac socket路径实机仍过长，现改为用户专属、拒绝符号链接/异主目录的/tmp/gbm-UID/20位哈希，control-path仅存路径供停止连接使用；预留OpenSSH临时后缀。另修复macOS Bash3.2对$(...)内heredoc/case的解析问题，将远端heredoc移至remote_prepare函数。用户实机回复“可以”。8项启动器测试通过，含长HOME路径、远端脚本语法、重复隧道复用、失败不打开浏览器和私有URL不输出；未运行机器人音频/运动。用户Qwen speech_rate=1.2改动保留。下面较早条目中的长HOME socket路径说明已被本条取代。 上传前按文档执行全量unittest discover -s test -t .：775项中4个集成测试报错，均仍调用已归档service=tour（test_ros_managed_lifecycle/test_tour_lifecycle），相关入口与测试本次未改；不为通过测试恢复旧入口。日志/tmp/guidebot-pre-push-tests-correct.log。当前单元测试discover -s test/unit -t .全部735项通过，日志/tmp/guidebot-pre-push-unit.log。

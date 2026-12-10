@@ -191,7 +191,8 @@ void publish(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
 bool ramp_up(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
              const Snapshot& initial, double& weight, bool require_still = false) {
     auto wake = std::chrono::steady_clock::now();
-    for (int i = 0; i < 200; ++i) {
+    constexpr int acquire_steps = 100;
+    for (int i = 0; i < acquire_steps; ++i) {
         const Snapshot state = snapshot();
         if (!ready(state) || (require_still && !acquire_ramp_still(state))) {
             const double age_ms = state.received ?
@@ -201,7 +202,7 @@ bool ramp_up(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
             bool finite_pose = std::isfinite(state.yaw) && std::isfinite(state.roll) &&
                                std::isfinite(state.pitch);
             for (double angle : state.arm) finite_pose = finite_pose && std::isfinite(angle);
-            std::cerr << "[ACQUIRE-GUARD] step=" << (i + 1) << "/200"
+            std::cerr << "[ACQUIRE-GUARD] step=" << (i + 1) << "/" << acquire_steps
                       << " received=" << state.received << " age_ms=" << age_ms
                       << " interrupted=" << static_cast<int>(g_interrupted)
                       << " remote_exit=" << remote_exit << " finite_pose=" << finite_pose
@@ -224,7 +225,7 @@ bool ramp_up(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
             weight = 0.0;
             return false;
         }
-        weight = static_cast<double>(i + 1) / 200;
+        weight = static_cast<double>(i + 1) / acquire_steps;
         publish(publisher, cmd, initial, initial.arm, initial.yaw, weight);
         wake += kOwnershipTick;
         std::this_thread::sleep_until(wake);
@@ -780,9 +781,19 @@ bool control_loop(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
 
     while (true) {
         const auto now = std::chrono::steady_clock::now();
-        if (now - wake > std::chrono::milliseconds(50) || !server.healthy()) return false;
+        if (now - wake > std::chrono::milliseconds(50) || !server.healthy()) {
+            std::cerr << "[CONTROL-EXIT] phase=control_loop lag_ms="
+                      << std::chrono::duration<double, std::milli>(now-wake).count()
+                      << " socket_healthy=" << server.healthy() << "\n";
+            return false;
+        }
         const Snapshot measured = snapshot();
-        if (!ready(measured)) return false;
+        if (!ready(measured)) {
+            std::cerr << "[CONTROL-EXIT] phase=control_loop ready=0 state_age_ms="
+                      << std::chrono::duration<double, std::milli>(now-measured.time).count()
+                      << " interrupted=" << g_interrupted << " keys=" << measured.keys << "\n";
+            return false;
+        }
         // Acquisition is operator-authorized, independent of measured motion.
         // Keep ready(), remote stop, finite-state and control-loop health checks.
 
@@ -1058,9 +1069,22 @@ bool return_home(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
         const Snapshot state = snapshot();
         if (now - wake > std::chrono::milliseconds(50) || !ready(state) ||
             (check_leg_motion && state.max_leg_speed >= 0.12) ||
-            std::abs(state.yaw - yaw_command) > 0.12) return false;
+            std::abs(state.yaw - yaw_command) > 0.12) {
+            std::cerr << "[CONTROL-EXIT] phase=return_home lag_ms="
+                      << std::chrono::duration<double, std::milli>(now-wake).count()
+                      << " ready=" << ready(state) << " state_age_ms="
+                      << std::chrono::duration<double, std::milli>(now-state.time).count()
+                      << " check_leg_motion=" << check_leg_motion << " leg_speed=" << state.max_leg_speed
+                      << " yaw_error=" << std::abs(state.yaw-yaw_command)
+                      << " interrupted=" << g_interrupted << " keys=" << state.keys << "\n";
+            return false;
+        }
         for (size_t i = 0; i < standing_motion::kArmJoints; ++i)
-            if (std::abs(state.arm[i] - arm_command[i]) > 0.30) return false;
+            if (std::abs(state.arm[i] - arm_command[i]) > 0.30) {
+                std::cerr << "[CONTROL-EXIT] phase=return_home arm_index=" << i
+                          << " tracking_error=" << std::abs(state.arm[i]-arm_command[i]) << "\n";
+                return false;
+            }
         const double elapsed = play_return ? play_elapsed :
             std::chrono::duration<double>(now - start).count();
         const auto sample = standing_motion::sample(plan, elapsed);

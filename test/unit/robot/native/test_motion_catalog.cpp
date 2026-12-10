@@ -17,9 +17,8 @@ int main(int argc, char** argv) {
         require(motion_catalog::valid_name(name));
     for (const auto* name : {"", "../bad", "bad/name", "bad name"})
         require(!motion_catalog::valid_name(name));
-    for (const auto* name : {"B_Down_Beat", "B_Double_Beat", "R_Single_Beat",
-                            "B_Open_Accent", "B_Forward_Accent", "B_Arc_Flow",
-                            "R_Sweep_Flow", "B_Lower_Cadence"}) {
+    for (const auto* name : {"L_Short_Nudge", "R_Short_Nudge", "B_Lateral_Beat",
+                            "B_Sync_Push_Pull", "L_Single_Arm_Beat", "R_Single_Arm_Beat"}) {
         const auto& entry = catalog.at(name);
         require(entry.category == "prosody" && entry.type == "motion");
         require(library.motion_path(entry) == std::string("motions/prosody/") + name + ".dat");

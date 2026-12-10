@@ -12,6 +12,24 @@ class Identity:
     def process(self,samples):return samples
 
 class TourAECResumeTests(unittest.TestCase):
+    def test_stage_reset_clears_reference_and_consumes_old_stop(self):
+        from GuideBot.conversation.processing.reference import PlaybackEcho
+        from test.unit.conversation.test_localvqe import FakeProcessor
+        events = Mock()
+        with patch('GuideBot.conversation.processing.localvqe.Processor', FakeProcessor):
+            echo = PlaybackEcho(delay_ms=0, on_event=events)
+        self.addCleanup(echo.close)
+        echo.add_reference(bytes(512), 1.0)
+        echo.stop_reference(1.016)
+        self.assertTrue(echo.reset_on_playback)
+        echo.reset_stage()
+        self.assertFalse(echo.reset_on_playback)
+        self.assertFalse(echo.reference)
+        self.assertEqual(echo.reference_until, 0.0)
+        events.reset_mock()
+        echo.begin_playback('next-stage')
+        events.assert_not_called()
+
     def test_aec_sidechain_advances_through_pause_without_changing_uploaded_audio(self):
         echo=Mock();echo.stats={};echo.process.side_effect=lambda pcm,t:bytes(len(pcm))
         f=Frontend({'denoise_model':'unused'},tour=True,wake=Mock(),denoiser=Identity(),echo=echo)
@@ -53,11 +71,15 @@ class TourAECResumeTests(unittest.TestCase):
             f.set_mode('tour_playback')
             f.add_reference(np.full(16000,1000,dtype='<i2').tobytes(),1.,code=0)
             f.process(bytes(512),1.016,(0,'first'))
+            self.assertEqual(len(echo.processor.references), 1)
             f.stop_playback(1.1)
             f.set_mode('off')
             for i in range(2,17):f.process(bytes(512),1.+i*.016)
             f.add_reference(np.full(3200,2000,dtype='<i2').tobytes(),1.256,code=0)
             f.set_mode('tour_playback');f.process(bytes(512),1.272,(1,'resumed'))
+            self.assertEqual(len(echo.processor.references), 1)
             np.testing.assert_array_equal(echo.processor.references[-1],np.full(256,2000,dtype='<i2'))
             self.assertAlmostEqual(echo.capture_until,1.272)
+            f.process(bytes(512),1.288,(1,'resumed'))
+            self.assertEqual(len(echo.processor.references), 2)
         finally:f.close()

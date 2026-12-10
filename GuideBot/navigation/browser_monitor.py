@@ -102,19 +102,18 @@ def worker(directory,port):
         else:raise RuntimeError('私有X显示启动超时')
         (directory/'fluxbox-init').write_text('session.screen0.toolbar.visible: false\nsession.screen0.workspaces: 1\n')
         launch('wm',[str(DEPS/'usr/bin/fluxbox'),'-rc',str(directory/'fluxbox-init')],env)
-        password=secrets.token_urlsafe(8)[:8]
-        secret=directory/'vnc-password';secret.write_text(password+'\n');secret.chmod(0o600)
         with socket.socket() as reserve:
             reserve.bind(('127.0.0.1',0));vnc=reserve.getsockname()[1]
         launch('vnc',[str(DEPS/'usr/bin/x11vnc'),'-display',display,'-auth',str(authority),
-            '-localhost','-rfbport',str(vnc),'-passwdfile',str(secret),'-forever','-shared','-noxdamage','-quiet'],env)
+            '-localhost','-rfbport',str(vnc),'-nopw','-forever','-shared','-noxdamage','-quiet'],env)
         web=dict(env,PYTHONPATH=str(DEPS/'usr/lib/python3/dist-packages'))
         launch('web',[sys.executable,'-m','websockify','--web',str(DEPS/'usr/share/novnc'),
             '127.0.0.1:'+str(port),'127.0.0.1:'+str(vnc)],web)
-        url=directory/'url';url.write_text('http://127.0.0.1:'+str(port)+'/vnc.html?autoconnect=1&resize=scale#password='+password+'\n');url.chmod(0o600)
+        url=directory/'url';url.write_text('http://127.0.0.1:'+str(port)+'/vnc.html?autoconnect=1&resize=scale\n');url.chmod(0o600)
         viewer_env=nav_environment()
         # Rendering stays entirely on the robot's local private X display.
         argv=['docker','run','--rm','--pull=never','--name',viewer,'--network','host',
+            '--label','guidebot.rviz.port='+str(port),
             '--user',str(os.getuid())+':'+str(os.getgid()),'--entrypoint','/bin/bash',
             '-e','DISPLAY='+display,'-e','XAUTHORITY=/tmp/guidebot.xauth',
             '-e','HOME=/tmp/guidebot-home','-e','XDG_RUNTIME_DIR=/tmp/guidebot-runtime',
@@ -155,15 +154,18 @@ def worker(directory,port):
     return int(error is not None)
 
 
-def start(port):
+def start(port, map_id=None):
     from GuideBot.navigation.assets import load_navigation
     from GuideBot.navigation.stack import require_navigation
-    require_navigation(load_navigation()['map_id'])
+    require_navigation(map_id or load_navigation()['map_id'])
     if current():
         print('浏览器监控已在运行。私有连接地址：'+str(BASE/'current/url'));return 0
     for name in ('Xvfb','x11vnc','fluxbox'):
         if not (DEPS/'usr/bin'/name).is_file():raise RuntimeError('缺少已安装的浏览器组件：'+name+'；未自动安装或修改环境。')
-    with socket.socket() as reserve:reserve.bind(('127.0.0.1',port))
+    with socket.socket() as reserve:
+        # Match the HTTP server's reuse policy after an existing monitor stops.
+        reserve.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+        reserve.bind(('127.0.0.1',port))
     BASE.mkdir(parents=True,exist_ok=True);BASE.chmod(0o700)
     directory=Path(tempfile.mkdtemp(prefix='desktop-',dir=str(BASE)));directory.chmod(0o700)
     script=REPO/'tools/navigation/browser_rviz.py'

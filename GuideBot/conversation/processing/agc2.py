@@ -29,6 +29,16 @@ class AGC2:
         self.stats = dict(samples=0, energy=0., peak=0, full_scale_samples=0,
                           above_minus1_samples=0, limiter_boundary_samples=0, settings=dict(self.settings))
 
+    def reset(self):
+        # Reuse the loaded library; recreate only the small adaptive stream state.
+        self.close()
+        settings=self.settings
+        self.context=self.lib.guidebot_agc2_new_config(*[settings[k] for k in ('speed','noise_dbfs','margin_db','ceiling_dbfs')])
+        if not self.context:raise RuntimeError('AGC2 reset failed')
+        self.pending.clear()
+        self.stats=dict(samples=0,energy=0.,peak=0,full_scale_samples=0,above_minus1_samples=0,
+                        limiter_boundary_samples=0,settings=dict(settings))
+
     def process(self, pcm):
         self.pending.extend(pcm)
         output = bytearray()
@@ -51,13 +61,15 @@ class AGC2:
             self.stats['limiter_boundary_samples'] = self.lib.guidebot_agc2_boundary_samples(self.context)
         return result
 
+    def summarize(self):
+        energy = self.stats['energy']
+        count = self.stats['samples']
+        self.stats['rms_dbfs'] = (10*math.log10(energy/count/32768**2) if count and energy else None)
+        peak = self.stats['peak']
+        self.stats['peak_dbfs'] = 20*math.log10(peak/32768) if peak else None
+
     def close(self):
         if self.context:
-            energy = self.stats['energy']
-            count = self.stats['samples']
-            self.stats['rms_dbfs'] = (10*math.log10(energy/count/32768**2)
-                                      if count and energy else None)
-            peak = self.stats['peak']
-            self.stats['peak_dbfs'] = 20*math.log10(peak/32768) if peak else None
+            self.summarize()
             self.lib.guidebot_agc2_free(self.context)
             self.context = None

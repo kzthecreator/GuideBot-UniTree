@@ -95,6 +95,7 @@ class StreamingSpeaker:
         self._playback_generation = self.generation
         self._processing_stream_id = None
         self._processing_active = False
+        self.client_factory = None
         self.app_name = f"guidebot-live-{time.time_ns()}"
 
     def is_playing(self):
@@ -248,18 +249,19 @@ class StreamingSpeaker:
         submitted = False
         playing_entry = None
         try:
-            ChannelFactoryInitialize, AudioClient = load_audio_sdk()
-
-            if self.stopping.is_set():
-                return
-            ChannelFactoryInitialize(0, "eth0")
-            client = AudioClient()
-            client.SetTimeout(2)
-            client.Init()
-            volume_code = client.SetVolume(100)
-            if volume_code != 0:
-                raise RuntimeError(f'G1 SetVolume(100) failed: {volume_code}')
-            volume = client.GetVolume()
+            if self.stopping.is_set():return
+            if self.client_factory is not None:
+                client,volume=self.client_factory()
+            else:
+                ChannelFactoryInitialize, AudioClient = load_audio_sdk()
+                ChannelFactoryInitialize(0, "eth0")
+                client = AudioClient()
+                client.SetTimeout(2)
+                client.Init()
+                volume_code = client.SetVolume(100)
+                if volume_code != 0:
+                    raise RuntimeError(f'G1 SetVolume(100) failed: {volume_code}')
+                volume = client.GetVolume()
             if self.on_event is None:
                 print("G1 speaker volume (requested 100%):", volume, flush=True)
             else:
@@ -305,9 +307,13 @@ class StreamingSpeaker:
                             continue
                 if action == "stop":
                     if submitted:
+                        stop_started = time.monotonic()
                         client.PlayStop(self.app_name)
+                        stop_finished = time.monotonic()
                         submitted = False
-                        self._emit("playback.stopped", playing_entry, reason=reason)
+                        self._emit("playback.stopped", playing_entry, reason=reason,
+                                   stop_started=stop_started, stop_finished=stop_finished,
+                                   stream_id=playing_entry.stream_id if playing_entry else None)
                     playback_until = 0.0
                     with self.condition:
                         self._playback_until = 0.0
@@ -333,7 +339,8 @@ class StreamingSpeaker:
                     reference_started = time.monotonic()
                     if self.on_reference is not None:
                         self.on_reference(chunk, rpc_started, response_id=entry.response_id,
-                                          rpc_finished=rpc_finished, code=code)
+                                          rpc_finished=rpc_finished, code=code,
+                                          stream_id=stream_id, generation=generation)
                     reference_finished = time.monotonic()
                     if code != 0:
                         raise RuntimeError(f"G1 PlayStream failed (code={code})")
@@ -348,6 +355,8 @@ class StreamingSpeaker:
                     if first_chunk:
                         self._emit("playback.started", entry)
                     self._emit("playback.chunk_submitted", entry, chunk_bytes=len(chunk),
+                               stream_id=stream_id, generation=generation, rpc_started=rpc_started,
+                               rpc_finished=rpc_finished,
                                scheduling_gap_ms=scheduling_gap_ms,
                                rpc_ms=(rpc_finished-rpc_started)*1000,
                                reference_callback_ms=(reference_finished-reference_started)*1000,

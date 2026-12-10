@@ -36,10 +36,12 @@ class MergedPoint1Tests(unittest.TestCase):
             self.assertEqual(original['text'],merged['text'])
             self.assertEqual(merged['text_offset'],original['text_offset']+text_offset)
             self.assertAlmostEqual(merged['start'],original['start']+offset,places=8)
-        old_actions=json.loads((old_body/'actions.json').read_text())['prepared']['plans']
-        self.assertEqual(len(asset['actions']['plans']),49)
-        for original,merged in zip(old_actions,asset['actions']['plans'][6:]):
-            self.assertEqual(merged['keyframes'],[dict(k,unit=k['unit']+base) for k in original['keyframes']])
+        opening_actions=json.loads((opening/'actions.json').read_text())['prepared']['plans']
+        opening_plans, body_plans = asset['actions']['plans'][:6], asset['actions']['plans'][6:]
+        self.assertEqual(opening_plans, opening_actions)
+        self.assertEqual(len(body_plans),71)
+        self.assertTrue(all(k['unit']>=base for row in body_plans for k in row['keyframes']))
+        self.assertTrue(any(row['transition_s']<.5 for row in body_plans))
         self.assertEqual(scene_path('point_1'),asset['path'])
 
     def test_point0_is_not_a_navigation_destination_in_any_mode(self):

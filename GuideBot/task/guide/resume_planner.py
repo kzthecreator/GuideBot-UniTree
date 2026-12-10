@@ -11,7 +11,7 @@ PUNCTUATION = re.compile(r'[，,。！？!?；;：:、]+[”’」』）】\"\']
 
 
 class ResumePlanner:
-    def __init__(self, timestamp_file, audio_file=None):
+    def __init__(self, timestamp_file, audio_file=None, *, cuts_file=None):
         path=Path(timestamp_file)
         self.data=json.loads(path.read_text())
         self.text=self.data['text'];self.units=self.data['units']
@@ -36,12 +36,47 @@ class ResumePlanner:
             ident='{}:{}'.format(self.data['point_id'],offset)
             self.boundaries[ident]=dict(boundary_id=ident,text_offset=offset,
                 audio_offset_s=following['start'],next_text=self.text[offset:offset+48])
+        self.hybrid = cuts_file is not None
+        if self.hybrid:
+            self.boundaries = self._approved_boundaries(cuts_file)
         self.interruption_id=None;self.selected=None;self.context_read=False
 
-    def interrupt(self, played_s):
+    def _approved_boundaries(self, path):
+        source = json.loads(Path(path).read_text(encoding='utf-8'))
+        if source['audio_sha256'] != self.data['audio_sha256']:
+            raise ValueError('Approved resume cuts do not match the scene recording')
+        boundaries = {}
+        last_offset = last_sample = last_start = -1
+        for row in source['cuts']:
+            offset, sample, start = row['text_offset'], row['sample'], row['start_s']
+            opening = row['opening']
+            if (type(offset) is not int or not last_offset < offset < len(self.text)
+                    or not opening or not self.text.startswith(opening, offset)
+                    or type(sample) is not int or not last_sample < sample
+                    or not last_start < start < self.data['duration_s']
+                    or not 0 <= sample <= round(start * 24000)):
+                raise ValueError('Invalid approved resume cut')
+            ident = f"{self.data['point_id']}:{offset}"
+            boundaries[ident] = dict(boundary_id=ident, text_offset=offset,
+                                     audio_offset_s=sample / 24000, eligible_s=max(start, sample / 24000),
+                                     next_text=self.text[offset:offset + 48],
+                                     sentence_id=row['sentence_id'], offset_samples=sample,
+                                     selection_reason=row['reason'])
+            last_offset, last_sample, last_start = offset, sample, start
+        if not boundaries or next(iter(boundaries.values()))['offset_samples'] != 0:
+            raise ValueError('Approved resume cuts must include the recording start')
+        return boundaries
+
+    def available_boundaries(self):
+        return [b for b in self.boundaries.values()
+                if self.minimum_offset <= b['audio_offset_s']
+                and b.get('eligible_s', b['audio_offset_s']) <= self.played_s]
+
+    def interrupt(self, played_s, *, resume_from=0.0):
         if isinstance(played_s,bool) or not isinstance(played_s,(int,float)) or not math.isfinite(played_s):
             raise ValueError('Invalid playhead')
         self.played_s=min(max(0.,played_s),self.data['duration_s'])
+        self.minimum_offset = resume_from if self.hybrid else 0.0
         self.interruption_id=uuid.uuid4().hex;self.selected=None;self.context_read=False
         # The cache has word starts, not measured word ends; include the interrupted unit.
         spoken=[u for u in self.units if u['start']<=self.played_s]
@@ -52,10 +87,12 @@ class ResumePlanner:
     def previous_boundary(self):
         if self.interruption_id is None:
             raise ValueError('No active interruption')
-        boundary=max((b for b in self.boundaries.values() if b['audio_offset_s']<=self.played_s),
-                     key=lambda b:b['audio_offset_s'], default=None)
-        if boundary is None:
-            boundary=min(self.boundaries.values(),key=lambda b:b['audio_offset_s'])
+        available = self.available_boundaries()
+        if available:
+            boundary = max(available, key=lambda b: b['audio_offset_s'])
+        else:
+            boundary = next(b for b in self.boundaries.values()
+                            if b['audio_offset_s'] >= self.minimum_offset)
         return dict(boundary)
 
     def call(self, action, interruption_id, boundary_id=None, resume_text=None):
@@ -63,8 +100,12 @@ class ResumePlanner:
             return dict(ok=False,error='stale_interruption')
         if action=='context':
             self.context_read=True
-            return dict(ok=True,interruption_id=self.interruption_id,point_id=self.data['point_id'],
-                spoken_prefix=self.prefix)
+            result = dict(ok=True, interruption_id=self.interruption_id,
+                          point_id=self.data['point_id'], spoken_prefix=self.prefix)
+            if self.hybrid:
+                boundary = self.previous_boundary()
+                result['recommended_resume_text'] = boundary['next_text']
+            return result
         if action!='plan':return dict(ok=False,error='unknown_action')
         if not self.context_read:return dict(ok=False,error='read_context_first')
         if resume_text is not None:
@@ -76,9 +117,12 @@ class ResumePlanner:
             boundary_id=next((key for key,b in self.boundaries.items() if b['text_offset']==matches[0]),None)
             if boundary_id is None:return dict(ok=False,error='not_punctuation_boundary')
         if boundary_id not in self.boundaries:return dict(ok=False,error='unknown_boundary')
-        if self.boundaries[boundary_id]['audio_offset_s']>self.played_s:
+        boundary = self.boundaries[boundary_id]
+        if boundary.get('eligible_s', boundary['audio_offset_s']) > self.played_s:
             return dict(ok=False,error='future_boundary',hint='续播起点必须位于已讲位置之前')
-        self.selected=dict(self.boundaries[boundary_id])
+        if boundary['audio_offset_s'] < self.minimum_offset:
+            return dict(ok=False, error='before_previous_resume')
+        self.selected = self.previous_boundary() if self.hybrid else dict(boundary)
         return dict(ok=True,interruption_id=self.interruption_id,**self.selected)
 
     def cancel(self):

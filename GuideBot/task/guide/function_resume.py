@@ -11,10 +11,18 @@ class FunctionResumeMixin:
     resume_pause_s = 0.0
     recording_interrupt_only = True
 
-    def __init__(self, *args, scene_assets, **kwargs):
+    def __init__(self, *args, scene_assets, resume_mode='legacy', **kwargs):
         self.scene_assets = scene_assets
-        self.planners = {key: ResumePlanner(asset['path'] / 'timestamps.json') for key, asset in scene_assets.items()}
+        self.planners = {
+            key: ResumePlanner(asset['path'] / 'timestamps.json',
+                               cuts_file=asset['path'] / 'resume_cuts.json' if resume_mode == 'hybrid' else None)
+            for key, asset in scene_assets.items()
+        }
+        from GuideBot.task.guide.departure import tail_start
+        self.departure_markers = {key:tail_start(planner.data) for key,planner in self.planners.items()}
         self.playback_offset = 0.0
+        self.departure_prepare = None
+        self.departure_prepared = False
         self.answer_audio_since_context = False
         self.question_content_seen = False
         self.task_completed = threading.Event()
@@ -28,8 +36,22 @@ class FunctionResumeMixin:
         return self.planners[self.tour.point['id']]
 
     def _wake_allowed(self):
-        return (self.tour.phase == 'NARRATING' and self.tour.interaction == 'LISTENING'
+        self._departure_tick()
+        return (not (self.departure_prepared and self.tour.point['id'] == 'point_1') and self.tour.phase == 'NARRATING' and self.tour.interaction == 'LISTENING'
                 and self.tour.output_id is not None)
+
+    def _departure_tick(self):
+        if (not self.departure_prepare or self.departure_prepared or self.tour.phase != 'NARRATING'
+                or self.tour.point['id'] != 'point_1' or self.tour.output_id is None):return
+        threshold = self.departure_markers.get(self.tour.point['id'])
+        if threshold is None:return
+        played = self.playback_offset + self.speaker.estimated_played_seconds(self.tour.output_id)
+        if played < threshold:return
+        self.departure_prepared = True
+        self.report('tour.departure_tail', '进入固定收尾，不再接受唤醒词打断；后台准备下一段导航。',
+                    estimated_played_s=played, marker_s=threshold)
+        self._set_audio_mode('off')
+        self.departure_prepare()
 
     def _set_audio_mode(self, mode):
         if mode == 'tour_playback' and not self._wake_allowed():
@@ -57,7 +79,7 @@ class FunctionResumeMixin:
         played = self.playback_offset
         if self.tour.output_id:
             played += self.speaker.estimated_played_seconds(self.tour.output_id)
-        token = self.planner.interrupt(played)
+        token = self.planner.interrupt(played, resume_from=self.playback_offset)
         self.report('tour.planner.interrupted', '已冻结打断位置。', interruption_id=token, estimated_played_s=played)
 
     def _dialog_instructions(self):
@@ -108,8 +130,7 @@ class FunctionResumeMixin:
         result = self.planner.call(**args)
         if args['action'] == 'context' and result.get('ok') and not isinstance(self, QwenM260CSession):
             # Retain the other providers' existing boundary-ID protocol.
-            result['boundaries'] = [b for b in self.planner.boundaries.values()
-                                    if b['audio_offset_s'] <= self.planner.played_s]
+            result['boundaries'] = self.planner.available_boundaries()
         if args['action'] == 'context' and result.get('ok'):
             self.answer_audio_since_context = False
         self.report('tour.planner.function', '处理续播函数。', action=args['action'], result=result)
@@ -133,7 +154,11 @@ class FunctionResumeMixin:
 
     async def _finish_question(self):
         if self.tour.phase == 'NARRATING' and self.planner.selected is None:
-            if not self.question_content_seen and self.planner.interruption_id:
+            if self.planner.hybrid and self.planner.interruption_id:
+                self.planner.selected = self.planner.previous_boundary()
+                self.report('tour.approved_resume', '从最近已验收切点恢复讲稿。',
+                            interruption_id=self.planner.interruption_id, **self.planner.selected)
+            elif not self.question_content_seen and self.planner.interruption_id:
                 # No recognized question and no cloud answer: cancel the empty
                 # interruption locally, replaying the interrupted clause.
                 boundary = self.planner.previous_boundary()

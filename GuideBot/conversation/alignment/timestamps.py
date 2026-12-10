@@ -397,9 +397,12 @@ class ResponseAlignment:
 def _worker(incoming, outgoing, model_path, log_path, alignment_options=None, backend_options=None):
     with open(log_path, "a", buffering=1) as log, contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
         try:
+            loaded_at=time.monotonic()
             backend = MonotonicBackend(model_path, **(backend_options or {}))
+            load_seconds=time.monotonic()-loaded_at
             warmup = backend.warmup()
-            outgoing.put({"kind": "alignment.ready", "warmup": warmup})
+            outgoing.put({"kind": "alignment.ready", "warmup": warmup,
+                          "backend_load_seconds":load_seconds})
             states = OrderedDict()
             closed = set()
             staged_audio = {}
@@ -425,6 +428,10 @@ def _worker(incoming, outgoing, model_path, log_path, alignment_options=None, ba
                 for action, rid, payload, sent_at in messages:
                     if action == "stop":
                         return
+                    if action == 'pause':
+                        states.clear();staged_audio.clear();pending_done.clear();closed.clear()
+                        outgoing.put({'kind':'alignment.idle'})
+                        continue
                     if action == "cancel":
                         states.pop(rid, None)
                         staged_audio.pop(rid, None)
@@ -528,6 +535,7 @@ class StreamingTimestamps:
         self.pending_lock = threading.Lock()
         self.text_snapshots = {}
         self.sender = None
+        self.idle_ack=threading.Event()
 
     def start(self, timeout=60):
         context = multiprocessing.get_context("spawn")
@@ -563,6 +571,9 @@ class StreamingTimestamps:
                     return
                 continue
             if not self.enabled:
+                continue
+            if event['kind']=='alignment.idle':
+                self.idle_ack.set()
                 continue
             if event.get("response_id") in self.cancelled:
                 continue
@@ -627,6 +638,15 @@ class StreamingTimestamps:
         if failure:
             self.on_event(kind='alignment.warning', response_id=response_id,
                           reason='response_input_limit', message='Timestamp response input limit; this response cancelled, later replies remain enabled')
+
+    def pause(self,timeout=30):
+        if not self.enabled:return
+        self.idle_ack.clear()
+        with self.pending_lock:
+            self.pending.clear();self.text_snapshots.clear();self.sent_audio_samples.clear()
+            self.incoming.put(('pause','',None,time.monotonic()),timeout=timeout)
+        if not self.idle_ack.wait(timeout):raise RuntimeError('Timestamp inference did not become idle')
+        self.cancelled.clear()
 
     def close(self):
         if self.closing.is_set():

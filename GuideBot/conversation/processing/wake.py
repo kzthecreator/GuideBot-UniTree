@@ -30,8 +30,9 @@ HOTWORD_LOG_FILTER = HotwordLogFilter()
 class ASRWakeDetector:
     window = RATE * 2
     hop = RATE
+    max_keyword_gap_ms = None
 
-    def __init__(self, model_path, keywords=('小创',)):
+    def __init__(self, model_path, keywords=('小创',), model=None, *, hotwords=None, max_keyword_gap_ms=None):
         import torch
         from funasr import AutoModel
 
@@ -42,9 +43,12 @@ class ASRWakeDetector:
         if not self.keywords or any(not word for word in self.keywords):
             raise ValueError('Wake keywords cannot be empty')
         self.pattern = re.compile('|'.join(re.escape(word) for word in self.keywords))
-        self.hotwords = ' '.join(dict.fromkeys([*self.keywords, *(word+word for word in self.keywords)]))
-        self.model = AutoModel(model=str(model_path), disable_update=True,
-                               device='cuda:0' if torch.cuda.is_available() else 'cpu')
+        self.hotwords = hotwords or ' '.join(
+            dict.fromkeys([*self.keywords, *(word+word for word in self.keywords)])
+        )
+        self.max_keyword_gap_ms = max_keyword_gap_ms
+        self.model = model if model is not None else AutoModel(model=str(model_path), disable_update=True,
+                               device='cuda:0' if torch.cuda.is_available() else 'cpu', ncpu=1)
         self.pending = np.empty(0, dtype='<i2')
         self.job = None
         self.completed_ms = []
@@ -56,7 +60,7 @@ class ASRWakeDetector:
         self.trace = None
         self.pool = ThreadPoolExecutor(max_workers=1)
         try:
-            self.pool.submit(self._recognize, np.zeros(self.window, dtype='<i2')).result()
+            if model is None:self.pool.submit(self._recognize, np.zeros(self.window, dtype='<i2')).result()
         except BaseException:
             self.close()
             raise
@@ -73,16 +77,38 @@ class ASRWakeDetector:
         if self.trace is not None:
             self.trace('asr.transcript', sample_offset=sample_offset, text=text)
         tokens = text.split()
-        timestamps = result[0].get('timestamp', [])
+        timestamps = result[0].get('timestamp') or []
         if len(tokens) != len(timestamps):
             tokens = list(''.join(tokens))
-        if len(tokens) != len(timestamps):
-            return [(0, len(samples) * 1000 / RATE)] if any(word in ''.join(tokens) for word in self.keywords) else []
+        matches = list(self.pattern.finditer(''.join(tokens)))
+        if not matches:
+            return []
+        if len(tokens) != len(timestamps) or (
+            self.max_keyword_gap_ms is not None and not all(
+                isinstance(pair, (list, tuple)) and len(pair) == 2
+                and all(isinstance(value, (int, float)) for value in pair)
+                and 0 <= pair[0] <= pair[1] <= len(samples) * 1000 / RATE
+                for pair in timestamps
+            )
+        ):
+            if self.trace is not None and self.max_keyword_gap_ms is not None:
+                self.trace('asr.wake_timestamp_fallback', sample_offset=sample_offset)
+            return [(0, len(samples) * 1000 / RATE)]
         spans = []
         offsets = np.cumsum([len(token) for token in tokens])
-        for match in self.pattern.finditer(''.join(tokens)):
+        for match in matches:
             # Map character offsets back to timestamped tokens, including Latin tokens.
             first, last = np.searchsorted(offsets, [match.start(), match.end()-1], side='right')
+            if self.max_keyword_gap_ms is not None:
+                gap_ms = max((
+                    timestamps[index + 1][0] - timestamps[index][1]
+                    for index in range(first, last)
+                ), default=0)
+                if gap_ms > self.max_keyword_gap_ms:
+                    if self.trace is not None:
+                        self.trace('asr.wake_gap_rejected', sample_offset=sample_offset,
+                                   gap_ms=gap_ms, limit_ms=self.max_keyword_gap_ms)
+                    continue
             left, right = timestamps[first][0], timestamps[last][1]
             if spans and left <= spans[-1][1] + 120:
                 spans[-1] = (spans[-1][0], max(spans[-1][1], right))
@@ -120,6 +146,8 @@ class ASRWakeDetector:
                 continue
             self.previous_span = (left, right)
             self.last_hits_ms.append((left, right))
+        if self.last_hits_ms and self.trace is not None and self.max_keyword_gap_ms is not None:
+            self.trace('asr.wake_confirmed', spans_ms=self.last_hits_ms)
         return len(self.last_hits_ms)
 
     def detect(self, samples, *, apply_agc=False):

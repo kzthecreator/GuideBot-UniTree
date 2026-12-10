@@ -278,7 +278,7 @@ int main() {
     const std::string source = __FILE__;
     const std::string project = source.substr(0, source.rfind("/test/"));
     const auto saved_limits = sequence_library::JointLimits::load(
-        project + "/developer/config/robot/arm_joint_limits.json");
+        project + "/GuideBot/robot/config/arm_joint_limits.json");
     require(saved_limits.verified);
     return 0;
 }

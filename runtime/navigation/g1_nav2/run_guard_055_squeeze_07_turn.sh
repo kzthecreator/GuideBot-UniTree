@@ -7,11 +7,17 @@
 set -eo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "$ROOT/../env.sh"
+# Limit the host Python relay too, not just the container's OpenBLAS pool.
+export OPENBLAS_NUM_THREADS=1 OMP_WAIT_POLICY=PASSIVE GOMP_SPINCOUNT=0
 mkdir -p "$ROOT/runtime" "$ROOT/logs"
 action="${1:-start}"
 container=guidebot-nav-guard
 case "$action" in
   start)
+    if [[ -z "${GUIDEBOT_NAVIGATION_LEG:-}" && -e /tmp/guidebot-competition-navigation.lock ]] &&
+        ! (flock -n 9) 9</tmp/guidebot-competition-navigation.lock; then
+      echo '正式任务持有导航；站定期间不允许手动重启导航栈。请先停止main.py。' >&2; exit 1
+    fi
     map_name="${2:-lab_20261125}"
     if [[ ! "$map_name" =~ ^[a-zA-Z0-9_-]+$ || ! -f "$ROOT/maps/$map_name.yaml" ]]; then
       echo '请提供 maps/ 下已存在的地图名（不含.yaml）' >&2; exit 2
@@ -22,7 +28,9 @@ case "$action" in
       fi
     done
     SENSOR_SOCKET="$ROOT/runtime/guard_$$.sock"
-    /usr/bin/python3 "$ROOT/scripts/host_sensor_bridge.py" --socket "$SENSOR_SOCKET" > "$ROOT/logs/host_nav_guard.log" 2>&1 &
+    FLOW_FILE="$ROOT/runtime/guard_$$.flow.json"
+    FLOW_TOKEN="$(/usr/bin/python3 -c 'import uuid; print(uuid.uuid4().hex)')"
+    /usr/bin/python3 "$ROOT/scripts/host_sensor_bridge.py" --socket "$SENSOR_SOCKET" --flow-file "$FLOW_FILE" --flow-token "$FLOW_TOKEN" > "$ROOT/logs/host_nav_guard.log" 2>&1 &
     relay_pid=$!
     cleanup() {
       docker stop -t 3 "$container" >/dev/null 2>&1 || true
@@ -42,7 +50,8 @@ case "$action" in
       -v "$ROOT/routes:/work/routes:ro" -v "$ROOT/logs:/work/logs:rw" -v "$ROOT/maps:/work/maps:ro" \
       -v "$(readlink -f -- "$ROOT/../../../test/tools/navigation"):/test/tools/navigation:ro" \
       guidebot-nav2:humble /work/scripts/container_navigation_speed04_guard_055_squeeze_07_turn.sh \
-      "/work/runtime/$(basename "$SENSOR_SOCKET")" "/work/maps/$map_name.yaml"
+      "/work/runtime/$(basename "$SENSOR_SOCKET")" "/work/maps/$map_name.yaml" \
+      "/work/runtime/$(basename "$FLOW_FILE")" "$FLOW_TOKEN"
     ;;
   rviz)
     exec bash "$ROOT/scripts/run_rviz_viewer.sh"

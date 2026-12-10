@@ -26,7 +26,7 @@ def validate_waypoints(config, task=None):
 
 class Navigator:
     def __init__(self, config, directory, stopping, task=None, release=None, acquire=None,
-                 point_ids=None):
+                 point_ids=None, lifecycle=None, before_move=None, after_move=None):
         if point_ids is None:
             validate_waypoints(config, task)
         else:
@@ -42,6 +42,16 @@ class Navigator:
         self.stopping = stopping
         self.release, self.acquire = release, acquire
         self.mutex = threading.Lock()
+        self.config,self.directory=config,Path(directory)
+        self.lifecycle,self.before_move,self.after_move=lifecycle,before_move,after_move
+        self.ids=itinerary(task) if point_ids is None else list(point_ids)
+        self.progress=0
+        self.preparation=None
+        self.retired=[]
+        self.prepare_lock=threading.Lock()
+        if lifecycle is not None:
+            self.driver=None;self.route=None
+            return
         route = NAV / 'routes/generated' / (uuid.uuid4().hex + '.json')
         route.parent.mkdir(parents=True, exist_ok=True)
         ids = itinerary(task) if point_ids is None else list(point_ids)
@@ -52,7 +62,20 @@ class Navigator:
         self.route = route
 
     def navigate(self, point_id):
+        if self.stopping.is_set():raise InterruptedError('Navigation cancelled')
+        if self.lifecycle is not None:self.lifecycle.emit('navigation.departure_requested',point=point_id)
+        item=self.preparation
+        ownership_released=False
+        if item is not None:
+            if item['point']!=point_id:raise ValueError('Prepared point mismatch')
+            if self.before_move:self.before_move()
+            # Do not hold mutex: the preparation thread owns it while resuming.
+            self._parallel(release_upper_body=self.release,
+                           finish_preparation=lambda:self._wait_preparation(item))
+            ownership_released=True
         with self.mutex:
+            if self.lifecycle is not None:
+                return self._navigate_leg(point_id,ownership_released=ownership_released)
             if self.stopping.is_set():
                 raise InterruptedError('Navigation cancelled')
             if self.release:
@@ -73,8 +96,156 @@ class Navigator:
             self.driver.cancel()
             raise InterruptedError('Navigation cancelled')
 
-    def close(self):
+    def _wait_preparation(self,item):
+        while not item['done'].wait(.05):
+            if self.stopping.is_set():raise InterruptedError('Navigation cancelled')
+        if self.stopping.is_set():raise InterruptedError('Navigation cancelled')
+        if item['error'] is not None:raise item['error']
+
+    def _timed(self,phase,callback):
+        import time
+        started=time.monotonic()
+        self.lifecycle.emit('navigation.phase_started',phase=phase)
         try:
-            self.driver.cancel()
+            result=callback()
+        except BaseException as error:
+            self.lifecycle.emit('navigation.phase_failed',phase=phase,duration_s=round(time.monotonic()-started,3),error=type(error).__name__)
+            raise
+        self.lifecycle.emit('navigation.phase_finished',phase=phase,duration_s=round(time.monotonic()-started,3))
+        return result
+
+    def prepare(self, point_id, before_prepare=None):
+        """Warm sensors, localization, 05 clients and path; never enable movement."""
+        if self.lifecycle is None:return
+        with self.prepare_lock:
+            if self.stopping.is_set():raise InterruptedError('Navigation cancelled')
+            if self.progress>=len(self.ids) or self.ids[self.progress]!=point_id:
+                raise ValueError('Preparation must follow the task itinerary')
+            if self.preparation is not None:
+                if self.preparation['point']!=point_id:raise RuntimeError('Another departure is prepared')
+                return
+            item=dict(point=point_id,error=None,done=threading.Event())
+            self.preparation=item
+            def run():
+                try:
+                    if before_prepare:before_prepare()
+                    with self.mutex:
+                        self.lifecycle.emit('navigation.preparation_started',point=point_id)
+                        self._create_leg(point_id, deferred=True)
+                        # Cancellation RPC finishes before resume owns its RPC
+                        # lock. 05 imports/DDS/health/refill then overlap resume.
+                        self.driver.wait_preparation_boot()
+                        self.lifecycle.resume()
+                except BaseException as error:item['error']=error
+                finally:item['done'].set()
+            item['thread']=threading.Thread(target=run,name='departure-preparation',daemon=True)
+            item['thread'].start()
+
+    def _create_leg(self, point_id, deferred=False):
+        from GuideBot.navigation.nav2_05 import IntegratedNavigator,NAV
+        self._drain_retired()
+        self.events=queue.Queue()
+        route=NAV/'routes/generated'/(uuid.uuid4().hex+'.json');route.parent.mkdir(parents=True,exist_ok=True)
+        route.write_text(json.dumps(dict(map_id=self.config['map_id'],points=[dict(self.config['waypoints'][point_id],id=point_id)])))
+        self.route=route
+        options=dict(route=str(route),stations=[dict(navigation_id=point_id,point_id=point_id)],
+                     runner='tour_integrated_05.py',deferred_departure=deferred)
+        self.driver=IntegratedNavigator(options,lambda kind,**fields:self.events.put((kind,fields)),self.directory/('leg-'+str(self.progress+1)))
+        self.leg_token=uuid.uuid4().hex
+        self.driver.go_to(point_id,self.leg_token)
+
+    def _parallel(self, **operations):
+        """Join every operation before propagating an error or starting a task."""
+        errors=[]
+        def run(name, callback):
+            try:self._timed(name,callback)
+            except BaseException as error:errors.append(error)
+        threads=[threading.Thread(target=run,args=(name,callback),name='navigation-'+name) for name,callback in operations.items() if callback]
+        for thread in threads:thread.start()
+        for thread in threads:thread.join()
+        if errors:raise errors[0]
+
+    def _retire(self, driver, route):
+        """Reap a silent leg without delaying speech or upper-body ownership."""
+        item=dict(error=None)
+        def cleanup():
+            try:
+                self.lifecycle.emit('navigation.cleanup_started',run=driver.run)
+                driver.wait_cleanup()
+                self.lifecycle.emit('navigation.cleanup_finished',run=driver.run)
+            except BaseException as error:
+                item['error']=error
+                self.lifecycle.emit('navigation.cleanup_failed',run=driver.run,error=str(error))
+                self.stopping.set()
+            finally:
+                if route is not None:route.unlink(missing_ok=True)
+        item['thread']=threading.Thread(target=cleanup,name='navigation-background-cleanup',daemon=True)
+        self.retired.append(item)
+        item['thread'].start()
+
+    def _drain_retired(self):
+        # The next run must not race old teardown on shared files or goals.
+        for item in self.retired:
+            item['thread'].join(35)
+            if item['thread'].is_alive():raise RuntimeError('Navigation cleanup still running')
+            if item['error'] is not None:raise item['error']
+        self.retired=[]
+
+    def _navigate_leg(self, point_id, ownership_released=False):
+        from GuideBot.navigation.nav2_05 import IntegratedNavigator,NAV
+        if self.stopping.is_set():raise InterruptedError('Navigation cancelled')
+        if self.progress>=len(self.ids) or self.ids[self.progress]!=point_id:
+            raise ValueError('Navigation must follow the task itinerary')
+        if self.before_move and not ownership_released:self.before_move()
+        success=False
+        try:
+            if self.preparation is None:
+                self._parallel(release_upper_body=self.release, resume_navigation=self.lifecycle.resume)
+                self._create_leg(point_id)
+            else:
+                if self.release and not ownership_released:self._timed('release_upper_body',self.release)
+                self.driver.commit_departure()
+                self.lifecycle.emit('navigation.departure_committed',point=point_id)
+            token=self.leg_token
+            while not self.stopping.is_set():
+                try:kind,fields=self.events.get(timeout=.1)
+                except queue.Empty:continue
+                if kind=='fault':raise RuntimeError(fields['reason'])
+                if kind == 'departure_blocked':
+                    self.lifecycle.emit(
+                        'navigation.departure_blocked', **fields,
+                        message='出发定位复核未通过，底盘保持停用。请核对实际站位、朝向与地图。')
+                if kind=='arrived' and fields.get('task_id')==token and fields.get('point_id')==point_id:
+                    self.lifecycle.emit('navigation.arrived_confirmed',point=point_id)
+                    self._timed('stop_navigation_bridge',self.driver.finish_and_wait)
+                    self._parallel(park_navigation=lambda:self.lifecycle.suspend(point_id), acquire_upper_body=self.acquire)
+                    self.lifecycle.emit('navigation.arrival_handoff_ready',point=point_id)
+                    self.progress+=1;success=True
+                    return
+            raise InterruptedError('Navigation cancelled')
         finally:
-            self.route.unlink(missing_ok=True)
+            if success and self.driver is not None and hasattr(self.driver,'wait_cleanup'):
+                self._retire(self.driver,self.route)
+                self.driver=None;self.route=None
+            else:
+                if self.driver is not None:self.driver.cancel_and_wait()
+                if self.route is not None:self.route.unlink(missing_ok=True)
+            if not success:self.lifecycle.close()
+            self.preparation=None
+            if success and self.after_move:self._timed('resume_audio',self.after_move)
+
+    def close(self):
+        item=self.preparation
+        if item is not None:
+            # Stop is propagated to lifecycle RPC and the 05 lease before teardown.
+            self.stopping.set()
+            item['thread'].join(80)
+            if item['thread'].is_alive():raise RuntimeError('Navigation preparation did not stop')
+        try:
+            if self.driver is not None:
+                if self.lifecycle is not None:self.driver.cancel_and_wait()
+                else:self.driver.cancel()
+            self._drain_retired()
+        finally:
+            if self.lifecycle is not None:self.lifecycle.close()
+            if self.route is not None:self.route.unlink(missing_ok=True)

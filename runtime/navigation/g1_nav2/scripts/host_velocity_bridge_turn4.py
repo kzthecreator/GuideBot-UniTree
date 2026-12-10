@@ -41,6 +41,7 @@ from rclpy.node import Node
 from unitree_api.msg import Request, Response
 from velocity_policy import VelocityPolicy
 from motion_interlock import MotionInterlock, health_error
+from bridge_handoff import worker_done, publish_handoff
 
 
 class Bridge(Node):
@@ -64,6 +65,7 @@ class Bridge(Node):
         self.last_report = 0.
         self.rpc_ready_since = None
         self.owned = False
+        self.quiesced = False
         self.started = time.monotonic()
         self.counts = {'accepted': 0, 'rejected': 0, 'motion_requests': 0}
         if args.live:
@@ -100,6 +102,8 @@ class Bridge(Node):
         self.publisher.publish(msg)
 
     def response(self, msg):
+        if getattr(self, 'quiesced', False):
+            return
         pending = self.pending.pop(msg.header.identity.id, None)
         if pending is None:
             return
@@ -124,8 +128,33 @@ class Bridge(Node):
             self.ack_time = now
 
     def send_velocity(self, velocity):
+        if getattr(self, 'quiesced', False):
+            return
         self.request(7105, {'velocity': list(velocity), 'duration': .2})
         self.counts['motion_requests'] += 1
+
+    def handoff(self, armed):
+        if self.quiesced:
+            return True
+        path = getattr(self.args, 'handoff_file', None)
+        if (not path or armed or self.policy.fault or
+                not worker_done(self.args.mission_status, self.args.run_tag)):
+            return False
+        # Worker done follows its final zero/flush. Latch silence before
+        # publishing the receipt; neither future ticks nor finally may send.
+        self.quiesced = True
+        self.owned = False
+        self.pending.clear()
+        self.last_output = (0., 0., 0.)
+        self.event(velocity=[0., 0., 0.], quiesced=True, worker_done=True)
+        publish_handoff(path, self.args.run_tag)
+        return True
+
+    def shutdown_outputs(self):
+        if self.owned and not self.quiesced and rclpy.ok():
+            for _ in range(5):
+                self.send_velocity((0., 0., 0.))
+                rclpy.spin_once(self, timeout_sec=.03)
 
     def tick(self):
         now = time.monotonic()
@@ -158,6 +187,8 @@ class Bridge(Node):
                         and info.st_mode & 0o077 == 0 and stream.read(128).strip() == self.enable_token)
             except OSError:
                 pass
+        if getattr(self.args, 'handoff_file', None) and self.handoff(armed):
+            return
         interlock_reason = self.interlock.check(armed, self.health, self.policy.last_stamp, now)
         if interlock_reason:
             output = (0., 0., 0.)
@@ -192,7 +223,7 @@ class Bridge(Node):
                 output = (0., 0., 0.)
                 reason = self.policy.fault or 'waiting_for_fsm'
             # First send and acknowledge zero before any nonzero output.
-            if healthy and not self.owned:
+            if healthy and not self.owned and (armed or not getattr(self.args, 'defer_control', False)):
                 output = (0., 0., 0.)
                 self.send_velocity(output)
                 self.owned = True
@@ -209,6 +240,9 @@ class Bridge(Node):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--handoff-file')
+    ap.add_argument('--mission-status')
+    ap.add_argument('--run-tag')
     ap.add_argument('--socket', required=True)
     ap.add_argument('--duration', type=float, default=0)
     ap.add_argument('--max-forward', type=float, choices=[.1, .2, .4, .5, .8], default=.4,
@@ -219,8 +253,11 @@ def main():
     ap.add_argument('--expected-fsm', type=int)
     ap.add_argument('--turn-floor', type=float, default=.6,
                     help='promote pure-rotation wz in [0.005, floor) to +/-floor')
+    ap.add_argument('--defer-control', action='store_true', help='Discover/query FSM while disarmed; do not send even zero velocity before enable')
     ap.add_argument('--enable-file', help='operator token file; required for live mode')
     args = ap.parse_args()
+    if args.handoff_file and (not args.mission_status or not args.run_tag):
+        ap.error('--handoff-file requires --mission-status and --run-tag')
     if not .2 <= args.turn_floor <= 1.0:
         ap.error('--turn-floor must be within 0.2..1.0')
     if args.live and (args.expected_fsm is None or not args.enable_file):
@@ -252,10 +289,7 @@ def main():
     finally:
         node.policy.fault = 'shutdown'
         node.timer.cancel()
-        if node.owned and rclpy.ok():
-            for _ in range(5):
-                node.send_velocity((0., 0., 0.))
-                rclpy.spin_once(node, timeout_sec=.03)
+        node.shutdown_outputs()
         node.event(stopped=True, counts=node.counts)
         node.destroy_node()
         if rclpy.ok():

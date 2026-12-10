@@ -4,11 +4,16 @@ import threading
 import time
 
 class CaptureWorker:
-    def __init__(self, process, on_error, stats, capacity=512):
+    def __init__(self, process, on_error, stats, capacity=None, trace=None):
         self.process,self.on_error,self.stats=process,on_error,stats
+        if capacity is None:
+            from GuideBot.robot.audio.m260c.capture import CAPTURE_FRAMES
+            capacity=int(8.192*16000/CAPTURE_FRAMES)
+        self.stats['capture_dsp_capacity_packets']=capacity
         self.queue=queue.Queue(maxsize=capacity)
         self.done=threading.Event();self.failed=threading.Event()
         self.thread=threading.Thread(target=self.run,name='m260c-dsp',daemon=True)
+        self.trace=trace;self.last_report=0.
 
     def start(self):self.thread.start()
 
@@ -29,7 +34,15 @@ class CaptureWorker:
                 except queue.Empty:continue
                 delay=(time.monotonic()-queued_at)*1000
                 self.stats['capture_dsp_queue_delay_ms']=max(self.stats.get('capture_dsp_queue_delay_ms',0.),delay)
+                started=time.monotonic()
                 self.process(seq,block,received_at,context)
+                elapsed=(time.monotonic()-started)*1000
+                self.stats['capture_dsp_process_ms_max']=max(self.stats.get('capture_dsp_process_ms_max',0.),elapsed)
+                now=time.monotonic()
+                if self.trace is not None and now-self.last_report>=2:
+                    self.last_report=now
+                    self.trace('capture.dsp_health',queue_packets=self.queue.qsize(),queue_delay_ms=delay,
+                               process_ms=elapsed,stages=self.stats.get('dsp_stages_ms',{}))
         except Exception as error:
             self.failed.set();self.on_error(error)
 

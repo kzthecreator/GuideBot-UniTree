@@ -5248,66 +5248,88 @@
         "keyframes": [
           {
             "frame": 0,
-            "unit": 10
+            "unit": 6
           }
         ],
-        "hold_s": 0.0,
+        "hold_s": 0,
         "transition_s": 0.988
-      },
-      {
-        "action": "B_Single_Emphasis",
-        "keyframes": [
-          {
-            "frame": 1,
-            "unit": 43
-          }
-        ],
-        "hold_s": 0.25,
-        "transition_s": 1.0
       },
       {
         "action": "B_Upright_Pair",
         "keyframes": [
           {
             "frame": 0,
-            "unit": 56
+            "unit": 15
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.964
+        "hold_s": 0,
+        "transition_s": 1.0
+      },
+      {
+        "action": "L_Single_Arm_Beat",
+        "keyframes": [
+          {
+            "frame": 1,
+            "unit": 40
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.5
       },
       {
         "action": "B_Single_Emphasis",
         "keyframes": [
           {
-            "frame": 1,
-            "unit": 71
+            "frame": 2,
+            "unit": 62
           }
         ],
-        "hold_s": 0.25,
+        "hold_s": 0,
         "transition_s": 1.0
       },
       {
-        "action": "B_Open_Hold",
+        "action": "B_Single_Emphasis",
         "keyframes": [
           {
-            "frame": 0,
-            "unit": 94
+            "frame": 2,
+            "unit": 66
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 1.0
+        "hold_s": 0,
+        "transition_s": 0.5
+      },
+      {
+        "action": "B_Single_Emphasis",
+        "keyframes": [
+          {
+            "frame": 2,
+            "unit": 70
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.5
       },
       {
         "action": "L_Side_Present",
         "keyframes": [
           {
             "frame": 0,
+            "unit": 82
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 1.0
+      },
+      {
+        "action": "L_Forward_Point",
+        "keyframes": [
+          {
+            "frame": 0,
             "unit": 98
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.805
+        "hold_s": 0,
+        "transition_s": 0.694
       },
       {
         "action": "B_Forearm_Slant_Up",
@@ -5317,8 +5339,19 @@
             "unit": 119
           }
         ],
-        "hold_s": 0.0,
+        "hold_s": 0,
         "transition_s": 1.0
+      },
+      {
+        "action": "R_Forward_Point",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 124
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.983
       },
       {
         "action": "L_Single_Arm_Beat",
@@ -5328,29 +5361,29 @@
             "unit": 133
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 1.0
+        "hold_s": 0,
+        "transition_s": 0.68
       },
       {
         "action": "L_Side_Present",
         "keyframes": [
           {
             "frame": 0,
-            "unit": 138
+            "unit": 141
           }
         ],
-        "hold_s": 0.0,
+        "hold_s": 0,
         "transition_s": 1.0
       },
       {
-        "action": "B_Single_Emphasis",
+        "action": "R_Side_Present",
         "keyframes": [
           {
-            "frame": 1,
-            "unit": 151
+            "frame": 0,
+            "unit": 157
           }
         ],
-        "hold_s": 0.25,
+        "hold_s": 0,
         "transition_s": 1.0
       },
       {
@@ -5358,33 +5391,44 @@
         "keyframes": [
           {
             "frame": 1,
-            "unit": 171
+            "unit": 182
           }
         ],
-        "hold_s": 0.0,
+        "hold_s": 0,
+        "transition_s": 1.0
+      },
+      {
+        "action": "B_Open_Hold",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 191
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.82
+      },
+      {
+        "action": "B_Single_Emphasis",
+        "keyframes": [
+          {
+            "frame": 2,
+            "unit": 211
+          }
+        ],
+        "hold_s": 0,
         "transition_s": 1.0
       },
       {
         "action": "B_Single_Emphasis",
         "keyframes": [
           {
-            "frame": 1,
-            "unit": 187
+            "frame": 2,
+            "unit": 216
           }
         ],
-        "hold_s": 0.25,
-        "transition_s": 1.0
-      },
-      {
-        "action": "B_Support_Cradle",
-        "keyframes": [
-          {
-            "frame": 1,
-            "unit": 215
-          }
-        ],
-        "hold_s": 0.0,
-        "transition_s": 0.825
+        "hold_s": 0,
+        "transition_s": 0.5
       },
       {
         "action": "B_Forearm_Slant_Up",
@@ -5394,19 +5438,30 @@
             "unit": 226
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.818
+        "hold_s": 0,
+        "transition_s": 1.0
       },
       {
-        "action": "B_Support_Cradle",
+        "action": "B_Sync_Push_Pull",
         "keyframes": [
           {
-            "frame": 1,
-            "unit": 249
+            "frame": 0,
+            "unit": 237
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 1.0
+        "hold_s": 0,
+        "transition_s": 0.706
+      },
+      {
+        "action": "R_Single_Arm_Beat",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 247
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.838
       },
       {
         "action": "B_Upright_Pair",
@@ -5416,8 +5471,8 @@
             "unit": 258
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.797
+        "hold_s": 0,
+        "transition_s": 1.0
       },
       {
         "action": "L_Side_Present",
@@ -5427,7 +5482,7 @@
             "unit": 278
           }
         ],
-        "hold_s": 0.0,
+        "hold_s": 0,
         "transition_s": 1.0
       },
       {
@@ -5435,10 +5490,10 @@
         "keyframes": [
           {
             "frame": 0,
-            "unit": 285
+            "unit": 288
           }
         ],
-        "hold_s": 0.0,
+        "hold_s": 0,
         "transition_s": 1.0
       },
       {
@@ -5449,30 +5504,30 @@
             "unit": 300
           }
         ],
-        "hold_s": 0.0,
+        "hold_s": 0,
         "transition_s": 1.0
       },
       {
-        "action": "B_Forearm_Converge",
-        "keyframes": [
-          {
-            "frame": 1,
-            "unit": 312
-          }
-        ],
-        "hold_s": 0.0,
-        "transition_s": 0.55
-      },
-      {
-        "action": "B_Open_Hold",
+        "action": "B_Sync_Push_Pull",
         "keyframes": [
           {
             "frame": 0,
             "unit": 323
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.916
+        "hold_s": 0,
+        "transition_s": 0.5
+      },
+      {
+        "action": "L_Side_Present",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 335
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.826
       },
       {
         "action": "B_Forearm_Slant_Up",
@@ -5482,19 +5537,19 @@
             "unit": 347
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.669
+        "hold_s": 0,
+        "transition_s": 1.0
       },
       {
-        "action": "B_Upright_Pair",
+        "action": "L_Forward_Point",
         "keyframes": [
           {
             "frame": 0,
             "unit": 358
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.574
+        "hold_s": 0,
+        "transition_s": 1.0
       },
       {
         "action": "B_Forearm_Converge",
@@ -5504,62 +5559,84 @@
             "unit": 387
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.55
+        "hold_s": 0,
+        "transition_s": 0.655
       },
       {
-        "action": "B_Forearm_Converge",
-        "keyframes": [
-          {
-            "frame": 1,
-            "unit": 397
-          }
-        ],
-        "hold_s": 0.0,
-        "transition_s": 0.782
-      },
-      {
-        "action": "B_Open_Hold",
+        "action": "B_Upright_Pair",
         "keyframes": [
           {
             "frame": 0,
             "unit": 409
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.916
+        "hold_s": 0,
+        "transition_s": 1.0
+      },
+      {
+        "action": "B_Sync_Push_Pull",
+        "keyframes": [
+          {
+            "frame": 1,
+            "unit": 427
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.5
       },
       {
         "action": "B_Forearm_Converge",
         "keyframes": [
           {
             "frame": 1,
-            "unit": 446
+            "unit": 444
           }
         ],
-        "hold_s": 0.0,
+        "hold_s": 0,
         "transition_s": 0.5
       },
       {
-        "action": "B_Open_Hold",
+        "action": "B_Upright_Pair",
         "keyframes": [
           {
             "frame": 0,
             "unit": 454
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.916
+        "hold_s": 0,
+        "transition_s": 1.0
       },
       {
-        "action": "B_Forearm_Slant_Up",
+        "action": "B_Lifecycle_Sweep",
         "keyframes": [
           {
-            "frame": 1,
-            "unit": 484
+            "frame": 0,
+            "unit": 466
           }
         ],
-        "hold_s": 0.0,
+        "hold_s": 0,
+        "transition_s": 0.826
+      },
+      {
+        "action": "R_Forward_Point",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 477
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.794
+      },
+      {
+        "action": "B_Open_Hold",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 492
+          }
+        ],
+        "hold_s": 0,
         "transition_s": 0.669
       },
       {
@@ -5567,55 +5644,77 @@
         "keyframes": [
           {
             "frame": 1,
-            "unit": 513
+            "unit": 506
           }
         ],
-        "hold_s": 0.0,
+        "hold_s": 0,
         "transition_s": 1.0
       },
       {
-        "action": "R_Single_Arm_Beat",
+        "action": "R_Side_Present",
         "keyframes": [
           {
-            "frame": 1,
-            "unit": 528
+            "frame": 0,
+            "unit": 518
           }
         ],
-        "hold_s": 0.0,
+        "hold_s": 0,
         "transition_s": 1.0
       },
       {
-        "action": "B_Single_Emphasis",
+        "action": "L_Single_Arm_Beat",
         "keyframes": [
           {
             "frame": 1,
+            "unit": 532
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 1.0
+      },
+      {
+        "action": "B_Upright_Pair",
+        "keyframes": [
+          {
+            "frame": 0,
             "unit": 548
           }
         ],
-        "hold_s": 0.25,
+        "hold_s": 0,
         "transition_s": 1.0
+      },
+      {
+        "action": "L_Forward_Point",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 562
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.985
+      },
+      {
+        "action": "R_Forward_Point",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 570
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.618
       },
       {
         "action": "B_Forearm_Converge",
         "keyframes": [
           {
-            "frame": 1,
-            "unit": 562
+            "frame": 0,
+            "unit": 579
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 1.0
-      },
-      {
-        "action": "B_Single_Emphasis",
-        "keyframes": [
-          {
-            "frame": 1,
-            "unit": 595
-          }
-        ],
-        "hold_s": 0.25,
-        "transition_s": 1.0
+        "hold_s": 0,
+        "transition_s": 0.618
       },
       {
         "action": "B_Upright_Pair",
@@ -5625,74 +5724,96 @@
             "unit": 607
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.964
-      },
-      {
-        "action": "B_Single_Emphasis",
-        "keyframes": [
-          {
-            "frame": 1,
-            "unit": 622
-          }
-        ],
-        "hold_s": 0.25,
+        "hold_s": 0,
         "transition_s": 1.0
       },
       {
-        "action": "B_Single_Emphasis",
+        "action": "B_Sync_Push_Pull",
         "keyframes": [
           {
-            "frame": 1,
-            "unit": 641
+            "frame": 0,
+            "unit": 628
           }
         ],
-        "hold_s": 0.25,
+        "hold_s": 0,
         "transition_s": 0.5
-      },
-      {
-        "action": "B_Single_Emphasis",
-        "keyframes": [
-          {
-            "frame": 1,
-            "unit": 657
-          }
-        ],
-        "hold_s": 0.25,
-        "transition_s": 0.5
-      },
-      {
-        "action": "B_Forearm_Slant_Up",
-        "keyframes": [
-          {
-            "frame": 1,
-            "unit": 690
-          }
-        ],
-        "hold_s": 0.0,
-        "transition_s": 1.0
       },
       {
         "action": "B_Upright_Pair",
         "keyframes": [
           {
             "frame": 0,
-            "unit": 695
+            "unit": 635
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.574
+        "hold_s": 0,
+        "transition_s": 0.5
       },
       {
-        "action": "B_Forearm_Converge",
+        "action": "L_Single_Arm_Beat",
         "keyframes": [
           {
-            "frame": 1,
-            "unit": 710
+            "frame": 0,
+            "unit": 667
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.55
+        "hold_s": 0,
+        "transition_s": 1.0
+      },
+      {
+        "action": "B_Single_Emphasis",
+        "keyframes": [
+          {
+            "frame": 2,
+            "unit": 675
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 1.0
+      },
+      {
+        "action": "B_Single_Emphasis",
+        "keyframes": [
+          {
+            "frame": 2,
+            "unit": 679
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.5
+      },
+      {
+        "action": "B_Single_Emphasis",
+        "keyframes": [
+          {
+            "frame": 2,
+            "unit": 684
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.5
+      },
+      {
+        "action": "B_Upright_Pair",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 692
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.964
+      },
+      {
+        "action": "B_Open_Hold",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 706
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.5
       },
       {
         "action": "B_Lifecycle_Sweep",
@@ -5702,63 +5823,96 @@
             "unit": 718
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.797
+        "hold_s": 0,
+        "transition_s": 0.634
+      },
+      {
+        "action": "B_Open_Hold",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 731
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.807
       },
       {
         "action": "B_Single_Emphasis",
         "keyframes": [
           {
-            "frame": 1,
-            "unit": 739
+            "frame": 2,
+            "unit": 761
           }
         ],
-        "hold_s": 0.25,
+        "hold_s": 0,
         "transition_s": 1.0
       },
       {
-        "action": "R_Short_Nudge",
+        "action": "B_Single_Emphasis",
         "keyframes": [
           {
-            "frame": 1,
-            "unit": 758
+            "frame": 2,
+            "unit": 765
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 1.0
+        "hold_s": 0,
+        "transition_s": 0.498
       },
       {
-        "action": "R_Short_Nudge",
+        "action": "B_Single_Emphasis",
         "keyframes": [
           {
-            "frame": 1,
-            "unit": 767
+            "frame": 2,
+            "unit": 772
           }
         ],
-        "hold_s": 0.0,
+        "hold_s": 0,
         "transition_s": 0.5
       },
       {
-        "action": "B_Forearm_Converge",
+        "action": "B_Parallel_Drop",
         "keyframes": [
           {
-            "frame": 1,
+            "frame": 0,
             "unit": 780
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.628
+        "hold_s": 0,
+        "transition_s": 1.0
       },
       {
-        "action": "B_Forearm_Converge",
+        "action": "B_Support_Cradle",
         "keyframes": [
           {
-            "frame": 1,
+            "frame": 0,
+            "unit": 796
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.807
+      },
+      {
+        "action": "B_Upright_Pair",
+        "keyframes": [
+          {
+            "frame": 0,
             "unit": 807
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.782
+        "hold_s": 0,
+        "transition_s": 0.797
+      },
+      {
+        "action": "L_Forward_Point",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 816
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.985
       },
       {
         "action": "B_Support_Cradle",
@@ -5768,19 +5922,19 @@
             "unit": 839
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 1.0
+        "hold_s": 0,
+        "transition_s": 0.938
       },
       {
-        "action": "B_Forearm_Converge",
+        "action": "R_Side_Present",
         "keyframes": [
           {
-            "frame": 1,
+            "frame": 0,
             "unit": 847
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.822
+        "hold_s": 0,
+        "transition_s": 1.0
       },
       {
         "action": "B_Open_Hold",
@@ -5790,24 +5944,25 @@
             "unit": 860
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 0.916
+        "hold_s": 0,
+        "transition_s": 0.786
       },
       {
-        "action": "L_Front_Hold",
+        "action": "L_Forward_Point",
         "keyframes": [
           {
             "frame": 0,
             "unit": 867
           }
         ],
-        "hold_s": 0.0,
-        "transition_s": 1.0
+        "hold_s": 0,
+        "transition_s": 0.73
       }
     ]
   },
   "valid_on_source_timeline": true,
   "validation_error": "",
   "source_plan_file": "GuideBot/task/guide/config/motion_plans/point_2.json",
-  "source_plan_sha256": "b40ef9986b0a8556c7303d51de856304fa2b141ac8dea7ba14acc90b71a402c8"
+  "source_plan_sha256": "b40ef9986b0a8556c7303d51de856304fa2b141ac8dea7ba14acc90b71a402c8",
+  "reason": "Reviewed tour gestures from fde3809"
 }

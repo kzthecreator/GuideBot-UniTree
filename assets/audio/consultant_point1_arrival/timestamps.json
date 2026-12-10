@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "point_id": "consultant_point1_arrival",
+  "audio": "audio.wav",
+  "audio_sha256": "071b9864494ce0e14558b7e11362995c421898de4410a210566070f3cdeca96e",
+  "text": "这里是中心沙盘，欢迎您向我提问！",
+  "sample_rate": 24000,
+  "duration_s": 2.8,
+  "units": [
+    {
+      "text": "这",
+      "text_offset": 0,
+      "start": 0.17
+    },
+    {
+      "text": "里",
+      "text_offset": 1,
+      "start": 0.39
+    },
+    {
+      "text": "是",
+      "text_offset": 2,
+      "start": 0.47
+    },
+    {
+      "text": "中",
+      "text_offset": 3,
+      "start": 0.65
+    },
+    {
+      "text": "心",
+      "text_offset": 4,
+      "start": 0.83
+    },
+    {
+      "text": "沙",
+      "text_offset": 5,
+      "start": 0.95
+    },
+    {
+      "text": "盘",
+      "text_offset": 6,
+      "start": 1.19
+    },
+    {
+      "text": "欢",
+      "text_offset": 8,
+      "start": 1.49
+    },
+    {
+      "text": "迎",
+      "text_offset": 9,
+      "start": 1.61
+    },
+    {
+      "text": "您",
+      "text_offset": 10,
+      "start": 1.73
+    },
+    {
+      "text": "向",
+      "text_offset": 11,
+      "start": 1.83
+    },
+    {
+      "text": "我",
+      "text_offset": 12,
+      "start": 1.97
+    },
+    {
+      "text": "提",
+      "text_offset": 13,
+      "start": 2.07
+    },
+    {
+      "text": "问",
+      "text_offset": 14,
+      "start": 2.15
+    }
+  ],
+  "alignment": "Fresh local FunASR forced word-start alignment"
+}

@@ -26,7 +26,8 @@ REPO = Path(__file__).resolve().parents[2]
 
 def parser():
     result = argparse.ArgumentParser(description='GuideBot: ROS2-managed voice and gesture system. Enter authorizes hardware.')
-    boolean_option(result, 'diagnose-audio', default=True)
+    boolean_option(result, 'diagnose-audio', default=None,
+                   help='Save audio diagnostics, disabled by default during Qwen Task 1 consultation.')
     boolean_option(result, 'force-submit', default=None,
                    help='Local VAD ends input; Qwen/StepFun commit + response.create; Doubao commit only. Enter remains diagnostic.')
     result.add_argument('--vad-energy', type=int, choices=range(5001), default=4999, metavar='0..5000')
@@ -176,8 +177,12 @@ def main(argv=None):
         from GuideBot.actions.provider import validate_configuration
         validate_configuration()
     if args.service == 'competition':
+        from GuideBot.navigation.lifecycle import acquire_owner
+        acquire_owner()
         from GuideBot.navigation.initialization import initialize_navigation
         args.navigation_initialization = initialize_navigation(navigation_prepared['navigation'], args.task)
+        from GuideBot.navigation.lifecycle import prepare_stationary_start
+        args.navigation_initialization = prepare_stationary_start(navigation_prepared['navigation'],args.navigation_initialization)
     mode = 'robot' if args.gesture_backend == 'unitree' else 'simulation' if gestures else 'voice'
     runtime = LocalRuntime(timing=os.environ.get('GUIDEBOT_GESTURE_TIMING_MODE', 'immediate'),
                            prepared_only=args.no_motion)
@@ -197,8 +202,14 @@ def main(argv=None):
         (runtime.root/'session.json').write_text(json.dumps(dict(session_id=session_id, generation=1,
             mode=mode, state='standby', voice_directory=str(runtime.root/'session'),
             ros_log=str(runtime.root/'ros.log'))), encoding='utf-8')
+        owner_fds=()
+        if args.service=='competition':
+            from GuideBot.navigation.lifecycle import owner_descriptor
+            fd=owner_descriptor()
+            if fd is not None:owner_fds=(fd,)
         child = subprocess.Popen([sys.executable, '-m', 'runtime.app.worker', '--root', str(runtime.root)],
-                                 cwd=REPO, env=dict(sdk_environment(), GUIDEBOT_GESTURE_TIMING_MODE=runtime.timing))
+                                 cwd=REPO, env=dict(sdk_environment(), GUIDEBOT_GESTURE_TIMING_MODE=runtime.timing),
+                                 pass_fds=owner_fds)
         deadline = time.monotonic()+25
         while not (runtime.root/'worker.ready').exists():
             if child.poll() is not None:
@@ -239,6 +250,8 @@ def main(argv=None):
                 raise RuntimeError('Host worker exited')
             if args.service == 'competition':
                 status = call(runtime.root/'ipc/resources.sock', dict(op='competition_status', session_id=session_id, generation=1), 2)
+                if status.get('errors'):
+                    raise RuntimeError(status['errors'][0])
                 if status['completed']:
                     stop_reason = 'competition_completed'
                     break

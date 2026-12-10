@@ -61,6 +61,12 @@ class Inputs(Node):
         self.planar_pose = None
         self.calibration_clouds = []
         self.counts = {'odom':0,'scan':0,'rejected_cloud':0,'rejected_odom_clock':0,'ground_recalibrations':0,'ground_scan_holds':0}
+        self.health_previous=dict(self.counts)
+        self.raw_counts={'odom':0,'cloud':0}
+        self.raw_previous=dict(self.raw_counts)
+        self.last_clock_fault=None
+        self.last_recoveries=0
+        self.create_timer(5.,self.report_health)
         self.tf = TransformBroadcaster(self)
         self.odom_pub = self.create_publisher(Odometry,'/odom',10)
         self.scan_pub = self.create_publisher(LaserScan,'/scan',qos_profile_sensor_data)
@@ -68,7 +74,25 @@ class Inputs(Node):
         self.create_subscription(Odometry,'/guidebot/sensors/body_odom',self.odom_cb,qos_profile_sensor_data)
         self.create_subscription(PointCloud2,'/guidebot/sensors/cloud',self.cloud_cb,qos_profile_sensor_data)
 
+    def report_health(self):
+        output={k:v-self.health_previous[k] for k,v in self.counts.items()}
+        raw={k:v-self.raw_previous[k] for k,v in self.raw_counts.items()}
+        self.health_previous=dict(self.counts);self.raw_previous=dict(self.raw_counts)
+        status=dict(raw_5s=raw,output_5s=output,clock_fault=self.sensor_clock.fault,
+                    clock_rejection=self.sensor_clock.last_rejection,
+                    clock_offset_s=self.sensor_clock.offset,recoveries=self.sensor_clock.recoveries,
+                    recovery_samples=self.sensor_clock.recovery_samples,
+                    odom_age_s=None if not self.last_odom else round(time.monotonic()-self.last_odom,3))
+        message='navigation.sensor_health '+json.dumps(status)
+        # Humble caches severity per caller location. Separate call sites
+        # are required when input pauses and healthy INFO becomes WARN.
+        if output['scan'] and output['odom']:
+            self.get_logger().info(message)
+        else:
+            self.get_logger().warn(message)
+
     def odom_cb(self,msg):
+        self.raw_counts['odom']+=1
         source = seconds(msg.header.stamp)
         p,q = msg.pose.pose.position,msg.pose.pose.orientation
         yaw = math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))
@@ -76,6 +100,14 @@ class Inputs(Node):
             return
         now = self.get_clock().now().nanoseconds*1e-9
         self.sensor_clock.observe(source,now)
+        if self.sensor_clock.fault!=self.last_clock_fault:
+            if self.sensor_clock.fault:
+                self.get_logger().error('navigation.clock_fault '+self.sensor_clock.fault+
+                    '；暂停输出，等待连续稳定且新鲜的数据，不重置时间基准')
+            self.last_clock_fault=self.sensor_clock.fault
+        if self.sensor_clock.recoveries!=self.last_recoveries:
+            self.last_recoveries=self.sensor_clock.recoveries
+            self.get_logger().warn('navigation.clock_recovered 稳定窗口验证通过，恢复输出；请核对定位')
         if self.offset is None:
             if self.sensor_clock.offset is None:
                 return
@@ -114,6 +146,7 @@ class Inputs(Node):
         self.counts['odom'] += 1
 
     def cloud_cb(self,msg):
+        self.raw_counts['cloud']+=1
         if self.offset is None or time.monotonic()-self.last_odom>.5:
             return
         source = seconds(msg.header.stamp)
@@ -197,7 +230,7 @@ def main():
     end=time.monotonic()+args.duration if args.duration>0 else float('inf')
     try:
         while rclpy.ok() and time.monotonic()<end:
-            rclpy.spin_once(n,timeout_sec=.05)
+            rclpy.spin_once(n,timeout_sec=.5)
     except KeyboardInterrupt:
         pass
     finally:

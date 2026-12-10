@@ -48,6 +48,11 @@ class IntegratedNavigator:
         self.mutex = threading.RLock()
         self.stop_event = threading.Event()
         self.started = 0.
+        self.departure_wait_reported = False
+        self.prepare_file = self.nav_root/'runtime'/('prepare-'+self.run+'.json')
+        self.bootstrap_file = self.nav_root/'runtime'/('bootstrap-'+self.run+'.json')
+        self.handoff_file = self.nav_root/'runtime'/('handoff-'+self.run+'.json')
+        self.handoff_event = threading.Event()
 
     def _write(self, command, state):
         self.sequence += 1
@@ -84,6 +89,14 @@ class IntegratedNavigator:
                 '--expected-fsm','801','--max-forward','.8','--turn-floor','.8',
                 '--route',self.config['route'],'--crowd','apply','--crowd-fallback','audience',
                 '--prealign','off','--relocalize','apply']
+        argv += ['--handoff-file', str(self.handoff_file)]
+        if self.config.get('turn_only_degrees') is not None:
+            argv += ['--turn-only-degrees',str(self.config['turn_only_degrees']),
+                     '--turn-health-mode',self.config.get('turn_health_mode','independent'),
+                     '--turn-timeout',str(self.config.get('turn_timeout',30)),
+                     '--crowd','off','--relocalize','off']
+        if self.config.get('deferred_departure'):
+            argv += ['--prepare-file', str(self.prepare_file),'--bootstrap-file',str(self.bootstrap_file)]
         try:
             self.process = subprocess.Popen(argv, cwd=str(REPO), env=env,
                                             stdout=self.stream, stderr=subprocess.STDOUT)
@@ -112,6 +125,21 @@ class IntegratedNavigator:
                 self.pending = (index, point_id, task_id)
                 self._write('next', state)
 
+    def wait_preparation_boot(self, timeout=15):
+        deadline=time.monotonic()+timeout
+        while time.monotonic()<deadline and not self.stop_event.is_set():
+            if self.process.poll() is not None:raise RuntimeError('Prepared navigation bootstrap failed')
+            if read_json(self.bootstrap_file).get('run')==self.run:return
+            self.stop_event.wait(.02)
+        raise RuntimeError('Prepared navigation bootstrap timed out or cancelled')
+
+    def commit_departure(self):
+        """Only called after recording drain, gesture quiescence and arm release."""
+        with self.mutex:
+            if self.cancelled or self.finishing or self.process is None or self.process.poll() is not None:
+                raise RuntimeError('Prepared navigation is no longer available')
+            atomic_json(self.prepare_file, dict(run=self.run, expires=time.time()+120.))
+
     def _station(self):
         state = read_json(self.status)
         if (state.get('run') != self.run or state.get('stage') != 'arrived'
@@ -128,6 +156,26 @@ class IntegratedNavigator:
             self.finishing = True
             self._write('next', state)
 
+    def finish_and_wait(self, timeout=30):
+        """Wait for worker done and bridge silence; teardown continues in monitor."""
+        self.finish()
+        if not self.handoff_event.wait(timeout) or self.cancelled:
+            self.cancel()
+            raise RuntimeError('导航控制未正常交接；不允许进入站定任务')
+
+    def wait_cleanup(self, timeout=30):
+        if self.thread is not None:self.thread.join(timeout)
+        if (self.thread is not None and self.thread.is_alive()) or self.cancelled or self.process.poll()!=0:
+            self.cancel()
+            raise RuntimeError('Navigation background cleanup failed')
+
+    def cancel_and_wait(self):
+        self.cancel()
+        if self.process is not None:
+            try:self.process.wait(timeout=12)
+            except subprocess.TimeoutExpired:
+                raise RuntimeError('导航速度桥尚未退出，保留导航传感器并停止任务') from None
+
     def poll(self):
         """One protocol step, kept independent of ROS/audio for deterministic tests."""
         state = read_json(self.status)
@@ -137,14 +185,33 @@ class IntegratedNavigator:
             return
         if state.get('error'):
             raise RuntimeError(str(state['error']))
+        if state.get('speed_limit05_restore_error'):
+            raise RuntimeError('Navigation speed limit cleanup failed')
+        departure_wait = (
+            state.get('stage') == 'localization_wait'
+            and state.get('recovery') == 'awaiting_valid_stationary_localization'
+            and state.get('departure_action') == 'persistent_mismatch_relocalization'
+        )
+        if departure_wait and not self.departure_wait_reported:
+            self.emit('departure_blocked', point=state.get('point'),
+                      reason=(state.get('departure_quality') or {}).get('reason')
+                      or 'stationary_localization_unverified',
+                      retries=state.get('geometry_retry_n'))
+        self.departure_wait_reported = departure_wait
         if state.get('stage') in {'finishing','done'} and not self.finishing:
             raise RuntimeError('Navigation ended before narration completed')
         if self.finishing and state.get('stage') == 'done':
+            receipt = read_json(self.handoff_file)
+            if (not self.handoff_event.is_set() and receipt.get('run') == self.run
+                    and receipt.get('quiesced') is True and receipt.get('worker_done') is True):
+                self.handoff_event.set()
+                self.emit('navigation_control_released')
             if self.process is not None:
                 code = self.process.poll()
                 if code is None: return
                 if code != 0: raise RuntimeError('Navigation cleanup failed')
             self.emit('navigation_finished')
+            self.handoff_event.set()  # Completed-process fallback for older bridges.
             self.stop_event.set()
             return
         if self.pending and state.get('stage') == 'arrived':
@@ -166,7 +233,7 @@ class IntegratedNavigator:
                     self.poll()
                     if self.process.poll() is not None and not self.stop_event.is_set():
                         raise RuntimeError('Navigation process exited; see navigation.log')
-                self.stop_event.wait(.2)
+                self.stop_event.wait(.02 if self.finishing else .2)
         except Exception as error:
             self.emit('fault', reason='Navigation: '+str(error))
             self.cancel()
@@ -175,6 +242,9 @@ class IntegratedNavigator:
                 self._release()
 
     def _release(self):
+        self.prepare_file.unlink(missing_ok=True)
+        self.bootstrap_file.unlink(missing_ok=True)
+        self.handoff_file.unlink(missing_ok=True)
         if self.stream:
             self.stream.close()
             self.stream = None
@@ -189,6 +259,7 @@ class IntegratedNavigator:
         with self.mutex:
             if self.cancelled: return
             self.cancelled = True
+            self.handoff_event.set()
             self.stop_event.set()
             if self.process and self.process.poll() is None:
                 state = read_json(self.status)

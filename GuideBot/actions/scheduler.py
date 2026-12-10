@@ -309,7 +309,8 @@ class Scheduler:
                     timing = compile_intent(self.catalog.assets[job.plan.action], frames,
                                             reply.anchors, job.plan.parameters['hold_s'],
                                             allow_negative_start=reply.allow_anchor_grace,
-                                            transition_s=job.plan.parameters.get('transition_s',.7 if reply.allow_anchor_grace else .5))
+                                            transition_s=job.plan.parameters.get('transition_s',.7 if reply.allow_anchor_grace else .5),
+                                            minimum_transition_s=job.plan.parameters.get('minimum_transition_s',.5))
                 except ValueError as error:
                     job.status = 'skipped'
                     job.reason = str(error)

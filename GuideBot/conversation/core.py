@@ -9,6 +9,7 @@ import queue
 import sys
 import threading
 import time
+import traceback
 from urllib.parse import urlencode
 import uuid
 
@@ -284,8 +285,10 @@ class RealtimeSession:
             try:
                 stage_started = time.monotonic()
                 self.timestamps.start()
-                self.report('startup.timestamps', '本地对齐模型加载与预热完成。',
-                            duration_s=time.monotonic()-stage_started)
+                reused=bool(getattr(self.timestamps,'reused',False))
+                self.report('startup.timestamps',
+                            '复用整场时间戳模型，未重新加载或预热。' if reused else '本地对齐模型加载与预热完成。',
+                            duration_s=time.monotonic()-stage_started,reused=reused)
             except Exception as error:
                 outcome = 'gesture session cannot start' if self.gesture_enabled else 'audio continues'
                 self._alignment_event("alignment.error", message=f"Timestamp worker disabled: {error}; {outcome}")
@@ -393,12 +396,16 @@ class RealtimeSession:
 
     def fail(self, error):
         message = str(error).replace(self.secret, "[redacted]") if self.secret else str(error)
+        error_type = type(error).__name__
+        message = message or error_type
+        frames = [f"{Path(frame.filename).name}:{frame.lineno}:{frame.name}"
+                  for frame in traceback.extract_tb(error.__traceback__)]
         self.websocket_diagnostics.closed(message)
         self._flush_websocket_diagnostics()
         with self.error_lock:
             if message not in self.errors:
                 self.errors.append(message)
-                self.report("error", message)
+                self.report("error", message, error_type=error_type, error_frames=frames)
         self.stopping.set()
         self._close_socket()
 

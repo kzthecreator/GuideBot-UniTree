@@ -2,7 +2,6 @@
 import queue
 import threading
 import time
-from pathlib import Path
 import wave
 import numpy as np
 
@@ -11,8 +10,13 @@ class LiveWakeMonitor:
     def __init__(self,recorder,on_error,*,detector_factory=None,echo_factory=None):
         # Load Torch/ASR before the native AEC libraries on Jetson.
         if detector_factory is None:
-            from GuideBot.conversation.processing.wake import ASRWakeDetector
-            detector_factory=lambda:ASRWakeDetector(Path.home()/'.local/share/guidebot/deps/SeACo',keywords=['小波'])
+            from GuideBot.conversation.processing.wake import ASRWakeDetector, DEFAULT_ASR
+            from GuideBot.task.guide.doubao import TourQuestionSession
+            words = TourQuestionSession.interrupt_wake_words
+            detector_factory = lambda: ASRWakeDetector(
+                DEFAULT_ASR, keywords=words, hotwords=' '.join(words),
+                max_keyword_gap_ms=TourQuestionSession.interrupt_max_keyword_gap_ms,
+            )
         self.detector=detector_factory()
         try:
             if echo_factory is None:
@@ -56,7 +60,7 @@ class LiveWakeMonitor:
             self.recorder.event('wake.detected',detection_id=self.hits,
                                 audio_start_s=left/1000,audio_end_s=right/1000,
                                 capture_samples_processed=self.samples)
-            print('[唤醒识别 {}][+{:.3f}s] 检测到“小波／小波小波”；讲稿继续播放。'.format(
+            print('[唤醒识别 {}][+{:.3f}s] 检测到“小波小波”，讲稿继续播放。'.format(
                 self.hits,time.monotonic()-self.recorder.started),flush=True)
 
     def process(self,pcm,received,seq):

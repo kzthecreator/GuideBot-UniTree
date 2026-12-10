@@ -80,11 +80,27 @@ class MotionRuntimeTests(unittest.TestCase):
             self.assertIn('reasons=leg_speed', (Path(directory)/'motion-native.log').read_text())
             self.assertEqual(process.returncode, 0)
 
-    def test_existing_server_is_not_taken_over(self):
-        runtime = MotionRuntime(request=lambda _: {'status': {'ownership': 'released'}},
-                                popen=lambda *a, **k: self.fail('must not start'))
-        with self.assertRaisesRegex(RuntimeError, 'already running'):
-            runtime.start()
+    def test_release_reports_dead_owned_process_without_restarting_it(self):
+        def refused(payload):raise ConnectionRefusedError('socket disappeared')
+        runtime=MotionRuntime(request=refused,popen=lambda *a,**k:self.fail('must not restart'))
+        runtime.process=Process();runtime.process.returncode=1
+        with self.assertRaisesRegex(RuntimeError,'Motion server exited: 1'):
+            runtime.release()
+
+    def test_existing_server_quits_before_ours_starts(self):
+        state={'old':True,'new':False,'ownership':'owned'};commands=[];process=Process()
+        def request(payload):
+            command=next(iter(payload));commands.append(command)
+            if command=='状态' and not (state['old'] or state['new']):raise OSError('old exited')
+            if command=='退出':state['old']=False
+            if command=='接管':state['ownership']='owned'
+            return {'status':{'ownership':state['ownership']}}
+        def spawn(*args,**kwargs):
+            self.assertFalse(state['old']);state.update(new=True,ownership='released');return process
+        runtime=MotionRuntime(request=request,popen=spawn,sleep=lambda _:None)
+        runtime.start()
+        self.assertEqual([v for v in commands if v!='状态'],['退出','接管'])
+        self.assertTrue(state['new'])
 
 
 if __name__ == '__main__':

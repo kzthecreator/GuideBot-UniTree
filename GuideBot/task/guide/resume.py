@@ -44,7 +44,8 @@ def remaining_gestures(segment, offset_s, catalog):
             # A question may end in a different pose; do not assume the interrupted exit frame.
             plan=dict(original,transition_s=1.)
         timing = compile_intent(catalog.assets[plan['action']], plan['keyframes'],
-                                anchors, plan.get('hold_s', 0.0),transition_s=plan.get('transition_s',.5))
+                                anchors, plan.get('hold_s', 0.0),allow_negative_start=True,transition_s=plan.get('transition_s',.5),
+                                minimum_transition_s=(plan['transition_s'] if plan.get('transition_s',.5)<.5 else .5))
         if timing['start_s'] >= offset_s:
             plans.append(plan)
     shifted = [dict(anchor, start=max(0.0, anchor['start'] - offset_s))

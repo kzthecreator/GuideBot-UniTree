@@ -2,7 +2,7 @@
 
 # GuideBot-UniTree
 
-宇树G1三任务导览系统。正式入口统一为main.py；默认Qwen、M260C采音、聆听DPDFNet→AGC、云端自动判停。导览录音播放期间用LocalVQE v1.4旁路识别“小波”打断，回复期间不打断。
+宇树G1三任务导览系统。正式入口统一为main.py；默认Qwen、M260C采音、聆听DPDFNet→AGC、云端自动判停。导览录音播放期间用LocalVQE v1.4旁路识别完整“小波小波”打断，回复期间不打断。
 
 ```bash
 conda activate GuideBot
@@ -13,7 +13,7 @@ python main.py --service conversation
 python main.py --task 2 --voice-provider stepfun
 ```
 
-正式任务之前，人工启动导航栈，再通过SSH X11打开RViz并确认窗口正常显示，最后运行main.py。所有用户统一此流程；NoMachine联动已归档。main只验证已有栈和窗口，不自动启动或重启。初始化输入0/1/2/3设置对应point的位置和朝向，y保留RViz手动定位；Enter默认全流程/任务1用point0、任务2用point1、任务3用point2。收到定位反馈后，仍需最后一次Enter授权任务运动和音频。--check不要求启动导航/RViz。具体手动命令见[导航工具说明](tools/navigation/README.md)。
+正式任务前仍人工启动导航与RViz。运行main.py选择初始point并核对激光后，确认关闭监控、保存实际位姿并让导航常驻待机；最后Enter才授权任务音频和运动。站定时保留地图、AMCL、扫描标定和Nav2进程，暂停输入与高频计算；移动前恢复新数据、注入保存位姿并验证0.5秒稳定，到点后再次待机。M260C软件采集块为16ms（256样本），原生串口帧不变。整场复用语音权重和扬声器SDK，会话结束退出自己的导航栈。更新代码后须先重启旧导航进程。[现场验收与日志](test/docs/stationary-navigation-acceptance.md)。
 
 --task接受1/2/3；--voice-provider接受qwen/stepfun/doubao。--no-motion仅关闭实时回复的LLM手势规划，导航及预录动作不变。凭据读取本机共享/opt/api_keys，不提交Git。
 

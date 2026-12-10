@@ -1,0 +1,162 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>导览动作编辑器</title><style>body{font:16px/1.7 sans-serif;margin:0;background:#f3f5f8;color:#243044}header{padding:18px;background:#16304d;color:white}main{display:grid;grid-template-columns:210px 1fr 320px;gap:16px;padding:16px}article,aside,nav{background:white;border-radius:10px;padding:18px}button,select,input{padding:8px;margin:4px;max-width:95%}button{cursor:pointer}nav button{display:block;width:100%;text-align:left}.selected{background:#cde7fc}button.anchor{display:inline;font:inherit;background:#cce9fd;color:inherit;border:0;border-radius:3px;margin:0;padding:0;line-height:inherit}button.anchor.conflict,.conflict-action{background:#ffe1dd;color:#831f18}button.anchor sup{padding:0 .15em}#anchorActions button,#issues button{text-align:left}#text{line-height:2.8}#panel{border:1px solid #bdd;padding:12px}.error{color:#a32424;white-space:pre-line}.timing-warning{color:#795008}footer{padding:18px;background:white;position:sticky;bottom:0}audio{width:100%}pre{white-space:pre-wrap;word-break:break-all}li{margin-bottom:10px}.deleted{text-decoration:line-through;color:#999}@media(max-width:1000px){main{grid-template-columns:1fr}footer{position:static}}</style><header><h2>导览动作编辑器</h2><p>选择讲解句和关键词，逐个调节动作。保存草稿后可试听整句范围，并准备终端真机试播命令。</p></header><main><nav><select id="point"><option value="point_1">沙盘前</option><option value="point_2">企业墙前</option></select><div id="segments"></div></nav><article><h2 id="title"></h2><p id="text"></p><button id="newaction">＋ 新增动作及到位锚点</button><div id="anchorActions"></div><div id="panel">点击蓝色关键词，或下方时间线中的动作。</div><h3>本段动作时间线</h3><ol id="timeline"></ol></article><aside><h3>前后动作衔接</h3><div id="context">选中动作后显示</div><h3>校验与状态</h3><div id="issues"></div><p>每次编辑自动检查前后动作窗口。试播前再检查所选句的原生轨迹。</p><button id="undo">撤销本地修改</button><button id="save">保存草稿并校验</button><p><b id="rangeStart"></b><br><label>播至 <select id="rangeEnd"></select></label></p><button id="prepare">准备所选句演示</button><button id="confirm">标记本段人工审阅通过</button><div id="result"></div></aside></main><footer><b id="status" role="status">正在加载</b><audio id="audio" controls preload="none"></audio><label>试听时间线 <input id="seek" type="range" min="0" max="100" value="0" style="width:70%"><span id="clock"></span></label><p>在现场终端执行准备好的命令，按 Enter 开始真机试播。</p></footer><script>
+let state,draft,pid='point_1',sid,aid,endSid,history=[],dirty=false,validationTimer,validationToken=0;const $=s=>document.getElementById(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function req(path,data){const r=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});let v=await r.json();if(!r.ok)throw Error(v.error);return v}
+function sections(){return state.sections.find(p=>p.point_id===pid).segments}function segment(){return sections().find(s=>s.id===sid)}function actions(){return [...draft.points[pid].actions].sort((a,b)=>a.keyframes[0].offset-b.keyframes[0].offset)}function action(){return actions().find(a=>a.id===aid)}function anchor(o){return draft.points[pid].anchors.find(a=>a.offset===o)}
+function playbackSelection(){return {revision:draft.revision,point:pid,segment:sid,end_segment:endSid||sid}}
+function updatePlayback(){
+ const first=segment();
+ const choices=sections().filter(s=>s.number>=first.number);
+ if(!choices.some(s=>s.id===endSid))endSid=sid;
+ $('rangeStart').textContent='起始句 · 第 '+first.number+' 句';
+ $('rangeEnd').innerHTML=choices.map(s=>`<option value="${s.id}" ${s.id===endSid?'selected':''}>第 ${s.number} 句 · ${esc(s.title.slice(0,22))}</option>`).join('');
+ const url='/sentences/'+[pid,sid,endSid].join('/');
+ if($('audio').dataset.selection!==url){$('audio').src=url;$('audio').dataset.selection=url}
+}
+let selectedOffset=null;
+function actionLabel(row){
+ const text=draft.points[pid].text;
+ const phrases=row.keyframes.map(key=>text.slice(key.offset,key.offset+12).split(/[、，。；！？]/)[0]||text[key.offset]);
+ return row.action+' · '+phrases.map(phrase=>'「'+phrase+'」').join(' → ');
+}
+function openAction(id){
+ const row=actions().find(a=>a.id===id);
+ const first=row?.keyframes[0];
+ if(first){
+  const target=sections().find(s=>s.text_start<=first.offset&&first.offset<s.text_end);
+  if(target&&target.id!==sid)selectSentence(target.id);
+ }
+ aid=id;
+ panel();
+ $('panel').scrollIntoView({block:'nearest'});
+}
+function showAnchorActions(){
+ const box=$('anchorActions');
+ box.replaceChildren();
+ if(selectedOffset===null)return;
+ const matches=actions().filter(a=>!a.deleted&&a.keyframes.some(k=>k.offset===selectedOffset));
+ const problems=state.validation.details.filter(x=>!x.warning&&matches.some(a=>x.action_ids.includes(a.id)));
+ if(matches.length>1||problems.length){
+  const label=document.createElement('p');
+  label.textContent='「'+draft.points[pid].text.slice(selectedOffset,selectedOffset+2)+'」关联 '+matches.length+' 个动作';
+  box.append(label);
+  for(const row of matches){
+   const button=document.createElement('button');
+   button.textContent=actionLabel(row);
+   button.onclick=()=>openAction(row.id);
+   box.append(button);
+  }
+  for(const problem of problems){
+   const note=document.createElement('p');
+   note.className='error';
+   note.textContent=problem.message;
+   box.append(note);
+  }
+ }
+}
+function showIssues(){
+ const problems=state.validation.details.filter(x=>x.point===pid);
+ const conflicts=new Set(problems.filter(x=>!x.warning).flatMap(x=>x.action_ids));
+ document.querySelectorAll('[data-anchor]').forEach(button=>{
+  const hit=actions().some(a=>!a.deleted&&conflicts.has(a.id)&&a.keyframes.some(k=>k.offset===Number(button.dataset.anchor)));
+  button.classList.toggle('conflict',hit);
+ });
+ document.querySelectorAll('#timeline [data-a]').forEach(button=>button.classList.toggle('conflict-action',conflicts.has(button.dataset.a)));
+ showAnchorActions();
+ $('issues').replaceChildren();
+ if(!problems.length){$('issues').textContent='本站逐句衔接检查通过';return}
+ for(const problem of problems){
+  const item=document.createElement('div');
+  item.className=problem.warning?'timing-warning':'error';
+  const message=document.createElement('p');
+  message.textContent=(problem.warning?'时间提醒 · ':'')+problem.message;
+  item.append(message);
+  for(const id of problem.action_ids){
+   const row=actions().find(a=>a.id===id);
+   if(!row)continue;
+   const button=document.createElement('button');
+   const first=row.keyframes[0];
+   const sentence=first&&sections().find(s=>s.text_start<=first.offset&&first.offset<s.text_end);
+   button.textContent=(sentence?'第 '+sentence.number+' 句 · ':'')+actionLabel(row);
+   button.onclick=()=>{selectedOffset=first?.offset??null;openAction(id);showAnchorActions()};
+   item.append(button);
+  }
+  if(problem.transition_fix){
+   const fix=problem.transition_fix;
+   const button=document.createElement('button');
+   button.textContent='一键修复 · 过渡改为 '+fix.seconds.toFixed(3)+' 秒';
+   button.onclick=()=>{
+    const row=actions().find(a=>a.id===fix.action_id);
+    if(!row||row.deleted)return;
+    snapshot();
+    row.transition_override_s=fix.seconds;
+    openAction(row.id);
+    render();
+   };
+   item.append(button);
+  }else if(!problem.warning&&problem.action_ids.length===2){
+   const hint=document.createElement('p');
+   hint.textContent='可移动其中一个到位词、缩短保持时长，或删除重复动作。';
+   item.append(hint);
+  }
+  $('issues').append(item);
+ }
+}
+function selectSentence(id){sid=id;endSid=id;aid=null;selectedOffset=null;$('result').textContent='';render()}
+function scheduleValidation(){
+ clearTimeout(validationTimer);
+ const token=++validationToken;
+ validationTimer=setTimeout(async()=>{
+  try{
+   const check=await req('/api/validate',{revision:draft.revision,draft});
+   if(token===validationToken&&dirty){state.validation=check;showIssues()}
+  }catch(e){if(token===validationToken&&dirty)$('issues').textContent=e.message}
+ },250);
+}
+function snapshot(){$('status').classList.remove('error');scheduleValidation();history.push(JSON.stringify(draft));dirty=true;$('result').textContent='';$('status').textContent='有未保存修改，保存后才能准备演示';}
+async function load(){clearTimeout(validationTimer);validationToken++;state=await req('/api/state');draft=structuredClone(state.draft);sid=sid||sections()[0].id;history=[];dirty=false;render()}
+function render(){let s=segment(),p=draft.points[pid];$('segments').innerHTML=sections().map((x,i)=>`<button data-s="${x.id}" class="${x.id===sid?'selected':''}">${i+1}. ${esc(x.title)}${draft.confirmed.some(c=>c.segment===x.id)?' ✓':''}</button>`).join('');document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{selectSentence(b.dataset.s)});$('title').textContent=s.title;updatePlayback();let out='';
+const anchorCounts=new Map();
+for(const row of actions().filter(a=>!a.deleted)){
+ for(const offset of new Set(row.keyframes.map(k=>k.offset))){
+  anchorCounts.set(offset,(anchorCounts.get(offset)||0)+1);
+ }
+}
+for(let i=s.text_start;i<s.text_end;i++){
+ const count=anchorCounts.get(i);
+ out+=count?`<button type="button" class="anchor" data-anchor="${i}" title="${count} 个动作">${esc(p.text[i])}${count>1?`<sup>${count}</sup>`:''}</button>`:esc(p.text[i]);
+}
+$('text').innerHTML=out;
+document.querySelectorAll('[data-anchor]').forEach(button=>button.onclick=()=>{
+ selectedOffset=Number(button.dataset.anchor);
+ const matches=actions().filter(a=>!a.deleted&&a.keyframes.some(k=>k.offset===selectedOffset));
+ aid=matches.length===1?matches[0].id:null;
+ showAnchorActions();
+ panel();
+});
+let own=actions().filter(a=>a.keyframes.some(k=>k.offset>=s.text_start&&k.offset<s.text_end));$('timeline').innerHTML=own.map(a=>`<li class="${a.deleted?'deleted':''}"><button data-a="${a.id}">${esc(state.catalog.find(c=>c.id===a.action)?.name||a.action)}</button>${a.keyframes.map(k=>`姿态 ${k.frame} →「${esc(p.text.slice(k.offset,k.offset+8))}」@ ${anchor(k.offset).start.toFixed(2)}秒`).join('<br>')}${a.deleted?'（已删除，点击可恢复）':''}</li>`).join('');document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{aid=b.dataset.a;panel()});showIssues();$('status').textContent=dirty?'有未保存修改':'草稿版本 '+draft.revision+' · 尚未自动执行真机';panel()}
+function panel(){let a=action();if(!a){$('context').textContent='选中动作后显示';$('panel').textContent='点击蓝色关键词或动作时间线，选择要修改的动作。';return}let p=draft.points[pid],idx=actions().indexOf(a),active=actions().filter(x=>!x.deleted),pos=active.indexOf(a);const label=x=>x?esc(x.action)+' → '+x.keyframes.map(k=>'「'+esc(p.text.slice(k.offset,k.offset+8))+'」').join('、'):'点位边界，按停驻／导航状态衔接';$('context').innerHTML='<p>前：'+label(active[pos-1])+'</p><p>当前：'+label(a)+'</p><p>后：'+label(active[pos+1])+'</p>';
+$('panel').innerHTML=`<b>${esc(a.id)}</b><p>替换动作：<input id="search" placeholder="搜索名称或动作ID"><select id="motion"></select></p><div id="desc"></div><p>过渡时长 <select id="entrymode"><option value="auto">按姿态自动（0.5～1秒）</option><option value="manual">手动指定</option></select><input id="entryseconds" type="number" min="0.5" max="1" step="0.001"><span id="entrynote"></span></p><p><label>保持时长（秒） <input id="hold" type="number" min="0" max="30" step="0.001" value="${a.hold_s}"></label></p><div id="keys"></div><button id="addkey">添加到位姿态锚点</button><button id="delete">${a.deleted?'恢复动作':'删除此动作'}</button><p>从原文时间锚点选择到位词；重复词以位置和上下文区分。替换动作后保留有效姿态锚点，重新检查时序。</p>`;
+function options(q=''){ $('motion').innerHTML=state.catalog.filter(c=>(c.id+c.name+c.description).toLowerCase().includes(q.toLowerCase())).map(c=>`<option value="${c.id}" ${c.id===a.action?'selected':''}>${esc(c.name)} · ${c.id}（${c.frames}姿态）</option>`).join('') }options();$('search').oninput=e=>options(e.target.value);$('motion').onchange=e=>{snapshot();a.action=e.target.value;let frames=state.catalog.find(c=>c.id===a.action).frames;a.keyframes=a.keyframes.filter(k=>k.frame<frames);if(!a.keyframes.length)a.keyframes=[{frame:0,offset:p.anchors.find(x=>x.offset>=segment().text_start).offset}];render()};$('desc').textContent=state.catalog.find(c=>c.id===a.action)?.description||'';let tr=state.validation.timelines[pid].find(x=>x.id===a.id);$('entrymode').value=a.transition_override_s==null?'auto':'manual';$('entryseconds').min=tr?.minimum_transition_s??.5;$('entryseconds').value=a.transition_override_s??tr?.transition_s??.5;$('entryseconds').disabled=a.transition_override_s==null;$('entrynote').textContent=dirty?'保存后更新建议':tr?' 手动范围 '+tr.minimum_transition_s.toFixed(3)+'～1 秒，建议 '+tr.recommended_transition_s.toFixed(3)+'秒；采用 '+tr.transition_s.toFixed(3)+'秒':'';$('entrymode').onchange=()=>{snapshot();a.transition_override_s=$('entrymode').value==='auto'?null:+$('entryseconds').value;render()};$('entryseconds').onchange=()=>{let t=+$('entryseconds').value;if(!Number.isFinite(t)||t<+$('entryseconds').min||t>1)return alert('请输入 '+$('entryseconds').min+'～1 秒');snapshot();a.transition_override_s=t;render()};
+$('hold').onchange=e=>{if(!e.target.checkValidity())return;snapshot();a.hold_s=+e.target.value;render()};
+$('keys').innerHTML=a.keyframes.map((k,i)=>`<p>姿态 <select data-frame="${i}">${Array.from({length:state.catalog.find(c=>c.id===a.action).frames},(_,f)=>`<option ${k.frame===f?'selected':''}>${f}</option>`).join('')}</select> 到位词 <select data-key="${i}">${p.anchors.filter(x=>x.offset>=segment().text_start&&x.offset<segment().text_end||x.offset===k.offset).map(x=>`<option value="${x.offset}" ${x.offset===k.offset?'selected':''}>${x.start.toFixed(2)}秒 · ${esc(p.text.slice(x.offset,x.offset+16))}</option>`).join('')}</select><button data-remove="${i}">移除此锚点</button></p>`).join('');document.querySelectorAll('[data-key]').forEach(e=>e.onchange=()=>{snapshot();a.keyframes[+e.dataset.key].offset=+e.value;render()});document.querySelectorAll('[data-frame]').forEach(e=>e.onchange=()=>{snapshot();a.keyframes[+e.dataset.frame].frame=+e.value;render()});document.querySelectorAll('[data-remove]').forEach(e=>e.onclick=()=>{if(a.keyframes.length===1)return alert('至少保留一个锚点；删除动作请用删除按钮');snapshot();a.keyframes.splice(+e.dataset.remove,1);render()});$('addkey').onclick=()=>{let last=a.keyframes[a.keyframes.length-1],frames=state.catalog.find(c=>c.id===a.action).frames;let next=p.anchors.find(x=>x.offset>last.offset&&x.offset<segment().text_end);if(last.frame>=frames-1)return alert('此动作没有更多姿态可添加；如需新的动作，请使用新增动作。');if(!next)return alert('本段末尾没有后续到位词，可先调整已有锚点位置。');snapshot();a.keyframes.push({frame:last.frame+1,offset:next.offset});render()};$('delete').onclick=()=>{snapshot();a.deleted=!a.deleted;render()};}
+let pendingOperation=false;
+function guarded(f, progress='正在处理…'){
+ return async()=>{
+  if(pendingOperation)return;
+  pendingOperation=true;
+  $('status').classList.remove('error');
+  $('status').textContent=progress;
+  $('result').textContent='';
+  try{
+   const message=await f();
+   $('status').textContent=message||'操作完成';
+  }catch(e){
+   $('status').classList.add('error');
+   $('status').textContent=e.message;
+   $('result').innerHTML='<p class="error">'+esc(e.message)+'</p>';
+  }finally{pendingOperation=false}
+ }
+}
+$('newaction').onclick=()=>{let s=segment(),p=draft.points[pid],anchors=p.anchors.filter(x=>x.offset>=s.text_start&&x.offset<s.text_end);$('panel').innerHTML='<h3>新增动作</h3><label>搜索动作 <input id="newsearch" placeholder="名称、ID或描述"></label><p><select id="newmotion"></select></p><p>到位姿态 <select id="newframe"></select></p><p>到位关键词 <select id="newanchor">'+anchors.map(x=>`<option value="${x.offset}">${x.start.toFixed(2)}秒 · ${esc(p.text.slice(x.offset,x.offset+18))}</option>`).join('')+'</select></p><p id="newdesc"></p><button id="insert">添加到本段</button><button id="cancelnew">取消</button>';function frames(){let c=state.catalog.find(c=>c.id===$('newmotion').value);$('newframe').innerHTML=c?Array.from({length:c.frames},(_,f)=>`<option value="${f}">姿态 ${f}</option>`).join(''):'';$('newdesc').textContent=c?.description||''}function opts(){let q=$('newsearch').value.toLowerCase();$('newmotion').innerHTML=state.catalog.filter(c=>(c.id+c.name+c.description).toLowerCase().includes(q)).map(c=>`<option value="${c.id}">${esc(c.name)} · ${c.id}</option>`).join('');frames()}opts();$('newsearch').oninput=opts;$('newmotion').onchange=frames;$('cancelnew').onclick=panel;$('insert').onclick=()=>{let name=$('newmotion').value;if(!name)return alert('请选择动作');let bytes=new Uint8Array(16);crypto.getRandomValues(bytes);let id=pid+'_new_'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');snapshot();draft.points[pid].actions.push({id,action:name,keyframes:[{frame:+$('newframe').value,offset:+$('newanchor').value}],hold_s:0,deleted:false});aid=id;render()}};
+$('rangeEnd').onchange=e=>{endSid=e.target.value;$('result').textContent='';updatePlayback()};$('point').onchange=e=>{pid=e.target.value;selectSentence(sections()[0].id)};$('undo').onclick=()=>{if(history.length){draft=JSON.parse(history.pop());dirty=true;scheduleValidation();render()}};$('save').onclick=guarded(async()=>{await req('/api/save',{revision:draft.revision,draft});await load();return '草稿已保存 · 版本 '+draft.revision+(state.validation.ok?' · 校验通过':' · 有冲突，请查看右侧校验结果')},'正在保存草稿并校验…');$('prepare').onclick=guarded(async()=>{if(dirty)throw Error('请先点击「保存草稿并校验」');let r=await req('/api/prepare',playbackSelection());$('result').innerHTML='<p>'+esc(r.status)+'</p><pre>'+esc(r.command)+'</pre>';$('audio').dataset.selection='';$('audio').src=r.audio;$('audio').load();return '所选句演示已准备好，可在底部试听'},'正在准备所选句演示…');$('confirm').onclick=guarded(async()=>{if(dirty)throw Error('请先保存');if(!confirm('确认你已完成本段真机演示并认可前后过渡？'))return;await req('/api/confirm',{revision:draft.revision,segment:sid});await load()});const audio=$('audio');audio.ontimeupdate=()=>{ $('seek').value=audio.currentTime/audio.duration*100||0;$('clock').textContent=audio.currentTime.toFixed(2)+'秒'};$('seek').oninput=e=>{if(audio.duration)audio.currentTime=audio.duration*e.target.value/100};load().catch(e=>$('status').textContent=e.message);
+</script></html>

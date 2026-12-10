@@ -46,6 +46,10 @@ def ros_environment(*, install=None, domain=None):
 
 def sdk_environment():
     environment = dict(os.environ)
+    # Loaded acoustic models must sleep between requests instead of spinning
+    # CPU/BLAS workers next to the serial/DSP threads on this eight-core host.
+    environment.update(OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',
+                       OMP_WAIT_POLICY='PASSIVE',GOMP_SPINCOUNT='0')
     for key in list(environment):
         if key.startswith(('ROS_', 'RMW_', 'AMENT_', 'COLCON_')) or key in {'PYTHONPATH','LD_LIBRARY_PATH','PYTHONHOME','CMAKE_PREFIX_PATH'}:
             environment.pop(key, None)

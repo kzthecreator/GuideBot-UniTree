@@ -201,7 +201,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
     import rclpy
     from rclpy.action import ActionClient
     from rclpy.time import Time
-    from geometry_msgs.msg import Twist
+    from geometry_msgs.msg import Twist, PoseWithCovarianceStamped
     from nav_msgs.msg import Odometry, OccupancyGrid
     from sensor_msgs.msg import LaserScan
     from nav2_msgs.action import NavigateToPose, ComputePathToPose
@@ -239,7 +239,12 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
     total = len(route)
     rclpy.init()
     node = rclpy.create_node('guidebot_tour_nav')
-    health = NavigationHealth(node)
+    turn_test = os.getenv('GUIDEBOT_TURN_TEST_RUN') == run_tag
+    health = NavigationHealth(node, independent=(not turn_test or os.getenv('GUIDEBOT_TURN_HEALTH_MODE')!='shared'))
+    diagnostics = None
+    if turn_test:
+        from turn_diagnostics import TurnDiagnostics
+        diagnostics=TurnDiagnostics(node,health,Path(status_path).with_name('turn-trace-'+run_tag+'.jsonl'))
     sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
     sock.settimeout(.02)
     state = {'stage': 'warming', 'preview': preview, 'run': run_tag, 'total': total,
@@ -253,6 +258,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
     guard = {'stamp': 0., 'data': {}}
     odom, grids, grid_seq = {}, {}, {'global': 0}
     odom_history = []
+    arrival_stability = [None]
     corridor_stats = {}
     stop_requested = False
     goal_handle = None
@@ -286,9 +292,12 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
     signal.signal(signal.SIGTERM, stop)
 
     def send(values):
+        if os.getenv('GUIDEBOT_PREPARE_FILE') and any(values) and not enabled_file_present():
+            raise RuntimeError('Prepared leg cannot command motion before commit')
         packet = dict(seq=tx_seq[0], monotonic_ns=time.monotonic_ns(), velocity=list(values),
                       health=health.snapshot())
         tx_seq[0] += 1
+        if diagnostics is not None:diagnostics.record(packet['health'],state.get('stage'),odom.get('yaw'))
         try:
             sock.sendto(json.dumps(packet, allow_nan=False).encode(), socket_path)
         except OSError:
@@ -369,6 +378,22 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
         odom_history.append((odom['received'], p.x, p.y, odom['yaw']))
         while odom_history and odom_history[0][0] < odom['received']-4.:
             odom_history.pop(0)
+        checker = arrival_stability[0]
+        stamp = message.header.stamp.sec*1000000000+message.header.stamp.nanosec
+        if (checker is not None and message.header.frame_id == 'odom' and message.child_frame_id == 'base_link' and
+                0 <= (node.get_clock().now().nanoseconds-stamp)/1e9 <= .5):
+            checker.observe_odom(stamp, odom['received'], p.x, p.y, odom['yaw'])
+
+    def arrival_pose(message):
+        checker = arrival_stability[0]
+        if checker is None or message.header.frame_id != 'map':
+            return
+        stamp = message.header.stamp.sec*1000000000+message.header.stamp.nanosec
+        if not 0 <= (node.get_clock().now().nanoseconds-stamp)/1e9 <= .5:
+            return
+        p, q = message.pose.pose.position, message.pose.pose.orientation
+        angle = math.atan2(2*(q.w*q.z+q.x*q.y), 1-2*(q.y*q.y+q.z*q.z))
+        checker.observe_pose(stamp, time.monotonic(), p.x, p.y, angle)
 
     def angle_difference(first, second):
         return abs((first-second+math.pi) % (2*math.pi) - math.pi)
@@ -417,6 +442,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             geometry_scan, qos_profile_sensor_data),
         node.create_subscription(String, '/guidebot/nav2/guard_status', guard_status, 1),
         node.create_subscription(Odometry, '/odom', odometry, qos_profile_sensor_data),
+        node.create_subscription(PoseWithCovarianceStamped, '/amcl_pose', arrival_pose, 10),
         node.create_subscription(OccupancyGrid, '/map',
             lambda message: grids.update(map=message), latched),
         node.create_subscription(OccupancyGrid, '/global_costmap/costmap',
@@ -472,7 +498,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
 
         def ready():
             now = time.monotonic()
-            good = (health_error(health.snapshot(), now) is None and odom and len(grids) == 2
+            good = (health_error(health.snapshot(), time.monotonic()) is None and odom and len(grids) == 2
                     and navigator.server_is_ready() and planner.server_is_ready()
                     and now-guard['stamp'] <= 1.5)
             if not good:
@@ -480,15 +506,6 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                 return False
             stable_since[0] = stable_since[0] if stable_since[0] is not None else now
             return now-stable_since[0] >= 2.
-
-        if not spin_until(ready, 15):
-            raise RuntimeError('sensors/localization/guard/action not ready')
-        if not spin_until(lambda: turn_guard_process.poll() is None and
-                          time.monotonic()-turn_guard_status['stamp'] < 1.5, 5.):
-            raise RuntimeError('arrival turn guard did not become ready')
-        if any(item.node_name != node.get_name() for item in
-               node.get_subscriptions_info_by_topic('/guidebot/nav2/guard_cmd_vel')):
-            raise RuntimeError('another guarded velocity consumer exists; refuse tour')
 
         def current_pose():
             tf = health.buffer.lookup_transform('map', 'base_link', Time())
@@ -555,7 +572,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                                       ranges[accepted]*np.sin(angles[accepted])))
             return match_field[1].evaluate(points, (position.x, position.y, angle))
 
-        from arrival_latency_02 import stationary_window, verified_station, presentation_station
+        from arrival_latency_02 import stationary_window, verified_station
         deferred_costmap_refresh = [False]
 
         def wait_for_departure_stop(stage='checking_departure', arrival=False):
@@ -867,6 +884,11 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             nonlocal last_command
             if helper is None:
                 return dict(applied=False, verified=False, reason='off')
+            # A cold one-target leg has no route corridor yet. The wide
+            # matcher requires at least two path points; use the existing
+            # bounded stationary matcher until planning supplies a corridor.
+            if reason == 'drift06' and len(corridor_stats.get('path', [])) < 2:
+                reason = 'stationary_departure'
 
             def run(shift):
                 nonlocal last_command
@@ -1109,100 +1131,51 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             return send_goal(goal, tick=arrival_checkpoint)
 
         def finish_station_after_turn(goal, target, facing, facing_source):
-            """Face first, then validate/correct before accepting this station."""
+            """Accept a stopped, stable estimate without scan-match recovery."""
             nonlocal following
-            attempts = 0
-            reference = map_odom_pose()
-            moved_to_station = False
-            while True:
-                arrival_checkpoint()
-                checked_at = time.monotonic()
-                qualities = sample_arrival_geometry()
-                save('checking_arrival', arrival_geometry_samples=qualities,
-                     geometry_quality=qualities[-1] if qualities else
-                         dict(ok=False, reason='stationary_multiscan_unavailable'),
-                     arrival_geometry_check_s=round(time.monotonic()-checked_at, 3))
-                x, y = current_pose()[:2]
-                distance = math.hypot(x-target['x'], y-target['y'])
-                if (state.get('arrival_turn_status') in ('completed', 'already_facing')
-                        and presentation_station(qualities, distance, arrive_radius)
-                        and not all(q.get('ok') for q in qualities)):
-                    save(arrival_position_verified=False, localization_deferred=True,
-                         presentation_ready=True, arrival_position_corrected=moved_to_station,
-                         distance_m=distance, recovery='stationary_speech_before_strict_departure_check')
-                    return distance, facing, False
-                if qualities and all(item.get('ok') for item in qualities) and distance <= arrive_radius:
-                    if crowd_recheck[0] is not None:
-                        refined = read_prefetch(crowd_result, crowd_recheck[0], time.time(),
-                            None, None, (odom['x'], odom['y'], odom['yaw']), current_pose()[2])
-                        if refined.get('ok'):
-                            crowd_recheck[0] = None
-                            facing = refined['heading']
-                            facing_source = 'crowd_recheck'
-                            save(crowd_source=facing_source, crowd_recheck_result=refined,
-                                 arrival_turn_status='refining_facing')
-                    updated = map_odom_pose()
-                    if facing is not None and facing_source in ('crowd', 'crowd_recheck'):
-                        facing = wrap(facing+wrap(updated[2]-reference[2]))
-                    reference = updated
-                    next_pressed = False
-                    if facing is not None and (moved_to_station or state.get('arrival_turn_status')
-                            not in ('completed', 'already_facing')):
-                        # Correct only if a pose reset or the final approach
-                        # changed the heading. A normal arrival does not turn twice.
-                        try:
-                            left, next_pressed = present(facing)
-                        except RuntimeError as exc:
-                            if 'alignment blocked' not in str(exc):
-                                raise
-                            save('localization_wait', recovery='arrival_turn_waiting_clearance')
-                            spin_until(lambda: False, retry_interval, arrival_checkpoint)
+            from arrival_stability import ArrivalStability
+            from localization_confirmation import ConfirmationLease
+            following = False
+            send((0., 0., 0.))
+            if facing is not None and state.get('arrival_turn_status') not in ('completed', 'already_facing'):
+                raise RuntimeError('arrival turn incomplete; cannot accept a stable station')
+            started = time.monotonic()
+            after_ns = node.get_clock().now().nanoseconds
+            checker = ArrivalStability(after_ns)
+            arrival_stability[0] = checker
+            save('checking_arrival', arrival_confirmation_policy='parallel_stop_and_pose',
+                 arrival_position_verified=False, arrival_geometry_required=False,
+                 arrival_estimate_stable=False)
+            try:
+                # The lease keeps scan-paced AMCL feedback enabled. Its older
+                # serial stop/pose decision is deliberately not used here.
+                with ConfirmationLease('arrival', after_ns=after_ns):
+                    deadline = started+30.
+                    while time.monotonic() < deadline:
+                        arrival_checkpoint()
+                        rclpy.spin_once(node, timeout_sec=.02)
+                        now = time.monotonic()
+                        evidence = checker.status(now)
+                        if not evidence['stable']:
                             continue
-                        save(crowd_turn=round(left, 3))
-                        if abs(left) > .2 and not next_pressed:
-                            save(arrival_turn_status='paused_for_localization_change')
-                            continue
-                    save(arrival_position_verified=True, distance_m=distance,
-                         arrival_position_corrected=moved_to_station)
-                    return distance, facing, next_pressed
-                attempts += 1
-                resumed = recover_geometry(goal, target, attempts)
-                if resumed is None:
-                    continue
-                moved_to_station = True
-                near_since = None
-                started = time.monotonic()
-                while True:
-                    rclpy.spin_once(node, timeout_sec=.02)
-                    if stop_requested or not enabled_file_present():
-                        raise RuntimeError('operator stopped or disarmed tour')
-                    command = read_command()
-                    if command and command.get('command') == 'stop':
-                        consume(command)
-                        raise RuntimeError('operator stopped tour')
-                    reason = health_error(health.snapshot(), time.monotonic())
-                    if reason:
-                        raise RuntimeError('navigation telemetry became unhealthy: '+reason)
-                    x, y = current_pose()[:2]
-                    distance = math.hypot(x-target['x'], y-target['y'])
-                    if distance <= arrive_radius:
-                        near_since = near_since if near_since is not None else time.monotonic()
-                    else:
-                        near_since = None
-                    done = resumed.done()
-                    if done or (near_since is not None and time.monotonic()-near_since >= arrive_hold):
-                        following = False
-                        send((0., 0., 0.))
-                        cancellation = goal_handle.cancel_goal_async()
-                        if not spin_until(cancellation.done, 2., arrival_checkpoint):
-                            raise RuntimeError('arrival correction goal cancellation timeout')
-                        # Recheck geometry and distance, even if Nav2 aborted;
-                        # a canceled/failed action is never treated as arrival.
-                        break
-                    if time.monotonic()-started > 120.:
-                        following = False
-                        send((0., 0., 0.))
-                        raise RuntimeError('arrival correction navigation timed out')
+                        arrival_checkpoint()
+                        x, y, yaw = current_pose()
+                        distance = math.hypot(x-target['x'], y-target['y'])
+                        if not math.isfinite(distance) or distance > arrive_radius:
+                            raise RuntimeError('stable arrival estimate outside goal radius')
+                        if facing is not None and abs(wrap(facing-yaw)) > .2:
+                            raise RuntimeError('stable arrival heading outside facing tolerance')
+                        deferred_costmap_refresh[0] = True
+                        save(arrival_estimate_stable=True, arrival_position_verified=True,
+                             arrival_position_corrected=False, distance_m=distance,
+                             arrival_stability=evidence,
+                             arrival_confirmation_s=round(now-started, 3),
+                             deferred_costmap_refresh=True)
+                        return distance, facing, False
+                    raise RuntimeError('arrival odometry/AMCL did not stabilize within 30 seconds')
+            finally:
+                arrival_stability[0] = None
+                send((0., 0., 0.))
 
         def crowd_begin(timeout, window=1.2):
             if crowd_helper is None:
@@ -1244,6 +1217,8 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
 
         def send_goal(goal, tick=None):
             nonlocal goal_handle, following, enabled_at, last_command
+            if os.getenv('GUIDEBOT_PREPARE_FILE') and not enabled_file_present():
+                raise RuntimeError('Prepared departure cannot send navigation goals before commit')
             future = navigator.send_goal_async(goal)
             if not spin_until(future.done, 3, tick):
                 raise RuntimeError('navigation acceptance timeout')
@@ -1287,7 +1262,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                 while not stop_requested:
                     rclpy.spin_once(node, timeout_sec=.02)
                     now = time.monotonic()
-                    reason = health_error(health.snapshot(), now)
+                    reason = health_error(health.snapshot(), time.monotonic())
                     if reason:
                         raise RuntimeError('navigation telemetry became unhealthy: '+reason)
                     if not enabled_file_present():
@@ -1389,7 +1364,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                 while not stop_requested:
                     rclpy.spin_once(node, timeout_sec=.02)
                     now = time.monotonic()
-                    reason = health_error(health.snapshot(), now)
+                    reason = health_error(health.snapshot(), time.monotonic())
                     if reason:
                         raise RuntimeError('navigation telemetry became unhealthy: '+reason)
                     if not enabled_file_present():
@@ -1466,6 +1441,8 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             return None
 
         def recover_blocked_start(goal, problem):
+            if os.getenv('GUIDEBOT_PREPARE_FILE') and not enabled_file_present():
+                raise RuntimeError('Prepared departure blocked; motion recovery requires operator departure')
             """Stay stationary; verify pose, rebuild perception and wait for a valid path."""
             nonlocal following
             following = False
@@ -1576,7 +1553,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                     publish()
                     rclpy.spin_once(node, timeout_sec=.02)
                     now = time.monotonic()
-                    reason = health_error(health.snapshot(), now)
+                    reason = health_error(health.snapshot(), time.monotonic())
                     if reason:
                         raise RuntimeError('navigation telemetry became unhealthy: '+reason)
                     if not enabled_file_present():
@@ -1625,6 +1602,8 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             if following or enabled_file_present():
                 raise RuntimeError('startup clear requires disarmed motion')
             save('warming', startup_clear=dict(stage='clearing'))
+            if not spin_until(lambda:all(c.service_is_ready() for c in costmap_clear.values()),10.):
+                raise RuntimeError('Costmap clear services unavailable')
             events = clear_costmaps()
             if set(events) != {'global:cleared', 'local:cleared'}:
                 save(startup_clear=dict(stage='failed', events=events))
@@ -1637,13 +1616,15 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                 now = time.monotonic()
                 if following or enabled_file_present():
                     raise RuntimeError('motion enabled during startup costmap rebuild')
-                if health_error(health.snapshot(), now) is not None:
+                endpoints_ready = ready()
+                if health_error(health.snapshot(), time.monotonic()) is not None:
                     stable_since[0] = None
                     return False
                 if stable_since[0] is None:
                     stable_since[0] = now
                 return (now-cleared_at >= 3.
                         and now-stable_since[0] >= 2.
+                        and endpoints_ready
                         and grid_seq['global'] >= initial_grid_seq+2)
 
             if not spin_until(rebuilt_and_healthy, 12.):
@@ -1655,6 +1636,27 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                   flush=True)
 
         startup_clear_costmaps()
+        if not spin_until(ready, 15):
+            raise RuntimeError('sensors/localization/guard/action not ready')
+        if not spin_until(lambda: turn_guard_process.poll() is None and
+                          time.monotonic()-turn_guard_status['stamp'] < 1.5, 5.):
+            raise RuntimeError('arrival turn guard did not become ready')
+        if any(item.node_name != node.get_name() for item in
+               node.get_subscriptions_info_by_topic('/guidebot/nav2/guard_cmd_vel')):
+            raise RuntimeError('another guarded velocity consumer exists; refuse tour')
+
+        if turn_test:
+            departure_phase[0]=True
+            wait_for_departure_stop(stage='checking_turn_start',arrival=True)
+            departure_phase[0]=False
+            from turn_only import run_turn_only
+            run_turn_only(points[0], float(os.environ['GUIDEBOT_TURN_DEGREES']),
+                float(os.getenv('GUIDEBOT_TURN_TIMEOUT','30')), save=save, spin_until=spin_until,
+                enabled=enabled_file_present, current_pose=current_pose, align=align,
+                wait_stopped=lambda:wait_for_departure_stop(stage='turn_settling',arrival=True),
+                read_command=read_command, consume=consume, stopped=lambda:stop_requested,
+                checkpoint=arrival_checkpoint, spin=lambda:rclpy.spin_once(node,timeout_sec=.02))
+            return
         # Inform MPPI of the same limit enforced on outgoing travel commands;
         # do not fabricate forward movement when the controller returns zero.
         speed_scope05=SessionSpeedLimit(node)
@@ -1715,6 +1717,31 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                      time_limit_s=round(leg_limit, 1), replans=0, start_fix=start_fix)
                 result_future = rolled_future
             else:
+                prepare_file = os.getenv('GUIDEBOT_PREPARE_FILE')
+                if prepare_file and index == start_index:
+                    from departure_gate import committed
+                    save('prepared', point=point['id'], index=index+1, total=total)
+                    def commit_ready():
+                        queued = read_command()  # Enforce parent lease even while waiting.
+                        if queued and queued.get('command') == 'stop':
+                            raise RuntimeError('Prepared navigation cancelled')
+                        return committed(prepare_file, run_tag)
+                    if not spin_until(commit_ready, 180.):
+                        raise RuntimeError('Prepared departure commit timed out')
+                    # Perception and route may have changed during narration.
+                    # Do not reuse a stale path as permission to move.
+                    departure_phase[0] = True
+                    # A matched departure needs fresh standstill evidence, not
+                    # the 3.2s quiet window reserved for initialpose recovery.
+                    # verify_departure_geometry retains the long window if
+                    # scan/map matching fails and a pose reset is required.
+                    wait_for_departure_stop(arrival=True)
+                    verify_departure_geometry()
+                    departure_phase[0] = False
+                    x, y, yaw, _ = current_pose()
+                    (length, path_points, approach, initial), precheck_clear = precheck_with_clear(goal, x, y)
+                    goal.pose.pose.orientation.z = math.sin(approach/2)
+                    goal.pose.pose.orientation.w = math.cos(approach/2)
                 save('ready_for_enable', point=point['id'], index=index+1, total=total,
                      path_length_m=round(length, 2), path_points=path_points,
                      approach_yaw=round(approach, 3), captured_yaw=round(point['yaw'], 3),
@@ -1768,7 +1795,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             while not stop_requested:
                 rclpy.spin_once(node, timeout_sec=.02)
                 now = time.monotonic()
-                reason = health_error(health.snapshot(), now)
+                reason = health_error(health.snapshot(), time.monotonic())
                 if reason:
                     raise RuntimeError('navigation telemetry became unhealthy: '+reason)
                 if not enabled_file_present():
@@ -2203,7 +2230,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             while not stop_requested:
                 rclpy.spin_once(node, timeout_sec=.05)
                 now = time.monotonic()
-                reason = health_error(health.snapshot(), now)
+                reason = health_error(health.snapshot(), time.monotonic())
                 if reason:
                     raise RuntimeError('navigation telemetry became unhealthy: '+reason)
                 if not enabled_file_present():
@@ -2266,6 +2293,8 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             if turn_guard_log is not None:
                 turn_guard_log.close()
             timer.cancel()
+            if diagnostics is not None:diagnostics.close()
+            health.close()
             node.destroy_node()
             rclpy.shutdown()
             sock.close()
@@ -2275,6 +2304,11 @@ def main():
     from bridge_enable import set_enabled
     from tour_policy070401 import validate_audience_points
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--turn-only-degrees',type=float,help='Standalone relative turn; bypasses route driving and narration')
+    parser.add_argument('--turn-health-mode',choices=['independent','shared'],default='independent')
+    parser.add_argument('--turn-timeout',type=float,default=30.)
+    parser.add_argument('--bootstrap-file', help='Run-fenced read-only startup acknowledgement')
+    parser.add_argument('--prepare-file', help='Two-phase departure gate; no velocity control before explicit commit')
     parser.add_argument('--check-route', action='store_true',
                         help='validate route and audience headings, then exit without ROS or motion')
     parser.add_argument('--run-tag', required=False)
@@ -2327,6 +2361,7 @@ def main():
                         help='mid-leg restart rounds after a 40/45 s block '
                              '(0 = old behaviour: abort)')
     parser.add_argument('--max-tour-seconds', type=float, default=1800.)
+    parser.add_argument('--handoff-file', help='Run-scoped bridge-silence receipt for early task handoff')
     args = parser.parse_args()
     if not .2 <= args.turn_floor <= 1.0:
         parser.error('--turn-floor must be within 0.2..1.0')
@@ -2372,7 +2407,12 @@ def main():
                               points=[point['id'] for point in points[args.start_index:]],
                               crowd_fallback=args.crowd_fallback)))
         return
-    if args.auto_continue or args.start_index or args.return_point or args.crowd != 'apply':
+    if args.turn_only_degrees is not None:
+        if not math.isfinite(args.turn_only_degrees) or not 10<=abs(args.turn_only_degrees)<=170:
+            parser.error('turn-only angle must be 10..170 degrees in either direction')
+        if not math.isfinite(args.turn_timeout) or not 5<=args.turn_timeout<=60:
+            parser.error('turn timeout must be 5..60 seconds')
+    if args.auto_continue or args.start_index or args.return_point or (args.crowd != 'apply' and args.turn_only_degrees is None):
         parser.error('Integrated runner requires all stations, crowd apply and explicit narration release')
     import re
     if not args.run_tag or not re.fullmatch('[a-f0-9]{32}', args.run_tag):
@@ -2385,10 +2425,15 @@ def main():
     logfile = root/'logs'/('tour_bridge_'+tag+'.jsonl')
     if os.path.exists(command):
         os.unlink(command)
-    # Cancel before starting a bridge. No archived RViz goal can drive this tour.
-    subprocess.run(['docker', 'exec', 'guidebot-nav-guard', '/bin/bash', '-c',
-        'source /opt/ros/humble/setup.bash; python3 /work/scripts/cancel_preview_goals.py'],
-        check=True, timeout=12)
+    # Reuse the resident action clients and server acknowledgement; no new
+    # DDS process or unconditional two-second status sleep on each side.
+    sys.path.insert(0,str(root.parents[2]))
+    from GuideBot.navigation.runtime_client import NavigationRuntime
+    retained_runtime=NavigationRuntime()
+    retained_runtime.call('cancel_goals')
+    if args.bootstrap_file:
+        from departure_gate import write_bootstrap
+        write_bootstrap(args.bootstrap_file,tag)
     # turn4 is turn3 with --turn-floor allowed up to 1.0; it needs the .8 forward
     # envelope of the 06/07 stacks. turn2 stays capped at .5.
     if args.turn_floor > .6:
@@ -2404,9 +2449,16 @@ def main():
         '--socket', str(sock), '--enable-file', enable,
         '--duration', str(int(args.max_tour_seconds+120)),
         '--max-forward', str(args.max_forward), '--turn-floor', str(args.turn_floor)]
+    if args.handoff_file and bridge_script == 'host_velocity_bridge_turn4.py':
+        bridge_command += ['--handoff-file', args.handoff_file,
+                           '--mission-status', str(status), '--run-tag', tag]
     if args.snap_forward_cap:
         bridge_command += ['--snap-forward-cap']
     env = dict(os.environ)
+    if args.prepare_file or args.turn_only_degrees is not None:
+        if bridge_script != 'host_velocity_bridge_turn4.py':
+            parser.error('Prepared departure requires turn4 passive discovery bridge')
+        bridge_command += ['--defer-control']
     if args.live:
         bridge_command += ['--live', '--expected-fsm', str(args.expected_fsm)]
     else:
@@ -2431,7 +2483,13 @@ def main():
                 time.sleep(.05)
             if not sock.exists():
                 raise RuntimeError('bridge did not start')
-            worker_process = subprocess.Popen(['docker', 'exec', 'guidebot-nav-guard', '/bin/bash', '-c',
+            worker_env = (['-e', 'GUIDEBOT_PREPARE_FILE=/work/runtime/'+Path(args.prepare_file).name] if args.prepare_file else [])
+            if args.turn_only_degrees is not None:
+                worker_env += ['-e','GUIDEBOT_TURN_TEST_RUN='+tag,
+                               '-e','GUIDEBOT_TURN_DEGREES='+str(args.turn_only_degrees),
+                               '-e','GUIDEBOT_TURN_HEALTH_MODE='+args.turn_health_mode,
+                               '-e','GUIDEBOT_TURN_TIMEOUT='+str(args.turn_timeout)]
+            worker_process = subprocess.Popen(['docker', 'exec']+worker_env+['guidebot-nav-guard', '/bin/bash', '-c',
                 'source /opt/ros/humble/setup.bash; python3 /work/scripts/tour_integrated_05.py '
                 '--worker "${1}" "${2}" "${3}" "${4}" "${5}" "${6}" "${7}" "${8}" "${9}" "${10}" '
                 '"${11}" "${12}" "${13}" "${14}" "${15}" "${16}" "${17}" "${18}" "${19}" '
@@ -2457,7 +2515,7 @@ def main():
                 if mission.get('stage') in ('finishing', 'done'):
                     if os.path.exists(enable):
                         os.unlink(enable)
-                elif (not enabled and mission.get('stage') == 'ready_for_enable'
+                elif (not enabled and mission.get('run') == tag and mission.get('stage') == 'ready_for_enable'
                         and state.get('health_ready')
                         and (not args.live or state.get('fsm') == args.expected_fsm)):
                     set_enabled(enable, state)
@@ -2481,18 +2539,27 @@ def main():
             try:
                 # If a worker crashed before its finally block, clear only the
                 # speed limit owned by this run. The bridge is disarmed first.
+                cleanup_state=json.loads(status.read_text()) if status.exists() else {}
+                reset_needed=(cleanup_state.get('run')==tag and cleanup_state.get('speed_limit05_active') is True)
                 reset=subprocess.run(['docker','exec','guidebot-nav-guard','/bin/bash','-c',
                     'source /opt/ros/humble/setup.bash; exec python3 /work/scripts/speed_limit05.py "$1" "$2" "$3" "$4" "$5"',
-                    'bash','--reset','--status','/work/logs/tour_status.json','--run-tag',tag],timeout=5)
-                if reset.returncode:
+                    'bash','--reset','--status','/work/logs/tour_status.json','--run-tag',tag],timeout=5) if reset_needed else None
+                if reset is not None and reset.returncode:
                     print('05 speed-limit cleanup failed; inspect navigation.log',flush=True)
-            except (OSError,subprocess.TimeoutExpired):
+            except (OSError,ValueError,subprocess.TimeoutExpired):
                 print('05 speed-limit cleanup unavailable; inspect navigation.log',flush=True)
             bridge.terminate()
             bridge.wait(timeout=5)
-            subprocess.run(['docker', 'exec', 'guidebot-nav-guard', '/bin/bash', '-c',
-                'source /opt/ros/humble/setup.bash; python3 /work/scripts/cancel_preview_goals.py'],
-                timeout=12)
+            # Worker done already canceled its goal. Never issue a late global
+            # cancel after handing control to a stationary business task.
+            handed_off = False
+            if args.handoff_file:
+                try:
+                    receipt = json.loads(Path(args.handoff_file).read_text())
+                    handed_off = receipt.get('run') == tag and receipt.get('quiesced') is True
+                except (OSError, ValueError):
+                    pass
+            if not handed_off:retained_runtime.call('cancel_goals')
     mission = json.loads(status.read_text()) if status.exists() else {}
     events = [json.loads(line) for line in logfile.read_text().splitlines() if line.startswith('{')]
     outputs = [event for event in events if 'velocity' in event]
@@ -2500,7 +2567,8 @@ def main():
         final_output_zero=bool(outputs and outputs[-1]['velocity'] == [0., 0., 0.]),
         stopped=bool(events and events[-1].get('stopped')), bridge_log=str(logfile))
     print(json.dumps(result), flush=True)
-    if mission.get('error') or not enabled or not result['final_output_zero'] or not result['stopped']:
+    if (mission.get('error') or not enabled or not result['final_output_zero'] or not result['stopped']
+            or worker_process is None or worker_process.returncode != 0):
         raise SystemExit(2)
 
 
