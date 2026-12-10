@@ -52,7 +52,7 @@ def build_session(options, directory, prepared, gesture_service_factory):
         options.get('voice'),
         int(os.environ.get('G1_PLAY_CHUNK_MS', '1000')), float(os.environ.get('G1_SPEAKER_GAIN', '1.5')),
         vector_store_id=prepared['vector_store_id'], instructions=prepared['instructions'],
-        diagnose_audio=options.get('diagnose_audio', True), vad_energy=options.get('vad_energy', 4999),
+        diagnose_audio=options.get('diagnose_audio') is not False, vad_energy=options.get('vad_energy', 4999),
         aec=True, aec_model=STANDARD_AEC_MODEL, aec_delay_ms=0, mic_gate_dbfs=None, agc=True,
         timestamps=options.get('timestamps', False),
         gestures=options.get('gestures', False) or options.get('gesture_backend') is not None,

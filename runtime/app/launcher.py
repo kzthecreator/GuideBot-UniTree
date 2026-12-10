@@ -26,7 +26,8 @@ REPO = Path(__file__).resolve().parents[2]
 
 def parser():
     result = argparse.ArgumentParser(description='GuideBot: ROS2-managed voice and gesture system. Enter authorizes hardware.')
-    boolean_option(result, 'diagnose-audio', default=True)
+    boolean_option(result, 'diagnose-audio', default=None,
+                   help='Save audio diagnostics, disabled by default during Qwen Task 1 consultation.')
     boolean_option(result, 'force-submit', default=None,
                    help='Local VAD ends input; Qwen/StepFun commit + response.create; Doubao commit only. Enter remains diagnostic.')
     result.add_argument('--vad-energy', type=int, choices=range(5001), default=4999, metavar='0..5000')

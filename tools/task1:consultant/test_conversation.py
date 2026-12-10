@@ -30,9 +30,11 @@ def build_trial(args, directory):
     options = dict(voice_provider=args.voice_provider or common['provider'],
         force_submit=(common['endpointing']['mode']=='local_vad'
                       if args.force_submit is None else args.force_submit),
-        gestures=False, timestamps=False, no_motion=True, diagnose_audio=True)
+        gestures=False, timestamps=False, no_motion=True, diagnose_audio=getattr(args, 'diagnose_audio', None))
     owner = SimpleNamespace(options=options)
     options, prepared = TaskConversation(owner)._options('consultant')
+    if options.get('diagnose_audio') is None and options['voice_provider'] == 'qwen':
+        options['diagnose_audio'] = False
     prepared['greeting'] = False
     from GuideBot.task.consultant.wake import configure_exit
     configure_exit(prepared)
@@ -53,6 +55,27 @@ def build_trial(args, directory):
     profile = REPO/'GuideBot/task/consultant/providers'/options['voice_provider']
     for name in ('prompt.md','skills.json'):
         (directory/name).write_bytes((profile/name).read_bytes())
+    if getattr(args, 'verify_voiceprint', False):
+        original_report = session.report
+        completed_responses = set()
+
+        def report(stage, message, *positional, **details):
+            original_report(stage, message, *positional, **details)
+            if stage == 'qwen.voiceprint.active_response_completed':
+                response_id = details.get('response_id')
+                if response_id:
+                    completed_responses.add(response_id)
+            elif stage == 'playback.drained_estimated' and details.get('response_id') in completed_responses:
+                if not session.voiceprint_verified.is_set():
+                    session.voiceprint_verified.set()
+                    print('voiceprint_verified，声纹验收通过，可以继续提问。', flush=True)
+            elif stage.startswith('qwen.voiceprint.') and stage.rsplit('.', 1)[-1] in (
+                    'disabled', 'storage_unavailable', 'fallback'):
+                session.voiceprint_failure = details.get('reason') or stage
+
+        session.voiceprint_verified = threading.Event()
+        session.voiceprint_failure = None
+        session.report = report
     return session, finished, wake, options['voice_provider']
 
 
@@ -70,6 +93,10 @@ def wait_ready(session, finished):
 def interact(session, finished, stream=None):
     stream = stream or sys.stdin
     while True:
+        verified = getattr(session, 'voiceprint_verified', None)
+        if verified is not None:
+            if getattr(session, 'voiceprint_failure', None):
+                raise RuntimeError('声纹验收未通过：' + session.voiceprint_failure)
         if session.errors:
             raise RuntimeError('; '.join(session.errors))
         # The production wake callback sets stopping as well: treat it as success.
@@ -95,8 +122,22 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--voice-provider',choices=('qwen','stepfun','doubao'),help='默认沿用conversation配置')
     boolean_option(parser,'force-submit',default=None,help='默认沿用conversation判停配置')
+    boolean_option(parser, 'diagnose-audio', default=None, help='保存音频诊断录音，Qwen 默认关闭')
+    parser.add_argument('--verify-voiceprint', action='store_true',
+                        help='验证声纹注册、切换及切换后应答，通过后继续问答')
     parser.add_argument('--output',type=Path,help='新建实验目录；不覆盖已有目录')
     args = parser.parse_args(argv)
+    if args.verify_voiceprint:
+        if args.voice_provider not in (None, 'qwen') or args.force_submit:
+            parser.error('--verify-voiceprint requires Qwen automatic endpointing')
+        from GuideBot.conversation.providers.qwen.voiceprint import voiceprint_oss_settings
+        try:
+            voiceprint_oss_settings()
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        args.voice_provider = 'qwen'
+        args.force_submit = False
+        args.diagnose_audio = False
     print('任务一问答测试：直接开始聆听；不播放欢迎录音、不导航、不执行手势。',flush=True)
     print('云端回复时不打断；聆听阶段识别到配置的唤醒词即退出，不进入任务二。',flush=True)
     try:
@@ -136,6 +177,13 @@ def main(argv=None):
             except Exception as error:
                 metadata['cleanup_error'] = str(error); status = 1
         metadata.update(stop_reason=reason,status=status)
+        if args.verify_voiceprint:
+            verified = session is not None and session.voiceprint_verified.is_set()
+            metadata['voiceprint_verified'] = verified
+            if not verified:
+                status = 1
+                metadata['status'] = status
+                print('声纹验收未通过，尚未完成切换后的播报。', file=sys.stderr)
         atomic_json(directory/'experiment.json',metadata)
         print('问答测试结束：{}；日志：{}'.format(reason,directory),flush=True)
     return status

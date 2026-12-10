@@ -155,7 +155,8 @@ class Frontend:
             else:
                 result = pcm
                 if self.options.get('listen_wake') and self.listen_denoise is None:
-                    wake_pcm = self.denoise.process(raw).tobytes()
+                    wake_pcm = (self.denoise.process(raw).tobytes()
+                                if self.options.get('listen_wake_denoise', True) else pcm)
                     self.listen_wake_input.extend(wake_pcm)
                     self._record('wake-input', wake_pcm)
                 if self.listen_denoise is not None or self.agc is not None:

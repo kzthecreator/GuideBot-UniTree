@@ -134,6 +134,8 @@ class TaskConversation:
         prepared['greeting'] = False
         prepared['audio']['listen_wake'] = listening
         if task == 'consultant' and listening:
+            if options.get('diagnose_audio') is None and options.get('voice_provider') == 'qwen':
+                options['diagnose_audio'] = False
             from GuideBot.task.consultant.wake import configure_exit
             configure_exit(prepared)
         session = build_session(options, self._directory('consultation' if listening else 'wait-wake'), prepared,
@@ -227,7 +229,7 @@ class TaskConversation:
             navigator_factory=lambda emit:TourNavigation(navigation,emit),
             force_submit=bool(options.get('force_submit')),gestures=bool(self.owner.gesture_factory),
             gesture_backend=options.get('gesture_backend') or 'simulated',
-            gesture_service_factory=self.owner.gesture_factory,diagnose_audio=options.get('diagnose_audio',True),**extra)
+            gesture_service_factory=self.owner.gesture_factory,diagnose_audio=options.get('diagnose_audio') is not False,**extra)
         session.gesture_cache_status = None
         self._run(session,session.task_completed)
 

@@ -18,6 +18,24 @@ class QwenTests(unittest.TestCase):
             with patch.dict('os.environ',{'QWEN_CONFIG_FILE':str(p)},clear=True):cfg=settings()
             self.assertIn('dashscope-intl.aliyuncs.com',cfg['url'])
 
+    def test_gateway_error_without_event_type(self):
+        async def run():
+            payload = {
+                'code': 'AllocationQuota.FreeTierOnly',
+                'message': 'The free quota has been exhausted.',
+                'request_id': 'quota-test',
+            }
+
+            async def recv():
+                return json.dumps(payload)
+
+            dialogue = QwenDialogue(SimpleNamespace(recv=recv))
+            with self.assertRaisesRegex(RuntimeError, 'AllocationQuota.FreeTierOnly'):
+                await dialogue.initialize('facts')
+            self.assertEqual(json.loads(await dialogue.recv()),
+                             {'type': 'error', 'error': payload})
+        asyncio.run(run())
+
     def test_handshake_declares_16k_pcm_and_24k_pcm_native_search_auto_rate(self):
         async def run():
             q=asyncio.Queue();sent=[]
@@ -83,7 +101,7 @@ class QwenTests(unittest.TestCase):
             await dialogue.initialize('facts')
             await dialogue.recv()
             await dialogue.recv()
-            self.assertEqual(session._write_log.call_count, 4)
+            self.assertEqual(session._write_log.call_count, 5)
             self.assertEqual(session._write_log.call_args_list[0].args[0], 'qwen.cloud.session.created')
             self.assertEqual(session._write_log.call_args_list[0].kwargs['provider_event']['type'], 'session.created')
         asyncio.run(run())
@@ -91,3 +109,112 @@ class QwenTests(unittest.TestCase):
     def test_errors_are_redacted(self):
         d=QwenDialogue(None,secret='private')
         self.assertNotIn('private',json.dumps(d.redact({'error':'private','api_key':'private'})))
+
+
+class QwenFinalASRTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.incoming = asyncio.Queue()
+        self.sent = []
+        self.traces = []
+
+        async def send(message):
+            self.sent.append(json.loads(message))
+
+        self.dialogue = QwenDialogue(
+            SimpleNamespace(send=send, recv=self.incoming.get),
+            turn_mode=None, answer_after_final_asr=True,
+            trace=lambda kind, **data: self.traces.append((kind, data)),
+            vocabulary={'香企驿站': 50}, max_history_turns=10,
+        )
+        self.put('session.created')
+        self.put('session.updated', session={
+            'turn_detection': None,
+            'input_audio_transcription': {'corpus': {'vocabulary': {'香企驿站': 50}}},
+        })
+        await self.dialogue.initialize('园区知识')
+        self.assertTrue(self.dialogue.hotwords_confirmed)
+        self.assertEqual(self.sent[0]['session']['max_history_turns'], 10)
+        self.assertEqual(self.sent[0]['session']['input_audio_transcription'],
+                         {'corpus': {'vocabulary': {'香企驿站': 50}}})
+
+    def put(self, event, **details):
+        self.incoming.put_nowait(json.dumps(dict(type=event, **details)))
+
+    async def start_turn(self):
+        await self.dialogue.send('{"type":"input_audio_unmute.commit"}')
+        await self.dialogue.send('{"type":"input_audio_buffer.append","audio":"AAA="}')
+        await self.dialogue.send('{"type":"input_audio_buffer.commit"}')
+
+    def responses(self):
+        return [event['response'] for event in self.sent if event['type'] == 'response.create']
+
+    async def test_matching_final_only_once_both_event_orders(self):
+        for index, early in enumerate((False, True)):
+            await self.start_turn()
+            item = f'item-{index}'
+            final = 'conversation.item.input_audio_transcription.completed'
+            self.put(final, item_id='old' if not index else 'item-0', transcript='旧问题')
+            self.put(final, transcript='缺少编号')
+            if early:
+                self.put(final, item_id=item, transcript='香企驿站做什么？')
+            self.put('input_audio_buffer.committed', item_id=item)
+            await self.dialogue.recv()
+            if not early:
+                self.assertEqual(len(self.responses()), index)
+                self.put(final, item_id=item, transcript='香企驿站做什么？')
+            self.assertEqual(json.loads(await self.dialogue.recv())['item_id'], item)
+            self.put(final, item_id=item, transcript='重复')
+            self.put('response.created', response={'id': f'reply-{index}'})
+            await self.dialogue.recv()
+            self.assertEqual(len(self.responses()), index + 1)
+            self.assertIn('香企驿站做什么？', self.responses()[-1]['instructions'])
+            self.assertIn('园区知识', self.responses()[-1]['instructions'])
+        self.assertEqual(sum(e['type'] == 'input_audio_buffer.append' for e in self.sent), 2)
+        self.assertFalse(any(e['type'] == 'conversation.item.create' for e in self.sent))
+
+    async def test_invalid_final_prompts_and_unconfirmed_commit_reopens(self):
+        for event, details in (
+            ('completed', {'transcript': '  '}),
+            ('failed', {}),
+        ):
+            await self.start_turn()
+            self.put('input_audio_buffer.committed', item_id=event)
+            await self.dialogue.recv()
+            self.put('conversation.item.input_audio_transcription.' + event, item_id=event, **details)
+            await self.dialogue.recv()
+            self.assertIn('再说一遍', self.responses()[-1]['instructions'])
+            self.assertFalse(self.dialogue.pending_asr)
+        await self.start_turn()
+        self.put('input_audio_buffer.committed')
+        self.put('conversation.item.input_audio_transcription.completed', transcript='缺少编号')
+        receiver = asyncio.create_task(self.dialogue.recv())
+        await asyncio.sleep(0)
+        self.assertTrue(self.dialogue.pending_asr)
+        await self.dialogue.retry_final_asr('commit_unconfirmed')
+        receiver.cancel()
+        await asyncio.gather(receiver, return_exceptions=True)
+        from GuideBot.conversation.m260c import ReopenAudioDialogue
+        with self.assertRaises(ReopenAudioDialogue):
+            await self.start_turn()
+
+    async def test_search_evidence_and_sources_are_independent(self):
+        for i, (extra, evidence, results) in enumerate([
+            ({}, 'not_reported', 'not_reported'),
+            ({'usage': {'plugins': {'search': {'count': 0}}}}, 'reported_not_used', 'not_reported'),
+            ({'usage': {'plugins': {'search': {'count': 2}}}}, 'reported_used', 'not_reported'),
+            ({'usage': {'plugins': {'search': {'count': 2}}},
+              'search_info': {'search_results': []}}, 'reported_used', 'results_empty'),
+            ({'search_info': {'search_results': [{'title': '一', 'url': 'https://a.test/path?token=x'},
+                                                 {'title': '二', 'url': 'https://b.test'}]}},
+             'reported_used', 'results_present'),
+        ]):
+            self.put('response.done', response=dict(id=str(i), status='completed', **extra))
+            await self.dialogue.recv()
+            kind, summary = self.traces[-1]
+            self.assertEqual(kind, 'qwen.search_summary')
+            self.assertEqual(summary['response_id'], str(i))
+            self.assertEqual(summary['search_status'], evidence)
+            self.assertEqual(summary['result_status'], results)
+        self.assertEqual(summary['source_count'], 2)
+        self.assertIsNone(summary['search_count'])
+        self.assertEqual(summary['sources'][0]['url'], 'https://a.test/path')
