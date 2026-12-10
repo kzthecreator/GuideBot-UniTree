@@ -96,6 +96,42 @@ def check_session_health(root, session_id, mode):
             raise RuntimeError('ROS 健康检查连续两次超时') from error
 
 
+def confirm_initialized_start(root, session_id, child, *, timeout=120, input_stream=None):
+    """Keep initialization faults visible while waiting for the final Enter."""
+    stream = sys.stdin if input_stream is None else input_stream
+    deadline = time.monotonic()+timeout
+    prompted = False
+    while True:
+        if child.poll() is not None:raise RuntimeError('Host worker exited during initialization')
+        status = call(root/'ipc/resources.sock', dict(op='startup_status',
+                      session_id=session_id, generation=1), 2)
+        if status['failed']:
+            raise RuntimeError('Initialization failed: '+'; '.join(status.get('errors') or ['voice resources stopped']))
+        if status['ready'] and not prompted:
+            if stream.isatty():
+                # Discard keys typed while activate/model loading blocked the
+                # launcher. Only an Enter after this prompt may start tasks.
+                import termios
+                termios.tcflush(stream.fileno(), termios.TCIFLUSH)
+            print('初始化检查通过；按最后一次 Enter 开始，Ctrl+C取消：', flush=True)
+            prompted = True
+        if not prompted and time.monotonic() >= deadline:
+            raise TimeoutError('Final initialization readiness timed out')
+        readable, _, _ = select.select([stream], [], [], .1)
+        if not readable:continue
+        line = stream.readline()
+        if not line:raise RuntimeError('Interactive final Enter required; task was not started')
+        if line.strip().lower() in {'q','stop'}:raise InterruptedError('Cancelled before final startup confirmation')
+        if not status['ready'] or not prompted:
+            print('初始化尚未完成，本次输入未启动任务。', flush=True)
+            continue
+        if line.strip():
+            print('请按空回车开始，或输入stop取消。', flush=True)
+            continue
+        call(root/'ipc/resources.sock', dict(op='startup_confirm', session_id=session_id, generation=1), 2)
+        return
+
+
 def diagnostic_enter(root, session_id, tour, pressed_at):
     """Consume logging-only Enter; only tours may fall back to existing control."""
     try:
@@ -197,6 +233,7 @@ def main(argv=None):
         if planner_server:
             planner_server.start()
         runtime.start()
+        args.final_start_confirmation = bool(shared_frontend)
         (runtime.root/'worker.json').write_text(json.dumps(dict(options=vars(args), session_id=session_id)))
         (runtime.root/'worker.json').chmod(0o600)
         (runtime.root/'session.json').write_text(json.dumps(dict(session_id=session_id, generation=1,
@@ -228,7 +265,7 @@ def main(argv=None):
                    ('commit + response.create' if args.voice_provider in ('stepfun','qwen') else 'commit（豆包仍保留云端判停）'))
                   if args.force_submit else '提交策略：云端自动判停（未开启强制提交）', flush=True)
         try:
-            input('Press Enter to start; Ctrl+C to cancel: ')
+            input('Press Enter to initialize; Ctrl+C to cancel: ')
         except EOFError:
             raise RuntimeError('Interactive Enter required; hardware was not started') from None
         call(runtime.root/'ipc/resources.sock', dict(op='authorize', session_id=session_id, generation=1))
@@ -237,6 +274,8 @@ def main(argv=None):
         index = json.loads((runtime.root/'session.json').read_text())
         index['state'] = 'active'
         (runtime.root/'session.json').write_text(json.dumps(index), encoding='utf-8')
+        if shared_frontend:
+            confirm_initialized_start(runtime.root, session_id, child)
         print('ROS2 session active.', flush=True)
         if args.service == 'competition':
             print('比赛任务已启动；聆听时空回车标记发言，讲稿播放时空回车打断；stop退出。',flush=True)

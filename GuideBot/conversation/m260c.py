@@ -130,6 +130,9 @@ class M260CSession(ServiceRealtimeSession):
         self.microphone_suspended = threading.Event()
         self.terminal_wake = threading.Event()
         self.listen_ready = threading.Event()
+        self.capture_ready = threading.Event()
+        self.capture_last_received = None
+        self.capture_probe_started = None
         self.loop = self.transport_task = None
         from GuideBot.conversation.speech_marks import SpeechMarks
         self.speech_marks = SpeechMarks(self._speech_mark_event)
@@ -269,6 +272,8 @@ class M260CSession(ServiceRealtimeSession):
         from GuideBot.robot.audio.m260c.capture import microphone_packets
         from GuideBot.conversation.processing.capture_worker import CaptureWorker
         self.capture_expected_seq = 0
+        self.capture_ready.clear()
+        self.capture_last_received = self.capture_probe_started = None
         worker = CaptureWorker(self._process_capture_packet, self.fail, self.stats,trace=self._audio_trace)
         worker.start()
         try:
@@ -285,6 +290,12 @@ class M260CSession(ServiceRealtimeSession):
             for seq, block, received_at in microphone_packets(
                     CaptureStop(), self.stats, control=self.audio_options.get('serial'),
                     data=self.audio_options.get('data_serial'), trace=self._audio_trace):
+                if (self.capture_last_received is None or received_at-self.capture_last_received > .5):
+                    self.capture_probe_started = received_at
+                    self.capture_ready.clear()
+                self.capture_last_received = received_at
+                if received_at-self.capture_probe_started >= .2:
+                    self.capture_ready.set()
                 context = (self.frontend.snapshot(), self.speaker.processing_token())
                 if not worker.offer(seq, block, received_at, context):
                     break
@@ -293,6 +304,53 @@ class M260CSession(ServiceRealtimeSession):
                 self.fail(error)
         finally:
             worker.close()
+
+    def _capture_is_ready(self):
+        at = self.capture_last_received
+        return bool(self.capture_ready.is_set() and at is not None and
+                    0 <= time.monotonic()-at <= .5 and not self.stopping.is_set())
+
+    def _wait_capture_ready(self, timeout=12):
+        deadline = time.monotonic()+timeout
+        while not self.stopping.is_set():
+            if self._capture_is_ready():
+                self.report('startup.capture_verified', '已连续收到M260C原始音频，采音检查通过。')
+                return True
+            if time.monotonic() >= deadline:
+                self.fail(RuntimeError('M260C初始化检查失败：未收到持续的新鲜原始音频。'))
+                return False
+            self.stopping.wait(.02)
+        return False
+
+    async def _wait_startup_confirmation(self, ws):
+        gate = getattr(self, 'startup_gate', None)
+        if gate is None or gate.released.is_set():
+            return
+        self._set_audio_mode('off')
+        self.microphone_suspended.set()
+        message = self._ready_message()
+        for provider in ('豆包', 'Qwen', 'StepFun'):
+            message = message.replace(provider+'已就绪', '已就绪')
+        message = message.replace('小创', ' / '.join(self.audio_options['wake_words']))
+        receiver = asyncio.create_task(ws.recv())
+        def healthy():
+            raw = getattr(ws, 'ws', ws)
+            return (self._capture_is_ready() and not receiver.done() and
+                    not getattr(raw, 'closed', False))
+        gate.prepare(self, healthy, lambda: self.report('ready', message))
+        try:
+            while not gate.released.is_set():
+                if self.stopping.is_set():raise InterruptedError('Stopped before final startup confirmation')
+                if receiver.done():
+                    # Consume idle/close/error events even while the user is
+                    # deciding; an expired cloud connection is never ready.
+                    self._decode(receiver.result())
+                    receiver = asyncio.create_task(ws.recv())
+                await asyncio.sleep(.02)
+        finally:
+            gate.withdraw(self)
+            receiver.cancel()
+            await asyncio.gather(receiver, return_exceptions=True)
 
     def pause_for_navigation(self):
         self.microphone_suspended.set();self._set_audio_mode('off')
@@ -398,6 +456,7 @@ class M260CSession(ServiceRealtimeSession):
         self.transport_task = asyncio.current_task()
         recovery_reason = None
         timeout_id = None
+        initial_transport_pending = not self.ready.is_set()
         try:
             next_state = self._initial_dialog_state()
             while not self.stopping.is_set():
@@ -411,9 +470,12 @@ class M260CSession(ServiceRealtimeSession):
                                 return
                             self.report('startup.audio', '本地收音与播放初始化完成。',
                                         duration_s=time.monotonic()-started)
-                            if next_state != 'listen':
+                            if next_state != 'listen' and getattr(self, 'startup_gate', None) is None:
                                 self.report('ready', self._ready_message())
+                        await self._wait_startup_confirmation(ws)
+                        if initial_transport_pending:
                             await self._transport_ready()
+                            initial_transport_pending = False
                         if timeout_id is not None:
                             self.report('qwen.timeout_reconnected', '超时后的新问答连接已就绪。',
                                         timeout_id=timeout_id, **ws.timeout_diagnostics())
@@ -433,6 +495,11 @@ class M260CSession(ServiceRealtimeSession):
                     self.report('qwen.asr_reconnect', '重新建立问答连接。',
                                 reason=str(error) or 'commit_unconfirmed', timeout_id=timeout_id)
                 except CloudResponseIdleTimeout as error:
+                    gate = getattr(self, 'startup_gate', None)
+                    if gate is not None and not gate.released.is_set() and self.ready.is_set():
+                        next_state = self._initial_dialog_state()
+                        self.report('startup.cloud_reconnect', '等待最终确认期间云端会话过期，正在恢复连接。')
+                        continue
                     if (not self.idle_after_reply or not self.ready.is_set()
                             or error.state != 'wake' or self.active):
                         raise
@@ -443,6 +510,12 @@ class M260CSession(ServiceRealtimeSession):
                     self.report('qwen.idle_reconnect',
                                 'Qwen回复空闲超时，重建云端会话；本地讲稿和动作继续。')
                 except (asyncio.TimeoutError, OSError, ConnectionClosed, InvalidHandshake):
+                    gate = getattr(self, 'startup_gate', None)
+                    if gate is not None and not gate.released.is_set() and self.ready.is_set():
+                        next_state = self._initial_dialog_state()
+                        self.report('startup.cloud_reconnect', '初始化云端连接中断，恢复连接后才能最终确认。')
+                        await asyncio.sleep(.2)
+                        continue
                     if not (self.idle_after_reply or self._recover_active_transport()) or not self.ready.is_set():
                         raise
                     self.microphone_suspended.set()
@@ -558,7 +631,7 @@ class M260CSession(ServiceRealtimeSession):
             suspended.clear()
         listen_ready = getattr(self, 'listen_ready', None)
         if listen_ready is not None and not listen_ready.is_set():
-            if self._initial_dialog_state() == 'listen':
+            if self._initial_dialog_state() == 'listen' and getattr(self, 'startup_gate', None) is None:
                 self.report('ready', self._ready_message())
             listen_ready.set()
         hint = ('空回车标记提问开始。' if getattr(self, 'mark_question_start_only', False)

@@ -93,8 +93,13 @@ class RunnerArrivalTests(unittest.TestCase):
         function = copy.deepcopy(next(n for n in ast.walk(tree)
                                       if isinstance(n, ast.FunctionDef) and n.name == 'finish_station_after_turn'))
         function.body = [n for n in function.body if not isinstance(n, ast.Nonlocal)]
-        module = ast.fix_missing_locations(ast.Module(body=[function], type_ignores=[]))
+        pose_function = next(node for node in ast.walk(tree)
+                             if isinstance(node, ast.FunctionDef) and node.name == 'current_pose')
+        module = ast.fix_missing_locations(ast.Module(body=[pose_function, function], type_ignores=[]))
         clock = SimpleNamespace(now=0.)
+        transform = SimpleNamespace(transform=SimpleNamespace(
+            translation=SimpleNamespace(x=distance, y=0.),
+            rotation=SimpleNamespace(x=0., y=0., z=math.sin(heading/2), w=math.cos(heading/2))))
         events, commands, leases = [], [], []
         checker_slot = [None]
         def spin(*args, **kw):
@@ -115,7 +120,8 @@ class RunnerArrivalTests(unittest.TestCase):
             rclpy=SimpleNamespace(spin_once=spin), arrival_stability=checker_slot,
             save=lambda *args, **kw: events.append((args, kw)), send=commands.append,
             state={'arrival_turn_status': turn}, arrival_checkpoint=checkpoint,
-            current_pose=lambda: (distance, 0., heading), arrive_radius=.85,
+            health=SimpleNamespace(buffer=SimpleNamespace(lookup_transform=lambda *args: transform)),
+            Time=object, arrive_radius=.85,
             wrap=lambda value: math.atan2(math.sin(value), math.cos(value)),
             deferred_costmap_refresh=[False])
         exec(compile(module, str(SCRIPTS/'tour_integrated_05.py'), 'exec'), namespace)

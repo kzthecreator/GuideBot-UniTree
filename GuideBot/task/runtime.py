@@ -124,6 +124,9 @@ class TaskConversation:
         if timestamps is not None:
             session.timestamps=self.owner.timestamp_runtime.lease(timestamps,session._alignment_event)
         self.owner.current = session
+        startup_gate = getattr(self.owner, 'startup_gate', None)
+        if startup_gate is not None and not startup_gate.released.is_set():
+            session.startup_gate = startup_gate
         if readiness_prompt is not None:
             session.listening_gate = threading.Event()
             session._ready_message = lambda: '到达提示语已结束，问答收听已开放。'
@@ -229,14 +232,24 @@ class TaskConversation:
         resources=getattr(self.owner,'audio_resources',None)
         if resources is not None:speaker.client_factory=resources.speaker_client
         try:
-            self.owner.event('recording.started',asset=asset['id'],audio_sha256=asset['manifest']['audio_sha256'])
             if self.owner.gesture_factory:
                 gestures = self.owner.gesture_factory(directory, lambda *a, **kw: None, catalog=Catalog(),
                     execution_mode='robot' if self.owner.options.get('gesture_backend') == 'unitree' else 'simulation')
                 gestures.start()
-                gestures.submit('prepared', rid, text=json.dumps(asset['actions'],ensure_ascii=False))
             if not speaker.start():
                 raise RuntimeError('Speaker failed to start')
+            gate = getattr(self.owner, 'startup_gate', None)
+            if gate is not None and not gate.released.is_set():
+                gate.prepare(speaker, lambda:not self.owner.stopping.is_set() and not errors,
+                             lambda:print('[session][ready] 已就绪，开始执行本站任务。',flush=True))
+                try:
+                    while not gate.released.wait(.02):
+                        if self.owner.stopping.is_set() or errors:
+                            raise InterruptedError('Stopped before final startup confirmation')
+                finally:gate.withdraw(speaker)
+            self.owner.event('recording.started',asset=asset['id'],audio_sha256=asset['manifest']['audio_sha256'])
+            if gestures is not None:
+                gestures.submit('prepared', rid, text=json.dumps(asset['actions'],ensure_ascii=False))
             with wave.open(str(asset['audio'])) as stream:
                 if (stream.getnchannels(),stream.getsampwidth(),stream.getframerate()) != (1,2,24000):
                     raise ValueError('Recording requires mono PCM16 at 24000 Hz')

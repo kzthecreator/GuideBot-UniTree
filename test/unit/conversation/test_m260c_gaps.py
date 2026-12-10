@@ -144,6 +144,7 @@ class GapTests(unittest.TestCase):
     def test_capture_worker_routes_small_and_large_gaps_in_audio_order(self):
         f=self.frontend();f.set_mode('wake')
         s=DoubaoSession.__new__(DoubaoSession);s.frontend=f;s.stopping=threading.Event()
+        s.capture_ready=threading.Event()
         s.stats={'microphone_packets':0,'nonzero_packets':0};s.audio_options={};s.audio_diagnostic=None
         s.speaker=Mock();s.speaker.processing_token.return_value=None
         s._audio_trace=Mock();s._queue_microphone=Mock();s.fail=Mock()

@@ -465,6 +465,9 @@ class RealtimeSession:
                             for target, name in targets]
             for worker in self.workers:
                 worker.start()
+            capture_check = getattr(self, '_wait_capture_ready', None)
+            if capture_check is not None and not capture_check():
+                return False
             self.ready.set()
             return True
 

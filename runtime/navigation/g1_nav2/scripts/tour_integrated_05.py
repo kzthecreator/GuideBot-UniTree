@@ -1159,7 +1159,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                         if not evidence['stable']:
                             continue
                         arrival_checkpoint()
-                        x, y, yaw = current_pose()
+                        x, y, yaw, _ = current_pose()
                         distance = math.hypot(x-target['x'], y-target['y'])
                         if not math.isfinite(distance) or distance > arrive_radius:
                             raise RuntimeError('stable arrival estimate outside goal radius')

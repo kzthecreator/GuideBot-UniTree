@@ -21,6 +21,9 @@ class PrepareMonitorTests(unittest.TestCase):
     def setUp(self):
         cleanup=patch.object(prepare,'cleanup_viewers')
         self.cleanup=cleanup.start();self.addCleanup(cleanup.stop)
+        # Unit fixtures must not depend on another user's real main.py lock.
+        active=patch('GuideBot.navigation.lifecycle.competition_active',return_value=False)
+        active.start();self.addCleanup(active.stop)
 
     def test_active_competition_cannot_be_disturbed_by_monitor_launcher(self):
         with patch('GuideBot.navigation.lifecycle.competition_active',return_value=True), \

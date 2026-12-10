@@ -19,6 +19,8 @@ class VoiceWorker:
         self.generation = 1
         self.state = 'standby'
         self.authorized = False
+        from runtime.app.startup_gate import StartupGate
+        self.startup_gate = StartupGate() if options.get('final_start_confirmation') else None
         self.last_heartbeat = time.monotonic()
         self.lock = threading.Lock()
         self.stopping = threading.Event()
@@ -43,6 +45,16 @@ class VoiceWorker:
         if op == 'competition_status':
             return dict(completed=bool(self.session and getattr(self.session, 'completed', False)),
                         errors=list(getattr(self.session, 'errors', [])))
+        if op == 'startup_status':
+            if self.startup_gate is None:raise ValueError('Final startup confirmation is not enabled')
+            session = self.session
+            return dict(self.startup_gate.status(),
+                        failed=self.state in {'fault','stopped'} or bool(session and session.stopping.is_set()),
+                        errors=list(getattr(session, 'errors', [])))
+        if op == 'startup_confirm':
+            if self.state != 'active' or self.startup_gate is None:
+                raise ValueError('Voice startup is not active')
+            return self.startup_gate.release()
         if op == 'speech_marker':
             if (self.state != 'active' or self.session is None
                     or not callable(getattr(self.session, 'mark_speech', None))):
@@ -74,6 +86,7 @@ class VoiceWorker:
                             return ROSGestureService(*args, **kwargs, root=self.root/'ipc',
                                                      managed=True, session_id=self.session_id)
                     self.session = build_session(self.options, directory, self.prepared, gesture_factory)
+                    self.session.startup_gate = self.startup_gate
                     if self.options.get('gesture_backend') == 'unitree':
                         self.motion = MotionRuntime()
                         self.motion.log_directory = directory

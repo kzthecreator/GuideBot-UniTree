@@ -1,3 +1,15 @@
+# 2026-12-10 main最终Enter前验证真实采音并完成初始化
+
+用户反馈foxy-kadthveb说双词后可能出现M260C两秒无原始音频；实际result microphone_packets/nonzero_packets均0，17.065 ready/20.253 error，旧ready只代表线程启动。core._start_audio现在调用M260C._wait_capture_ready，连续≥.2s原始帧且末包≤.5s才设置ready，静音也通过，无包/采集失败不得ready，初始化等待上限12s兼容控制口回执。原capture序号/处理链路不改。
+
+main保留第一Enter授权设备（提示改initialize），新增最后Enter。launcher仅main设置internal final_start_confirmation，VoiceWorker附StartupGate并提供带fence的startup_status/startup_confirm；激活后轮询真实准备状态，失败/EOF不启动，提前Enter被丢弃，首次最终提示前清空TTY输入缓冲，最后Enter仅release。M260C dialogue在云端+音频准备后注册门，off+暂停上传、不进入_turns/_transport_ready，等待时收维护事件，连接过期/网络重开撤销准备且保持gate未释放。release打印providerless“已就绪，请说小波…”并放行；初始化没有模型/设备加载留到最终Enter后。TaskConversation第一阶段共享owner门，后续任务无需重复确认；独立task3先speaker.start再等门，prepared动作与录音均在门后。普通工具不额外加门，但获得raw readiness检查。stop/健康watchdog/原动作初始化仍由第一Enter授权后执行。未称修复物理USB或固件断流，运行后仍保留2秒断流保护。
+
+12项专项+原测试共888单测通过/tmp/final-startup-gate-final-unit.log，main --check/py_compile/diff通过。新tests实际执行core_start_audio和M260C_capture、dialogue与task3 play（全部合成设备/网络，无真实动作/API）。修正旧gap fixture缺少capture_ready；browser monitor单测默认mock competition_active=False，显式active测试仍True，避免受宿主有人运行main锁影响。详见test/docs/startup-confirmation.md。现场待人工Enter验收；用户已授权将本轮与当前其余修改一并提交并发布到云端main。
+
+注意工作区另有其他修改：tour_integrated_05的current_pose返回4项解包修复与对应arrival_stability真实current_pose测试，此前保留未动，不属于startup改动；此次按用户“当前工作”要求一并发布，已纳入888项全量回归。
+
+---
+
 # 2026-12-10 发布main：远端审核内容已合并，最终验证通过
 
 当前整仓工作提交d9d967c，随后非强推合并origin/main的fde3809。重命名冲突保持当前GuideBot/actions与task结构，远端审核plan/release/review与旧编辑器保留在既有archive；实际动作接管PID保护与远端SIGINT延迟到取得子进程句柄后的清理修复同时保留。语音wav_info保留可配置max_duration_s，默认150秒兼容远端审核片段。合并后最终876单测通过/tmp/main-publish-final-unit.log，main --check、diff --check通过；原生代码未被远端再次修改，已编译本机默认程序，6项CTest全过。私密密钥、录音和运行缓存未入Git；误生成的CTest工作目录已移除并加入.gitignore。用户要求推送云端main，按普通快进推送发布，不覆盖远端历史。没有进行真实运动或云API实测，约2秒交接仍是预算值，point1提示音另计。
