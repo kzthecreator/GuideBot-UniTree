@@ -35,7 +35,8 @@ class VersionedAudioTests(unittest.TestCase):
             rebuilt = load_bundle(CONFIG, root=Path(directory))
             self.assertEqual(result['bundle_id'], current['definition']['bundle_id'])
             self.assertEqual(rebuilt['audio'], current['audio'])
-            self.assertEqual(len(rebuilt['audio']), 11)
+            release = json.loads((CONFIG / 'release.json').read_text())
+            self.assertEqual(len(rebuilt['audio']), sum(point['segments'] for point in release['points']))
 
     def test_unknown_source_hash_is_rejected(self):
         with self.assertRaises(FileNotFoundError):

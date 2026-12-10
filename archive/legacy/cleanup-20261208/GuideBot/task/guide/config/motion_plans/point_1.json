@@ -11,65 +11,73 @@
     "response_format": "wav"
   },
   "motion_snapshot": {
+    "B_Forearm_Converge": {
+      "sha256": "9f0f60ddb5d56491f3dbfec760166dec0b2335284a6affe109fd7195f593ab52",
+      "version": 4
+    },
+    "B_Forearm_Slant_Up": {
+      "sha256": "bfc5c37a92442e9b349d28649536b017e822913074e290d3c858cc88693362a4",
+      "version": 7
+    },
+    "B_Lifecycle_Sweep": {
+      "sha256": "5c3e09a0c2a6537282020416060d02aefd12ac15877816469f20c0ef843774c4",
+      "version": 7
+    },
+    "B_Open_Hold": {
+      "sha256": "a8f2b0423b98a9e093bde29d95d9ef53004d29d3a240a2959881020b001cbaf1",
+      "version": 6
+    },
     "B_Single_Emphasis": {
       "sha256": "a2a3ceaea9d5f71ba2e27570eaafecac89c89b282de86176ca1b34580fdacb32",
+      "version": 3
+    },
+    "B_Support_Cradle": {
+      "sha256": "97c3e455f6796e70199484dcef3e1153d83bc76414896f950215b080a616e7eb",
+      "version": 4
+    },
+    "B_Sync_Push_Pull": {
+      "sha256": "df1631138d666092895790f535f3f9b046fc31525d3b7e830ed9c1af2c17a2ad",
+      "version": 6
+    },
+    "B_Tier_Stack": {
+      "sha256": "908c7c040518825b3456dccfdabe3742ccbbff36884a56e235d40bcab15265ed",
       "version": 3
     },
     "B_Upright_Pair": {
       "sha256": "a8639c8ff865bff0f66c020d41599c06f692710bef428c7eb1d7ee1761dcc0be",
       "version": 3
     },
-    "R_Side_Present": {
-      "sha256": "f3e6ce2dad6e622881b6eaa786d01c57e01d9db2c29172a9973ce8e0b4c770fe",
-      "version": 8
-    },
-    "R_Short_Nudge": {
-      "sha256": "51110d689107d8277c45d30029438582403b59f8a40e4ac9b0eb0bca5a41f698",
+    "L_Draw_In_Hold": {
+      "sha256": "4b591002d7e610796ecda3ee5d0e4a8df285783c24652e83cb4728543b224004",
       "version": 4
     },
-    "B_Open_Hold": {
-      "sha256": "a8f2b0423b98a9e093bde29d95d9ef53004d29d3a240a2959881020b001cbaf1",
-      "version": 6
-    },
-    "B_Lifecycle_Sweep": {
-      "sha256": "5c3e09a0c2a6537282020416060d02aefd12ac15877816469f20c0ef843774c4",
-      "version": 7
-    },
-    "B_Support_Cradle": {
-      "sha256": "97c3e455f6796e70199484dcef3e1153d83bc76414896f950215b080a616e7eb",
+    "L_Short_Nudge": {
+      "sha256": "9470dc8968d5b08dad9a91dee83460a4f87120027252c224f727ed1d10e15c6d",
       "version": 4
-    },
-    "R_Single_Arm_Beat": {
-      "sha256": "d97c41c0e85be5e39aa11a37497fa67b3458600c12e615872102fbd82c5185bc",
-      "version": 5
-    },
-    "B_Tier_Stack": {
-      "sha256": "908c7c040518825b3456dccfdabe3742ccbbff36884a56e235d40bcab15265ed",
-      "version": 3
-    },
-    "B_Forearm_Slant_Up": {
-      "sha256": "bfc5c37a92442e9b349d28649536b017e822913074e290d3c858cc88693362a4",
-      "version": 7
-    },
-    "R_Center_Present": {
-      "sha256": "ef9faeac3b099e88ef47f3606b7767609c6060733ac18ead7eba44d369795fea",
-      "version": 3
     },
     "L_Side_Present": {
       "sha256": "066e5971121f307d81d6caf6b4f0afb95e9ca04b8f9f3834e17dd59b8b734b27",
       "version": 5
     },
-    "B_Forearm_Converge": {
-      "sha256": "9f0f60ddb5d56491f3dbfec760166dec0b2335284a6affe109fd7195f593ab52",
-      "version": 4
-    },
     "L_Single_Arm_Beat": {
       "sha256": "35ca940e57e1caad7458cc674c37df98ff158e7f1841b275cf2b1a4e83a33172",
       "version": 6
     },
-    "B_Neutral_Rest": {
-      "sha256": "7ac7579a561dc6b93e4c9041fdf6fc7e75c4b0e9652f7d44045e85f112c32684",
+    "R_Center_Present": {
+      "sha256": "ef9faeac3b099e88ef47f3606b7767609c6060733ac18ead7eba44d369795fea",
+      "version": 3
+    },
+    "R_Short_Nudge": {
+      "sha256": "51110d689107d8277c45d30029438582403b59f8a40e4ac9b0eb0bca5a41f698",
       "version": 4
+    },
+    "R_Side_Present": {
+      "sha256": "f3e6ce2dad6e622881b6eaa786d01c57e01d9db2c29172a9973ce8e0b4c770fe",
+      "version": 8
+    },
+    "R_Single_Arm_Beat": {
+      "sha256": "d97c41c0e85be5e39aa11a37497fa67b3458600c12e615872102fbd82c5185bc",
+      "version": 5
     }
   },
   "segments": [
@@ -382,11 +390,22 @@
             "keyframes": [
               {
                 "frame": 0,
-                "unit": 11
+                "unit": 4
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 0.988
+            "hold_s": 0,
+            "transition_s": 0.85
+          },
+          {
+            "action": "B_Upright_Pair",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 14
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
           },
           {
             "action": "B_Open_Hold",
@@ -396,8 +415,8 @@
                 "unit": 24
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 0.944
+            "hold_s": 0,
+            "transition_s": 0.5
           }
         ],
         "excluded": [],
@@ -897,41 +916,74 @@
                 "unit": 6
               }
             ],
-            "hold_s": 0.0,
+            "hold_s": 0,
             "transition_s": 0.944
           },
           {
-            "action": "B_Upright_Pair",
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 2,
+                "unit": 16
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.5
+          },
+          {
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 2,
+                "unit": 20
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.45
+          },
+          {
+            "action": "L_Short_Nudge",
             "keyframes": [
               {
                 "frame": 0,
-                "unit": 14
+                "unit": 27
               }
             ],
-            "hold_s": 0.0,
+            "hold_s": 0,
             "transition_s": 1.0
           },
           {
-            "action": "R_Short_Nudge",
+            "action": "B_Single_Emphasis",
             "keyframes": [
               {
-                "frame": 1,
-                "unit": 31
+                "frame": 2,
+                "unit": 52
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 0.866
+            "hold_s": 0,
+            "transition_s": 0.5
           },
           {
-            "action": "R_Short_Nudge",
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 54
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.388
+          },
+          {
+            "action": "B_Single_Emphasis",
             "keyframes": [
               {
                 "frame": 1,
-                "unit": 41
+                "unit": 57
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 0.5
+            "hold_s": 0,
+            "transition_s": 0.388
           },
           {
             "action": "B_Forearm_Slant_Up",
@@ -941,8 +993,8 @@
                 "unit": 64
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 0.983
+            "hold_s": 0,
+            "transition_s": 1.0
           }
         ],
         "excluded": [],
@@ -964,11 +1016,11 @@
     },
     {
       "start_s": 24.7845,
-      "end_s": 43.11779166666667,
+      "end_s": 51.033375,
       "prefix_s": 0.0,
       "suffix_s": 0.0,
       "prepared": {
-        "text": "同时，项目位于珠海产业高地南屏科技工业园核心区域，这片不到全市 1% 工业用地的区域，创造了全市近四分之一的工业增加值，8 平方公里的土地实现了 1300 亿工业产值，亩产水平位居全国领先。",
+        "text": "同时，项目位于珠海产业高地南屏科技工业园核心区域，这片不到全市 1% 工业用地的区域，创造了全市近四分之一的工业增加值，8 平方公里的土地实现了 1300 亿工业产值，亩产水平位居全国领先。我们的创港人大代表联络站设立于此，就是为了立足产业前沿，更好地服务产业发展、助力企业成长。",
         "anchors": [
           {
             "index": 0,
@@ -1529,29 +1581,338 @@
             "text": "先",
             "text_offset": 93,
             "start": 17.75
+          },
+          {
+            "index": 80,
+            "unit_id": 80,
+            "text": "我",
+            "text_offset": 95,
+            "start": 18.38329166666667
+          },
+          {
+            "index": 81,
+            "unit_id": 81,
+            "text": "们",
+            "text_offset": 96,
+            "start": 18.463291666666667
+          },
+          {
+            "index": 82,
+            "unit_id": 82,
+            "text": "的",
+            "text_offset": 97,
+            "start": 18.583291666666668
+          },
+          {
+            "index": 83,
+            "unit_id": 83,
+            "text": "创",
+            "text_offset": 98,
+            "start": 18.663291666666666
+          },
+          {
+            "index": 84,
+            "unit_id": 84,
+            "text": "港",
+            "text_offset": 99,
+            "start": 18.803291666666667
+          },
+          {
+            "index": 85,
+            "unit_id": 85,
+            "text": "人",
+            "text_offset": 100,
+            "start": 18.983291666666666
+          },
+          {
+            "index": 86,
+            "unit_id": 86,
+            "text": "大",
+            "text_offset": 101,
+            "start": 19.103291666666667
+          },
+          {
+            "index": 87,
+            "unit_id": 87,
+            "text": "代",
+            "text_offset": 102,
+            "start": 19.283291666666667
+          },
+          {
+            "index": 88,
+            "unit_id": 88,
+            "text": "表",
+            "text_offset": 103,
+            "start": 19.403291666666668
+          },
+          {
+            "index": 89,
+            "unit_id": 89,
+            "text": "联",
+            "text_offset": 104,
+            "start": 19.583291666666668
+          },
+          {
+            "index": 90,
+            "unit_id": 90,
+            "text": "络",
+            "text_offset": 105,
+            "start": 19.70329166666667
+          },
+          {
+            "index": 91,
+            "unit_id": 91,
+            "text": "站",
+            "text_offset": 106,
+            "start": 19.86329166666667
+          },
+          {
+            "index": 92,
+            "unit_id": 92,
+            "text": "设",
+            "text_offset": 107,
+            "start": 20.103291666666667
+          },
+          {
+            "index": 93,
+            "unit_id": 93,
+            "text": "立",
+            "text_offset": 108,
+            "start": 20.223291666666668
+          },
+          {
+            "index": 94,
+            "unit_id": 94,
+            "text": "于",
+            "text_offset": 109,
+            "start": 20.36329166666667
+          },
+          {
+            "index": 95,
+            "unit_id": 95,
+            "text": "此",
+            "text_offset": 110,
+            "start": 20.583291666666668
+          },
+          {
+            "index": 96,
+            "unit_id": 96,
+            "text": "就",
+            "text_offset": 112,
+            "start": 21.00329166666667
+          },
+          {
+            "index": 97,
+            "unit_id": 97,
+            "text": "是",
+            "text_offset": 113,
+            "start": 21.18329166666667
+          },
+          {
+            "index": 98,
+            "unit_id": 98,
+            "text": "为",
+            "text_offset": 114,
+            "start": 21.303291666666667
+          },
+          {
+            "index": 99,
+            "unit_id": 99,
+            "text": "了",
+            "text_offset": 115,
+            "start": 21.483291666666666
+          },
+          {
+            "index": 100,
+            "unit_id": 100,
+            "text": "立",
+            "text_offset": 116,
+            "start": 21.663291666666666
+          },
+          {
+            "index": 101,
+            "unit_id": 101,
+            "text": "足",
+            "text_offset": 117,
+            "start": 21.843291666666666
+          },
+          {
+            "index": 102,
+            "unit_id": 102,
+            "text": "产",
+            "text_offset": 118,
+            "start": 22.02329166666667
+          },
+          {
+            "index": 103,
+            "unit_id": 103,
+            "text": "业",
+            "text_offset": 119,
+            "start": 22.18329166666667
+          },
+          {
+            "index": 104,
+            "unit_id": 104,
+            "text": "前",
+            "text_offset": 120,
+            "start": 22.36329166666667
+          },
+          {
+            "index": 105,
+            "unit_id": 105,
+            "text": "沿",
+            "text_offset": 121,
+            "start": 22.583291666666668
+          },
+          {
+            "index": 106,
+            "unit_id": 106,
+            "text": "更",
+            "text_offset": 123,
+            "start": 23.02329166666667
+          },
+          {
+            "index": 107,
+            "unit_id": 107,
+            "text": "好",
+            "text_offset": 124,
+            "start": 23.20329166666667
+          },
+          {
+            "index": 108,
+            "unit_id": 108,
+            "text": "地",
+            "text_offset": 125,
+            "start": 23.38329166666667
+          },
+          {
+            "index": 109,
+            "unit_id": 109,
+            "text": "服",
+            "text_offset": 126,
+            "start": 23.50329166666667
+          },
+          {
+            "index": 110,
+            "unit_id": 110,
+            "text": "务",
+            "text_offset": 127,
+            "start": 23.663291666666666
+          },
+          {
+            "index": 111,
+            "unit_id": 111,
+            "text": "产",
+            "text_offset": 128,
+            "start": 23.843291666666666
+          },
+          {
+            "index": 112,
+            "unit_id": 112,
+            "text": "业",
+            "text_offset": 129,
+            "start": 23.983291666666666
+          },
+          {
+            "index": 113,
+            "unit_id": 113,
+            "text": "发",
+            "text_offset": 130,
+            "start": 24.143291666666666
+          },
+          {
+            "index": 114,
+            "unit_id": 114,
+            "text": "展",
+            "text_offset": 131,
+            "start": 24.36329166666667
+          },
+          {
+            "index": 115,
+            "unit_id": 115,
+            "text": "助",
+            "text_offset": 133,
+            "start": 24.723291666666668
+          },
+          {
+            "index": 116,
+            "unit_id": 116,
+            "text": "力",
+            "text_offset": 134,
+            "start": 24.903291666666668
+          },
+          {
+            "index": 117,
+            "unit_id": 117,
+            "text": "企",
+            "text_offset": 135,
+            "start": 25.103291666666667
+          },
+          {
+            "index": 118,
+            "unit_id": 118,
+            "text": "业",
+            "text_offset": 136,
+            "start": 25.283291666666667
+          },
+          {
+            "index": 119,
+            "unit_id": 119,
+            "text": "成",
+            "text_offset": 137,
+            "start": 25.463291666666667
+          },
+          {
+            "index": 120,
+            "unit_id": 120,
+            "text": "长",
+            "text_offset": 138,
+            "start": 25.623291666666667
           }
         ],
         "plans": [
           {
-            "action": "B_Forearm_Converge",
+            "action": "R_Center_Present",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 4
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.932
+          },
+          {
+            "action": "B_Sync_Push_Pull",
             "keyframes": [
               {
                 "frame": 1,
                 "unit": 19
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 1.0
+            "hold_s": 0,
+            "transition_s": 0.924
           },
           {
-            "action": "B_Single_Emphasis",
+            "action": "L_Side_Present",
             "keyframes": [
               {
-                "frame": 1,
-                "unit": 29
+                "frame": 0,
+                "unit": 23
               }
             ],
-            "hold_s": 0.25,
+            "hold_s": 0,
+            "transition_s": 0.826
+          },
+          {
+            "action": "R_Single_Arm_Beat",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 37
+              }
+            ],
+            "hold_s": 0,
             "transition_s": 1.0
           },
           {
@@ -1562,8 +1923,8 @@
                 "unit": 53
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 1.0
+            "hold_s": 0,
+            "transition_s": 0.904
           },
           {
             "action": "B_Open_Hold",
@@ -1573,7 +1934,7 @@
                 "unit": 64
               }
             ],
-            "hold_s": 0.0,
+            "hold_s": 0,
             "transition_s": 0.807
           },
           {
@@ -1584,8 +1945,63 @@
                 "unit": 78
               }
             ],
-            "hold_s": 0.0,
+            "hold_s": 0,
             "transition_s": 0.669
+          },
+          {
+            "action": "L_Draw_In_Hold",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 83
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
+          },
+          {
+            "action": "R_Center_Present",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 95
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
+          },
+          {
+            "action": "B_Upright_Pair",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 101
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
+          },
+          {
+            "action": "B_Support_Cradle",
+            "keyframes": [
+              {
+                "frame": 1,
+                "unit": 109
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.984
+          },
+          {
+            "action": "B_Open_Hold",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 115
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.829
           }
         ],
         "excluded": [],
@@ -1599,344 +2015,19 @@
             "map_version": 2,
             "sentence_id": "point_1:2:0",
             "offset_samples": 0,
-            "source_pcm_sha256": "9a4732408625652f8c98f39019d8adcce8141ad7c13bf3d2bf53b23a21dea75e",
+            "source_pcm_sha256": "9378d0e43e5ac1c33a48f88d0bdbe19c2ab8ddd9883bd000b9c64087b727d143",
             "selection_reason": "independent_segment_start"
-          }
-        ]
-      }
-    },
-    {
-      "start_s": 43.11779166666667,
-      "end_s": 51.033375,
-      "prefix_s": 0.0,
-      "suffix_s": 0.0,
-      "prepared": {
-        "text": "我们的创港人大代表联络站设立于此，就是为了立足产业前沿，更好地服务产业发展、助力企业成长。",
-        "anchors": [
-          {
-            "index": 0,
-            "unit_id": 0,
-            "text": "我",
-            "text_offset": 0,
-            "start": 0.05
           },
           {
-            "index": 1,
-            "unit_id": 1,
-            "text": "们",
-            "text_offset": 1,
-            "start": 0.13
-          },
-          {
-            "index": 2,
-            "unit_id": 2,
-            "text": "的",
-            "text_offset": 2,
-            "start": 0.25
-          },
-          {
-            "index": 3,
-            "unit_id": 3,
-            "text": "创",
-            "text_offset": 3,
-            "start": 0.33
-          },
-          {
-            "index": 4,
-            "unit_id": 4,
-            "text": "港",
-            "text_offset": 4,
-            "start": 0.47
-          },
-          {
-            "index": 5,
-            "unit_id": 5,
-            "text": "人",
-            "text_offset": 5,
-            "start": 0.65
-          },
-          {
-            "index": 6,
-            "unit_id": 6,
-            "text": "大",
-            "text_offset": 6,
-            "start": 0.77
-          },
-          {
-            "index": 7,
-            "unit_id": 7,
-            "text": "代",
-            "text_offset": 7,
-            "start": 0.95
-          },
-          {
-            "index": 8,
-            "unit_id": 8,
-            "text": "表",
-            "text_offset": 8,
-            "start": 1.07
-          },
-          {
-            "index": 9,
-            "unit_id": 9,
-            "text": "联",
-            "text_offset": 9,
-            "start": 1.25
-          },
-          {
-            "index": 10,
-            "unit_id": 10,
-            "text": "络",
-            "text_offset": 10,
-            "start": 1.37
-          },
-          {
-            "index": 11,
-            "unit_id": 11,
-            "text": "站",
-            "text_offset": 11,
-            "start": 1.53
-          },
-          {
-            "index": 12,
-            "unit_id": 12,
-            "text": "设",
-            "text_offset": 12,
-            "start": 1.77
-          },
-          {
-            "index": 13,
-            "unit_id": 13,
-            "text": "立",
-            "text_offset": 13,
-            "start": 1.89
-          },
-          {
-            "index": 14,
-            "unit_id": 14,
-            "text": "于",
-            "text_offset": 14,
-            "start": 2.03
-          },
-          {
-            "index": 15,
-            "unit_id": 15,
-            "text": "此",
-            "text_offset": 15,
-            "start": 2.25
-          },
-          {
-            "index": 16,
-            "unit_id": 16,
-            "text": "就",
-            "text_offset": 17,
-            "start": 2.67
-          },
-          {
-            "index": 17,
-            "unit_id": 17,
-            "text": "是",
-            "text_offset": 18,
-            "start": 2.85
-          },
-          {
-            "index": 18,
-            "unit_id": 18,
-            "text": "为",
-            "text_offset": 19,
-            "start": 2.97
-          },
-          {
-            "index": 19,
-            "unit_id": 19,
-            "text": "了",
-            "text_offset": 20,
-            "start": 3.15
-          },
-          {
-            "index": 20,
-            "unit_id": 20,
-            "text": "立",
-            "text_offset": 21,
-            "start": 3.33
-          },
-          {
-            "index": 21,
-            "unit_id": 21,
-            "text": "足",
-            "text_offset": 22,
-            "start": 3.51
-          },
-          {
-            "index": 22,
-            "unit_id": 22,
-            "text": "产",
-            "text_offset": 23,
-            "start": 3.69
-          },
-          {
-            "index": 23,
-            "unit_id": 23,
-            "text": "业",
-            "text_offset": 24,
-            "start": 3.85
-          },
-          {
-            "index": 24,
-            "unit_id": 24,
-            "text": "前",
-            "text_offset": 25,
-            "start": 4.03
-          },
-          {
-            "index": 25,
-            "unit_id": 25,
-            "text": "沿",
-            "text_offset": 26,
-            "start": 4.25
-          },
-          {
-            "index": 26,
-            "unit_id": 26,
-            "text": "更",
-            "text_offset": 28,
-            "start": 4.69
-          },
-          {
-            "index": 27,
-            "unit_id": 27,
-            "text": "好",
-            "text_offset": 29,
-            "start": 4.87
-          },
-          {
-            "index": 28,
-            "unit_id": 28,
-            "text": "地",
-            "text_offset": 30,
-            "start": 5.05
-          },
-          {
-            "index": 29,
-            "unit_id": 29,
-            "text": "服",
-            "text_offset": 31,
-            "start": 5.17
-          },
-          {
-            "index": 30,
-            "unit_id": 30,
-            "text": "务",
-            "text_offset": 32,
-            "start": 5.33
-          },
-          {
-            "index": 31,
-            "unit_id": 31,
-            "text": "产",
-            "text_offset": 33,
-            "start": 5.51
-          },
-          {
-            "index": 32,
-            "unit_id": 32,
-            "text": "业",
-            "text_offset": 34,
-            "start": 5.65
-          },
-          {
-            "index": 33,
-            "unit_id": 33,
-            "text": "发",
-            "text_offset": 35,
-            "start": 5.81
-          },
-          {
-            "index": 34,
-            "unit_id": 34,
-            "text": "展",
-            "text_offset": 36,
-            "start": 6.03
-          },
-          {
-            "index": 35,
-            "unit_id": 35,
-            "text": "助",
-            "text_offset": 38,
-            "start": 6.39
-          },
-          {
-            "index": 36,
-            "unit_id": 36,
-            "text": "力",
-            "text_offset": 39,
-            "start": 6.57
-          },
-          {
-            "index": 37,
-            "unit_id": 37,
-            "text": "企",
-            "text_offset": 40,
-            "start": 6.77
-          },
-          {
-            "index": 38,
-            "unit_id": 38,
-            "text": "业",
-            "text_offset": 41,
-            "start": 6.95
-          },
-          {
-            "index": 39,
-            "unit_id": 39,
-            "text": "成",
-            "text_offset": 42,
-            "start": 7.13
-          },
-          {
-            "index": 40,
-            "unit_id": 40,
-            "text": "长",
-            "text_offset": 43,
-            "start": 7.29
-          }
-        ],
-        "plans": [
-          {
-            "action": "R_Center_Present",
-            "keyframes": [
-              {
-                "frame": 0,
-                "unit": 15
-              }
-            ],
-            "hold_s": 0.0,
-            "transition_s": 0.932
-          },
-          {
-            "action": "B_Support_Cradle",
-            "keyframes": [
-              {
-                "frame": 1,
-                "unit": 29
-              }
-            ],
-            "hold_s": 0.0,
-            "transition_s": 0.741
-          }
-        ],
-        "excluded": [],
-        "resume_points": [
-          {
-            "text_offset": 0,
-            "start_s": 0.0,
-            "offset_s": 0.0,
+            "text_offset": 95,
+            "start_s": 18.333291666666668,
+            "offset_s": 18.333291666666668,
             "opening": "我们的创港人大代表联络站设立于此，就是为了立足产业前沿，更好地服务产业发展、助力企业成长。",
             "kind": "segment_start",
             "map_version": 2,
             "sentence_id": "point_1:3:0",
-            "offset_samples": 0,
-            "source_pcm_sha256": "ac3a282d6282d7b21c36e97dab834294234cea54ab7c19dbbdb1d20669a441ed",
+            "offset_samples": 439999,
+            "source_pcm_sha256": "9378d0e43e5ac1c33a48f88d0bdbe19c2ab8ddd9883bd000b9c64087b727d143",
             "selection_reason": "independent_segment_start"
           }
         ]
@@ -1944,11 +2035,11 @@
     },
     {
       "start_s": 51.033375,
-      "end_s": 99.57154166666666,
+      "end_s": 165.15108333333333,
       "prefix_s": 0.0,
       "suffix_s": 0.0,
       "prepared": {
-        "text": "项目总占地面积 8.7 万平方米，总建筑面积近 50 万平方米，为不同发展阶段的企业，量身打造了 5 种全生命周期产业载体：针对初创型科技企业，打造了可拎包入驻的孵化器，目前已集聚 20 多位博士、40 多位硕士，还有众多海外及港澳科技人才；针对生产实验型企业，配备了可承接小试、中试的研发产业楼；针对高速成长型企业，建设了 3 栋甲级标准研发办公楼；针对上市公司、独角兽企业，规划了 15 栋多层总部办公楼；针对生物医药创新企业，我们还与暨南大学联合打造了生物医药创新中心，为产业发展提供专业支撑。",
+        "text": "项目总占地面积 8.7 万平方米，总建筑面积近 50 万平方米，为不同发展阶段的企业，量身打造了 5 种全生命周期产业载体：针对初创型科技企业，打造了可拎包入驻的孵化器，目前已集聚 20 多位博士、40 多位硕士，还有众多海外及港澳科技人才；针对生产实验型企业，配备了可承接小试、中试的研发产业楼；针对高速成长型企业，建设了 3 栋甲级标准研发办公楼；针对上市公司、独角兽企业，规划了 15 栋多层总部办公楼；针对生物医药创新企业，我们还与暨南大学联合打造了生物医药创新中心，为产业发展提供专业支撑。除了完善的产业载体，为了让企业安心发展、人才安居乐业，园区还打造了 5 大完善的配套体系：第一，有 2200 套多样化人才公寓，不仅有针对新来珠人才的 “一免两减” 免费入住人才房，还有纳入保障房系统的保障性住房，以及提供酒店式服务的 1-3 房不同户型人才公寓；第二，建有 2 大产业邻里中心，涵盖餐饮、购物、运动、文化娱乐、日常便民等各类功能，足不出园就能满足生活所需；第三，配备 2 家不同档次酒店，包括全球连锁的四星级城际酒店，以及知名的商务全季酒店，满足企业商务接待需求；第四，打造了可容纳 1200 人的会展中心，为企业商务交流提供平台；第五，园区内还规划了环绕式跑道、篮球场、匹克球场、健身房等多种运动休闲设施，让大家在工作之余，能随时享受运动的乐趣。",
         "anchors": [
           {
             "index": 0,
@@ -3433,19 +3524,1976 @@
             "text": "撑",
             "text_offset": 248,
             "start": 47.904999999999994
+          },
+          {
+            "index": 212,
+            "unit_id": 212,
+            "text": "除",
+            "text_offset": 250,
+            "start": 48.64816666666667
+          },
+          {
+            "index": 213,
+            "unit_id": 213,
+            "text": "了",
+            "text_offset": 251,
+            "start": 48.78816666666667
+          },
+          {
+            "index": 214,
+            "unit_id": 214,
+            "text": "完",
+            "text_offset": 252,
+            "start": 49.00816666666667
+          },
+          {
+            "index": 215,
+            "unit_id": 215,
+            "text": "善",
+            "text_offset": 253,
+            "start": 49.18816666666667
+          },
+          {
+            "index": 216,
+            "unit_id": 216,
+            "text": "的",
+            "text_offset": 254,
+            "start": 49.36816666666667
+          },
+          {
+            "index": 217,
+            "unit_id": 217,
+            "text": "产",
+            "text_offset": 255,
+            "start": 49.48816666666667
+          },
+          {
+            "index": 218,
+            "unit_id": 218,
+            "text": "业",
+            "text_offset": 256,
+            "start": 49.64816666666667
+          },
+          {
+            "index": 219,
+            "unit_id": 219,
+            "text": "载",
+            "text_offset": 257,
+            "start": 49.908166666666666
+          },
+          {
+            "index": 220,
+            "unit_id": 220,
+            "text": "体",
+            "text_offset": 258,
+            "start": 50.38816666666667
+          },
+          {
+            "index": 221,
+            "unit_id": 221,
+            "text": "为",
+            "text_offset": 260,
+            "start": 50.50816666666667
+          },
+          {
+            "index": 222,
+            "unit_id": 222,
+            "text": "了",
+            "text_offset": 261,
+            "start": 50.66816666666667
+          },
+          {
+            "index": 223,
+            "unit_id": 223,
+            "text": "让",
+            "text_offset": 262,
+            "start": 50.92816666666667
+          },
+          {
+            "index": 224,
+            "unit_id": 224,
+            "text": "企",
+            "text_offset": 263,
+            "start": 51.14816666666667
+          },
+          {
+            "index": 225,
+            "unit_id": 225,
+            "text": "业",
+            "text_offset": 264,
+            "start": 51.36816666666667
+          },
+          {
+            "index": 226,
+            "unit_id": 226,
+            "text": "安",
+            "text_offset": 265,
+            "start": 51.54816666666667
+          },
+          {
+            "index": 227,
+            "unit_id": 227,
+            "text": "心",
+            "text_offset": 266,
+            "start": 51.72816666666667
+          },
+          {
+            "index": 228,
+            "unit_id": 228,
+            "text": "发",
+            "text_offset": 267,
+            "start": 51.948166666666665
+          },
+          {
+            "index": 229,
+            "unit_id": 229,
+            "text": "展",
+            "text_offset": 268,
+            "start": 52.268166666666666
+          },
+          {
+            "index": 230,
+            "unit_id": 230,
+            "text": "人",
+            "text_offset": 270,
+            "start": 52.50816666666667
+          },
+          {
+            "index": 231,
+            "unit_id": 231,
+            "text": "才",
+            "text_offset": 271,
+            "start": 52.74816666666667
+          },
+          {
+            "index": 232,
+            "unit_id": 232,
+            "text": "安",
+            "text_offset": 272,
+            "start": 52.92816666666667
+          },
+          {
+            "index": 233,
+            "unit_id": 233,
+            "text": "居",
+            "text_offset": 273,
+            "start": 53.10816666666667
+          },
+          {
+            "index": 234,
+            "unit_id": 234,
+            "text": "乐",
+            "text_offset": 274,
+            "start": 53.32816666666667
+          },
+          {
+            "index": 235,
+            "unit_id": 235,
+            "text": "业",
+            "text_offset": 275,
+            "start": 53.82816666666667
+          },
+          {
+            "index": 236,
+            "unit_id": 236,
+            "text": "园",
+            "text_offset": 277,
+            "start": 54.088166666666666
+          },
+          {
+            "index": 237,
+            "unit_id": 237,
+            "text": "区",
+            "text_offset": 278,
+            "start": 54.26816666666667
+          },
+          {
+            "index": 238,
+            "unit_id": 238,
+            "text": "还",
+            "text_offset": 279,
+            "start": 54.448166666666665
+          },
+          {
+            "index": 239,
+            "unit_id": 239,
+            "text": "打",
+            "text_offset": 280,
+            "start": 54.62816666666667
+          },
+          {
+            "index": 240,
+            "unit_id": 240,
+            "text": "造",
+            "text_offset": 281,
+            "start": 54.808166666666665
+          },
+          {
+            "index": 241,
+            "unit_id": 241,
+            "text": "了",
+            "text_offset": 282,
+            "start": 55.04816666666667
+          },
+          {
+            "index": 242,
+            "unit_id": 242,
+            "text": "5",
+            "text_offset": 284,
+            "start": 55.28816666666667
+          },
+          {
+            "index": 243,
+            "unit_id": 243,
+            "text": "大",
+            "text_offset": 286,
+            "start": 55.46816666666667
+          },
+          {
+            "index": 244,
+            "unit_id": 244,
+            "text": "完",
+            "text_offset": 287,
+            "start": 55.68816666666667
+          },
+          {
+            "index": 245,
+            "unit_id": 245,
+            "text": "善",
+            "text_offset": 288,
+            "start": 55.82816666666667
+          },
+          {
+            "index": 246,
+            "unit_id": 246,
+            "text": "的",
+            "text_offset": 289,
+            "start": 55.948166666666665
+          },
+          {
+            "index": 247,
+            "unit_id": 247,
+            "text": "配",
+            "text_offset": 290,
+            "start": 56.14816666666667
+          },
+          {
+            "index": 248,
+            "unit_id": 248,
+            "text": "套",
+            "text_offset": 291,
+            "start": 56.36816666666667
+          },
+          {
+            "index": 249,
+            "unit_id": 249,
+            "text": "体",
+            "text_offset": 292,
+            "start": 56.567166666666665
+          },
+          {
+            "index": 250,
+            "unit_id": 250,
+            "text": "系",
+            "text_offset": 293,
+            "start": 56.92816666666667
+          },
+          {
+            "index": 251,
+            "unit_id": 251,
+            "text": "第",
+            "text_offset": 295,
+            "start": 57.10816666666667
+          },
+          {
+            "index": 252,
+            "unit_id": 252,
+            "text": "一",
+            "text_offset": 296,
+            "start": 57.64816666666667
+          },
+          {
+            "index": 253,
+            "unit_id": 253,
+            "text": "有",
+            "text_offset": 298,
+            "start": 57.96816666666667
+          },
+          {
+            "index": 254,
+            "unit_id": 254,
+            "text": "2200",
+            "text_offset": 300,
+            "start": 58.20816666666667
+          },
+          {
+            "index": 255,
+            "unit_id": 255,
+            "text": "套",
+            "text_offset": 305,
+            "start": 58.42816666666667
+          },
+          {
+            "index": 256,
+            "unit_id": 256,
+            "text": "多",
+            "text_offset": 306,
+            "start": 58.64816666666667
+          },
+          {
+            "index": 257,
+            "unit_id": 257,
+            "text": "样",
+            "text_offset": 307,
+            "start": 58.84816666666667
+          },
+          {
+            "index": 258,
+            "unit_id": 258,
+            "text": "化",
+            "text_offset": 308,
+            "start": 59.088166666666666
+          },
+          {
+            "index": 259,
+            "unit_id": 259,
+            "text": "人",
+            "text_offset": 309,
+            "start": 59.42816666666667
+          },
+          {
+            "index": 260,
+            "unit_id": 260,
+            "text": "才",
+            "text_offset": 310,
+            "start": 59.60816666666667
+          },
+          {
+            "index": 261,
+            "unit_id": 261,
+            "text": "公",
+            "text_offset": 311,
+            "start": 59.808166666666665
+          },
+          {
+            "index": 262,
+            "unit_id": 262,
+            "text": "寓",
+            "text_offset": 312,
+            "start": 59.92816666666667
+          },
+          {
+            "index": 263,
+            "unit_id": 263,
+            "text": "不",
+            "text_offset": 314,
+            "start": 60.14816666666667
+          },
+          {
+            "index": 264,
+            "unit_id": 264,
+            "text": "仅",
+            "text_offset": 315,
+            "start": 60.70816666666667
+          },
+          {
+            "index": 265,
+            "unit_id": 265,
+            "text": "有",
+            "text_offset": 316,
+            "start": 60.82816666666667
+          },
+          {
+            "index": 266,
+            "unit_id": 266,
+            "text": "针",
+            "text_offset": 317,
+            "start": 61.00816666666667
+          },
+          {
+            "index": 267,
+            "unit_id": 267,
+            "text": "对",
+            "text_offset": 318,
+            "start": 61.24816666666667
+          },
+          {
+            "index": 268,
+            "unit_id": 268,
+            "text": "新",
+            "text_offset": 319,
+            "start": 61.448166666666665
+          },
+          {
+            "index": 269,
+            "unit_id": 269,
+            "text": "来",
+            "text_offset": 320,
+            "start": 61.68816666666667
+          },
+          {
+            "index": 270,
+            "unit_id": 270,
+            "text": "珠",
+            "text_offset": 321,
+            "start": 61.84816666666667
+          },
+          {
+            "index": 271,
+            "unit_id": 271,
+            "text": "人",
+            "text_offset": 322,
+            "start": 62.02816666666667
+          },
+          {
+            "index": 272,
+            "unit_id": 272,
+            "text": "才",
+            "text_offset": 323,
+            "start": 62.22816666666667
+          },
+          {
+            "index": 273,
+            "unit_id": 273,
+            "text": "的",
+            "text_offset": 324,
+            "start": 62.42816666666667
+          },
+          {
+            "index": 274,
+            "unit_id": 274,
+            "text": "一",
+            "text_offset": 327,
+            "start": 62.64816666666667
+          },
+          {
+            "index": 275,
+            "unit_id": 275,
+            "text": "免",
+            "text_offset": 328,
+            "start": 62.88816666666667
+          },
+          {
+            "index": 276,
+            "unit_id": 276,
+            "text": "两",
+            "text_offset": 329,
+            "start": 63.088166666666666
+          },
+          {
+            "index": 277,
+            "unit_id": 277,
+            "text": "减",
+            "text_offset": 330,
+            "start": 63.308166666666665
+          },
+          {
+            "index": 278,
+            "unit_id": 278,
+            "text": "免",
+            "text_offset": 333,
+            "start": 63.56816666666667
+          },
+          {
+            "index": 279,
+            "unit_id": 279,
+            "text": "费",
+            "text_offset": 334,
+            "start": 63.84816666666667
+          },
+          {
+            "index": 280,
+            "unit_id": 280,
+            "text": "入",
+            "text_offset": 335,
+            "start": 64.06816666666667
+          },
+          {
+            "index": 281,
+            "unit_id": 281,
+            "text": "住",
+            "text_offset": 336,
+            "start": 64.24816666666666
+          },
+          {
+            "index": 282,
+            "unit_id": 282,
+            "text": "人",
+            "text_offset": 337,
+            "start": 64.38816666666666
+          },
+          {
+            "index": 283,
+            "unit_id": 283,
+            "text": "才",
+            "text_offset": 338,
+            "start": 64.58816666666667
+          },
+          {
+            "index": 284,
+            "unit_id": 284,
+            "text": "房",
+            "text_offset": 339,
+            "start": 64.70816666666667
+          },
+          {
+            "index": 285,
+            "unit_id": 285,
+            "text": "还",
+            "text_offset": 341,
+            "start": 64.94816666666667
+          },
+          {
+            "index": 286,
+            "unit_id": 286,
+            "text": "有",
+            "text_offset": 342,
+            "start": 65.48816666666667
+          },
+          {
+            "index": 287,
+            "unit_id": 287,
+            "text": "纳",
+            "text_offset": 343,
+            "start": 65.70816666666667
+          },
+          {
+            "index": 288,
+            "unit_id": 288,
+            "text": "入",
+            "text_offset": 344,
+            "start": 65.90816666666667
+          },
+          {
+            "index": 289,
+            "unit_id": 289,
+            "text": "保",
+            "text_offset": 345,
+            "start": 66.12816666666667
+          },
+          {
+            "index": 290,
+            "unit_id": 290,
+            "text": "障",
+            "text_offset": 346,
+            "start": 66.32816666666668
+          },
+          {
+            "index": 291,
+            "unit_id": 291,
+            "text": "房",
+            "text_offset": 347,
+            "start": 66.50816666666667
+          },
+          {
+            "index": 292,
+            "unit_id": 292,
+            "text": "系",
+            "text_offset": 348,
+            "start": 66.68816666666666
+          },
+          {
+            "index": 293,
+            "unit_id": 293,
+            "text": "统",
+            "text_offset": 349,
+            "start": 66.86816666666667
+          },
+          {
+            "index": 294,
+            "unit_id": 294,
+            "text": "的",
+            "text_offset": 350,
+            "start": 67.06816666666667
+          },
+          {
+            "index": 295,
+            "unit_id": 295,
+            "text": "保",
+            "text_offset": 351,
+            "start": 67.24816666666666
+          },
+          {
+            "index": 296,
+            "unit_id": 296,
+            "text": "障",
+            "text_offset": 352,
+            "start": 67.46816666666666
+          },
+          {
+            "index": 297,
+            "unit_id": 297,
+            "text": "性",
+            "text_offset": 353,
+            "start": 67.66816666666666
+          },
+          {
+            "index": 298,
+            "unit_id": 298,
+            "text": "住",
+            "text_offset": 354,
+            "start": 67.84816666666667
+          },
+          {
+            "index": 299,
+            "unit_id": 299,
+            "text": "房",
+            "text_offset": 355,
+            "start": 68.02816666666666
+          },
+          {
+            "index": 300,
+            "unit_id": 300,
+            "text": "以",
+            "text_offset": 357,
+            "start": 68.22816666666667
+          },
+          {
+            "index": 301,
+            "unit_id": 301,
+            "text": "及",
+            "text_offset": 358,
+            "start": 68.62816666666667
+          },
+          {
+            "index": 302,
+            "unit_id": 302,
+            "text": "提",
+            "text_offset": 359,
+            "start": 68.84816666666667
+          },
+          {
+            "index": 303,
+            "unit_id": 303,
+            "text": "供",
+            "text_offset": 360,
+            "start": 69.10816666666668
+          },
+          {
+            "index": 304,
+            "unit_id": 304,
+            "text": "酒",
+            "text_offset": 361,
+            "start": 69.30816666666666
+          },
+          {
+            "index": 305,
+            "unit_id": 305,
+            "text": "店",
+            "text_offset": 362,
+            "start": 69.66816666666666
+          },
+          {
+            "index": 306,
+            "unit_id": 306,
+            "text": "式",
+            "text_offset": 363,
+            "start": 69.80816666666666
+          },
+          {
+            "index": 307,
+            "unit_id": 307,
+            "text": "服",
+            "text_offset": 364,
+            "start": 70.00816666666667
+          },
+          {
+            "index": 308,
+            "unit_id": 308,
+            "text": "务",
+            "text_offset": 365,
+            "start": 70.16816666666666
+          },
+          {
+            "index": 309,
+            "unit_id": 309,
+            "text": "的",
+            "text_offset": 366,
+            "start": 70.30816666666666
+          },
+          {
+            "index": 310,
+            "unit_id": 310,
+            "text": "1",
+            "text_offset": 368,
+            "start": 70.54816666666667
+          },
+          {
+            "index": 311,
+            "unit_id": 311,
+            "text": "3",
+            "text_offset": 370,
+            "start": 70.72816666666667
+          },
+          {
+            "index": 312,
+            "unit_id": 312,
+            "text": "房",
+            "text_offset": 372,
+            "start": 70.96816666666666
+          },
+          {
+            "index": 313,
+            "unit_id": 313,
+            "text": "不",
+            "text_offset": 373,
+            "start": 71.20816666666667
+          },
+          {
+            "index": 314,
+            "unit_id": 314,
+            "text": "同",
+            "text_offset": 374,
+            "start": 71.44816666666667
+          },
+          {
+            "index": 315,
+            "unit_id": 315,
+            "text": "户",
+            "text_offset": 375,
+            "start": 71.60816666666668
+          },
+          {
+            "index": 316,
+            "unit_id": 316,
+            "text": "型",
+            "text_offset": 376,
+            "start": 71.80816666666666
+          },
+          {
+            "index": 317,
+            "unit_id": 317,
+            "text": "人",
+            "text_offset": 377,
+            "start": 71.98816666666667
+          },
+          {
+            "index": 318,
+            "unit_id": 318,
+            "text": "才",
+            "text_offset": 378,
+            "start": 72.18816666666666
+          },
+          {
+            "index": 319,
+            "unit_id": 319,
+            "text": "公",
+            "text_offset": 379,
+            "start": 72.36816666666667
+          },
+          {
+            "index": 320,
+            "unit_id": 320,
+            "text": "寓",
+            "text_offset": 380,
+            "start": 72.54816666666667
+          },
+          {
+            "index": 321,
+            "unit_id": 321,
+            "text": "第",
+            "text_offset": 382,
+            "start": 72.72816666666667
+          },
+          {
+            "index": 322,
+            "unit_id": 322,
+            "text": "二",
+            "text_offset": 383,
+            "start": 73.26816666666667
+          },
+          {
+            "index": 323,
+            "unit_id": 323,
+            "text": "建",
+            "text_offset": 385,
+            "start": 73.48816666666667
+          },
+          {
+            "index": 324,
+            "unit_id": 324,
+            "text": "有",
+            "text_offset": 386,
+            "start": 73.92816666666667
+          },
+          {
+            "index": 325,
+            "unit_id": 325,
+            "text": "2",
+            "text_offset": 388,
+            "start": 74.16816666666666
+          },
+          {
+            "index": 326,
+            "unit_id": 326,
+            "text": "大",
+            "text_offset": 390,
+            "start": 74.42816666666667
+          },
+          {
+            "index": 327,
+            "unit_id": 327,
+            "text": "产",
+            "text_offset": 391,
+            "start": 74.70816666666667
+          },
+          {
+            "index": 328,
+            "unit_id": 328,
+            "text": "业",
+            "text_offset": 392,
+            "start": 74.94816666666667
+          },
+          {
+            "index": 329,
+            "unit_id": 329,
+            "text": "邻",
+            "text_offset": 393,
+            "start": 75.16816666666666
+          },
+          {
+            "index": 330,
+            "unit_id": 330,
+            "text": "里",
+            "text_offset": 394,
+            "start": 75.32816666666668
+          },
+          {
+            "index": 331,
+            "unit_id": 331,
+            "text": "中",
+            "text_offset": 395,
+            "start": 75.48816666666667
+          },
+          {
+            "index": 332,
+            "unit_id": 332,
+            "text": "心",
+            "text_offset": 396,
+            "start": 75.62816666666667
+          },
+          {
+            "index": 333,
+            "unit_id": 333,
+            "text": "涵",
+            "text_offset": 398,
+            "start": 75.86816666666667
+          },
+          {
+            "index": 334,
+            "unit_id": 334,
+            "text": "盖",
+            "text_offset": 399,
+            "start": 76.40816666666667
+          },
+          {
+            "index": 335,
+            "unit_id": 335,
+            "text": "餐",
+            "text_offset": 400,
+            "start": 76.62816666666667
+          },
+          {
+            "index": 336,
+            "unit_id": 336,
+            "text": "饮",
+            "text_offset": 401,
+            "start": 76.94816666666667
+          },
+          {
+            "index": 337,
+            "unit_id": 337,
+            "text": "购",
+            "text_offset": 403,
+            "start": 77.20816666666667
+          },
+          {
+            "index": 338,
+            "unit_id": 338,
+            "text": "物",
+            "text_offset": 404,
+            "start": 77.60816666666668
+          },
+          {
+            "index": 339,
+            "unit_id": 339,
+            "text": "运",
+            "text_offset": 406,
+            "start": 77.90816666666667
+          },
+          {
+            "index": 340,
+            "unit_id": 340,
+            "text": "动",
+            "text_offset": 407,
+            "start": 78.38816666666668
+          },
+          {
+            "index": 341,
+            "unit_id": 341,
+            "text": "文",
+            "text_offset": 409,
+            "start": 78.66816666666666
+          },
+          {
+            "index": 342,
+            "unit_id": 342,
+            "text": "化",
+            "text_offset": 410,
+            "start": 79.06816666666667
+          },
+          {
+            "index": 343,
+            "unit_id": 343,
+            "text": "娱",
+            "text_offset": 411,
+            "start": 79.28816666666667
+          },
+          {
+            "index": 344,
+            "unit_id": 344,
+            "text": "乐",
+            "text_offset": 412,
+            "start": 79.48816666666667
+          },
+          {
+            "index": 345,
+            "unit_id": 345,
+            "text": "日",
+            "text_offset": 414,
+            "start": 79.68816666666666
+          },
+          {
+            "index": 346,
+            "unit_id": 346,
+            "text": "常",
+            "text_offset": 415,
+            "start": 80.08816666666667
+          },
+          {
+            "index": 347,
+            "unit_id": 347,
+            "text": "便",
+            "text_offset": 416,
+            "start": 80.26816666666667
+          },
+          {
+            "index": 348,
+            "unit_id": 348,
+            "text": "民",
+            "text_offset": 417,
+            "start": 80.48816666666667
+          },
+          {
+            "index": 349,
+            "unit_id": 349,
+            "text": "等",
+            "text_offset": 418,
+            "start": 80.68816666666666
+          },
+          {
+            "index": 350,
+            "unit_id": 350,
+            "text": "各",
+            "text_offset": 419,
+            "start": 80.86816666666667
+          },
+          {
+            "index": 351,
+            "unit_id": 351,
+            "text": "类",
+            "text_offset": 420,
+            "start": 81.10816666666668
+          },
+          {
+            "index": 352,
+            "unit_id": 352,
+            "text": "功",
+            "text_offset": 421,
+            "start": 81.32816666666668
+          },
+          {
+            "index": 353,
+            "unit_id": 353,
+            "text": "能",
+            "text_offset": 422,
+            "start": 81.52816666666666
+          },
+          {
+            "index": 354,
+            "unit_id": 354,
+            "text": "足",
+            "text_offset": 424,
+            "start": 82.06816666666667
+          },
+          {
+            "index": 355,
+            "unit_id": 355,
+            "text": "不",
+            "text_offset": 425,
+            "start": 82.24816666666666
+          },
+          {
+            "index": 356,
+            "unit_id": 356,
+            "text": "出",
+            "text_offset": 426,
+            "start": 82.36816666666667
+          },
+          {
+            "index": 357,
+            "unit_id": 357,
+            "text": "园",
+            "text_offset": 427,
+            "start": 82.56816666666667
+          },
+          {
+            "index": 358,
+            "unit_id": 358,
+            "text": "就",
+            "text_offset": 428,
+            "start": 82.84816666666667
+          },
+          {
+            "index": 359,
+            "unit_id": 359,
+            "text": "能",
+            "text_offset": 429,
+            "start": 82.98816666666667
+          },
+          {
+            "index": 360,
+            "unit_id": 360,
+            "text": "满",
+            "text_offset": 430,
+            "start": 83.14816666666667
+          },
+          {
+            "index": 361,
+            "unit_id": 361,
+            "text": "足",
+            "text_offset": 431,
+            "start": 83.38816666666668
+          },
+          {
+            "index": 362,
+            "unit_id": 362,
+            "text": "生",
+            "text_offset": 432,
+            "start": 83.62816666666667
+          },
+          {
+            "index": 363,
+            "unit_id": 363,
+            "text": "活",
+            "text_offset": 433,
+            "start": 83.80816666666666
+          },
+          {
+            "index": 364,
+            "unit_id": 364,
+            "text": "所",
+            "text_offset": 434,
+            "start": 83.96816666666666
+          },
+          {
+            "index": 365,
+            "unit_id": 365,
+            "text": "需",
+            "text_offset": 435,
+            "start": 84.22816666666667
+          },
+          {
+            "index": 366,
+            "unit_id": 366,
+            "text": "第",
+            "text_offset": 437,
+            "start": 84.78816666666667
+          },
+          {
+            "index": 367,
+            "unit_id": 367,
+            "text": "三",
+            "text_offset": 438,
+            "start": 85.00816666666667
+          },
+          {
+            "index": 368,
+            "unit_id": 368,
+            "text": "配",
+            "text_offset": 440,
+            "start": 85.48816666666667
+          },
+          {
+            "index": 369,
+            "unit_id": 369,
+            "text": "备",
+            "text_offset": 441,
+            "start": 85.68816666666666
+          },
+          {
+            "index": 370,
+            "unit_id": 370,
+            "text": "2",
+            "text_offset": 443,
+            "start": 85.92816666666667
+          },
+          {
+            "index": 371,
+            "unit_id": 371,
+            "text": "家",
+            "text_offset": 445,
+            "start": 86.16816666666668
+          },
+          {
+            "index": 372,
+            "unit_id": 372,
+            "text": "不",
+            "text_offset": 446,
+            "start": 86.34816666666667
+          },
+          {
+            "index": 373,
+            "unit_id": 373,
+            "text": "同",
+            "text_offset": 447,
+            "start": 86.52816666666666
+          },
+          {
+            "index": 374,
+            "unit_id": 374,
+            "text": "档",
+            "text_offset": 448,
+            "start": 86.70816666666667
+          },
+          {
+            "index": 375,
+            "unit_id": 375,
+            "text": "次",
+            "text_offset": 449,
+            "start": 86.88816666666668
+          },
+          {
+            "index": 376,
+            "unit_id": 376,
+            "text": "酒",
+            "text_offset": 450,
+            "start": 87.08816666666667
+          },
+          {
+            "index": 377,
+            "unit_id": 377,
+            "text": "店",
+            "text_offset": 451,
+            "start": 87.26816666666667
+          },
+          {
+            "index": 378,
+            "unit_id": 378,
+            "text": "包",
+            "text_offset": 453,
+            "start": 87.78816666666667
+          },
+          {
+            "index": 379,
+            "unit_id": 379,
+            "text": "括",
+            "text_offset": 454,
+            "start": 87.98816666666667
+          },
+          {
+            "index": 380,
+            "unit_id": 380,
+            "text": "全",
+            "text_offset": 455,
+            "start": 88.26816666666667
+          },
+          {
+            "index": 381,
+            "unit_id": 381,
+            "text": "球",
+            "text_offset": 456,
+            "start": 88.46816666666666
+          },
+          {
+            "index": 382,
+            "unit_id": 382,
+            "text": "连",
+            "text_offset": 457,
+            "start": 88.58816666666667
+          },
+          {
+            "index": 383,
+            "unit_id": 383,
+            "text": "锁",
+            "text_offset": 458,
+            "start": 88.82816666666668
+          },
+          {
+            "index": 384,
+            "unit_id": 384,
+            "text": "的",
+            "text_offset": 459,
+            "start": 89.00816666666667
+          },
+          {
+            "index": 385,
+            "unit_id": 385,
+            "text": "四",
+            "text_offset": 460,
+            "start": 89.18816666666666
+          },
+          {
+            "index": 386,
+            "unit_id": 386,
+            "text": "星",
+            "text_offset": 461,
+            "start": 89.42816666666667
+          },
+          {
+            "index": 387,
+            "unit_id": 387,
+            "text": "级",
+            "text_offset": 462,
+            "start": 89.64816666666667
+          },
+          {
+            "index": 388,
+            "unit_id": 388,
+            "text": "城",
+            "text_offset": 463,
+            "start": 89.90816666666666
+          },
+          {
+            "index": 389,
+            "unit_id": 389,
+            "text": "际",
+            "text_offset": 464,
+            "start": 90.10816666666668
+          },
+          {
+            "index": 390,
+            "unit_id": 390,
+            "text": "酒",
+            "text_offset": 465,
+            "start": 90.28816666666667
+          },
+          {
+            "index": 391,
+            "unit_id": 391,
+            "text": "店",
+            "text_offset": 466,
+            "start": 90.50816666666667
+          },
+          {
+            "index": 392,
+            "unit_id": 392,
+            "text": "以",
+            "text_offset": 468,
+            "start": 90.94816666666667
+          },
+          {
+            "index": 393,
+            "unit_id": 393,
+            "text": "及",
+            "text_offset": 469,
+            "start": 91.18816666666666
+          },
+          {
+            "index": 394,
+            "unit_id": 394,
+            "text": "知",
+            "text_offset": 470,
+            "start": 91.42816666666667
+          },
+          {
+            "index": 395,
+            "unit_id": 395,
+            "text": "名",
+            "text_offset": 471,
+            "start": 91.66816666666668
+          },
+          {
+            "index": 396,
+            "unit_id": 396,
+            "text": "的",
+            "text_offset": 472,
+            "start": 91.84816666666667
+          },
+          {
+            "index": 397,
+            "unit_id": 397,
+            "text": "商",
+            "text_offset": 473,
+            "start": 92.06816666666667
+          },
+          {
+            "index": 398,
+            "unit_id": 398,
+            "text": "务",
+            "text_offset": 474,
+            "start": 92.26816666666667
+          },
+          {
+            "index": 399,
+            "unit_id": 399,
+            "text": "全",
+            "text_offset": 475,
+            "start": 92.54816666666667
+          },
+          {
+            "index": 400,
+            "unit_id": 400,
+            "text": "季",
+            "text_offset": 476,
+            "start": 92.72816666666667
+          },
+          {
+            "index": 401,
+            "unit_id": 401,
+            "text": "酒",
+            "text_offset": 477,
+            "start": 92.96816666666666
+          },
+          {
+            "index": 402,
+            "unit_id": 402,
+            "text": "店",
+            "text_offset": 478,
+            "start": 93.40816666666666
+          },
+          {
+            "index": 403,
+            "unit_id": 403,
+            "text": "满",
+            "text_offset": 480,
+            "start": 93.64816666666667
+          },
+          {
+            "index": 404,
+            "unit_id": 404,
+            "text": "足",
+            "text_offset": 481,
+            "start": 93.88816666666668
+          },
+          {
+            "index": 405,
+            "unit_id": 405,
+            "text": "企",
+            "text_offset": 482,
+            "start": 94.10816666666668
+          },
+          {
+            "index": 406,
+            "unit_id": 406,
+            "text": "业",
+            "text_offset": 483,
+            "start": 94.30816666666666
+          },
+          {
+            "index": 407,
+            "unit_id": 407,
+            "text": "商",
+            "text_offset": 484,
+            "start": 94.42816666666667
+          },
+          {
+            "index": 408,
+            "unit_id": 408,
+            "text": "务",
+            "text_offset": 485,
+            "start": 94.60816666666668
+          },
+          {
+            "index": 409,
+            "unit_id": 409,
+            "text": "接",
+            "text_offset": 486,
+            "start": 94.76816666666667
+          },
+          {
+            "index": 410,
+            "unit_id": 410,
+            "text": "待",
+            "text_offset": 487,
+            "start": 94.90816666666666
+          },
+          {
+            "index": 411,
+            "unit_id": 411,
+            "text": "需",
+            "text_offset": 488,
+            "start": 95.16816666666668
+          },
+          {
+            "index": 412,
+            "unit_id": 412,
+            "text": "求",
+            "text_offset": 489,
+            "start": 95.82816666666668
+          },
+          {
+            "index": 413,
+            "unit_id": 413,
+            "text": "第",
+            "text_offset": 491,
+            "start": 96.04816666666667
+          },
+          {
+            "index": 414,
+            "unit_id": 414,
+            "text": "四",
+            "text_offset": 492,
+            "start": 96.48816666666667
+          },
+          {
+            "index": 415,
+            "unit_id": 415,
+            "text": "打",
+            "text_offset": 494,
+            "start": 96.70816666666667
+          },
+          {
+            "index": 416,
+            "unit_id": 416,
+            "text": "造",
+            "text_offset": 495,
+            "start": 96.90816666666666
+          },
+          {
+            "index": 417,
+            "unit_id": 417,
+            "text": "了",
+            "text_offset": 496,
+            "start": 97.08816666666667
+          },
+          {
+            "index": 418,
+            "unit_id": 418,
+            "text": "可",
+            "text_offset": 497,
+            "start": 97.24816666666666
+          },
+          {
+            "index": 419,
+            "unit_id": 419,
+            "text": "容",
+            "text_offset": 498,
+            "start": 97.42816666666667
+          },
+          {
+            "index": 420,
+            "unit_id": 420,
+            "text": "纳",
+            "text_offset": 499,
+            "start": 97.62816666666667
+          },
+          {
+            "index": 421,
+            "unit_id": 421,
+            "text": "1200",
+            "text_offset": 501,
+            "start": 97.80816666666666
+          },
+          {
+            "index": 422,
+            "unit_id": 422,
+            "text": "人",
+            "text_offset": 506,
+            "start": 97.92816666666667
+          },
+          {
+            "index": 423,
+            "unit_id": 423,
+            "text": "的",
+            "text_offset": 507,
+            "start": 98.18816666666666
+          },
+          {
+            "index": 424,
+            "unit_id": 424,
+            "text": "会",
+            "text_offset": 508,
+            "start": 98.30816666666666
+          },
+          {
+            "index": 425,
+            "unit_id": 425,
+            "text": "展",
+            "text_offset": 509,
+            "start": 98.48816666666667
+          },
+          {
+            "index": 426,
+            "unit_id": 426,
+            "text": "中",
+            "text_offset": 510,
+            "start": 98.60816666666668
+          },
+          {
+            "index": 427,
+            "unit_id": 427,
+            "text": "心",
+            "text_offset": 511,
+            "start": 98.78816666666667
+          },
+          {
+            "index": 428,
+            "unit_id": 428,
+            "text": "为",
+            "text_offset": 513,
+            "start": 98.96816666666666
+          },
+          {
+            "index": 429,
+            "unit_id": 429,
+            "text": "企",
+            "text_offset": 514,
+            "start": 99.20816666666667
+          },
+          {
+            "index": 430,
+            "unit_id": 430,
+            "text": "业",
+            "text_offset": 515,
+            "start": 99.72816666666667
+          },
+          {
+            "index": 431,
+            "unit_id": 431,
+            "text": "商",
+            "text_offset": 516,
+            "start": 99.98816666666667
+          },
+          {
+            "index": 432,
+            "unit_id": 432,
+            "text": "务",
+            "text_offset": 517,
+            "start": 100.20816666666667
+          },
+          {
+            "index": 433,
+            "unit_id": 433,
+            "text": "交",
+            "text_offset": 518,
+            "start": 100.36816666666667
+          },
+          {
+            "index": 434,
+            "unit_id": 434,
+            "text": "流",
+            "text_offset": 519,
+            "start": 100.54816666666667
+          },
+          {
+            "index": 435,
+            "unit_id": 435,
+            "text": "提",
+            "text_offset": 520,
+            "start": 100.70816666666667
+          },
+          {
+            "index": 436,
+            "unit_id": 436,
+            "text": "供",
+            "text_offset": 521,
+            "start": 100.92816666666667
+          },
+          {
+            "index": 437,
+            "unit_id": 437,
+            "text": "平",
+            "text_offset": 522,
+            "start": 101.14816666666667
+          },
+          {
+            "index": 438,
+            "unit_id": 438,
+            "text": "台",
+            "text_offset": 523,
+            "start": 101.32816666666668
+          },
+          {
+            "index": 439,
+            "unit_id": 439,
+            "text": "第",
+            "text_offset": 525,
+            "start": 101.50816666666667
+          },
+          {
+            "index": 440,
+            "unit_id": 440,
+            "text": "五",
+            "text_offset": 526,
+            "start": 101.74816666666666
+          },
+          {
+            "index": 441,
+            "unit_id": 441,
+            "text": "园",
+            "text_offset": 528,
+            "start": 102.40816666666666
+          },
+          {
+            "index": 442,
+            "unit_id": 442,
+            "text": "区",
+            "text_offset": 529,
+            "start": 102.62816666666667
+          },
+          {
+            "index": 443,
+            "unit_id": 443,
+            "text": "内",
+            "text_offset": 530,
+            "start": 103.06816666666667
+          },
+          {
+            "index": 444,
+            "unit_id": 444,
+            "text": "还",
+            "text_offset": 531,
+            "start": 103.24816666666666
+          },
+          {
+            "index": 445,
+            "unit_id": 445,
+            "text": "规",
+            "text_offset": 532,
+            "start": 103.52816666666666
+          },
+          {
+            "index": 446,
+            "unit_id": 446,
+            "text": "划",
+            "text_offset": 533,
+            "start": 103.74816666666666
+          },
+          {
+            "index": 447,
+            "unit_id": 447,
+            "text": "了",
+            "text_offset": 534,
+            "start": 103.96816666666666
+          },
+          {
+            "index": 448,
+            "unit_id": 448,
+            "text": "环",
+            "text_offset": 535,
+            "start": 104.14816666666667
+          },
+          {
+            "index": 449,
+            "unit_id": 449,
+            "text": "绕",
+            "text_offset": 536,
+            "start": 104.32816666666668
+          },
+          {
+            "index": 450,
+            "unit_id": 450,
+            "text": "式",
+            "text_offset": 537,
+            "start": 104.54816666666667
+          },
+          {
+            "index": 451,
+            "unit_id": 451,
+            "text": "跑",
+            "text_offset": 538,
+            "start": 104.68816666666666
+          },
+          {
+            "index": 452,
+            "unit_id": 452,
+            "text": "道",
+            "text_offset": 539,
+            "start": 104.86816666666667
+          },
+          {
+            "index": 453,
+            "unit_id": 453,
+            "text": "篮",
+            "text_offset": 541,
+            "start": 105.10816666666668
+          },
+          {
+            "index": 454,
+            "unit_id": 454,
+            "text": "球",
+            "text_offset": 542,
+            "start": 105.52816666666666
+          },
+          {
+            "index": 455,
+            "unit_id": 455,
+            "text": "场",
+            "text_offset": 543,
+            "start": 105.70816666666667
+          },
+          {
+            "index": 456,
+            "unit_id": 456,
+            "text": "匹",
+            "text_offset": 545,
+            "start": 105.94816666666667
+          },
+          {
+            "index": 457,
+            "unit_id": 457,
+            "text": "克",
+            "text_offset": 546,
+            "start": 106.30816666666666
+          },
+          {
+            "index": 458,
+            "unit_id": 458,
+            "text": "球",
+            "text_offset": 547,
+            "start": 106.54816666666667
+          },
+          {
+            "index": 459,
+            "unit_id": 459,
+            "text": "场",
+            "text_offset": 548,
+            "start": 106.74816666666666
+          },
+          {
+            "index": 460,
+            "unit_id": 460,
+            "text": "健",
+            "text_offset": 550,
+            "start": 106.94816666666667
+          },
+          {
+            "index": 461,
+            "unit_id": 461,
+            "text": "身",
+            "text_offset": 551,
+            "start": 107.32816666666668
+          },
+          {
+            "index": 462,
+            "unit_id": 462,
+            "text": "房",
+            "text_offset": 552,
+            "start": 107.52816666666666
+          },
+          {
+            "index": 463,
+            "unit_id": 463,
+            "text": "等",
+            "text_offset": 553,
+            "start": 107.70816666666667
+          },
+          {
+            "index": 464,
+            "unit_id": 464,
+            "text": "多",
+            "text_offset": 554,
+            "start": 107.98816666666667
+          },
+          {
+            "index": 465,
+            "unit_id": 465,
+            "text": "种",
+            "text_offset": 555,
+            "start": 108.24816666666666
+          },
+          {
+            "index": 466,
+            "unit_id": 466,
+            "text": "运",
+            "text_offset": 556,
+            "start": 108.42816666666667
+          },
+          {
+            "index": 467,
+            "unit_id": 467,
+            "text": "动",
+            "text_offset": 557,
+            "start": 108.66816666666668
+          },
+          {
+            "index": 468,
+            "unit_id": 468,
+            "text": "休",
+            "text_offset": 558,
+            "start": 108.82816666666668
+          },
+          {
+            "index": 469,
+            "unit_id": 469,
+            "text": "闲",
+            "text_offset": 559,
+            "start": 108.96816666666666
+          },
+          {
+            "index": 470,
+            "unit_id": 470,
+            "text": "设",
+            "text_offset": 560,
+            "start": 109.16816666666668
+          },
+          {
+            "index": 471,
+            "unit_id": 471,
+            "text": "施",
+            "text_offset": 561,
+            "start": 109.34816666666667
+          },
+          {
+            "index": 472,
+            "unit_id": 472,
+            "text": "让",
+            "text_offset": 563,
+            "start": 109.58816666666667
+          },
+          {
+            "index": 473,
+            "unit_id": 473,
+            "text": "大",
+            "text_offset": 564,
+            "start": 110.18816666666666
+          },
+          {
+            "index": 474,
+            "unit_id": 474,
+            "text": "家",
+            "text_offset": 565,
+            "start": 110.30816666666666
+          },
+          {
+            "index": 475,
+            "unit_id": 475,
+            "text": "在",
+            "text_offset": 566,
+            "start": 110.54816666666667
+          },
+          {
+            "index": 476,
+            "unit_id": 476,
+            "text": "工",
+            "text_offset": 567,
+            "start": 110.78816666666667
+          },
+          {
+            "index": 477,
+            "unit_id": 477,
+            "text": "作",
+            "text_offset": 568,
+            "start": 110.96816666666666
+          },
+          {
+            "index": 478,
+            "unit_id": 478,
+            "text": "之",
+            "text_offset": 569,
+            "start": 111.14816666666667
+          },
+          {
+            "index": 479,
+            "unit_id": 479,
+            "text": "余",
+            "text_offset": 570,
+            "start": 111.32816666666668
+          },
+          {
+            "index": 480,
+            "unit_id": 480,
+            "text": "能",
+            "text_offset": 572,
+            "start": 111.54816666666667
+          },
+          {
+            "index": 481,
+            "unit_id": 481,
+            "text": "随",
+            "text_offset": 573,
+            "start": 111.94816666666667
+          },
+          {
+            "index": 482,
+            "unit_id": 482,
+            "text": "时",
+            "text_offset": 574,
+            "start": 112.12816666666667
+          },
+          {
+            "index": 483,
+            "unit_id": 483,
+            "text": "享",
+            "text_offset": 575,
+            "start": 112.30816666666666
+          },
+          {
+            "index": 484,
+            "unit_id": 484,
+            "text": "受",
+            "text_offset": 576,
+            "start": 112.48816666666667
+          },
+          {
+            "index": 485,
+            "unit_id": 485,
+            "text": "运",
+            "text_offset": 577,
+            "start": 112.70816666666667
+          },
+          {
+            "index": 486,
+            "unit_id": 486,
+            "text": "动",
+            "text_offset": 578,
+            "start": 112.90816666666667
+          },
+          {
+            "index": 487,
+            "unit_id": 487,
+            "text": "的",
+            "text_offset": 579,
+            "start": 113.08816666666667
+          },
+          {
+            "index": 488,
+            "unit_id": 488,
+            "text": "乐",
+            "text_offset": 580,
+            "start": 113.20816666666667
+          },
+          {
+            "index": 489,
+            "unit_id": 489,
+            "text": "趣",
+            "text_offset": 581,
+            "start": 113.32816666666668
           }
         ],
         "plans": [
           {
-            "action": "B_Single_Emphasis",
+            "action": "B_Open_Hold",
             "keyframes": [
               {
-                "frame": 1,
+                "frame": 0,
                 "unit": 7
               }
             ],
-            "hold_s": 0.25,
-            "transition_s": 0.517
+            "hold_s": 0,
+            "transition_s": 0.5
+          },
+          {
+            "action": "B_Sync_Push_Pull",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 18
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.5
           },
           {
             "action": "B_Tier_Stack",
@@ -3455,18 +5503,18 @@
                 "unit": 25
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 1.0
+            "hold_s": 0,
+            "transition_s": 0.52
           },
           {
-            "action": "B_Lifecycle_Sweep",
+            "action": "L_Single_Arm_Beat",
             "keyframes": [
               {
-                "frame": 1,
-                "unit": 41
+                "frame": 0,
+                "unit": 36
               }
             ],
-            "hold_s": 0.0,
+            "hold_s": 0,
             "transition_s": 1.0
           },
           {
@@ -3477,19 +5525,30 @@
                 "unit": 52
               }
             ],
-            "hold_s": 0.0,
+            "hold_s": 0,
             "transition_s": 1.0
           },
           {
-            "action": "B_Single_Emphasis",
+            "action": "B_Forearm_Converge",
             "keyframes": [
               {
-                "frame": 1,
-                "unit": 76
+                "frame": 0,
+                "unit": 74
               }
             ],
-            "hold_s": 0.25,
-            "transition_s": 1.0
+            "hold_s": 0,
+            "transition_s": 0.748
+          },
+          {
+            "action": "R_Single_Arm_Beat",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 88
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.606
           },
           {
             "action": "R_Side_Present",
@@ -3499,8 +5558,30 @@
                 "unit": 101
               }
             ],
-            "hold_s": 0.0,
+            "hold_s": 0,
             "transition_s": 1.0
+          },
+          {
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 2,
+                "unit": 115
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
+          },
+          {
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 1,
+                "unit": 117
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.388
           },
           {
             "action": "B_Forearm_Slant_Up",
@@ -3510,41 +5591,30 @@
                 "unit": 126
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 0.983
+            "hold_s": 0,
+            "transition_s": 1.0
           },
           {
             "action": "B_Single_Emphasis",
             "keyframes": [
               {
-                "frame": 1,
-                "unit": 136
+                "frame": 2,
+                "unit": 152
               }
             ],
-            "hold_s": 0.25,
+            "hold_s": 0,
             "transition_s": 1.0
-          },
-          {
-            "action": "B_Upright_Pair",
-            "keyframes": [
-              {
-                "frame": 0,
-                "unit": 149
-              }
-            ],
-            "hold_s": 0.0,
-            "transition_s": 0.964
           },
           {
             "action": "B_Single_Emphasis",
             "keyframes": [
               {
-                "frame": 1,
-                "unit": 161
+                "frame": 2,
+                "unit": 157
               }
             ],
-            "hold_s": 0.25,
-            "transition_s": 1.0
+            "hold_s": 0,
+            "transition_s": 0.5
           },
           {
             "action": "L_Side_Present",
@@ -3554,7 +5624,7 @@
                 "unit": 172
               }
             ],
-            "hold_s": 0.0,
+            "hold_s": 0,
             "transition_s": 1.0
           },
           {
@@ -3565,7 +5635,7 @@
                 "unit": 188
               }
             ],
-            "hold_s": 0.0,
+            "hold_s": 0,
             "transition_s": 0.748
           },
           {
@@ -3576,8 +5646,298 @@
                 "unit": 210
               }
             ],
-            "hold_s": 0.0,
+            "hold_s": 0,
             "transition_s": 1.0
+          },
+          {
+            "action": "B_Upright_Pair",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 212
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.797
+          },
+          {
+            "action": "L_Short_Nudge",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 221
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.963
+          },
+          {
+            "action": "B_Open_Hold",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 239
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.708
+          },
+          {
+            "action": "L_Single_Arm_Beat",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 251
+              },
+              {
+                "frame": 1,
+                "unit": 252
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.5
+          },
+          {
+            "action": "L_Side_Present",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 266
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
+          },
+          {
+            "action": "R_Side_Present",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 287
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
+          },
+          {
+            "action": "B_Upright_Pair",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 302
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
+          },
+          {
+            "action": "R_Single_Arm_Beat",
+            "keyframes": [
+              {
+                "frame": 1,
+                "unit": 322
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
+          },
+          {
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 2,
+                "unit": 335
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1
+          },
+          {
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 2,
+                "unit": 338
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.388
+          },
+          {
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 1,
+                "unit": 340
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.388
+          },
+          {
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 2,
+                "unit": 344
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.5
+          },
+          {
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 2,
+                "unit": 348
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.5
+          },
+          {
+            "action": "B_Upright_Pair",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 354
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.964
+          },
+          {
+            "action": "L_Single_Arm_Beat",
+            "keyframes": [
+              {
+                "frame": 1,
+                "unit": 367
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
+          },
+          {
+            "action": "B_Tier_Stack",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 372
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
+          },
+          {
+            "action": "B_Open_Hold",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 378
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.667
+          },
+          {
+            "action": "B_Upright_Pair",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 392
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.5
+          },
+          {
+            "action": "R_Single_Arm_Beat",
+            "keyframes": [
+              {
+                "frame": 1,
+                "unit": 413
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
+          },
+          {
+            "action": "B_Sync_Push_Pull",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 418
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.8
+          },
+          {
+            "action": "L_Single_Arm_Beat",
+            "keyframes": [
+              {
+                "frame": 1,
+                "unit": 441
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.945
+          },
+          {
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 2,
+                "unit": 452
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 1.0
+          },
+          {
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 2,
+                "unit": 455
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.433
+          },
+          {
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 2,
+                "unit": 459
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.434
+          },
+          {
+            "action": "B_Single_Emphasis",
+            "keyframes": [
+              {
+                "frame": 1,
+                "unit": 462
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.5
+          },
+          {
+            "action": "B_Upright_Pair",
+            "keyframes": [
+              {
+                "frame": 0,
+                "unit": 483
+              }
+            ],
+            "hold_s": 0,
+            "transition_s": 0.964
           }
         ],
         "excluded": [],
@@ -3591,7 +5951,7 @@
             "map_version": 2,
             "sentence_id": "point_1:4:0",
             "offset_samples": 0,
-            "source_pcm_sha256": "12a9dced158f65a59397ef5ffaa72cb16c0034914350c5113a1afd03cfe15b78",
+            "source_pcm_sha256": "1efb6d69bef8a753152c15b3104474332fa4691ec89ccd3093e43520dad7d77a",
             "selection_reason": "independent_segment_start"
           },
           {
@@ -3606,7 +5966,7 @@
             "map_version": 2,
             "sentence_id": "point_1:4:121",
             "offset_samples": 545559,
-            "source_pcm_sha256": "12a9dced158f65a59397ef5ffaa72cb16c0034914350c5113a1afd03cfe15b78",
+            "source_pcm_sha256": "1efb6d69bef8a753152c15b3104474332fa4691ec89ccd3093e43520dad7d77a",
             "selection_reason": "acoustic_pause_and_exact_asr_prefix"
           },
           {
@@ -3621,7 +5981,7 @@
             "map_version": 2,
             "sentence_id": "point_1:4:149",
             "offset_samples": 688719,
-            "source_pcm_sha256": "12a9dced158f65a59397ef5ffaa72cb16c0034914350c5113a1afd03cfe15b78",
+            "source_pcm_sha256": "1efb6d69bef8a753152c15b3104474332fa4691ec89ccd3093e43520dad7d77a",
             "selection_reason": "acoustic_pause_and_exact_asr_prefix"
           },
           {
@@ -3636,7 +5996,7 @@
             "map_version": 2,
             "sentence_id": "point_1:4:176",
             "offset_samples": 814179,
-            "source_pcm_sha256": "12a9dced158f65a59397ef5ffaa72cb16c0034914350c5113a1afd03cfe15b78",
+            "source_pcm_sha256": "1efb6d69bef8a753152c15b3104474332fa4691ec89ccd3093e43520dad7d77a",
             "selection_reason": "acoustic_pause_and_exact_asr_prefix"
           },
           {
@@ -3651,2140 +6011,79 @@
             "map_version": 2,
             "sentence_id": "point_1:4:205",
             "offset_samples": 944019,
-            "source_pcm_sha256": "12a9dced158f65a59397ef5ffaa72cb16c0034914350c5113a1afd03cfe15b78",
+            "source_pcm_sha256": "1efb6d69bef8a753152c15b3104474332fa4691ec89ccd3093e43520dad7d77a",
             "selection_reason": "acoustic_pause_and_exact_asr_prefix"
-          }
-        ]
-      }
-    },
-    {
-      "start_s": 99.57154166666666,
-      "end_s": 165.15108333333333,
-      "prefix_s": 0.0,
-      "suffix_s": 0.0,
-      "prepared": {
-        "text": "除了完善的产业载体，为了让企业安心发展、人才安居乐业，园区还打造了 5 大完善的配套体系：第一，有 2200 套多样化人才公寓，不仅有针对新来珠人才的 “一免两减” 免费入住人才房，还有纳入保障房系统的保障性住房，以及提供酒店式服务的 1-3 房不同户型人才公寓；第二，建有 2 大产业邻里中心，涵盖餐饮、购物、运动、文化娱乐、日常便民等各类功能，足不出园就能满足生活所需；第三，配备 2 家不同档次酒店，包括全球连锁的四星级城际酒店，以及知名的商务全季酒店，满足企业商务接待需求；第四，打造了可容纳 1200 人的会展中心，为企业商务交流提供平台；第五，园区内还规划了环绕式跑道、篮球场、匹克球场、健身房等多种运动休闲设施，让大家在工作之余，能随时享受运动的乐趣。",
-        "anchors": [
-          {
-            "index": 0,
-            "unit_id": 0,
-            "text": "除",
-            "text_offset": 0,
-            "start": 0.11
-          },
-          {
-            "index": 1,
-            "unit_id": 1,
-            "text": "了",
-            "text_offset": 1,
-            "start": 0.25
-          },
-          {
-            "index": 2,
-            "unit_id": 2,
-            "text": "完",
-            "text_offset": 2,
-            "start": 0.47
-          },
-          {
-            "index": 3,
-            "unit_id": 3,
-            "text": "善",
-            "text_offset": 3,
-            "start": 0.65
-          },
-          {
-            "index": 4,
-            "unit_id": 4,
-            "text": "的",
-            "text_offset": 4,
-            "start": 0.83
-          },
-          {
-            "index": 5,
-            "unit_id": 5,
-            "text": "产",
-            "text_offset": 5,
-            "start": 0.95
-          },
-          {
-            "index": 6,
-            "unit_id": 6,
-            "text": "业",
-            "text_offset": 6,
-            "start": 1.11
-          },
-          {
-            "index": 7,
-            "unit_id": 7,
-            "text": "载",
-            "text_offset": 7,
-            "start": 1.37
-          },
-          {
-            "index": 8,
-            "unit_id": 8,
-            "text": "体",
-            "text_offset": 8,
-            "start": 1.85
-          },
-          {
-            "index": 9,
-            "unit_id": 9,
-            "text": "为",
-            "text_offset": 10,
-            "start": 1.97
-          },
-          {
-            "index": 10,
-            "unit_id": 10,
-            "text": "了",
-            "text_offset": 11,
-            "start": 2.13
-          },
-          {
-            "index": 11,
-            "unit_id": 11,
-            "text": "让",
-            "text_offset": 12,
-            "start": 2.39
-          },
-          {
-            "index": 12,
-            "unit_id": 12,
-            "text": "企",
-            "text_offset": 13,
-            "start": 2.61
-          },
-          {
-            "index": 13,
-            "unit_id": 13,
-            "text": "业",
-            "text_offset": 14,
-            "start": 2.83
-          },
-          {
-            "index": 14,
-            "unit_id": 14,
-            "text": "安",
-            "text_offset": 15,
-            "start": 3.01
-          },
-          {
-            "index": 15,
-            "unit_id": 15,
-            "text": "心",
-            "text_offset": 16,
-            "start": 3.19
-          },
-          {
-            "index": 16,
-            "unit_id": 16,
-            "text": "发",
-            "text_offset": 17,
-            "start": 3.41
-          },
-          {
-            "index": 17,
-            "unit_id": 17,
-            "text": "展",
-            "text_offset": 18,
-            "start": 3.73
-          },
-          {
-            "index": 18,
-            "unit_id": 18,
-            "text": "人",
-            "text_offset": 20,
-            "start": 3.97
-          },
-          {
-            "index": 19,
-            "unit_id": 19,
-            "text": "才",
-            "text_offset": 21,
-            "start": 4.21
-          },
-          {
-            "index": 20,
-            "unit_id": 20,
-            "text": "安",
-            "text_offset": 22,
-            "start": 4.39
-          },
-          {
-            "index": 21,
-            "unit_id": 21,
-            "text": "居",
-            "text_offset": 23,
-            "start": 4.57
-          },
-          {
-            "index": 22,
-            "unit_id": 22,
-            "text": "乐",
-            "text_offset": 24,
-            "start": 4.79
-          },
-          {
-            "index": 23,
-            "unit_id": 23,
-            "text": "业",
-            "text_offset": 25,
-            "start": 5.29
-          },
-          {
-            "index": 24,
-            "unit_id": 24,
-            "text": "园",
-            "text_offset": 27,
-            "start": 5.55
-          },
-          {
-            "index": 25,
-            "unit_id": 25,
-            "text": "区",
-            "text_offset": 28,
-            "start": 5.73
-          },
-          {
-            "index": 26,
-            "unit_id": 26,
-            "text": "还",
-            "text_offset": 29,
-            "start": 5.91
-          },
-          {
-            "index": 27,
-            "unit_id": 27,
-            "text": "打",
-            "text_offset": 30,
-            "start": 6.09
-          },
-          {
-            "index": 28,
-            "unit_id": 28,
-            "text": "造",
-            "text_offset": 31,
-            "start": 6.27
-          },
-          {
-            "index": 29,
-            "unit_id": 29,
-            "text": "了",
-            "text_offset": 32,
-            "start": 6.51
-          },
-          {
-            "index": 30,
-            "unit_id": 30,
-            "text": "5",
-            "text_offset": 34,
-            "start": 6.75
-          },
-          {
-            "index": 31,
-            "unit_id": 31,
-            "text": "大",
-            "text_offset": 36,
-            "start": 6.93
-          },
-          {
-            "index": 32,
-            "unit_id": 32,
-            "text": "完",
-            "text_offset": 37,
-            "start": 7.15
-          },
-          {
-            "index": 33,
-            "unit_id": 33,
-            "text": "善",
-            "text_offset": 38,
-            "start": 7.29
-          },
-          {
-            "index": 34,
-            "unit_id": 34,
-            "text": "的",
-            "text_offset": 39,
-            "start": 7.41
-          },
-          {
-            "index": 35,
-            "unit_id": 35,
-            "text": "配",
-            "text_offset": 40,
-            "start": 7.61
-          },
-          {
-            "index": 36,
-            "unit_id": 36,
-            "text": "套",
-            "text_offset": 41,
-            "start": 7.83
-          },
-          {
-            "index": 37,
-            "unit_id": 37,
-            "text": "体",
-            "text_offset": 42,
-            "start": 8.029
-          },
-          {
-            "index": 38,
-            "unit_id": 38,
-            "text": "系",
-            "text_offset": 43,
-            "start": 8.39
-          },
-          {
-            "index": 39,
-            "unit_id": 39,
-            "text": "第",
-            "text_offset": 45,
-            "start": 8.57
-          },
-          {
-            "index": 40,
-            "unit_id": 40,
-            "text": "一",
-            "text_offset": 46,
-            "start": 9.11
-          },
-          {
-            "index": 41,
-            "unit_id": 41,
-            "text": "有",
-            "text_offset": 48,
-            "start": 9.43
-          },
-          {
-            "index": 42,
-            "unit_id": 42,
-            "text": "2200",
-            "text_offset": 50,
-            "start": 9.67
-          },
-          {
-            "index": 43,
-            "unit_id": 43,
-            "text": "套",
-            "text_offset": 55,
-            "start": 9.89
-          },
-          {
-            "index": 44,
-            "unit_id": 44,
-            "text": "多",
-            "text_offset": 56,
-            "start": 10.11
-          },
-          {
-            "index": 45,
-            "unit_id": 45,
-            "text": "样",
-            "text_offset": 57,
-            "start": 10.31
-          },
-          {
-            "index": 46,
-            "unit_id": 46,
-            "text": "化",
-            "text_offset": 58,
-            "start": 10.55
-          },
-          {
-            "index": 47,
-            "unit_id": 47,
-            "text": "人",
-            "text_offset": 59,
-            "start": 10.89
-          },
-          {
-            "index": 48,
-            "unit_id": 48,
-            "text": "才",
-            "text_offset": 60,
-            "start": 11.07
-          },
-          {
-            "index": 49,
-            "unit_id": 49,
-            "text": "公",
-            "text_offset": 61,
-            "start": 11.27
-          },
-          {
-            "index": 50,
-            "unit_id": 50,
-            "text": "寓",
-            "text_offset": 62,
-            "start": 11.39
-          },
-          {
-            "index": 51,
-            "unit_id": 51,
-            "text": "不",
-            "text_offset": 64,
-            "start": 11.61
-          },
-          {
-            "index": 52,
-            "unit_id": 52,
-            "text": "仅",
-            "text_offset": 65,
-            "start": 12.17
-          },
-          {
-            "index": 53,
-            "unit_id": 53,
-            "text": "有",
-            "text_offset": 66,
-            "start": 12.29
-          },
-          {
-            "index": 54,
-            "unit_id": 54,
-            "text": "针",
-            "text_offset": 67,
-            "start": 12.47
-          },
-          {
-            "index": 55,
-            "unit_id": 55,
-            "text": "对",
-            "text_offset": 68,
-            "start": 12.71
-          },
-          {
-            "index": 56,
-            "unit_id": 56,
-            "text": "新",
-            "text_offset": 69,
-            "start": 12.91
-          },
-          {
-            "index": 57,
-            "unit_id": 57,
-            "text": "来",
-            "text_offset": 70,
-            "start": 13.15
-          },
-          {
-            "index": 58,
-            "unit_id": 58,
-            "text": "珠",
-            "text_offset": 71,
-            "start": 13.31
-          },
-          {
-            "index": 59,
-            "unit_id": 59,
-            "text": "人",
-            "text_offset": 72,
-            "start": 13.49
-          },
-          {
-            "index": 60,
-            "unit_id": 60,
-            "text": "才",
-            "text_offset": 73,
-            "start": 13.69
-          },
-          {
-            "index": 61,
-            "unit_id": 61,
-            "text": "的",
-            "text_offset": 74,
-            "start": 13.89
-          },
-          {
-            "index": 62,
-            "unit_id": 62,
-            "text": "一",
-            "text_offset": 77,
-            "start": 14.11
-          },
-          {
-            "index": 63,
-            "unit_id": 63,
-            "text": "免",
-            "text_offset": 78,
-            "start": 14.35
-          },
-          {
-            "index": 64,
-            "unit_id": 64,
-            "text": "两",
-            "text_offset": 79,
-            "start": 14.55
-          },
-          {
-            "index": 65,
-            "unit_id": 65,
-            "text": "减",
-            "text_offset": 80,
-            "start": 14.77
-          },
-          {
-            "index": 66,
-            "unit_id": 66,
-            "text": "免",
-            "text_offset": 83,
-            "start": 15.03
-          },
-          {
-            "index": 67,
-            "unit_id": 67,
-            "text": "费",
-            "text_offset": 84,
-            "start": 15.31
-          },
-          {
-            "index": 68,
-            "unit_id": 68,
-            "text": "入",
-            "text_offset": 85,
-            "start": 15.53
-          },
-          {
-            "index": 69,
-            "unit_id": 69,
-            "text": "住",
-            "text_offset": 86,
-            "start": 15.71
-          },
-          {
-            "index": 70,
-            "unit_id": 70,
-            "text": "人",
-            "text_offset": 87,
-            "start": 15.85
-          },
-          {
-            "index": 71,
-            "unit_id": 71,
-            "text": "才",
-            "text_offset": 88,
-            "start": 16.05
-          },
-          {
-            "index": 72,
-            "unit_id": 72,
-            "text": "房",
-            "text_offset": 89,
-            "start": 16.17
-          },
-          {
-            "index": 73,
-            "unit_id": 73,
-            "text": "还",
-            "text_offset": 91,
-            "start": 16.41
-          },
-          {
-            "index": 74,
-            "unit_id": 74,
-            "text": "有",
-            "text_offset": 92,
-            "start": 16.95
-          },
-          {
-            "index": 75,
-            "unit_id": 75,
-            "text": "纳",
-            "text_offset": 93,
-            "start": 17.17
-          },
-          {
-            "index": 76,
-            "unit_id": 76,
-            "text": "入",
-            "text_offset": 94,
-            "start": 17.37
-          },
-          {
-            "index": 77,
-            "unit_id": 77,
-            "text": "保",
-            "text_offset": 95,
-            "start": 17.59
-          },
-          {
-            "index": 78,
-            "unit_id": 78,
-            "text": "障",
-            "text_offset": 96,
-            "start": 17.79
-          },
-          {
-            "index": 79,
-            "unit_id": 79,
-            "text": "房",
-            "text_offset": 97,
-            "start": 17.97
-          },
-          {
-            "index": 80,
-            "unit_id": 80,
-            "text": "系",
-            "text_offset": 98,
-            "start": 18.15
-          },
-          {
-            "index": 81,
-            "unit_id": 81,
-            "text": "统",
-            "text_offset": 99,
-            "start": 18.33
-          },
-          {
-            "index": 82,
-            "unit_id": 82,
-            "text": "的",
-            "text_offset": 100,
-            "start": 18.53
-          },
-          {
-            "index": 83,
-            "unit_id": 83,
-            "text": "保",
-            "text_offset": 101,
-            "start": 18.71
-          },
-          {
-            "index": 84,
-            "unit_id": 84,
-            "text": "障",
-            "text_offset": 102,
-            "start": 18.93
-          },
-          {
-            "index": 85,
-            "unit_id": 85,
-            "text": "性",
-            "text_offset": 103,
-            "start": 19.13
-          },
-          {
-            "index": 86,
-            "unit_id": 86,
-            "text": "住",
-            "text_offset": 104,
-            "start": 19.31
-          },
-          {
-            "index": 87,
-            "unit_id": 87,
-            "text": "房",
-            "text_offset": 105,
-            "start": 19.49
-          },
-          {
-            "index": 88,
-            "unit_id": 88,
-            "text": "以",
-            "text_offset": 107,
-            "start": 19.69
-          },
-          {
-            "index": 89,
-            "unit_id": 89,
-            "text": "及",
-            "text_offset": 108,
-            "start": 20.09
-          },
-          {
-            "index": 90,
-            "unit_id": 90,
-            "text": "提",
-            "text_offset": 109,
-            "start": 20.31
-          },
-          {
-            "index": 91,
-            "unit_id": 91,
-            "text": "供",
-            "text_offset": 110,
-            "start": 20.57
-          },
-          {
-            "index": 92,
-            "unit_id": 92,
-            "text": "酒",
-            "text_offset": 111,
-            "start": 20.77
-          },
-          {
-            "index": 93,
-            "unit_id": 93,
-            "text": "店",
-            "text_offset": 112,
-            "start": 21.13
-          },
-          {
-            "index": 94,
-            "unit_id": 94,
-            "text": "式",
-            "text_offset": 113,
-            "start": 21.27
-          },
-          {
-            "index": 95,
-            "unit_id": 95,
-            "text": "服",
-            "text_offset": 114,
-            "start": 21.47
-          },
-          {
-            "index": 96,
-            "unit_id": 96,
-            "text": "务",
-            "text_offset": 115,
-            "start": 21.63
-          },
-          {
-            "index": 97,
-            "unit_id": 97,
-            "text": "的",
-            "text_offset": 116,
-            "start": 21.77
-          },
-          {
-            "index": 98,
-            "unit_id": 98,
-            "text": "1",
-            "text_offset": 118,
-            "start": 22.01
-          },
-          {
-            "index": 99,
-            "unit_id": 99,
-            "text": "3",
-            "text_offset": 120,
-            "start": 22.19
-          },
-          {
-            "index": 100,
-            "unit_id": 100,
-            "text": "房",
-            "text_offset": 122,
-            "start": 22.43
-          },
-          {
-            "index": 101,
-            "unit_id": 101,
-            "text": "不",
-            "text_offset": 123,
-            "start": 22.67
-          },
-          {
-            "index": 102,
-            "unit_id": 102,
-            "text": "同",
-            "text_offset": 124,
-            "start": 22.91
-          },
-          {
-            "index": 103,
-            "unit_id": 103,
-            "text": "户",
-            "text_offset": 125,
-            "start": 23.07
-          },
-          {
-            "index": 104,
-            "unit_id": 104,
-            "text": "型",
-            "text_offset": 126,
-            "start": 23.27
-          },
-          {
-            "index": 105,
-            "unit_id": 105,
-            "text": "人",
-            "text_offset": 127,
-            "start": 23.45
-          },
-          {
-            "index": 106,
-            "unit_id": 106,
-            "text": "才",
-            "text_offset": 128,
-            "start": 23.65
-          },
-          {
-            "index": 107,
-            "unit_id": 107,
-            "text": "公",
-            "text_offset": 129,
-            "start": 23.83
-          },
-          {
-            "index": 108,
-            "unit_id": 108,
-            "text": "寓",
-            "text_offset": 130,
-            "start": 24.01
-          },
-          {
-            "index": 109,
-            "unit_id": 109,
-            "text": "第",
-            "text_offset": 132,
-            "start": 24.19
-          },
-          {
-            "index": 110,
-            "unit_id": 110,
-            "text": "二",
-            "text_offset": 133,
-            "start": 24.73
-          },
-          {
-            "index": 111,
-            "unit_id": 111,
-            "text": "建",
-            "text_offset": 135,
-            "start": 24.95
-          },
-          {
-            "index": 112,
-            "unit_id": 112,
-            "text": "有",
-            "text_offset": 136,
-            "start": 25.39
-          },
-          {
-            "index": 113,
-            "unit_id": 113,
-            "text": "2",
-            "text_offset": 138,
-            "start": 25.63
-          },
-          {
-            "index": 114,
-            "unit_id": 114,
-            "text": "大",
-            "text_offset": 140,
-            "start": 25.89
-          },
-          {
-            "index": 115,
-            "unit_id": 115,
-            "text": "产",
-            "text_offset": 141,
-            "start": 26.17
-          },
-          {
-            "index": 116,
-            "unit_id": 116,
-            "text": "业",
-            "text_offset": 142,
-            "start": 26.41
-          },
-          {
-            "index": 117,
-            "unit_id": 117,
-            "text": "邻",
-            "text_offset": 143,
-            "start": 26.63
-          },
-          {
-            "index": 118,
-            "unit_id": 118,
-            "text": "里",
-            "text_offset": 144,
-            "start": 26.79
-          },
-          {
-            "index": 119,
-            "unit_id": 119,
-            "text": "中",
-            "text_offset": 145,
-            "start": 26.95
-          },
-          {
-            "index": 120,
-            "unit_id": 120,
-            "text": "心",
-            "text_offset": 146,
-            "start": 27.09
-          },
-          {
-            "index": 121,
-            "unit_id": 121,
-            "text": "涵",
-            "text_offset": 148,
-            "start": 27.33
-          },
-          {
-            "index": 122,
-            "unit_id": 122,
-            "text": "盖",
-            "text_offset": 149,
-            "start": 27.87
-          },
-          {
-            "index": 123,
-            "unit_id": 123,
-            "text": "餐",
-            "text_offset": 150,
-            "start": 28.09
-          },
-          {
-            "index": 124,
-            "unit_id": 124,
-            "text": "饮",
-            "text_offset": 151,
-            "start": 28.41
-          },
-          {
-            "index": 125,
-            "unit_id": 125,
-            "text": "购",
-            "text_offset": 153,
-            "start": 28.67
-          },
-          {
-            "index": 126,
-            "unit_id": 126,
-            "text": "物",
-            "text_offset": 154,
-            "start": 29.07
-          },
-          {
-            "index": 127,
-            "unit_id": 127,
-            "text": "运",
-            "text_offset": 156,
-            "start": 29.37
-          },
-          {
-            "index": 128,
-            "unit_id": 128,
-            "text": "动",
-            "text_offset": 157,
-            "start": 29.85
-          },
-          {
-            "index": 129,
-            "unit_id": 129,
-            "text": "文",
-            "text_offset": 159,
-            "start": 30.13
-          },
-          {
-            "index": 130,
-            "unit_id": 130,
-            "text": "化",
-            "text_offset": 160,
-            "start": 30.53
-          },
-          {
-            "index": 131,
-            "unit_id": 131,
-            "text": "娱",
-            "text_offset": 161,
-            "start": 30.75
-          },
-          {
-            "index": 132,
-            "unit_id": 132,
-            "text": "乐",
-            "text_offset": 162,
-            "start": 30.95
-          },
-          {
-            "index": 133,
-            "unit_id": 133,
-            "text": "日",
-            "text_offset": 164,
-            "start": 31.15
-          },
-          {
-            "index": 134,
-            "unit_id": 134,
-            "text": "常",
-            "text_offset": 165,
-            "start": 31.55
-          },
-          {
-            "index": 135,
-            "unit_id": 135,
-            "text": "便",
-            "text_offset": 166,
-            "start": 31.73
-          },
-          {
-            "index": 136,
-            "unit_id": 136,
-            "text": "民",
-            "text_offset": 167,
-            "start": 31.95
-          },
-          {
-            "index": 137,
-            "unit_id": 137,
-            "text": "等",
-            "text_offset": 168,
-            "start": 32.15
-          },
-          {
-            "index": 138,
-            "unit_id": 138,
-            "text": "各",
-            "text_offset": 169,
-            "start": 32.33
-          },
-          {
-            "index": 139,
-            "unit_id": 139,
-            "text": "类",
-            "text_offset": 170,
-            "start": 32.57
-          },
-          {
-            "index": 140,
-            "unit_id": 140,
-            "text": "功",
-            "text_offset": 171,
-            "start": 32.79
-          },
-          {
-            "index": 141,
-            "unit_id": 141,
-            "text": "能",
-            "text_offset": 172,
-            "start": 32.99
-          },
-          {
-            "index": 142,
-            "unit_id": 142,
-            "text": "足",
-            "text_offset": 174,
-            "start": 33.53
-          },
-          {
-            "index": 143,
-            "unit_id": 143,
-            "text": "不",
-            "text_offset": 175,
-            "start": 33.71
-          },
-          {
-            "index": 144,
-            "unit_id": 144,
-            "text": "出",
-            "text_offset": 176,
-            "start": 33.83
-          },
-          {
-            "index": 145,
-            "unit_id": 145,
-            "text": "园",
-            "text_offset": 177,
-            "start": 34.03
-          },
-          {
-            "index": 146,
-            "unit_id": 146,
-            "text": "就",
-            "text_offset": 178,
-            "start": 34.31
-          },
-          {
-            "index": 147,
-            "unit_id": 147,
-            "text": "能",
-            "text_offset": 179,
-            "start": 34.45
-          },
-          {
-            "index": 148,
-            "unit_id": 148,
-            "text": "满",
-            "text_offset": 180,
-            "start": 34.61
-          },
-          {
-            "index": 149,
-            "unit_id": 149,
-            "text": "足",
-            "text_offset": 181,
-            "start": 34.85
-          },
-          {
-            "index": 150,
-            "unit_id": 150,
-            "text": "生",
-            "text_offset": 182,
-            "start": 35.09
-          },
-          {
-            "index": 151,
-            "unit_id": 151,
-            "text": "活",
-            "text_offset": 183,
-            "start": 35.27
-          },
-          {
-            "index": 152,
-            "unit_id": 152,
-            "text": "所",
-            "text_offset": 184,
-            "start": 35.43
-          },
-          {
-            "index": 153,
-            "unit_id": 153,
-            "text": "需",
-            "text_offset": 185,
-            "start": 35.69
-          },
-          {
-            "index": 154,
-            "unit_id": 154,
-            "text": "第",
-            "text_offset": 187,
-            "start": 36.25
-          },
-          {
-            "index": 155,
-            "unit_id": 155,
-            "text": "三",
-            "text_offset": 188,
-            "start": 36.47
-          },
-          {
-            "index": 156,
-            "unit_id": 156,
-            "text": "配",
-            "text_offset": 190,
-            "start": 36.95
-          },
-          {
-            "index": 157,
-            "unit_id": 157,
-            "text": "备",
-            "text_offset": 191,
-            "start": 37.15
-          },
-          {
-            "index": 158,
-            "unit_id": 158,
-            "text": "2",
-            "text_offset": 193,
-            "start": 37.39
-          },
-          {
-            "index": 159,
-            "unit_id": 159,
-            "text": "家",
-            "text_offset": 195,
-            "start": 37.63
-          },
-          {
-            "index": 160,
-            "unit_id": 160,
-            "text": "不",
-            "text_offset": 196,
-            "start": 37.81
-          },
-          {
-            "index": 161,
-            "unit_id": 161,
-            "text": "同",
-            "text_offset": 197,
-            "start": 37.99
-          },
-          {
-            "index": 162,
-            "unit_id": 162,
-            "text": "档",
-            "text_offset": 198,
-            "start": 38.17
-          },
-          {
-            "index": 163,
-            "unit_id": 163,
-            "text": "次",
-            "text_offset": 199,
-            "start": 38.35
-          },
-          {
-            "index": 164,
-            "unit_id": 164,
-            "text": "酒",
-            "text_offset": 200,
-            "start": 38.55
-          },
-          {
-            "index": 165,
-            "unit_id": 165,
-            "text": "店",
-            "text_offset": 201,
-            "start": 38.73
-          },
-          {
-            "index": 166,
-            "unit_id": 166,
-            "text": "包",
-            "text_offset": 203,
-            "start": 39.25
-          },
-          {
-            "index": 167,
-            "unit_id": 167,
-            "text": "括",
-            "text_offset": 204,
-            "start": 39.45
-          },
-          {
-            "index": 168,
-            "unit_id": 168,
-            "text": "全",
-            "text_offset": 205,
-            "start": 39.73
-          },
-          {
-            "index": 169,
-            "unit_id": 169,
-            "text": "球",
-            "text_offset": 206,
-            "start": 39.93
-          },
-          {
-            "index": 170,
-            "unit_id": 170,
-            "text": "连",
-            "text_offset": 207,
-            "start": 40.05
-          },
-          {
-            "index": 171,
-            "unit_id": 171,
-            "text": "锁",
-            "text_offset": 208,
-            "start": 40.29
-          },
-          {
-            "index": 172,
-            "unit_id": 172,
-            "text": "的",
-            "text_offset": 209,
-            "start": 40.47
-          },
-          {
-            "index": 173,
-            "unit_id": 173,
-            "text": "四",
-            "text_offset": 210,
-            "start": 40.65
-          },
-          {
-            "index": 174,
-            "unit_id": 174,
-            "text": "星",
-            "text_offset": 211,
-            "start": 40.89
-          },
-          {
-            "index": 175,
-            "unit_id": 175,
-            "text": "级",
-            "text_offset": 212,
-            "start": 41.11
-          },
-          {
-            "index": 176,
-            "unit_id": 176,
-            "text": "城",
-            "text_offset": 213,
-            "start": 41.37
-          },
-          {
-            "index": 177,
-            "unit_id": 177,
-            "text": "际",
-            "text_offset": 214,
-            "start": 41.57
-          },
-          {
-            "index": 178,
-            "unit_id": 178,
-            "text": "酒",
-            "text_offset": 215,
-            "start": 41.75
-          },
-          {
-            "index": 179,
-            "unit_id": 179,
-            "text": "店",
-            "text_offset": 216,
-            "start": 41.97
-          },
-          {
-            "index": 180,
-            "unit_id": 180,
-            "text": "以",
-            "text_offset": 218,
-            "start": 42.41
-          },
-          {
-            "index": 181,
-            "unit_id": 181,
-            "text": "及",
-            "text_offset": 219,
-            "start": 42.65
-          },
-          {
-            "index": 182,
-            "unit_id": 182,
-            "text": "知",
-            "text_offset": 220,
-            "start": 42.89
-          },
-          {
-            "index": 183,
-            "unit_id": 183,
-            "text": "名",
-            "text_offset": 221,
-            "start": 43.13
-          },
-          {
-            "index": 184,
-            "unit_id": 184,
-            "text": "的",
-            "text_offset": 222,
-            "start": 43.31
-          },
-          {
-            "index": 185,
-            "unit_id": 185,
-            "text": "商",
-            "text_offset": 223,
-            "start": 43.53
-          },
-          {
-            "index": 186,
-            "unit_id": 186,
-            "text": "务",
-            "text_offset": 224,
-            "start": 43.73
-          },
-          {
-            "index": 187,
-            "unit_id": 187,
-            "text": "全",
-            "text_offset": 225,
-            "start": 44.01
-          },
-          {
-            "index": 188,
-            "unit_id": 188,
-            "text": "季",
-            "text_offset": 226,
-            "start": 44.19
-          },
-          {
-            "index": 189,
-            "unit_id": 189,
-            "text": "酒",
-            "text_offset": 227,
-            "start": 44.43
-          },
-          {
-            "index": 190,
-            "unit_id": 190,
-            "text": "店",
-            "text_offset": 228,
-            "start": 44.87
-          },
-          {
-            "index": 191,
-            "unit_id": 191,
-            "text": "满",
-            "text_offset": 230,
-            "start": 45.11
-          },
-          {
-            "index": 192,
-            "unit_id": 192,
-            "text": "足",
-            "text_offset": 231,
-            "start": 45.35
-          },
-          {
-            "index": 193,
-            "unit_id": 193,
-            "text": "企",
-            "text_offset": 232,
-            "start": 45.57
-          },
-          {
-            "index": 194,
-            "unit_id": 194,
-            "text": "业",
-            "text_offset": 233,
-            "start": 45.77
-          },
-          {
-            "index": 195,
-            "unit_id": 195,
-            "text": "商",
-            "text_offset": 234,
-            "start": 45.89
-          },
-          {
-            "index": 196,
-            "unit_id": 196,
-            "text": "务",
-            "text_offset": 235,
-            "start": 46.07
-          },
-          {
-            "index": 197,
-            "unit_id": 197,
-            "text": "接",
-            "text_offset": 236,
-            "start": 46.23
-          },
-          {
-            "index": 198,
-            "unit_id": 198,
-            "text": "待",
-            "text_offset": 237,
-            "start": 46.37
-          },
-          {
-            "index": 199,
-            "unit_id": 199,
-            "text": "需",
-            "text_offset": 238,
-            "start": 46.63
-          },
-          {
-            "index": 200,
-            "unit_id": 200,
-            "text": "求",
-            "text_offset": 239,
-            "start": 47.29
-          },
-          {
-            "index": 201,
-            "unit_id": 201,
-            "text": "第",
-            "text_offset": 241,
-            "start": 47.51
-          },
-          {
-            "index": 202,
-            "unit_id": 202,
-            "text": "四",
-            "text_offset": 242,
-            "start": 47.95
-          },
-          {
-            "index": 203,
-            "unit_id": 203,
-            "text": "打",
-            "text_offset": 244,
-            "start": 48.17
-          },
-          {
-            "index": 204,
-            "unit_id": 204,
-            "text": "造",
-            "text_offset": 245,
-            "start": 48.37
-          },
-          {
-            "index": 205,
-            "unit_id": 205,
-            "text": "了",
-            "text_offset": 246,
-            "start": 48.55
-          },
-          {
-            "index": 206,
-            "unit_id": 206,
-            "text": "可",
-            "text_offset": 247,
-            "start": 48.71
-          },
-          {
-            "index": 207,
-            "unit_id": 207,
-            "text": "容",
-            "text_offset": 248,
-            "start": 48.89
-          },
-          {
-            "index": 208,
-            "unit_id": 208,
-            "text": "纳",
-            "text_offset": 249,
-            "start": 49.09
-          },
-          {
-            "index": 209,
-            "unit_id": 209,
-            "text": "1200",
-            "text_offset": 251,
-            "start": 49.27
-          },
-          {
-            "index": 210,
-            "unit_id": 210,
-            "text": "人",
-            "text_offset": 256,
-            "start": 49.39
-          },
-          {
-            "index": 211,
-            "unit_id": 211,
-            "text": "的",
-            "text_offset": 257,
-            "start": 49.65
-          },
-          {
-            "index": 212,
-            "unit_id": 212,
-            "text": "会",
-            "text_offset": 258,
-            "start": 49.77
-          },
-          {
-            "index": 213,
-            "unit_id": 213,
-            "text": "展",
-            "text_offset": 259,
-            "start": 49.95
-          },
-          {
-            "index": 214,
-            "unit_id": 214,
-            "text": "中",
-            "text_offset": 260,
-            "start": 50.07
-          },
-          {
-            "index": 215,
-            "unit_id": 215,
-            "text": "心",
-            "text_offset": 261,
-            "start": 50.25
-          },
-          {
-            "index": 216,
-            "unit_id": 216,
-            "text": "为",
-            "text_offset": 263,
-            "start": 50.43
-          },
-          {
-            "index": 217,
-            "unit_id": 217,
-            "text": "企",
-            "text_offset": 264,
-            "start": 50.67
-          },
-          {
-            "index": 218,
-            "unit_id": 218,
-            "text": "业",
-            "text_offset": 265,
-            "start": 51.19
-          },
-          {
-            "index": 219,
-            "unit_id": 219,
-            "text": "商",
-            "text_offset": 266,
-            "start": 51.45
-          },
-          {
-            "index": 220,
-            "unit_id": 220,
-            "text": "务",
-            "text_offset": 267,
-            "start": 51.67
-          },
-          {
-            "index": 221,
-            "unit_id": 221,
-            "text": "交",
-            "text_offset": 268,
-            "start": 51.83
-          },
-          {
-            "index": 222,
-            "unit_id": 222,
-            "text": "流",
-            "text_offset": 269,
-            "start": 52.01
-          },
-          {
-            "index": 223,
-            "unit_id": 223,
-            "text": "提",
-            "text_offset": 270,
-            "start": 52.17
-          },
-          {
-            "index": 224,
-            "unit_id": 224,
-            "text": "供",
-            "text_offset": 271,
-            "start": 52.39
-          },
-          {
-            "index": 225,
-            "unit_id": 225,
-            "text": "平",
-            "text_offset": 272,
-            "start": 52.61
-          },
-          {
-            "index": 226,
-            "unit_id": 226,
-            "text": "台",
-            "text_offset": 273,
-            "start": 52.79
-          },
-          {
-            "index": 227,
-            "unit_id": 227,
-            "text": "第",
-            "text_offset": 275,
-            "start": 52.97
-          },
-          {
-            "index": 228,
-            "unit_id": 228,
-            "text": "五",
-            "text_offset": 276,
-            "start": 53.21
-          },
-          {
-            "index": 229,
-            "unit_id": 229,
-            "text": "园",
-            "text_offset": 278,
-            "start": 53.87
-          },
-          {
-            "index": 230,
-            "unit_id": 230,
-            "text": "区",
-            "text_offset": 279,
-            "start": 54.09
-          },
-          {
-            "index": 231,
-            "unit_id": 231,
-            "text": "内",
-            "text_offset": 280,
-            "start": 54.53
-          },
-          {
-            "index": 232,
-            "unit_id": 232,
-            "text": "还",
-            "text_offset": 281,
-            "start": 54.71
-          },
-          {
-            "index": 233,
-            "unit_id": 233,
-            "text": "规",
-            "text_offset": 282,
-            "start": 54.99
-          },
-          {
-            "index": 234,
-            "unit_id": 234,
-            "text": "划",
-            "text_offset": 283,
-            "start": 55.21
-          },
-          {
-            "index": 235,
-            "unit_id": 235,
-            "text": "了",
-            "text_offset": 284,
-            "start": 55.43
-          },
-          {
-            "index": 236,
-            "unit_id": 236,
-            "text": "环",
-            "text_offset": 285,
-            "start": 55.61
-          },
-          {
-            "index": 237,
-            "unit_id": 237,
-            "text": "绕",
-            "text_offset": 286,
-            "start": 55.79
-          },
-          {
-            "index": 238,
-            "unit_id": 238,
-            "text": "式",
-            "text_offset": 287,
-            "start": 56.01
-          },
-          {
-            "index": 239,
-            "unit_id": 239,
-            "text": "跑",
-            "text_offset": 288,
-            "start": 56.15
-          },
-          {
-            "index": 240,
-            "unit_id": 240,
-            "text": "道",
-            "text_offset": 289,
-            "start": 56.33
-          },
-          {
-            "index": 241,
-            "unit_id": 241,
-            "text": "篮",
-            "text_offset": 291,
-            "start": 56.57
-          },
-          {
-            "index": 242,
-            "unit_id": 242,
-            "text": "球",
-            "text_offset": 292,
-            "start": 56.99
-          },
-          {
-            "index": 243,
-            "unit_id": 243,
-            "text": "场",
-            "text_offset": 293,
-            "start": 57.17
-          },
-          {
-            "index": 244,
-            "unit_id": 244,
-            "text": "匹",
-            "text_offset": 295,
-            "start": 57.41
-          },
-          {
-            "index": 245,
-            "unit_id": 245,
-            "text": "克",
-            "text_offset": 296,
-            "start": 57.77
-          },
-          {
-            "index": 246,
-            "unit_id": 246,
-            "text": "球",
-            "text_offset": 297,
-            "start": 58.01
-          },
-          {
-            "index": 247,
-            "unit_id": 247,
-            "text": "场",
-            "text_offset": 298,
-            "start": 58.21
-          },
-          {
-            "index": 248,
-            "unit_id": 248,
-            "text": "健",
-            "text_offset": 300,
-            "start": 58.41
-          },
-          {
-            "index": 249,
-            "unit_id": 249,
-            "text": "身",
-            "text_offset": 301,
-            "start": 58.79
-          },
-          {
-            "index": 250,
-            "unit_id": 250,
-            "text": "房",
-            "text_offset": 302,
-            "start": 58.99
-          },
-          {
-            "index": 251,
-            "unit_id": 251,
-            "text": "等",
-            "text_offset": 303,
-            "start": 59.17
-          },
-          {
-            "index": 252,
-            "unit_id": 252,
-            "text": "多",
-            "text_offset": 304,
-            "start": 59.45
-          },
-          {
-            "index": 253,
-            "unit_id": 253,
-            "text": "种",
-            "text_offset": 305,
-            "start": 59.71
-          },
-          {
-            "index": 254,
-            "unit_id": 254,
-            "text": "运",
-            "text_offset": 306,
-            "start": 59.89
-          },
-          {
-            "index": 255,
-            "unit_id": 255,
-            "text": "动",
-            "text_offset": 307,
-            "start": 60.13
-          },
-          {
-            "index": 256,
-            "unit_id": 256,
-            "text": "休",
-            "text_offset": 308,
-            "start": 60.29
-          },
-          {
-            "index": 257,
-            "unit_id": 257,
-            "text": "闲",
-            "text_offset": 309,
-            "start": 60.43
-          },
-          {
-            "index": 258,
-            "unit_id": 258,
-            "text": "设",
-            "text_offset": 310,
-            "start": 60.63
-          },
-          {
-            "index": 259,
-            "unit_id": 259,
-            "text": "施",
-            "text_offset": 311,
-            "start": 60.81
-          },
-          {
-            "index": 260,
-            "unit_id": 260,
-            "text": "让",
-            "text_offset": 313,
-            "start": 61.05
-          },
-          {
-            "index": 261,
-            "unit_id": 261,
-            "text": "大",
-            "text_offset": 314,
-            "start": 61.65
-          },
-          {
-            "index": 262,
-            "unit_id": 262,
-            "text": "家",
-            "text_offset": 315,
-            "start": 61.77
-          },
-          {
-            "index": 263,
-            "unit_id": 263,
-            "text": "在",
-            "text_offset": 316,
-            "start": 62.01
-          },
-          {
-            "index": 264,
-            "unit_id": 264,
-            "text": "工",
-            "text_offset": 317,
-            "start": 62.25
-          },
-          {
-            "index": 265,
-            "unit_id": 265,
-            "text": "作",
-            "text_offset": 318,
-            "start": 62.43
-          },
-          {
-            "index": 266,
-            "unit_id": 266,
-            "text": "之",
-            "text_offset": 319,
-            "start": 62.61
-          },
-          {
-            "index": 267,
-            "unit_id": 267,
-            "text": "余",
-            "text_offset": 320,
-            "start": 62.79
-          },
-          {
-            "index": 268,
-            "unit_id": 268,
-            "text": "能",
-            "text_offset": 322,
-            "start": 63.01
-          },
-          {
-            "index": 269,
-            "unit_id": 269,
-            "text": "随",
-            "text_offset": 323,
-            "start": 63.41
-          },
-          {
-            "index": 270,
-            "unit_id": 270,
-            "text": "时",
-            "text_offset": 324,
-            "start": 63.59
-          },
-          {
-            "index": 271,
-            "unit_id": 271,
-            "text": "享",
-            "text_offset": 325,
-            "start": 63.77
-          },
-          {
-            "index": 272,
-            "unit_id": 272,
-            "text": "受",
-            "text_offset": 326,
-            "start": 63.95
-          },
-          {
-            "index": 273,
-            "unit_id": 273,
-            "text": "运",
-            "text_offset": 327,
-            "start": 64.17
-          },
-          {
-            "index": 274,
-            "unit_id": 274,
-            "text": "动",
-            "text_offset": 328,
-            "start": 64.37
-          },
-          {
-            "index": 275,
-            "unit_id": 275,
-            "text": "的",
-            "text_offset": 329,
-            "start": 64.55
-          },
-          {
-            "index": 276,
-            "unit_id": 276,
-            "text": "乐",
-            "text_offset": 330,
-            "start": 64.67
-          },
-          {
-            "index": 277,
-            "unit_id": 277,
-            "text": "趣",
-            "text_offset": 331,
-            "start": 64.79
-          }
-        ],
-        "plans": [
-          {
-            "action": "B_Lifecycle_Sweep",
-            "keyframes": [
-              {
-                "frame": 1,
-                "unit": 30
-              }
-            ],
-            "hold_s": 0.0,
-            "transition_s": 0.821
-          },
-          {
-            "action": "L_Single_Arm_Beat",
-            "keyframes": [
-              {
-                "frame": 1,
-                "unit": 39
-              }
-            ],
-            "hold_s": 0.0,
-            "transition_s": 1.0
-          },
-          {
-            "action": "R_Single_Arm_Beat",
-            "keyframes": [
-              {
-                "frame": 1,
-                "unit": 109
-              }
-            ],
-            "hold_s": 0.0,
-            "transition_s": 1.0
-          },
-          {
-            "action": "B_Forearm_Converge",
-            "keyframes": [
-              {
-                "frame": 1,
-                "unit": 142
-              }
-            ],
-            "hold_s": 0.0,
-            "transition_s": 0.59
           },
-          {
-            "action": "L_Single_Arm_Beat",
-            "keyframes": [
-              {
-                "frame": 1,
-                "unit": 154
-              }
-            ],
-            "hold_s": 0.0,
-            "transition_s": 0.75
-          },
-          {
-            "action": "B_Tier_Stack",
-            "keyframes": [
-              {
-                "frame": 0,
-                "unit": 160
-              }
-            ],
-            "hold_s": 0.0,
-            "transition_s": 1.0
-          },
-          {
-            "action": "R_Single_Arm_Beat",
-            "keyframes": [
-              {
-                "frame": 1,
-                "unit": 201
-              }
-            ],
-            "hold_s": 0.0,
-            "transition_s": 1.0
-          },
-          {
-            "action": "L_Single_Arm_Beat",
-            "keyframes": [
-              {
-                "frame": 1,
-                "unit": 227
-              }
-            ],
-            "hold_s": 0.0,
-            "transition_s": 1.0
-          },
-          {
-            "action": "B_Open_Hold",
-            "keyframes": [
-              {
-                "frame": 0,
-                "unit": 254
-              }
-            ],
-            "hold_s": 0.0,
-            "transition_s": 1.0
-          }
-        ],
-        "excluded": [],
-        "resume_points": [
           {
-            "text_offset": 0,
-            "start_s": 0.0,
-            "offset_s": 0.0,
+            "text_offset": 250,
+            "start_s": 48.53816666666667,
+            "offset_s": 48.53816666666667,
             "opening": "除了完善的产业载体，为了让企业安心发展、人才安居乐业，园区还打造了 5 大完善的配套体系：第一，有 2200 套多样化人才公寓，不仅有针对新来珠人才的 “一免两减” 免费入住人才房，还有纳入保障房系统的保障性住房，以及提供酒店式服务的 1-3 房不同户型人才公寓；",
             "kind": "segment_start",
             "map_version": 2,
             "sentence_id": "point_1:5:0",
-            "offset_samples": 0,
-            "source_pcm_sha256": "c8960c779f76fa751808c26507ce5ecc5d2097fca58f1b70acaeb2cd4eb79189",
+            "offset_samples": 1164916,
+            "source_pcm_sha256": "1efb6d69bef8a753152c15b3104474332fa4691ec89ccd3093e43520dad7d77a",
             "selection_reason": "independent_segment_start"
           },
           {
-            "text_offset": 132,
-            "start_s": 24.758458333333337,
-            "offset_s": 24.585958333333338,
+            "text_offset": 382,
+            "start_s": 73.296625,
+            "offset_s": 73.124125,
             "opening": "第二，建有 2 大产业邻里中心，涵盖餐饮、购物、运动、文化娱乐、日常便民等各类功能，足不出园就能满足生活所需；",
-            "quiet_start_s": 24.413458333333338,
-            "quiet_end_s": 24.758458333333337,
+            "quiet_start_s": 72.951625,
+            "quiet_end_s": 73.296625,
             "kind": "acoustic_pause",
             "review": "asr_prefix_cross_checked",
             "map_version": 2,
             "sentence_id": "point_1:5:132",
-            "offset_samples": 590063,
-            "source_pcm_sha256": "c8960c779f76fa751808c26507ce5ecc5d2097fca58f1b70acaeb2cd4eb79189",
+            "offset_samples": 1754979,
+            "source_pcm_sha256": "1efb6d69bef8a753152c15b3104474332fa4691ec89ccd3093e43520dad7d77a",
             "selection_reason": "acoustic_pause_and_exact_asr_prefix"
           },
           {
-            "text_offset": 187,
-            "start_s": 36.21845833333333,
-            "offset_s": 36.058458333333334,
+            "text_offset": 437,
+            "start_s": 84.756625,
+            "offset_s": 84.596625,
             "opening": "第三，配备 2 家不同档次酒店，包括全球连锁的四星级城际酒店，以及知名的商务全季酒店，满足企业商务接待需求；",
-            "quiet_start_s": 35.89845833333334,
-            "quiet_end_s": 36.21845833333333,
+            "quiet_start_s": 84.436625,
+            "quiet_end_s": 84.756625,
             "kind": "acoustic_pause",
             "review": "asr_prefix_cross_checked",
             "map_version": 2,
             "sentence_id": "point_1:5:187",
-            "offset_samples": 865403,
-            "source_pcm_sha256": "c8960c779f76fa751808c26507ce5ecc5d2097fca58f1b70acaeb2cd4eb79189",
+            "offset_samples": 2030319,
+            "source_pcm_sha256": "1efb6d69bef8a753152c15b3104474332fa4691ec89ccd3093e43520dad7d77a",
             "selection_reason": "acoustic_pause_and_exact_asr_prefix"
           },
           {
-            "text_offset": 241,
-            "start_s": 47.338458333333335,
-            "offset_s": 47.31095833333333,
+            "text_offset": 491,
+            "start_s": 95.876625,
+            "offset_s": 95.849125,
             "opening": "第四，打造了可容纳 1200 人的会展中心，为企业商务交流提供平台；",
-            "quiet_start_s": 47.28345833333333,
-            "quiet_end_s": 47.338458333333335,
+            "quiet_start_s": 95.821625,
+            "quiet_end_s": 95.876625,
             "kind": "acoustic_pause",
             "review": "asr_prefix_cross_checked",
             "map_version": 2,
             "sentence_id": "point_1:5:241",
-            "offset_samples": 1135463,
-            "source_pcm_sha256": "c8960c779f76fa751808c26507ce5ecc5d2097fca58f1b70acaeb2cd4eb79189",
+            "offset_samples": 2300379,
+            "source_pcm_sha256": "1efb6d69bef8a753152c15b3104474332fa4691ec89ccd3093e43520dad7d77a",
             "selection_reason": "acoustic_pause_and_exact_asr_prefix"
           },
           {
-            "text_offset": 275,
-            "start_s": 53.79845833333334,
-            "offset_s": 53.60345833333335,
+            "text_offset": 525,
+            "start_s": 102.33662500000001,
+            "offset_s": 102.14162500000002,
             "opening": "第五，园区内还规划了环绕式跑道、篮球场、匹克球场、健身房等多种运动休闲设施，让大家在工作之余，能随时享受运动的乐趣。",
-            "quiet_start_s": 53.40845833333333,
-            "quiet_end_s": 53.79845833333334,
+            "quiet_start_s": 101.946625,
+            "quiet_end_s": 102.33662500000001,
             "kind": "acoustic_pause",
             "review": "asr_prefix_cross_checked",
             "map_version": 2,
             "sentence_id": "point_1:5:275",
-            "offset_samples": 1286483,
-            "source_pcm_sha256": "c8960c779f76fa751808c26507ce5ecc5d2097fca58f1b70acaeb2cd4eb79189",
+            "offset_samples": 2451399,
+            "source_pcm_sha256": "1efb6d69bef8a753152c15b3104474332fa4691ec89ccd3093e43520dad7d77a",
             "selection_reason": "acoustic_pause_and_exact_asr_prefix"
           }
         ]
@@ -6655,80 +6954,69 @@
         ],
         "plans": [
           {
-            "action": "B_Single_Emphasis",
+            "action": "B_Open_Hold",
             "keyframes": [
               {
-                "frame": 1,
-                "unit": 7
+                "frame": 0,
+                "unit": 6
               }
             ],
-            "hold_s": 0.25,
-            "transition_s": 1.0
+            "hold_s": 0,
+            "transition_s": 0.5
           },
           {
-            "action": "B_Upright_Pair",
+            "action": "B_Sync_Push_Pull",
             "keyframes": [
               {
                 "frame": 0,
                 "unit": 26
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 0.964
+            "hold_s": 0,
+            "transition_s": 0.5
           },
           {
-            "action": "B_Single_Emphasis",
+            "action": "L_Single_Arm_Beat",
             "keyframes": [
               {
-                "frame": 1,
-                "unit": 44
+                "frame": 0,
+                "unit": 60
               }
             ],
-            "hold_s": 0.25,
-            "transition_s": 1.0
+            "hold_s": 0,
+            "transition_s": 0.945
           },
           {
             "action": "B_Forearm_Slant_Up",
             "keyframes": [
               {
                 "frame": 1,
-                "unit": 69
+                "unit": 71
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 1.0
+            "hold_s": 0,
+            "transition_s": 0.955
           },
           {
-            "action": "B_Forearm_Converge",
+            "action": "L_Side_Present",
             "keyframes": [
               {
-                "frame": 1,
-                "unit": 87
+                "frame": 0,
+                "unit": 92
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 1.0
+            "hold_s": 0,
+            "transition_s": 0.5
           },
           {
             "action": "R_Short_Nudge",
             "keyframes": [
               {
                 "frame": 1,
-                "unit": 106
+                "unit": 109
               }
             ],
-            "hold_s": 0.0,
-            "transition_s": 0.747
-          },
-          {
-            "action": "R_Center_Present",
-            "keyframes": [
-              {
-                "frame": 0,
-                "unit": 115
-              }
-            ],
-            "hold_s": 0.0,
+            "hold_s": 0,
             "transition_s": 0.5
           }
         ],
@@ -6798,7 +7086,46 @@
   "notes": [
     "已确认的正式导览：完整逐句续讲切点。",
     "46句均有独立切点，不缺句回退；重复打断保留当前续讲句。",
-    "原录音、动作和文字锚点保持；离线ASR核对仅用于切点审阅。"
+    "原录音、动作和文字锚点保持；离线ASR核对仅用于切点审阅。",
+    " ",
+    "P",
+    "u",
+    "b",
+    "l",
+    "i",
+    "s",
+    "h",
+    "e",
+    "d",
+    " ",
+    "f",
+    "r",
+    "o",
+    "m",
+    " ",
+    "w",
+    "e",
+    "b",
+    " ",
+    "d",
+    "r",
+    "a",
+    "f",
+    "t",
+    " ",
+    "r",
+    "e",
+    "v",
+    "i",
+    "s",
+    "i",
+    "o",
+    "n",
+    " ",
+    "1",
+    "4",
+    "3",
+    "."
   ],
   "timing_contract": {
     "version": 4,

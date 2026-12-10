@@ -1,3 +1,5 @@
+> 2026-12-10 交接更新：worker `done` 后桥锁定静默并写入run回执，即允许待机/保存与上肢接管并行；不再等待所有导航进程退出。上肢接管100步×10ms，约1秒。后台清理有失败上报，下一段开始前收完。理想约2秒到本站任务可开始，待实机测量；point1到达提示音另计。本机原生程序已重编译，其他账户需重新编译各自使用的motion_library_server。
+
 > 2026-12-10 arrived更新：转向退出后，里程计0.3秒站稳短窗与AMCL0.5秒稳定窗同步累计，两者通过后交接；不再进行到达强制扫描匹配和恢复搜索。目标距离、朝向、健康与停桥保护保留；出发复核不变。详见[当前策略](amcl-confirmation-current.md)。现场验收时看 `arrival_confirmation_policy=parallel_stop_and_pose`、`arrival_stability`、`arrival_confirmation_s`；实际停稳→Qwen可收音仍需计入停桥、上肢接管和提示音。此新策略待实机验收。
 
 # 当前：20ms分块与导航常驻待机

@@ -84,7 +84,7 @@ def plan(config=CONFIG):
     return dict(definition, bundle_id=digest(definition))
 
 
-def wav_info(data, *, max_duration_s=120):
+def wav_info(data, *, max_duration_s=150):
     try:
         with wave.open(io.BytesIO(data), 'rb') as source:
             if (source.getnchannels() != 1 or source.getsampwidth() != 2

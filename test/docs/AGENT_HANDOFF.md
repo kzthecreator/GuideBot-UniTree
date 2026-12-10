@@ -1,3 +1,9 @@
+# 2026-12-10 发布main：远端审核内容已合并，最终验证通过
+
+当前整仓工作提交d9d967c，随后非强推合并origin/main的fde3809。重命名冲突保持当前GuideBot/actions与task结构，远端审核plan/release/review与旧编辑器保留在既有archive；实际动作接管PID保护与远端SIGINT延迟到取得子进程句柄后的清理修复同时保留。语音wav_info保留可配置max_duration_s，默认150秒兼容远端审核片段。合并后最终876单测通过/tmp/main-publish-final-unit.log，main --check、diff --check通过；原生代码未被远端再次修改，已编译本机默认程序，6项CTest全过。私密密钥、录音和运行缓存未入Git；误生成的CTest工作目录已移除并加入.gitignore。用户要求推送云端main，按普通快进推送发布，不覆盖远端历史。没有进行真实运动或云API实测，约2秒交接仍是预算值，point1提示音另计。
+
+---
+
 # 2026-12-10 done早交接、后台清理、1秒上肢接管（待现场验收）
 
 用户授权worker done即交接，退出后台做，接管100×10ms。实现：turn4新增run-fenced mission-status/handoff-file；done无error/限速清理错误且已撤销授权、桥无fault时锁quiesced，清pending并禁止后续tick/send_velocity及finally零速，继续排空UDP避免worker清理阻塞。bridge_handoff.py写独立runtime/handoff-run.json。IntegratedNavigator传入该文件，finish_and_wait只等done+quiesced回执，finishing轮询20ms，monitor继续收尾；wait_cleanup独立join核对returncode。无回执旧模式仍等完整退出。Navigator成功路径不再finally cancel/join，旧driver/route退休到后台reaper；下一_create_leg和close必须drain，异常发cleanup_failed并置stopping，不隐藏故障。父runner成功handoff后不再晚发全局cancel_goals，检查worker非零退出；新旧run共享文件/锁待旧清理收完才交接新段。保留0.4s flush、到达/健康/授权保护。没有新增硬件最终零速回执门槛，遵照用户done边界；静默只代表软件不会再发运动请求。
