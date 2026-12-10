@@ -197,7 +197,7 @@ class Catalog:
         """Context is advisory; all registered actions may be selected without it."""
         return True
 
-    def validate(self, row, eligible, targets, interaction_context=None, *, enforce_context=True):
+    def validate(self, row, eligible, targets, interaction_context=None, *, enforce_context=True, minimum_transition_s=.5):
         if not isinstance(row, dict) or not isinstance(row.get('action'), str) or row['action'] not in self.actions:
             raise ValueError('Unknown or disabled action')
         item = self.actions[row['action']]
@@ -221,8 +221,9 @@ class Catalog:
             params=dict(keyframes=frames,hold_s=hold)
             if 'transition_s' in row:
                 entry=row['transition_s']
-                if type(entry) not in (int,float) or not math.isfinite(entry) or not .5<=entry<=1.:raise ValueError('Invalid transition duration')
+                if type(entry) not in (int,float) or not math.isfinite(entry) or not minimum_transition_s<=entry<=1.:raise ValueError('Invalid transition duration')
                 params['transition_s']=entry
+                if entry<.5:params['minimum_transition_s']=minimum_transition_s
             return Plan(row['action'],frames[0]['unit'],frames[-1]['unit'],params)
         if enforce_context and not self.context_allows(item, interaction_context):
             raise ValueError('Trusted interaction context does not satisfy action trigger source')

@@ -111,6 +111,37 @@ class QwenTests(unittest.TestCase):
         self.assertNotIn('private',json.dumps(d.redact({'error':'private','api_key':'private'})))
 
 
+class QwenInvalidTurnRecoveryTests(unittest.IsolatedAsyncioTestCase):
+    async def test_only_matching_complete_question_is_recovered_once(self):
+        for reverse in (False, True):
+            sent = []
+
+            async def send(message):
+                sent.append(json.loads(message))
+
+            dialogue = QwenDialogue(SimpleNamespace(send=send), invalid_turn_recovery=True)
+            dialogue.muted = False
+            await dialogue._recover_invalid_turn(dict(type='input_audio_buffer.speech_started', item_id='question'))
+            invalid = dict(type='input_audio_buffer.speech_stopped', item_id='question', reason='turn_invalid')
+            final = dict(type='conversation.item.input_audio_transcription.completed',
+                         item_id='question', transcript='今天的天气怎么样？')
+            for event in reversed((invalid, final)) if reverse else (invalid, final):
+                await dialogue._recover_invalid_turn(event)
+            await dialogue._recover_invalid_turn(final)
+            self.assertEqual([event['type'] for event in sent],
+                             ['conversation.item.create', 'response.create'])
+
+            for item, transcript, committed in (
+                    ('ambient', '嗨，今天。', False),
+                    ('submitted', '园区有多少套公寓？', True)):
+                await dialogue._recover_invalid_turn(dict(type='input_audio_buffer.speech_started', item_id=item))
+                if committed:
+                    await dialogue._recover_invalid_turn(dict(type='input_audio_buffer.committed', item_id=item))
+                await dialogue._recover_invalid_turn(dict(invalid, item_id=item))
+                await dialogue._recover_invalid_turn(dict(final, item_id=item, transcript=transcript))
+            self.assertEqual(len(sent), 2)
+
+
 class QwenFinalASRTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.incoming = asyncio.Queue()

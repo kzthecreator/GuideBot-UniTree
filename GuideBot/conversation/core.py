@@ -9,6 +9,7 @@ import queue
 import sys
 import threading
 import time
+import traceback
 from urllib.parse import urlencode
 import uuid
 
@@ -393,12 +394,16 @@ class RealtimeSession:
 
     def fail(self, error):
         message = str(error).replace(self.secret, "[redacted]") if self.secret else str(error)
+        error_type = type(error).__name__
+        message = message or error_type
+        frames = [f"{Path(frame.filename).name}:{frame.lineno}:{frame.name}"
+                  for frame in traceback.extract_tb(error.__traceback__)]
         self.websocket_diagnostics.closed(message)
         self._flush_websocket_diagnostics()
         with self.error_lock:
             if message not in self.errors:
                 self.errors.append(message)
-                self.report("error", message)
+                self.report("error", message, error_type=error_type, error_frames=frames)
         self.stopping.set()
         self._close_socket()
 

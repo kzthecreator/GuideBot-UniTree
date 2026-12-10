@@ -30,6 +30,9 @@ class Frontend:
         self.trace, self.record = trace, record
         self.denoise = denoiser if denoiser is not None else DPDFNet(Path(options['denoise_model']))
         self.listen_denoise = (listen_denoiser if listen_denoiser is not None else DPDFNet(Path(options['denoise_model']))) if options.get('listen_denoise', False) else None
+        if self.listen_denoise is not None and listen_denoiser is None:
+            self.listen_denoise.process(np.zeros(320, dtype='<i2'))
+            self.listen_denoise.reset()
         self.agc = None
         if options.get('listen_agc', False):
             from .agc2 import AGC2

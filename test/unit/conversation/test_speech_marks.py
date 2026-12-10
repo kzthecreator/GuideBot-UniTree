@@ -24,6 +24,15 @@ class SpeechMarksTests(unittest.TestCase):
                                clock=lambda:self.now)
         self.marks.new_listen()
 
+    def test_start_only_marks_each_attempt_after_an_unanswered_question(self):
+        self.marks.start(True, 10.)
+        self.assertEqual(self.marks.start(True, 12.)['mark_id'], 2)
+        self.assertEqual([r['kind'] for r in self.rows], ['start', 'end', 'start'])
+        self.assertEqual(self.rows[1]['reason'], 'next_question')
+        self.now = 14.
+        self.marks.finish('session_stopped')
+        self.assertEqual(self.rows[-1]['mark_ids'], [1, 2])
+
     def test_manual_boundaries_do_not_depend_on_vad(self):
         self.assertEqual(self.marks.toggle(True,10.)['status'],'start')
         self.assertEqual(self.marks.toggle(True,12.)['status'],'end')

@@ -4,7 +4,7 @@ Qwen 任务一的咨询阶段按 Enter 启动后默认启用声纹。注册窗�
 
 ## 配置与启动
 
-在 Qwen 的 `GuideBot/conversation/providers/qwen/config/realtime.json` 中设置下列字段。其余字段沿用现有配置。普通咨询默认使用 `server_vad`，M260C 混音经 AGC 上传。声纹注册和自动判停默认开启，音频诊断默认关闭。携带声纹 URL 的候选会话使用 `smart_turn_v2`。启用了手动提交、最终 ASR 后回答或音频诊断时，声纹注册自动关闭。
+在 Qwen 的 `GuideBot/conversation/providers/qwen/config/realtime.json` 中设置下列字段。其余字段沿用现有配置。正式 Qwen 咨询首轮使用 `server_vad`，首轮播报完成后同步首轮问答并切换到 `smart_turn_v2`。M260C 混音经 DPDFNet 降噪和 AGC 后上传。声纹注册和自动判停默认开启，正式入口默认关闭音频诊断，独立 Qwen 测试默认在本机私有目录保存音轨。携带声纹 URL 的候选会话使用 `smart_turn_v2`。手动提交或最终 ASR 后回答会关闭声纹注册。独立 Qwen 测试可同时保存音轨与验证声纹。
 
 ```json
 {
@@ -42,10 +42,10 @@ Qwen 任务一的咨询阶段按 Enter 启动后默认启用声纹。注册窗�
 
 ```bash
 python 'tools/task1:consultant/test_conversation.py' \
-  --verify-voiceprint
+  --hybrid-endpointing --verify-voiceprint
 ```
 
-按 Enter 开始收音。验收入口收到切换后的完整回复并等待预计播报结束后提示 `voiceprint_verified`，随后继续收听。测试结束时输入 `stop` 或按 Ctrl+C。正式入口直接按常规流程启动。仅查是否启动注册时，先查看 `capture_started`，再区分 `registration_completed` 和 `switch_committed`。注册窗口最多四轮，建议由同一人自然说出几个完整问题。
+按 Enter 开始收音。每题开口前按一次空 Enter 标记开始。结束后用同目录的 `audio-index.jsonl` 对齐原始收音、实际上传、播放音轨和 `events.jsonl`。验收入口收到切换后的完整回复并等待预计播报结束后提示 `voiceprint_verified`，随后继续收听。测试结束时输入 `stop` 或按 Ctrl+C。正式入口直接按常规流程启动。仅查是否启动注册时，先查看 `capture_started`，再区分 `registration_completed` 和 `switch_committed`。注册窗口最多四个已提交轮次。达到至少两个合格样本、累计有效语音 4.5 秒后立即后台注册。样本不足或注册失败时，正式流程继续普通问答。
 
 ## 单独测试背景人声干扰
 
@@ -59,7 +59,7 @@ python 'tools/task1:consultant/test_voiceprint_interference.py'
 
 ## 运行链路
 
-1. A 的咨询聆听链路将 M260C 混音送入 AGC 后上传，退出词检测使用混音原始帧。这两条路径在咨询聆听阶段都跳过 DPDFNet，减轻采集线程负载。A 从实际上传的 16 kHz mono PCM16 帧收集素材。按收听 phase 区分缓存，以云端音频 committed 和最终 ASR 使用的同一个 item ID 配对。缓存限制为前四个提交轮次。采集器以 20 毫秒帧的 RMS 估算有效时长，去掉首尾低能量帧，保留中间 PCM 和顺序。筛掉超过八秒的有效音频窗口，同时检查静音比例、削波和有效转写。默认至少两轮，每轮有效语音至少 1.2 秒，入选样本累计至少 4.5 秒。这些是本地工程阈值。
+1. A 的咨询聆听链路将 M260C 混音经 DPDFNet 降噪和 AGC 后上传，退出词检测使用降噪后、AGC 前的音频。A 从实际上传的 16 kHz mono PCM16 帧收集素材。按收听 phase 区分缓存，以云端音频 committed 和最终 ASR 使用的同一个 item ID 配对。缓存限制为前四个提交轮次。采集器以 20 毫秒帧的 RMS 估算有效时长，去掉首尾低能量帧，保留中间 PCM 和顺序。筛掉超过八秒的有效音频窗口，同时检查静音比例、削波和有效转写。默认至少两轮，每轮有效语音至少 1.2 秒，入选样本累计至少 4.5 秒。这些是本地工程阈值。
 2. 达到有效轮数和时长后，后台在内存中封装 WAV 并上传为随机命名的私有对象。默认最多三个 URL，配置最多五个。签名 GET 默认 900 秒。注册结束、失败或停止时尝试删除临时对象，清理错误写入日志。进程被强杀或 OSS 删除不可达时依靠 Bucket 为该前缀配置的过期规则兜底。
 3. B 使用 A 的模型、音色、语速、指令、联网配置和鉴权，首次 `session.update` 携带 URL。记录 `voiceprint_audio_list.in_progress` 的任务 ID，同时等待 `session.updated` 和匹配的 `voiceprint_audio_list.completed`。匹配的 failed、超时或连接失败放弃 B，A 继续问答。
 4. B 通过 `conversation.item.create` 按顺序注入已完成的问答。问题用 `input_text`，回答用 `output_text`，每条等待对应 ID 的 `conversation.item.created`。默认保留最近十轮，单条问题和回答分别最多 2048 和 4096 字符。后台先同步快照，切换前补传增量，最终 ASR 尚未到达时延后切换。语音断线恢复走普通 Qwen 会话，重注入最近完整问答。

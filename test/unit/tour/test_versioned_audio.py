@@ -27,7 +27,9 @@ class VersionedAudioTests(unittest.TestCase):
         original = manual.source_audio_path
         def portable(row):
             return original(dict(row, source_audio='/missing-guidebot-original/audio.wav'))
-        current = load_bundle()
+        with tempfile.TemporaryDirectory() as reference:
+            prepare(CONFIG, root=Path(reference))
+            current = load_bundle(CONFIG, root=Path(reference))
         with tempfile.TemporaryDirectory() as directory, patch.object(manual, 'source_audio_path', side_effect=portable):
             result = prepare(CONFIG, root=Path(directory))
             rebuilt = load_bundle(CONFIG, root=Path(directory))

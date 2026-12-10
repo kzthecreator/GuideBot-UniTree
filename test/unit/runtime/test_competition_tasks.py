@@ -62,8 +62,8 @@ class CompetitionTasksTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate_waypoints(config)
 
     def test_existing_scenes_validate_with_cached_actions(self):
-        self.assertEqual(len(AssetStore().get('guide_point1_sandbox')['actions']['plans']),49)
-        self.assertEqual(len(AssetStore().get('guide_point2_company_wall')['actions']['plans']),51)
+        self.assertEqual(len(AssetStore().get('guide_point1_sandbox')['actions']['plans']),77)
+        self.assertEqual(len(AssetStore().get('guide_point2_company_wall')['actions']['plans']),65)
 
     def test_placeholders_fail_before_device_or_cloud_construction(self):
         # Operator-prepared assets must not make this placeholder fixture pass.
@@ -153,7 +153,9 @@ class ThreeProviderGuideTests(unittest.TestCase):
                 conversation._run=lambda session,event:captured.append(session)
                 with patch.object(conversation,'_options',return_value=(owner.options,prepared)),patch('GuideBot.conversation.m260c.WakeWord') as wake_factory:
                     conversation.guide(first,second,Mock())
-                self.assertEqual(wake_factory.call_args.args[0]['wake_words'], ['小波'])
+                self.assertEqual(wake_factory.call_args.args[0]['wake_words'], ['小波小波'])
+                self.assertEqual(wake_factory.call_args.args[0]['wake_hotwords'], '小波小波')
+                self.assertEqual(wake_factory.call_args.args[0]['wake_max_keyword_gap_ms'], 600)
                 self.assertNotIn('wake_words', prepared['audio'])
                 session=captured[0]
                 self.assertFalse(session.voice_interrupt_enabled)

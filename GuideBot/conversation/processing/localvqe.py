@@ -129,12 +129,19 @@ class LocalVQEEcho:
                       'processing_seconds': 0., 'max_hop_ms': 0., 'backend': 'LocalVQE',
                       'model': str(self.processor.model), 'timeline_resets': 0, 'slow_hops': 0}
 
-    def add_reference(self, pcm, submitted_at):
+    def add_reference(self, pcm, submitted_at, *, timing=None):
         with self.lock:
             start = max(submitted_at+self.delay, self.reference_until)
             samples = np.frombuffer(pcm, dtype='<i2').copy()
+            if timing is not None:
+                timing.update(queued_at=time.monotonic(), previous_reference_until=self.reference_until,
+                              capture_until=self.capture_until,
+                              late_ms=max(0., (self.capture_until - start) * 1000)
+                              if self.capture_until is not None else 0.)
             self.reference.append((start, samples))
             self.reference_until = start+len(samples)/RATE
+            if timing is not None:
+                timing['reference_until'] = self.reference_until
             while self.reference and self.reference[0][0] < submitted_at-4:
                 self.reference.popleft()
             return start

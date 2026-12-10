@@ -17,7 +17,7 @@ python tools/task2:guide/test_tour_wake.py --point 1 --mode real
 
 - 第一处Enter授权启动模型、录音和播放。
 - 播放中每次Enter只记录“我即将说唤醒词”的时间，不会打断、暂停或续播。
-- 说“小波”或“小波小波”触发真实本地唤醒识别并停止讲稿。
+- 连续说“小波小波”触发真实本地唤醒识别并停止讲稿。
 - 默认simulate模式不连接云端，等待2秒后模拟回复完成，从打断前最近的标点恢复。可用`--pause 3`修改等待时间；没有合成回答音频。
 - real模式连接Qwen，打断后可以提问，模型通过正式tour_resume函数规划续播点。回答播完后恢复；未收到合法计划时与正式版一样保持暂停。
 - 可以继续重复打断，直到整段讲稿结束；输入stop或Ctrl+C提前结束。
@@ -49,3 +49,38 @@ python tools/task2:guide/test_tour_wake.py --point 1 --mode real
 `python tools/prepare_assets.py --help`。按当前供应商和音色补全业务录音、字词时间戳及预规划动作。
 
 Qwen真实续讲：context仅返回本点已讲前缀（附point/打断编号）；plan用resume_text提交可唯一定位的原文，从标点分句开头续播且不得晚于打断位置。完整讲稿维护于GuideBot/task/guide/providers/qwen/prompt.md；修改素材后需同步这里的原文，不会运行时自动注入。模拟模式仍自动选择打断前最近标点。
+
+## 正式导览动作编辑器
+
+在浏览器打开 [导览动作编辑器](http://100.101.36.77:8785/)，选择沙盘或企业墙，再选句子和到位词。页面可替换、添加或删除动作，调节各姿态的到位词、过渡和保持时长，并检查相邻动作冲突。底部播放器支持按句试听和拖动时间线。保存写入本机草稿，正式 Task 2 使用仓库中的已审阅动作。点击「准备所选句演示」后，页面提供已做原生轨迹检查的试听音频和现场终端命令。运行命令后按 Enter 开始真机试播。
+
+在 GuideBot 环境和仓库根目录重启编辑器：
+
+```bash
+GUIDEBOT_MOTION_BUILD_DIR="$HOME/.local/share/guidebot/deps/motion/build-tour-scene-editor" \
+  python 'tools/task2:guide/editor/server.py' --host "$(tailscale ip -4)" --port 8785
+```
+
+草稿、历史和试播输出位于 `~/.local/state/guidebot/tour-scene-editor/`。本机编辑器原生二进制位于上述独立构建目录。迁移到其他机器时，从 `GuideBot/robot/motion/native` 构建 `motion_library_server` 并将环境变量指向对应构建目录。
+
+旧分段导览包可从已纳入仓库的音频恢复。以下命令在 GuideBot 环境和仓库根目录运行，生成本地缓存：
+
+```bash
+python -c 'from GuideBot.task.guide.registration import prepare; print(prepare())'
+```
+
+## Enter 打断续讲真机对照
+
+用同一点位分别运行两组。首次 Enter 启动，播放中每次 Enter 停止原播报和动作，等待停止并暂停 1 秒后自动续讲。输入 `stop` 或 Ctrl+C 结束。
+
+```bash
+python 'tools/task2:guide/test_resume_ab.py' --point 2 --mode current
+python 'tools/task2:guide/test_resume_ab.py' --point 2 --mode approved
+```
+
+- `current` 取打断前最近标点后的估算字起点，复用当前正式链路无提问时的回退选择。
+- `approved` 使用 `GuideBot-live-A` 的已验收句首切点，通过 PCM 哈希核对后映射到当前场景录音。
+- 两组直接使用 G1 扬声器、上肢动作服务、当前场景录音与动作。实验只比较打断和续讲，范围为本地播放与上肢动作。
+- `--point 1` 可试沙盘。加 `--check` 可离线检查所有切点和剩余动作。实验日志在终端列出的 `tour-resume-*` 目录，记录打断位置、切点、起播和动作事件。
+
+已试听确认的混合续讲使用 `--mode hybrid`。它在 `approved` 的句首和分号切点基础上加入沙盘 1、6 号及企业墙 14 号冒号切点。播放越过对应静音区间后，该切点可用于下一次 Enter 打断续讲。

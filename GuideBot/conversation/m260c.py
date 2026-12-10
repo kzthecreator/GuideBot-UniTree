@@ -59,9 +59,10 @@ class WakeWord:
     """SeACo fixed windows; no KWS or VAD gate."""
     def __init__(self, options):
         from GuideBot.conversation.processing.wake import ASRWakeDetector
-        self.detector = ASRWakeDetector(Path(options['asr_model']), keywords=options.get('wake_words', ['小创']))
-        if options.get('wake_hotwords'):
-            self.detector.hotwords = options['wake_hotwords']
+        self.detector = ASRWakeDetector(
+            Path(options['asr_model']), keywords=options.get('wake_words', ['小创']),
+            hotwords=options.get('wake_hotwords'), max_keyword_gap_ms=options.get('wake_max_keyword_gap_ms'),
+        )
 
     def reset(self):
         self.detector.reset()
@@ -106,8 +107,9 @@ class M260CSession(ServiceRealtimeSession):
         self.audio_mode = 'off'
         self.audio_options = provider_options.get('audio') or audio_settings()
         if getattr(self, 'interrupt_wake_words', None):
-            self.audio_options = dict(self.audio_options,
-                                      wake_words=list(self.interrupt_wake_words))
+            self.audio_options = dict(self.audio_options, wake_words=list(self.interrupt_wake_words),
+                                      wake_hotwords=' '.join(self.interrupt_wake_words),
+                                      wake_max_keyword_gap_ms=self.interrupt_max_keyword_gap_ms)
         # Torch must load before the other native frontend libraries on Jetson.
         self.wake = WakeWord(self.audio_options)
         try:
@@ -122,6 +124,7 @@ class M260CSession(ServiceRealtimeSession):
         self.dialog_id = None
         self.microphone_suspended = threading.Event()
         self.terminal_wake = threading.Event()
+        self.listen_ready = threading.Event()
         self.loop = self.transport_task = None
         from GuideBot.conversation.speech_marks import SpeechMarks
         self.speech_marks = SpeechMarks(self._speech_mark_event)
@@ -136,7 +139,9 @@ class M260CSession(ServiceRealtimeSession):
     def mark_speech(self, pressed_at=None):
         if self.stopping.is_set():
             return dict(handled=False, status='inactive')
-        return self.speech_marks.toggle(self.audio_mode == 'listen', pressed_at)
+        mark = (self.speech_marks.start if getattr(self, 'mark_question_start_only', False)
+                else self.speech_marks.toggle)
+        return mark(self.audio_mode == 'listen', pressed_at)
 
     def _finish_speech_marks(self, reason):
         marks = getattr(self, 'speech_marks', None)
@@ -231,7 +236,8 @@ class M260CSession(ServiceRealtimeSession):
             if self.idle_after_reply:
                 self.report('frontend.tour_wake', '导览打断：LocalVQE v1.4（200K、delay=0、无自动校准）→ SeACo（2秒窗/1秒步长）。',
                             adapter='PlaybackEcho', calibration_enabled=False, delay_ms=0,
-                            keywords=self.audio_options['wake_words'], window_s=2, hop_s=1)
+                            keywords=self.audio_options['wake_words'], hotwords=self.audio_options.get('wake_hotwords'),
+                            max_keyword_gap_ms=self.audio_options.get('wake_max_keyword_gap_ms'), window_s=2, hop_s=1)
         return super()._start_audio(upload)
 
     def _speaker_reference(self, pcm, started_at, **details):
@@ -334,6 +340,8 @@ class M260CSession(ServiceRealtimeSession):
     async def _dialogue(self):
         self.loop = asyncio.get_running_loop()
         self.transport_task = asyncio.current_task()
+        recovery_reason = None
+        timeout_id = None
         try:
             next_state = self._initial_dialog_state()
             while not self.stopping.is_set():
@@ -347,15 +355,27 @@ class M260CSession(ServiceRealtimeSession):
                                 return
                             self.report('startup.audio', '本地收音与播放初始化完成。',
                                         duration_s=time.monotonic()-started)
-                            self.report('ready', self._ready_message())
+                            if next_state != 'listen':
+                                self.report('ready', self._ready_message())
                             await self._transport_ready()
-                        self.microphone_suspended.clear()
+                        if timeout_id is not None:
+                            self.report('qwen.timeout_reconnected', '超时后的新问答连接已就绪。',
+                                        timeout_id=timeout_id, **ws.timeout_diagnostics())
+                            timeout_id = None
+                        if recovery_reason:
+                            await self._play_retry_prompt()
+                            recovery_reason = None
+                        if next_state != 'listen':
+                            self.microphone_suspended.clear()
                         next_state = await self._turns(ws, next_state)
                         self.microphone_suspended.set()
-                except ReopenAudioDialogue:
+                except ReopenAudioDialogue as error:
                     self.microphone_suspended.set()
+                    recovery_reason = str(error)
+                    timeout_id = getattr(error, 'timeout_id', None)
                     next_state = 'wake' if self.idle_after_reply else 'listen'
-                    self.report('qwen.asr_reconnect', '语音提交未获确认，重新建立问答连接。')
+                    self.report('qwen.asr_reconnect', '重新建立问答连接。',
+                                reason=str(error) or 'commit_unconfirmed', timeout_id=timeout_id)
                 except CloudResponseIdleTimeout as error:
                     if (not self.idle_after_reply or not self.ready.is_set()
                             or error.state != 'wake' or self.active):
@@ -387,6 +407,9 @@ class M260CSession(ServiceRealtimeSession):
         return False
 
     async def _transport_ready(self):
+        pass
+
+    async def _play_retry_prompt(self):
         pass
 
     def _dialog_instructions(self):
@@ -426,8 +449,24 @@ class M260CSession(ServiceRealtimeSession):
 
 
     def _queue_microphone(self, pcm):
-        if not self.microphone_suspended.is_set():
+        if self.microphone_suspended.is_set():
+            return
+        try:
             super()._queue_microphone(pcm)
+        except queue.Full:
+            # The capture worker is the sole producer. The transport may
+            # have already taken a frame by the time we make room.
+            try:
+                dropped = self.input_queue.get_nowait()
+            except queue.Empty:
+                dropped = None
+            super()._queue_microphone(pcm)
+            if dropped is not None:
+                count = self.stats.get('microphone_queue_dropped_frames', 0) + 1
+                self.stats['microphone_queue_dropped_frames'] = count
+                self._audio_trace('capture.uplink_queue_drop', dropped_frames=count,
+                                  capture_seq=getattr(dropped, 'capture_seq', None),
+                                  samples=len(dropped) // 2, mode=self.audio_mode)
 
     def _discard_microphone(self):
         while True:
@@ -443,8 +482,8 @@ class M260CSession(ServiceRealtimeSession):
         marks = getattr(self, 'speech_marks', None)
         if marks is not None:
             marks.new_listen()
-        self._set_audio_mode('listen')
         self._discard_microphone()
+        self._set_audio_mode('listen')
         if getattr(self, 'detect_listen_wake', False) and getattr(self, 'task_wake_detector_started', False):
             gap = max(1025, round((time.monotonic()-getattr(self,'listen_gap_started',time.monotonic()))*16000))
             self.wake.discontinuity(gap)
@@ -452,7 +491,17 @@ class M260CSession(ServiceRealtimeSession):
             self.wake.reset()
         self.task_wake_detector_started = True
         await self._send_event(ws, 'input_audio_unmute.commit')
-        self.report('doubao.listen', '正在听，请说问题；空回车仅标记发言开始/结束。')
+        suspended = getattr(self, 'microphone_suspended', None)
+        if suspended is not None:
+            suspended.clear()
+        listen_ready = getattr(self, 'listen_ready', None)
+        if listen_ready is not None and not listen_ready.is_set():
+            if self._initial_dialog_state() == 'listen':
+                self.report('ready', self._ready_message())
+            listen_ready.set()
+        hint = ('空回车标记提问开始。' if getattr(self, 'mark_question_start_only', False)
+                else '空回车仅标记发言开始/结束。')
+        self.report('doubao.listen', '正在听，请说问题。' + hint)
         if endpoint is not None:
             vad = getattr(self, 'provider_options', {}).get('endpoint_options', {})
             self.report('doubao.local_vad_ready', '本地VAD判停后显式提交；回车仅记日志。',
@@ -502,6 +551,10 @@ class M260CSession(ServiceRealtimeSession):
         resume_at = None
         next_upload = 0.0
         deadline = None
+        timeout_stage = None
+        playback_start_deadline = None
+        reply_timeouts = (getattr(self, 'provider_options', {}).get('consultant_timeouts', {})
+                          if state == 'listen' and not self.idle_after_reply else {})
         self._discard_microphone()
         if state != 'listen':
             self._set_audio_mode('tour_playback' if self.idle_after_reply else 'wake')
@@ -546,12 +599,18 @@ class M260CSession(ServiceRealtimeSession):
                     if kind == 'response.function_call_arguments.done' and state in {'listen', 'reply'}:
                         await self._handle_tool_calls(ws, event.get('items', []))
                         if event.get('pending_search'):
-                            deadline = self.loop.time() + 60
+                            timeout_stage = 'search'
+                            deadline = self.loop.time() + reply_timeouts.get('search_s', 60)
                     if state == 'listen' and kind in {
                             'conversation.item.input_audio_transcription.started',
                             'conversation.item.input_audio_transcription.delta'}:
                         if self.idle_after_reply:
                             deadline = self.loop.time() + 30
+                    if (reply_timeouts and state == 'listen' and not awaiting_reply
+                            and kind == 'input_audio_buffer.speech_stopped'
+                            and event.get('reason') != 'turn_invalid'):
+                        timeout_stage = 'commit'
+                        deadline = self.loop.time() + reply_timeouts['commit_s']
                     if (state == 'listen' and kind == 'input_audio_buffer.committed'
                             and getattr(self, 'input_commit_events', False)):
                         item = event.get('item_id')
@@ -562,8 +621,15 @@ class M260CSession(ServiceRealtimeSession):
                             awaiting_reply = True
                             self._set_audio_mode('off')
                             if not getattr(self, 'answer_after_final_asr', False):
-                                deadline = self.loop.time() + 12
+                                timeout_stage = 'response_start'
+                                timeout_key = 'first_response_s' if self.current_turn == 1 else 'later_response_s'
+                                deadline = self.loop.time() + reply_timeouts.get(timeout_key, 12)
                         self.on_event(event)
+                    elif state == 'listen' and kind == 'qwen.invalid_turn_recovery_started':
+                        awaiting_reply = True
+                        self._set_audio_mode('off')
+                        timeout_stage = 'response_start'
+                        deadline = self.loop.time() + reply_timeouts.get('later_response_s', 12)
                     elif state == 'listen' and kind == 'qwen.final_asr_retry_started':
                         deadline = self.loop.time() + 25
                     elif (kind == 'conversation.item.input_audio_transcription.completed'
@@ -589,7 +655,9 @@ class M260CSession(ServiceRealtimeSession):
                           and not getattr(self, 'final_asr_is_endpoint', True)):
                         awaiting_reply = True
                         self._set_audio_mode('off')
-                        deadline = self.loop.time() + 25
+                        if timeout_stage != 'search':
+                            timeout_stage = 'response_content'
+                            deadline = self.loop.time() + reply_timeouts.get('content_s', 25)
                     elif state == 'listen' and kind == 'conversation.item.input_audio_transcription.completed':
                         transcript = (event.get('transcript') or event.get('text') or '').strip()
                         if not transcript:
@@ -611,6 +679,8 @@ class M260CSession(ServiceRealtimeSession):
                         deadline = self.loop.time() + 12
                     elif state == 'listen' and kind == 'conversation.item.input_audio_transcription.failed':
                         await self._finish_question()
+                        if reply_timeouts and awaiting_reply:
+                            raise ReopenAudioDialogue('asr_failed')
                         return 'wake' if self.idle_after_reply else 'listen'
                     elif kind in {'response.output_audio.delta', 'response.output_text.done', 'response.output_text.delta'}:
                         if state in {'listen', 'reply'}:
@@ -626,6 +696,8 @@ class M260CSession(ServiceRealtimeSession):
                                 marks.reply(rid)
                             if kind == 'response.output_audio.delta' and event.get('delta'):
                                 if not heard_audio:
+                                    if reply_timeouts:
+                                        playback_start_deadline = self.loop.time() + 25
                                     self.report('doubao.first_audio', '收到豆包首包音频。', response_id=rid,
                                                 source='transition' if transition else 'greeting' if greeting else 'answer')
                                 heard_audio = True
@@ -642,7 +714,8 @@ class M260CSession(ServiceRealtimeSession):
                                     event.get('text') or event.get('delta')):
                                 heard_text = True
                                 self.report('doubao.first_text', '收到豆包首段回复文本。', response_id=rid)
-                            deadline = self.loop.time() + 25
+                            timeout_stage = 'response_audio' if not heard_audio else 'response_stream'
+                            deadline = self.loop.time() + reply_timeouts.get('content_s', 25)
                     elif kind == 'response.output_audio.done' and rid is not None and (heard_audio or heard_text):
                         if not heard_text:
                             self.report('doubao.no_reply_text', '本轮播报结束时未收到回复文本。', response_id=rid,
@@ -651,14 +724,30 @@ class M260CSession(ServiceRealtimeSession):
                                            'status': event.get('status', 'completed')}))
                         completed_reply = event.get('status', 'completed') == 'completed' and not greeting
                         state, deadline = 'drain', None
+                        if reply_timeouts and not heard_audio:
+                            self.report('doubao.no_reply_audio', '未收到回复音频，请再说一遍。')
+                            await self._finish_question()
+                            raise ReopenAudioDialogue('no_reply_audio')
+                        if reply_timeouts:
+                            timeout_stage = 'playback'
+                            # Playback may include a full cloud burst already queued locally.
+                            deadline = self.loop.time() + 305
                     elif (kind in {'response.output_audio.done', 'response.done'}
                           and state == 'listen' and awaiting_reply
-                          and getattr(self, 'force_submit', False)):
+                          and (getattr(self, 'force_submit', False) or reply_timeouts)):
                         self.report('doubao.no_reply', '云端结束本轮但未返回可见回复，重新开放收听。')
                         await self._finish_question()
+                        if reply_timeouts:
+                            raise ReopenAudioDialogue('no_reply')
                         return 'wake' if self.idle_after_reply else 'listen'
 
-                if state == 'drain' and not self.speaker.pending_response_ids() and not self.speaker.is_playing():
+                if playback_start_deadline is not None:
+                    if rid in getattr(self, 'playback_starts', {}):
+                        playback_start_deadline = None
+                    elif self.loop.time() >= playback_start_deadline:
+                        timeout_stage, deadline = 'playback_start', playback_start_deadline
+                if (state == 'drain' and playback_start_deadline is None
+                        and not self.speaker.pending_response_ids() and not self.speaker.is_playing()):
                     if getattr(self, 'task_wake_pending', False):
                         self._task_wake('listen')
                         return 'wake'
@@ -680,6 +769,7 @@ class M260CSession(ServiceRealtimeSession):
                     else:
                         reply_parts.clear()
                         awaiting_reply = False
+                        deadline = timeout_stage = None
                         next_upload = 0.0
                         if completed_reply and await self._before_next_listen(ws, receiver):
                             receiver = asyncio.create_task(ws.recv())
@@ -697,6 +787,19 @@ class M260CSession(ServiceRealtimeSession):
                         await ws.retry_final_asr('timeout' if ws.asr_item else 'commit_unconfirmed')
                         deadline = self.loop.time() + 25
                         continue
+                    if reply_timeouts and timeout_stage:
+                        error = ReopenAudioDialogue(timeout_stage)
+                        diagnostics = getattr(ws, 'timeout_diagnostics', None)
+                        details = {}
+                        if callable(diagnostics):
+                            error.timeout_id = uuid.uuid4().hex
+                            details = dict(timeout_id=error.timeout_id, **diagnostics())
+                        self.report('doubao.turn_timeout', '本轮处理超时，请在恢复收听后再说一遍。',
+                                    phase=timeout_stage, response_id=rid, **details)
+                        if rid is not None:
+                            self._interrupt(rid, 'qwen_'+timeout_stage+'_timeout')
+                        await self._finish_question()
+                        raise error
                     if self.idle_after_reply and state == 'listen':
                         self.report('doubao.question_timeout', '未识别到问题，恢复导览。')
                     self._interrupt(rid, 'doubao_reply_timeout')
@@ -728,7 +831,12 @@ class M260CSession(ServiceRealtimeSession):
                             capture_seq=getattr(pcm, 'capture_seq', None),
                             capture_received_at=getattr(pcm, 'capture_received_at', None),
                             frontend_epoch=getattr(pcm, 'epoch', None))
-                    next_upload = max(next_upload + .02, self.loop.time() + .01)
+                    # Keep the nominal 20 ms cadence. When DSP delivers a
+                    # batch late, briefly catch up to the live capture clock.
+                    if getattr(pcm, 'capture_received_at', None) is not None and self.input_queue.qsize() >= 5:
+                        next_upload = self.loop.time() + .01
+                    else:
+                        next_upload = max(next_upload + .02, self.loop.time() + .01)
                     if not uploaded:
                         uploaded = True
                         self.report('doubao.first_uplink', '已发送本轮首帧麦克风音频。',
@@ -758,6 +866,7 @@ class M260CSession(ServiceRealtimeSession):
                             await self._send_event(ws, 'input_audio_buffer.commit')
                             await self._send_event(ws, 'input_audio_mute.commit')
                             timeout = self.provider_options.get('final_asr_timeout_s', 5) if gating else 12
+                            timeout_stage = 'commit'
                             deadline = self.loop.time() + timeout
                             self.report('doubao.explicit_submit', '本地VAD判停，已显式提交输入。',
                                         input_samples=endpoint.samples,

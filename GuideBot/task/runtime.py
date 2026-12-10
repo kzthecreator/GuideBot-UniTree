@@ -20,13 +20,24 @@ REQUIRED_ASSETS = {
 }
 
 
+def tour_resume_mode():
+    mode = os.getenv('GUIDEBOT_TOUR_RESUME_MODE', 'hybrid')
+    if mode not in {'hybrid', 'legacy'}:
+        raise ValueError('GUIDEBOT_TOUR_RESUME_MODE must be hybrid or legacy')
+    return mode
+
+
 def preflight(options):
     assets = AssetStore()
     issues = []
     for task in ([options['task']] if options.get('task') else [1, 2, 3]):
         for ident in REQUIRED_ASSETS[task]:
             try:
-                assets.get(ident)
+                asset = assets.get(ident)
+                if task == 2 and tour_resume_mode() == 'hybrid':
+                    from GuideBot.task.guide.resume_planner import ResumePlanner
+                    ResumePlanner(asset['path'] / 'timestamps.json',
+                                  cuts_file=asset['path'] / 'resume_cuts.json')
             except (OSError, ValueError, KeyError) as error:
                 issues.append(str(error))
     from GuideBot.navigation.assets import load_navigation
@@ -111,7 +122,10 @@ class TaskConversation:
         try:
             session.start()
             deadline = time.monotonic() + session.startup_timeout_s
-            while not session.ready.wait(.05):
+            ready = session.ready
+            if getattr(session, 'listen_ready', None) is not None and session._initial_dialog_state() == 'listen':
+                ready = session.listen_ready
+            while not ready.wait(.05):
                 if self.owner.stopping.is_set() or session.stopping.is_set():
                     raise RuntimeError('Voice stage stopped before ready')
                 if time.monotonic() > deadline:
@@ -134,8 +148,11 @@ class TaskConversation:
         prepared['greeting'] = False
         prepared['audio']['listen_wake'] = listening
         if task == 'consultant' and listening:
-            if options.get('diagnose_audio') is None and options.get('voice_provider') == 'qwen':
-                options['diagnose_audio'] = False
+            if options.get('voice_provider') == 'qwen':
+                if options.get('diagnose_audio') is None:
+                    options['diagnose_audio'] = False
+                prepared['hybrid_endpointing'] = not (
+                    options.get('force_submit') or prepared.get('answer_after_final_asr'))
             from GuideBot.task.consultant.wake import configure_exit
             configure_exit(prepared)
         session = build_session(options, self._directory('consultation' if listening else 'wait-wake'), prepared,
@@ -226,6 +243,7 @@ class TaskConversation:
         extra = {provider if provider != 'stepfun' else 'stepfun':prepared}
         session = session_type(prepared['secret'],self._directory('guide'),bundle,prepared['instructions'],
             '当前点位：{point_name}\n当前讲稿：{script}',scene_assets=scenes,
+            resume_mode=tour_resume_mode(),
             navigator_factory=lambda emit:TourNavigation(navigation,emit),
             force_submit=bool(options.get('force_submit')),gestures=bool(self.owner.gesture_factory),
             gesture_backend=options.get('gesture_backend') or 'simulated',

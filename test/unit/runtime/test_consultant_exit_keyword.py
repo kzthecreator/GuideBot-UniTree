@@ -32,11 +32,30 @@ class ConsultantExitKeywordTests(unittest.TestCase):
             session.task_wake_callback('listen')
             self.assertTrue(run.call_args.args[1].is_set())
 
+    def test_production_hybrid_is_scoped_to_automatic_qwen_consultation(self):
+        owner = SimpleNamespace(gesture_factory=None)
+        conversation = TaskConversation(owner)
+        for task, listening, provider, manual, expected in (
+                ('consultant', True, 'qwen', False, True),
+                ('consultant', False, 'qwen', False, False),
+                ('consultant', True, 'qwen', True, False),
+                ('consultant', True, 'doubao', False, False),
+                ('guide', True, 'qwen', False, False)):
+            with self.subTest(task=task, listening=listening, provider=provider, manual=manual):
+                options = dict(voice_provider=provider, force_submit=manual)
+                prepared = dict(audio={})
+                with patch.object(conversation, '_options', return_value=(options, prepared)), \
+                     patch.object(conversation, '_directory', return_value=Path('/unused')), \
+                     patch.object(conversation, '_run'), \
+                     patch('GuideBot.conversation.session.build_session', return_value=SimpleNamespace()):
+                    conversation._wake_stage(task, listening)
+                self.assertEqual(bool(prepared.get('hybrid_endpointing')), expected)
+
     def test_completion_changes_acceptance_but_preserves_asr_hints(self):
         prepared={'audio':{'asr_model':'/unused','wake_words':['小波']}}
         configure_exit(prepared)
         detector=SimpleNamespace(hotwords='auto-generated-four-repeats')
         with patch('GuideBot.conversation.processing.wake.ASRWakeDetector',return_value=detector) as factory:
-            wake=WakeWord(prepared['audio'])
+            WakeWord(prepared['audio'])
         self.assertEqual(factory.call_args.kwargs['keywords'],['小波小波'])
-        self.assertEqual(wake.detector.hotwords,'小波 小波小波')
+        self.assertEqual(factory.call_args.kwargs['hotwords'],'小波 小波小波')

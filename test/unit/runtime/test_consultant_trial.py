@@ -52,6 +52,14 @@ class ConsultantTrialTests(unittest.TestCase):
             self.assertEqual(trial.interact(session,threading.Event(),stream),'operator_stop')
         session.mark_speech.assert_called_once()
 
+    def test_insufficient_voiceprint_samples_allow_operator_to_continue_and_stop(self):
+        session = SimpleNamespace(errors=[], stopping=threading.Event(), mark_speech=Mock(),
+                                  voiceprint_failure='insufficient_samples')
+        stream = io.StringIO('\nstop\n')
+        with patch.object(trial.select, 'select', return_value=([stream], [], [])):
+            self.assertEqual(trial.interact(session, threading.Event(), stream), 'operator_stop')
+        session.mark_speech.assert_called_once()
+
     def test_startup_cancel_never_builds_cloud_or_audio(self):
         with patch('builtins.input',side_effect=EOFError),patch.object(trial,'build_trial') as build,patch('builtins.print'):
             self.assertEqual(trial.main([]),0)

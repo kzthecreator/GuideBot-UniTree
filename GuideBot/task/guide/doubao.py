@@ -14,14 +14,14 @@ from GuideBot.task.guide.resume import remaining_gestures, sentence_start, trans
 
 class TourQuestionSession(TourSession, M260CSession):
     idle_after_reply = True
-    interrupt_wake_words = ('小波',)
+    interrupt_wake_words = ('小波小波',)
+    interrupt_max_keyword_gap_ms = 600
     voice_interrupt_enabled = True
     question_timeout_s = 10
 
     def __init__(self, *args, **kwargs):
         # Match the validated live-wake diagnostic's SDK/reference cadence.
         kwargs.setdefault('chunk_ms', 200)
-        # Keep a programmatic opt-in while the tour defaults to Enter only.
         self.voice_interrupt_enabled = kwargs.pop('voice_interrupt_enabled', True)
         if type(self.voice_interrupt_enabled) is not bool:
             raise ValueError('voice_interrupt_enabled must be boolean')
@@ -29,6 +29,11 @@ class TourQuestionSession(TourSession, M260CSession):
         self.resume_point = None
         self.resume_catalog = None
         self.resume_segments = (self.prepared_gestures or {}).get('segments', {})
+
+    def _ready_message(self):
+        return '豆包导览已就绪，讲解中说“{}”或按 Enter 打断提问。'.format(
+            ' / '.join(self.audio_options['wake_words'])
+        )
 
     def on_event(self, event):
         # The transport owns the cloud turn. The tour thread owns narration and controls.

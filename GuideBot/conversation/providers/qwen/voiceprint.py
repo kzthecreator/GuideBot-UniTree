@@ -325,6 +325,9 @@ class QwenDialogueRouter:
         old, self.active = self.active, candidate
         return old
 
+    def timeout_diagnostics(self):
+        return self.active.timeout_diagnostics()
+
     async def close(self):
         await self.active.close()
 
@@ -433,14 +436,20 @@ class VoiceprintEnrollment:
             self.report('fallback', reason=stage)
         finally:
             if candidate is not None and self.candidate is not candidate:
-                await candidate.close()
+                await self._close_candidate_transport(candidate)
+
+    async def _close_candidate_transport(self, candidate):
+        try:
+            await candidate.close()
+        except Exception as error:
+            self.report('cleanup_failed', reason=type(error).__name__)
 
     def expire(self):
         candidate, self.candidate = self.candidate, None
         if candidate:
             self.report('switch_failed', reason='candidate_expired')
             self.report('fallback', reason='candidate_expired')
-            self.expired_close = asyncio.create_task(candidate.close())
+            self.expired_close = asyncio.create_task(self._close_candidate_transport(candidate))
 
     async def switch(self, router, receiver):
         candidate = self.candidate
@@ -476,7 +485,7 @@ class VoiceprintEnrollment:
             return switched
         finally:
             if not switched:
-                await candidate.close()
+                await self._close_candidate_transport(candidate)
 
     def _report_uncommitted(self, item_id):
         self.report('commit_wait_timeout', item_id=item_id, wait_s=4,
@@ -519,7 +528,7 @@ class VoiceprintEnrollment:
             self.task.cancel()
             await asyncio.gather(self.task, return_exceptions=True)
         if self.candidate:
-            await self.candidate.close()
-            self.candidate = None
+            candidate, self.candidate = self.candidate, None
+            await self._close_candidate_transport(candidate)
         if self.expired_close:
             await asyncio.gather(self.expired_close, return_exceptions=True)

@@ -4,6 +4,8 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 import json
 import math
+import uuid
+import wave
 import threading
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed, InvalidHandshake
@@ -13,7 +15,7 @@ from GuideBot.conversation.knowledge import read_conversation_prompt
 from GuideBot.conversation.providers.qwen.protocol import QwenDialogue, MODEL, settings as credentials
 
 from GuideBot.conversation.providers.qwen.voiceprint import (
-    EnrollmentConfig, OSSVoiceprintStorage, QwenDialogueRouter, VoiceprintEnrollment,
+    ConversationHistory, EnrollmentConfig, OSSVoiceprintStorage, QwenDialogueRouter, VoiceprintEnrollment,
 )
 
 CONFIG = USER_CONFIG_DIRECTORY/'conversation/providers/qwen/config/realtime.json'
@@ -56,6 +58,12 @@ def settings(options):
         cfg['turn_mode'] = cfg['consultant_turn_mode']
         if cfg['turn_mode'] not in ('smart_turn_v2', 'server_vad'):
             raise ValueError('Invalid Qwen consultant_turn_mode')
+    limits = cfg.get('consultant_timeouts', {})
+    defaults = dict(commit_s=5, first_response_s=25, later_response_s=12, content_s=25, search_s=60)
+    if not isinstance(limits, dict) or limits.keys() - defaults.keys() or any(
+            type(value) not in (int, float) or not 0 < value <= 120 for value in limits.values()):
+        raise ValueError('Invalid Qwen consultant_timeouts')
+    cfg['consultant_timeouts'] = dict(defaults, **limits) if consultant else {}
     if not consultant:
         cfg.update(answer_after_final_asr=False, vocabulary={})
     routing = cfg.setdefault('consultant_fact_routing', False)
@@ -132,14 +140,14 @@ class QwenM260CSession(M260CSession):
     def _qwen_tool_handler(self):
         return None
 
-    async def _open_qwen_dialogue(self, *, observer=None, wire=None, voiceprint=False):
+    async def _open_qwen_dialogue(self, *, observer=None, wire=None, voiceprint=False, turn_mode=None):
         ws = await connect(self.provider_options['url'], additional_headers={'Authorization': 'Bearer '+self.secret},
                            open_timeout=self.handshake_timeout_s, close_timeout=1, max_size=2**24)
         router = None
         if self.qwen.get('consultant_fact_routing'):
             from GuideBot.task.consultant.routing import ConsultantRouter
             router = ConsultantRouter(public_search=self.qwen['enable_search'])
-        turn_mode = 'smart_turn_v2' if voiceprint else self.provider_options['turn_mode']
+        turn_mode = 'smart_turn_v2' if voiceprint else turn_mode or self.provider_options['turn_mode']
         try:
             return QwenDialogue(ws, trace=self._audio_trace, secret=self.secret,
                 turn_mode=None if self.force_submit else turn_mode,
@@ -147,7 +155,10 @@ class QwenM260CSession(M260CSession):
                 tools=self._qwen_tools(), tool_handler=self._qwen_tool_handler(),
                 answer_after_final_asr=self.answer_after_final_asr,
                 vocabulary=self.qwen.get('vocabulary'), turn_router=router,
-                max_history_turns=self.qwen.get('max_history_turns', 50), wire=wire, event_observer=observer)
+                max_history_turns=self.qwen.get('max_history_turns', 50), wire=wire, event_observer=observer,
+                invalid_turn_recovery=bool(self.qwen.get('consultant_timeouts'))
+                and not getattr(self, 'idle_after_reply', False)
+                and getattr(self, '_initial_dialog_state', lambda: 'wake')() == 'listen')
         except BaseException:
             await ws.close()
             raise
@@ -164,7 +175,7 @@ class QwenM260CSession(M260CSession):
             return None
         if self.idle_after_reply or self._initial_dialog_state() != 'listen':
             reason = 'outside_consultation'
-        elif self.diagnose_audio:
+        elif self.diagnose_audio and not getattr(self, 'allow_voiceprint_with_diagnostics', False):
             reason = 'audio_diagnostics_enabled'
         elif self.force_submit:
             reason = 'requires_automatic_endpointing'
@@ -183,12 +194,30 @@ class QwenM260CSession(M260CSession):
 
     async def _dialogue(self):
         self._enrollment = self._start_enrollment()
+        self._hybrid_history = None
+        if getattr(self, 'qwen', {}).get('hybrid_endpointing'):
+            self._hybrid_history = (self._enrollment.history if self._enrollment else
+                                    ConversationHistory(self.qwen.get('max_history_turns', 50)))
         try:
             await super()._dialogue()
         finally:
             if self._enrollment:
                 await self._enrollment.close_candidate()
                 self._enrollment = None
+
+    async def _play_retry_prompt(self):
+        from GuideBot.configuration import REPO
+        with wave.open(str(REPO/'assets/audio/consultant_retry/audio.wav'), 'rb') as audio:
+            pcm = audio.readframes(audio.getnframes())
+        response_id = uuid.uuid4().hex
+        self.speaker.feed_pcm16(response_id, pcm)
+        self.speaker.finish(response_id)
+        deadline = self.loop.time() + 5
+        while not self.stopping.is_set() and response_id in self.speaker.pending_response_ids():
+            if self.loop.time() >= deadline:
+                self.speaker.cancel(response_id, 'consultant_retry_playback_timeout')
+                break
+            await asyncio.sleep(.02)
 
     def _recover_active_transport(self):
         enrollment = self._enrollment
@@ -200,9 +229,56 @@ class QwenM260CSession(M260CSession):
         return False
 
     async def _before_next_listen(self, ws, receiver):
+        if getattr(self, '_hybrid_history', None) and ws.active.turn_mode == 'server_vad':
+            return await self._switch_to_semantic_turn(ws, receiver)
         if isinstance(ws, QwenDialogueRouter) and self._enrollment:
             return await self._enrollment.switch(ws, receiver)
         return False
+
+    async def _switch_to_semantic_turn(self, router, receiver):
+        history, enrollment = self._hybrid_history, self._enrollment
+        candidate = None
+        phase = 'connect'
+        started = self.loop.time()
+        self.report('qwen.semantic_switch_started', '首轮播报结束，正在切换语义判停。')
+        try:
+            candidate = await self._open_qwen_dialogue(
+                observer=enrollment.observe if enrollment else history.observe,
+                wire=enrollment.wire if enrollment else None, turn_mode='smart_turn_v2')
+            phase = 'session_update'
+            updated = await asyncio.wait_for(
+                candidate.initialize(self._dialog_instructions(), self.voice), self.dialog_timeout_s)
+            self._decode(json.dumps(updated))
+            phase = 'history_sync'
+            if history.awaiting_transcript:
+                await asyncio.wait({receiver}, timeout=.5)
+            await asyncio.wait_for(history.sync(candidate, set()), 5)
+            candidate.phase = router.active.phase
+            phase = 'handoff'
+            old = await router.switch_to(candidate, receiver)
+            candidate = None
+            self.session = updated['session']
+            try:
+                await old.close()
+            except Exception as error:
+                self.report('qwen.semantic_cleanup_failed', '首轮连接清理失败。',
+                            error_type=type(error).__name__)
+            self.report('qwen.semantic_turn_ready', '已切换到语义判停，请继续提问。',
+                        turn_detection=self.session.get('turn_detection'),
+                        history_pairs=len(history.pairs), duration_s=self.loop.time()-started,
+                        history_pending=history.awaiting_transcript)
+            return True
+        except Exception as error:
+            self.report('qwen.semantic_switch_failed', '语义判停切换失败。',
+                        phase=phase, error_type=type(error).__name__)
+            return False
+        finally:
+            if candidate is not None:
+                try:
+                    await candidate.close()
+                except Exception as error:
+                    self.report('qwen.semantic_cleanup_failed', '候选连接清理失败。',
+                                error_type=type(error).__name__)
 
     @asynccontextmanager
     async def _connected_dialog(self):
@@ -211,9 +287,14 @@ class QwenM260CSession(M260CSession):
             self.report('qwen.connecting', f'正在连接Qwen（{attempt}/{self.connect_attempts}）。')
             try:
                 enrollment = getattr(self, '_enrollment', None)
+                hybrid_history = getattr(self, '_hybrid_history', None)
+                mode_override = {}
+                if hybrid_history:
+                    mode_override['turn_mode'] = 'smart_turn_v2' if self.current_turn else 'server_vad'
                 dialogue = await self._open_qwen_dialogue(
+                    **mode_override,
                     observer=(enrollment.history.observe if enrollment.recovering else enrollment.observe)
-                    if enrollment else None,
+                    if enrollment else hybrid_history.observe if hybrid_history else None,
                     wire=enrollment.wire if enrollment and not enrollment.recovering else None)
                 self.report('qwen.handshake_ready', 'Qwen加密连接已建立。')
                 event = await asyncio.wait_for(dialogue.initialize(self._dialog_instructions(), self.voice), self.dialog_timeout_s)
@@ -245,7 +326,7 @@ class QwenM260CSession(M260CSession):
                 if dialogue is not None:
                     await dialogue.close()
                 raise
-        transport = QwenDialogueRouter(dialogue) if getattr(self, '_enrollment', None) else dialogue
+        transport = QwenDialogueRouter(dialogue) if enrollment or hybrid_history else dialogue
         try:
             yield transport
         finally:

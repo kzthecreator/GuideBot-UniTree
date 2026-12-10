@@ -10,24 +10,37 @@ REFERENCE_QUEUE_BLOCKS = 32
 
 
 class PlaybackEcho(LocalVQEEcho):
-    """Validated zero-delay streaming AEC, with frontend diagnostics only."""
+    """Zero-delay streaming AEC with a fresh processor after speaker stops."""
 
     def __init__(self, *args, on_event=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.on_event = on_event
         self.on_far = None
+        self.reset_on_playback = False
         self.stats.update(adapter='PlaybackEcho', calibration_enabled=False,
                           reference_delay_ms=self.delay*1000)
 
     def begin_playback(self, response_id):
-        # Preserve the same causal DSP state as the continuous live experiment.
-        self.stats['playback_response_id'] = response_id
+        with self.process_lock:
+            reset = self.reset_on_playback
+            if reset:
+                self.processor.reset()
+                self.reset_on_playback = False
+            self.stats['playback_response_id'] = response_id
+        if reset and self.on_event is not None:
+            self.on_event('aec.processor_reset_after_stop', response_id=response_id)
+
+    def stop_reference(self, stopped_at):
+        with self.process_lock:
+            super().stop_reference(stopped_at)
+            self.reset_on_playback = True
 
     def add_reference(self, pcm, submitted_at, **details):
-        start = super().add_reference(pcm, submitted_at)
+        timing = {} if self.on_event is not None else None
+        start = super().add_reference(pcm, submitted_at, timing=timing)
         if self.on_event is not None:
             self.on_event('reference.accepted', submitted_at=submitted_at,
-                          reference_start=start, **details)
+                          reference_start=start, **timing, **details)
         return start
 
     def process(self, pcm, received_at):

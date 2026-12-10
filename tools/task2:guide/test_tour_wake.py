@@ -90,7 +90,7 @@ class SimulatedTrial(TrialSession):
         finally:await dialogue.close()
 
     def _ready_message(self):
-        return '模拟实验就绪：说“小波”打断；Enter只标记，模拟等待后自动续讲。'
+        return '模拟实验就绪：说“小波小波”打断；Enter只标记，模拟等待后自动续讲。'
 
 
 def build_trial(args,directory):
@@ -129,7 +129,7 @@ def build_trial(args,directory):
     return session,asset
 
 
-def mark_attempt(session,index,at):
+def mark_attempt(session,index,at,expected_phrase='小波小波'):
     """Record intended wake speech; deliberately does not call request_wake."""
     rid=session.tour.output_id
     playhead=(session.playback_offset+session.speaker.estimated_played_seconds(rid)) if rid else None
@@ -137,7 +137,7 @@ def mark_attempt(session,index,at):
     samples=None
     if diagnostic is not None:
         with diagnostic.lock:samples=diagnostic.offsets['microphone']
-    row=dict(id=index,elapsed_s=at-session.started_at,marked_monotonic=at,
+    row=dict(id=index,expected_phrase=expected_phrase,elapsed_s=at-session.started_at,marked_monotonic=at,
              estimated_playhead_s=playhead,phase=session.tour.phase,
              interaction=session.tour.interaction,capture_sample_offset=samples)
     session.report('experiment.wake_mark','即将说唤醒词的人工标记（不触发打断）。',**row)
@@ -157,8 +157,8 @@ def main(argv=None):
     args=parser.parse_args(argv)
     if not math.isfinite(args.pause) or not 0<=args.pause<=30:parser.error('--pause应为0到30秒')
     if not math.isfinite(args.gain) or not 0<args.gain<=4:parser.error('--gain应在0到4之间')
-    print('播放point{}，模式{}；识别到“小波”才打断。'.format(args.point,args.mode),flush=True)
-    print('播放中Enter只标记即将说唤醒词；不接受Enter打断。stop提前结束。',flush=True)
+    print('播放point{}，模式{}；识别到“小波小波”才打断。'.format(args.point,args.mode),flush=True)
+    print('播放中空Enter标记双词，输入 single 再按Enter标记单词，输入 stop 结束。',flush=True)
     if args.mode=='real':print('真实模式会连接Qwen：打断后请提问，模型回答并选择续播点。',flush=True)
     try:
         answer=input('按Enter授权加载模型、录音和播放；Ctrl+C取消：')
@@ -169,7 +169,7 @@ def main(argv=None):
     directory=directory.expanduser().resolve();directory.mkdir(parents=True,exist_ok=False)
     session=None;markers=[];reason='error';result={};status=1
     metadata=dict(experiment='repeated-tour-wake',point=args.point,mode=args.mode,
-        cloud=args.mode=='real',wake_words=['小波'],speaker_chunk_ms=200,simulate_pause_s=args.pause,
+        cloud=args.mode=='real',wake_words=['小波小波'],speaker_chunk_ms=200,simulate_pause_s=args.pause,
         speaker_gain=args.gain,speaker_volume=100,
         enter_semantics='mark about-to-speak only; never requests wake or resume',markers=markers)
     atomic_json(directory/'experiment.json',metadata)
@@ -177,7 +177,10 @@ def main(argv=None):
         session,asset=build_trial(args,directory)
         (directory/'narration-source-24k.wav').write_bytes(asset['audio'].read_bytes())
         (directory/'narration-timestamps.json').write_bytes((asset['path']/'timestamps.json').read_bytes())
-        metadata.update(narration_asset=asset['id'],narration_audio_sha256=asset['manifest']['audio_sha256'])
+        metadata.update(narration_asset=asset['id'],narration_audio_sha256=asset['manifest']['audio_sha256'],
+                        wake_words=session.audio_options['wake_words'],
+                        wake_hotwords=session.audio_options['wake_hotwords'],
+                        wake_max_keyword_gap_ms=session.audio_options['wake_max_keyword_gap_ms'])
         atomic_json(directory/'experiment.json',metadata)
         session.start()
         metadata['session_started_monotonic']=session.started_at
@@ -186,7 +189,7 @@ def main(argv=None):
         while not session.ready.wait(.1):
             if session.stopping.is_set():raise RuntimeError('; '.join(session.errors) or '实验启动已停止')
             if time.monotonic()>deadline:raise TimeoutError('等待实验就绪超时')
-        print('实验已就绪；每次Enter标记后说“小波”。日志：'+str(directory),flush=True)
+        print('实验已就绪；每次Enter标记后说“小波小波”。日志：'+str(directory),flush=True)
         while True:
             if session.errors:raise RuntimeError('; '.join(session.errors))
             if session.task_completed.is_set() and not session.speaker.is_playing():
@@ -197,9 +200,17 @@ def main(argv=None):
             line=sys.stdin.readline();at=time.monotonic()
             if not line or line.strip().lower()=='stop':
                 reason='operator_stop' if line else 'stdin_closed';status=0;break
-            if line.strip():print('仅空Enter作标记；stop结束。',flush=True);continue
-            markers.append(mark_attempt(session,len(markers)+1,at))
+            command = line.strip().lower()
+            if command not in ('', 'single'):
+                print('空Enter标记双词，single 标记单词，stop 结束。',flush=True)
+                continue
+            if not session._wake_allowed():
+                print('请等讲稿播放后再标记。', flush=True)
+                continue
+            phrase = '小波' if command == 'single' else '小波小波'
+            markers.append(mark_attempt(session,len(markers)+1,at,phrase))
             atomic_json(directory/'experiment.json',metadata)
+            print('已标记第{}次，请说“{}”。'.format(len(markers), phrase), flush=True)
     except KeyboardInterrupt:reason='keyboard_interrupt';status=0
     except Exception as error:
         metadata['error']=str(error)

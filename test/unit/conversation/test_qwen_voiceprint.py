@@ -172,6 +172,21 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
             {'type': 'input_text', 'text': '问题two'}, {'type': 'output_text', 'text': '回答two'},
         ])
 
+    async def test_enrollment_starts_with_two_qualifying_turns(self):
+        from unittest.mock import AsyncMock, Mock
+
+        enrollment = VoiceprintEnrollment(Mock(), EnrollmentConfig(), Mock())
+        enrollment.prepare = AsyncMock()
+        for phase in (1, 2):
+            enrollment.wire(PCM, len(PCM) // 2, phase)
+            enrollment.observe(event('input_audio_buffer.committed', item_id=str(phase)))
+            if phase == 2:
+                self.assertIsNone(enrollment.task)
+            enrollment.observe(event(ASR, item_id=str(phase), transcript='请问大厅在哪里'))
+        self.assertIsNotNone(enrollment.task)
+        await enrollment.task
+        enrollment.prepare.assert_awaited_once_with([PCM, PCM])
+
     async def test_failed_candidate_closes_and_deletes_uploads(self):
         for events in (
             (CREATED, PROGRESS, UPDATED, event('voiceprint_audio_list.failed', item_id='vp')),

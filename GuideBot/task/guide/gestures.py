@@ -45,12 +45,16 @@ def validate_segment(segment, catalog, duration=None):
     rows=segment['plans']
     if not isinstance(rows,list) or len(rows)>100:
         raise ValueError('Invalid prepared plans')
+    from GuideBot.actions.core_timing import repeat_transition_minimum
     plans=[];end=0.
     for row in rows:
         if 'keyframes' not in row:raise ValueError('Prepared plans require keyframes')
-        plan=catalog.validate(row,range(len(units)),[])
+        minimum=.5
+        if plans and plans[-1].action==row.get('action')=='B_Single_Emphasis':
+            minimum=min(minimum,repeat_transition_minimum(catalog.assets[row['action']]))
+        plan=catalog.validate(row,range(len(units)),[],minimum_transition_s=minimum)
         timing=compile_intent(catalog.assets[plan.action],plan.parameters['keyframes'],
-                              {a['index']:a for a in anchors},plan.parameters['hold_s'],transition_s=plan.parameters.get('transition_s',.5))
+                              {a['index']:a for a in anchors},plan.parameters['hold_s'],transition_s=plan.parameters.get('transition_s',.5),minimum_transition_s=minimum)
         if timing['start_s'] < end or (duration is not None and timing['deadline_s'] > duration):
             raise ValueError('Prepared plan overlaps or exceeds audio')
         end=timing['deadline_s'];plans.append(plan)

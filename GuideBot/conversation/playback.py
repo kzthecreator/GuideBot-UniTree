@@ -305,9 +305,13 @@ class StreamingSpeaker:
                             continue
                 if action == "stop":
                     if submitted:
+                        stop_started = time.monotonic()
                         client.PlayStop(self.app_name)
+                        stop_finished = time.monotonic()
                         submitted = False
-                        self._emit("playback.stopped", playing_entry, reason=reason)
+                        self._emit("playback.stopped", playing_entry, reason=reason,
+                                   stop_started=stop_started, stop_finished=stop_finished,
+                                   stream_id=playing_entry.stream_id if playing_entry else None)
                     playback_until = 0.0
                     with self.condition:
                         self._playback_until = 0.0
@@ -333,7 +337,8 @@ class StreamingSpeaker:
                     reference_started = time.monotonic()
                     if self.on_reference is not None:
                         self.on_reference(chunk, rpc_started, response_id=entry.response_id,
-                                          rpc_finished=rpc_finished, code=code)
+                                          rpc_finished=rpc_finished, code=code,
+                                          stream_id=stream_id, generation=generation)
                     reference_finished = time.monotonic()
                     if code != 0:
                         raise RuntimeError(f"G1 PlayStream failed (code={code})")
@@ -348,6 +353,8 @@ class StreamingSpeaker:
                     if first_chunk:
                         self._emit("playback.started", entry)
                     self._emit("playback.chunk_submitted", entry, chunk_bytes=len(chunk),
+                               stream_id=stream_id, generation=generation, rpc_started=rpc_started,
+                               rpc_finished=rpc_finished,
                                scheduling_gap_ms=scheduling_gap_ms,
                                rpc_ms=(rpc_finished-rpc_started)*1000,
                                reference_callback_ms=(reference_finished-reference_started)*1000,

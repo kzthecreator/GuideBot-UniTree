@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import time
 import uuid
 from urllib.parse import urlsplit
 
@@ -38,12 +39,23 @@ class QwenDialogue:
     """Normalize provider events; native search stays entirely provider-side."""
     def __init__(self,ws,*,trace=None,wire=None,secret='',turn_mode='smart_turn_v2',
                  speech_rate=1.,enable_search=True,tools=None,tool_handler=None,
-                 answer_after_final_asr=False,vocabulary=None,max_history_turns=50,turn_router=None,event_observer=None):
+                 answer_after_final_asr=False,vocabulary=None,max_history_turns=50,turn_router=None,event_observer=None, invalid_turn_recovery=False):
         if turn_mode not in ('server_vad','smart_turn_v2',None):raise ValueError('Unsupported Qwen turn mode')
         if not .5<=speech_rate<=2.:raise ValueError('Qwen speech_rate must be .5..2')
         self.ws,self.trace,self.wire=ws,trace,wire
         self.event_observer = event_observer
+        self.connection_id = uuid.uuid4().hex
+        self.last_event_type = None
+        self.last_event_at = None
+        self.last_commit_at = None
+        self.last_commit_item = None
+        self.last_final_asr_item = None
         self.sensitive_session = False
+        self.invalid_turn_recovery = invalid_turn_recovery
+        self.recovery_item = None
+        self.recovery_text = None
+        self.recovery_invalid = False
+        self.response_active = False
         self.tools=tools;self.tool_handler=tool_handler
         self.tool_calls={};self.finished_calls=set();self.tool_rounds=0
         self.secret=secret;self.turn_mode=turn_mode;self.speech_rate=speech_rate
@@ -84,6 +96,14 @@ class QwenDialogue:
         if 'type' not in event and event.get('code') and 'message' in event:
             # Gateway failures can arrive outside the Realtime event envelope.
             event = {'type': 'error', 'error': event}
+        self.last_event_type = event.get('type')
+        self.last_event_at = time.monotonic()
+        if self.last_event_type == 'input_audio_buffer.committed':
+            self.last_commit_at = self.last_event_at
+            self.last_commit_item = event.get('item_id')
+            self.last_final_asr_item = None
+        elif self.last_event_type == 'conversation.item.input_audio_transcription.completed':
+            self.last_final_asr_item = event.get('item_id')
         if self.sensitive_session and event.get('type') in {
                 'session.updated', 'error', 'session.created', 'voiceprint_audio_list.failed'}:
             if event['type'] == 'error':
@@ -95,6 +115,22 @@ class QwenDialogue:
         if self.event_observer and 'type' in event:
             self.event_observer(event)
         return event
+
+    def timeout_diagnostics(self):
+        now = time.monotonic()
+        state = getattr(self.ws, 'state', None)
+        latency = getattr(self.ws, 'latency', None)
+        return dict(
+            connection_id=self.connection_id, turn_mode=self.turn_mode,
+            websocket_state=getattr(state, 'name', None),
+            websocket_close_code=getattr(self.ws, 'close_code', None),
+            websocket_last_pong_rtt_ms=round(latency * 1000, 1) if latency else None,
+            last_cloud_event=self.last_event_type,
+            last_cloud_event_age_s=round(now-self.last_event_at, 3) if self.last_event_at is not None else None,
+            last_commit_item_id=self.last_commit_item,
+            last_commit_age_s=round(now-self.last_commit_at, 3) if self.last_commit_at is not None else None,
+            last_final_asr_item_id=self.last_final_asr_item,
+        )
 
     async def initialize(self,instructions,selected_voice=VOICE, *, voiceprint_urls=(), registration_started=None):
         self.instructions = instructions
@@ -160,6 +196,7 @@ class QwenDialogue:
                 from GuideBot.conversation.m260c import ReopenAudioDialogue
                 raise ReopenAudioDialogue()
             self.muted=False;self.submitted=False;self.phase+=1
+            self.recovery_item = None
             # Clear is ignored by automatic Qwen modes; no synthetic commit/clear.
             if self.turn_mode is None:await self.emit('input_audio_buffer.clear')
         elif kind=='input_audio_mute.commit':self.muted=True
@@ -288,6 +325,42 @@ class QwenDialogue:
             search_strategy=usage.get('strategy'), source_count=source_count,
             sources=sources, response_status=response.get('status'))))
 
+    async def _recover_invalid_turn(self, event):
+        kind, item = event['type'], event.get('item_id')
+        if kind == 'input_audio_buffer.speech_started':
+            self.recovery_item = item
+            self.recovery_text = None
+            self.recovery_invalid = False
+            return None
+        if kind in ('input_audio_buffer.committed', 'response.created'):
+            self.recovery_item = None
+            return None
+        if not item or item != self.recovery_item or self.muted or self.response_active:
+            return None
+        if kind == 'input_audio_buffer.speech_stopped':
+            self.recovery_invalid = event.get('reason') == 'turn_invalid'
+        elif kind == 'conversation.item.input_audio_transcription.completed':
+            self.recovery_text = (event.get('transcript') or '').strip()
+        elif kind == 'conversation.item.input_audio_transcription.failed':
+            self.recovery_item = None
+        if not self.recovery_invalid or self.recovery_text is None or self.recovery_item is None:
+            return None
+        question = self.recovery_text
+        self.recovery_item = None
+        clear = (6 <= len(question) <= 160 and re.search(
+            r'什么|哪些|多少|哪里|在哪|几楼|怎么|如何|哪[一两三四五几类家个年天]', question))
+        if not clear:
+            if self.trace:
+                self.trace('qwen.invalid_turn_recovery_skipped', item_id=item, reason='unclear_question')
+            return None
+        text_item = 'item_' + uuid.uuid4().hex
+        await self.emit('conversation.item.create', item=dict(
+            id=text_item, type='message', role='user', content=[dict(type='input_text', text=question)]))
+        await self.emit('response.create', response=dict(modalities=['text', 'audio']))
+        if self.trace:
+            self.trace('qwen.invalid_turn_recovery', item_id=item, text_item_id=text_item)
+        return dict(type='qwen.invalid_turn_recovery_started', item_id=item, transcript=question)
+
     async def recv(self):
         while True:
             if self.normalized_events:
@@ -298,6 +371,10 @@ class QwenDialogue:
             e = await self._receive_event()
             kind = e['type']
             rid=e.get('response_id',self.response_id)
+            if self.invalid_turn_recovery and self.turn_mode == 'smart_turn_v2':
+                recovery = await self._recover_invalid_turn(e)
+                if recovery is not None:
+                    return json.dumps(recovery, ensure_ascii=False)
             if kind == 'input_audio_buffer.committed' and not self.answer_after_final_asr:
                 self.response_item = e.get('item_id')
             if self.answer_after_final_asr and kind in (
@@ -352,7 +429,8 @@ class QwenDialogue:
                 if status not in ('completed','incomplete','cancelled'):
                     raise RuntimeError('Qwen response status: '+str(status))
                 return json.dumps(dict(type='response.output_audio.done',response_id=response.get('id',rid),status=status))
-            if kind=='input_audio_buffer.committed':return json.dumps(e)
+            if kind in ('input_audio_buffer.committed', 'input_audio_buffer.speech_stopped'):
+                return json.dumps(e)
             if kind=='input_audio_buffer.speech_started':
                 return json.dumps(dict(type='conversation.item.input_audio_transcription.started',item_id=e.get('item_id')))
             if kind.startswith('conversation.item.input_audio_transcription.'):
