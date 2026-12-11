@@ -7,6 +7,7 @@ import re
 import uuid
 
 PUNCTUATION = re.compile(r'[，,。！？!?；;：:、]+[”’」』）】\"\']*\s*')
+SEMANTIC_FIELDS = ('topic_id', 'topic_name', 'transition_type', 'opening_role', 'bridge_hint')
 
 
 
@@ -62,6 +63,12 @@ class ResumePlanner:
                                      next_text=self.text[offset:offset + 48],
                                      sentence_id=row['sentence_id'], offset_samples=sample,
                                      selection_reason=row['reason'])
+            if any(field in row for field in SEMANTIC_FIELDS):
+                if row.get('safe_to_resume') is not True or not all(
+                        isinstance(row.get(field), str) and row[field].strip() for field in SEMANTIC_FIELDS):
+                    raise ValueError('Invalid approved resume cut semantics')
+                boundaries[ident].update({field: row[field] for field in SEMANTIC_FIELDS})
+                boundaries[ident]['safe_to_resume'] = True
             last_offset, last_sample, last_start = offset, sample, start
         if not boundaries or next(iter(boundaries.values()))['offset_samples'] != 0:
             raise ValueError('Approved resume cuts must include the recording start')
@@ -105,12 +112,18 @@ class ResumePlanner:
             if self.hybrid:
                 boundary = self.previous_boundary()
                 result['recommended_resume_text'] = boundary['next_text']
+                result.update({field: boundary[field] for field in SEMANTIC_FIELDS if field in boundary})
+                if 'topic_name' in boundary:
+                    result['resume_topic'] = boundary['topic_name']
             return result
         if action!='plan':return dict(ok=False,error='unknown_action')
         if not self.context_read:return dict(ok=False,error='read_context_first')
         if resume_text is not None:
             if boundary_id is not None or not isinstance(resume_text,str) or not resume_text.strip():
                 return dict(ok=False,error='invalid_resume_text')
+            if self.hybrid and resume_text == self.previous_boundary()['next_text']:
+                self.selected = self.previous_boundary()
+                return dict(ok=True, interruption_id=self.interruption_id, **self.selected)
             matches=[m.start() for m in re.finditer('(?='+re.escape(resume_text)+')',self.text)]
             if not matches:return dict(ok=False,error='text_not_found')
             if len(matches)!=1:return dict(ok=False,error='ambiguous_text',hint='提供更长的原文以唯一定位')

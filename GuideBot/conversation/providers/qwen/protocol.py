@@ -76,6 +76,10 @@ class QwenDialogue:
         self.seen_items = set()
         self.response_item = None
         self.response_items = {}
+        self.ambient_submitted = False
+        self.ambient_response = None
+        self.ambient_finished = False
+        self.ambient_audio_claimed = None
         self.phase=0;self.response_id=None;self.input_samples=0;self.output_samples=0
 
     def redact(self,value):
@@ -189,6 +193,24 @@ class QwenDialogue:
             if updated is not None and (not voiceprint_urls or completed):
                 return updated
 
+    async def update_question_context(self, instructions):
+        """Refresh instructions on a quiescent session before sending question PCM."""
+        if self.response_active or self.commit_unconfirmed or not self.muted:
+            return False
+        if instructions == self.instructions:
+            return True
+        await self.emit('session.update', session={'instructions': instructions})
+        while True:
+            event = await self._receive_event()
+            kind = event['type']
+            if kind == 'session.updated':
+                if event['session'].get('instructions', instructions) != instructions:
+                    return False
+                self.instructions = instructions
+                return True
+            if kind in {'error', 'input_audio_buffer.committed', 'input_audio_buffer.speech_started'} or kind.startswith('response.'):
+                return False
+
     async def send(self,message):
         e=json.loads(message);kind=e['type']
         if kind=='input_audio_unmute.commit':
@@ -217,6 +239,16 @@ class QwenDialogue:
             await self.emit(kind)
             if not self.answer_after_final_asr:
                 await self.emit('response.create')
+        elif kind == 'qwen.ambient_question.submit':
+            if not self.ambient_submitted and not self.response_active and self.response_item is None:
+                self.ambient_submitted = True
+                self.muted = True
+                await self.emit('conversation.item.create', item=dict(
+                    type='message', role='user',
+                    content=[dict(type='input_text', text=e['text'])]))
+                await self.emit('response.create', response=dict(modalities=['text', 'audio']))
+                self.normalized_events.append(dict(type='qwen.ambient_question.started',
+                                                   transcript=e['text'], item_id=e.get('item_id')))
         elif kind=='speech_text_buffer.commit':
             await self.emit('conversation.item.create', item=dict(type='message', role='user',
                 content=[dict(type='input_text', text='请原样说：'+e['text'])]))
@@ -371,6 +403,21 @@ class QwenDialogue:
             e = await self._receive_event()
             kind = e['type']
             rid=e.get('response_id',self.response_id)
+            if self.ambient_submitted:
+                if kind.startswith(('input_audio_buffer.', 'conversation.item.input_audio_transcription.')):
+                    continue
+                if kind.startswith('response.'):
+                    if self.ambient_finished:
+                        continue
+                    if kind == 'response.created' and self.ambient_response is None:
+                        self.ambient_response = e['response']['id']
+                    incoming = e.get('response_id') or e.get('response', {}).get('id')
+                    if self.ambient_response is None or (incoming and incoming != self.ambient_response):
+                        continue
+                    if kind == 'response.audio.delta':
+                        if self.ambient_audio_claimed and incoming != self.ambient_audio_claimed:
+                            continue
+                        self.ambient_audio_claimed = incoming
             if self.invalid_turn_recovery and self.turn_mode == 'smart_turn_v2':
                 recovery = await self._recover_invalid_turn(e)
                 if recovery is not None:
@@ -424,8 +471,14 @@ class QwenDialogue:
                         if item.get('type')=='function_call':self._remember_tool(item)
                     if self.tool_calls and status=='completed':
                         if await self._tool_results():
+                            if self.ambient_submitted:
+                                self.ambient_finished = True
                             return json.dumps(dict(type='response.output_audio.done',response_id=response.get('id',rid),status='completed'))
+                        if self.ambient_submitted:
+                            self.ambient_response = None
                         continue
+                if self.ambient_submitted:
+                    self.ambient_finished = True
                 if status not in ('completed','incomplete','cancelled'):
                     raise RuntimeError('Qwen response status: '+str(status))
                 return json.dumps(dict(type='response.output_audio.done',response_id=response.get('id',rid),status=status))
@@ -433,6 +486,8 @@ class QwenDialogue:
                 return json.dumps(e)
             if kind=='input_audio_buffer.speech_started':
                 return json.dumps(dict(type='conversation.item.input_audio_transcription.started',item_id=e.get('item_id')))
+            if kind == 'conversation.item.ambient_audio_transcription.completed':
+                return json.dumps(e, ensure_ascii=False)
             if kind.startswith('conversation.item.input_audio_transcription.'):
                 return json.dumps(e,ensure_ascii=False)
 

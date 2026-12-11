@@ -150,11 +150,13 @@ class ASRWakeDetector:
             self.trace('asr.wake_confirmed', spans_ms=self.last_hits_ms)
         return len(self.last_hits_ms)
 
-    def detect(self, samples, *, apply_agc=False):
+    def detect(self, samples, *, apply_agc=False, stop_on_hit=False):
         """Feed enhanced PCM in sample order."""
         self.pending = np.concatenate((self.pending, samples))
         available = len(self.pending)
         hit = self._consume() if self.job is not None and self.job.done() else False
+        if hit and stop_on_hit:
+            return hit
         # Keep the latest complete window if inference falls behind by a full hop.
         skipped = max(0, (available - self.window) // self.hop)
         if skipped:

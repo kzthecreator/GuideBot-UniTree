@@ -306,7 +306,7 @@ class StreamingSpeaker:
                             self.condition.wait(0.2)
                             continue
                 if action == "stop":
-                    if submitted:
+                    if submitted or reason == "tour_question_begin":
                         stop_started = time.monotonic()
                         client.PlayStop(self.app_name)
                         stop_finished = time.monotonic()

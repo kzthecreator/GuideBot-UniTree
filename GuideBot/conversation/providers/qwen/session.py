@@ -66,6 +66,8 @@ def settings(options):
     cfg['consultant_timeouts'] = dict(defaults, **limits) if consultant else {}
     if not consultant:
         cfg.update(answer_after_final_asr=False, vocabulary={})
+        if options.get('prompt_task') == 'guide':
+            cfg['turn_mode'] = 'smart_turn_v2'
     routing = cfg.setdefault('consultant_fact_routing', False)
     if type(routing) is not bool:
         raise ValueError('Qwen consultant_fact_routing must be boolean')
@@ -205,17 +207,33 @@ class QwenM260CSession(M260CSession):
                 await self._enrollment.close_candidate()
                 self._enrollment = None
 
+    retry_audio_asset = 'consultant_retry'
+
     async def _play_retry_prompt(self):
+        await self._play_local_prompt(self.retry_audio_asset)
+
+    async def _play_local_prompt(self, asset, *, filename='audio.wav'):
         from GuideBot.configuration import REPO
-        with wave.open(str(REPO/'assets/audio/consultant_retry/audio.wav'), 'rb') as audio:
+        from GuideBot.conversation.playback import CLOUD_RATE, RATE
+        with wave.open(str(REPO/'assets/audio'/asset/filename), 'rb') as audio:
+            rate = audio.getframerate()
+            if audio.getnchannels() != 1 or audio.getsampwidth() != 2 or rate not in {RATE, CLOUD_RATE}:
+                raise ValueError('Unsupported local prompt PCM format')
             pcm = audio.readframes(audio.getnframes())
+        await self._play_prompt_pcm(pcm, cloud_rate=rate == CLOUD_RATE)
+
+    async def _play_prompt_pcm(self, pcm, *, cloud_rate=True):
         response_id = uuid.uuid4().hex
-        self.speaker.feed_pcm16(response_id, pcm)
+        if cloud_rate:
+            self.speaker.feed(response_id, pcm)
+        else:
+            self.speaker.feed_pcm16(response_id, pcm)
         self.speaker.finish(response_id)
         deadline = self.loop.time() + 5
-        while not self.stopping.is_set() and response_id in self.speaker.pending_response_ids():
+        while not self.stopping.is_set() and (response_id in self.speaker.pending_response_ids()
+                                              or self.speaker.is_playing()):
             if self.loop.time() >= deadline:
-                self.speaker.cancel(response_id, 'consultant_retry_playback_timeout')
+                self.speaker.cancel(response_id, 'local_prompt_playback_timeout')
                 break
             await asyncio.sleep(.02)
 

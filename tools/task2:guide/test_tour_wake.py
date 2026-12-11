@@ -98,9 +98,13 @@ def build_trial(args,directory):
     from GuideBot.conversation.m260c import audio_settings
     from GuideBot.conversation.configuration import apply_audio, configuration
     asset=AssetStore().get(SCENES[args.point]);key='point_'+str(args.point)
+    turn_mode = getattr(args, 'turn_mode', None)
     if args.mode=='real':
+        from GuideBot.task.runtime import tour_resume_mode
         from GuideBot.conversation.providers.qwen.session import settings
         prepared=apply_audio(settings({'prompt_task':'guide'}))
+        if turn_mode:
+            prepared['turn_mode'] = turn_mode
         cls=TrialSession
     else:
         # Read local voice/DSP settings, never load credentials in simulation.
@@ -122,8 +126,10 @@ def build_trial(args,directory):
         audio={key:wav_info(asset['audio'].read_bytes(),max_duration_s=600)},audio_paths={key:asset['audio']})
     session=cls(prepared['secret'],directory,bundle,profile.read_text(),
         '当前点位：{point_name}\n当前讲稿：{script}',scene_assets={key:asset},qwen=prepared,
+        resume_mode=tour_resume_mode() if args.mode=='real' else 'legacy',
         gestures=False,timestamps=False,diagnose_audio=True,chunk_ms=200,
-        gain=args.gain,force_submit=configuration()['endpointing']['mode']=='local_vad' if args.mode=='real' else False)
+        gain=args.gain,force_submit=args.mode == 'real' and not turn_mode
+        and configuration()['endpointing']['mode'] == 'local_vad')
     session.gesture_cache_status=None
     if args.mode=='simulate':session.simulation_pause=args.pause
     return session,asset
@@ -149,17 +155,24 @@ def main(argv=None):
     parser.add_argument('--point',type=int,choices=(1,2),default=1)
     parser.add_argument('--mode',choices=('simulate','real'),default='simulate',
         help='simulate：本地模拟回复；real：真实Qwen问答及函数规划续播')
+    parser.add_argument('--turn-mode', choices=('server_vad', 'smart_turn_v2'),
+        help='真实模式下覆盖千问云端判停方式，默认 smart_turn_v2')
     parser.add_argument('--pause',type=float,default=2.,help='模拟回答等待秒数，默认2；真实模式忽略')
     parser.add_argument('--gain',type=float,default=float(os.getenv('G1_SPEAKER_GAIN','1.5')))
     parser.add_argument('--control',help='M260C控制串口')
     parser.add_argument('--data',help='M260C原始音频串口')
     parser.add_argument('--output',type=Path)
     args=parser.parse_args(argv)
+    if args.turn_mode and args.mode != 'real':
+        parser.error('--turn-mode 需要 --mode real')
     if not math.isfinite(args.pause) or not 0<=args.pause<=30:parser.error('--pause应为0到30秒')
     if not math.isfinite(args.gain) or not 0<args.gain<=4:parser.error('--gain应在0到4之间')
     print('播放point{}，模式{}；识别到“小波小波”才打断。'.format(args.point,args.mode),flush=True)
     print('播放中空Enter标记双词，输入 single 再按Enter标记单词，输入 stop 结束。',flush=True)
-    if args.mode=='real':print('真实模式会连接Qwen：打断后请提问，模型回答并选择续播点。',flush=True)
+    if args.mode=='real':
+        print('真实模式会连接Qwen：打断后请提问，模型回答并选择续播点。',flush=True)
+        if args.turn_mode:
+            print('本次千问云端判停方式为 {}。'.format(args.turn_mode), flush=True)
     try:
         answer=input('按Enter授权加载模型、录音和播放；Ctrl+C取消：')
         if answer.strip():return 0
@@ -169,6 +182,7 @@ def main(argv=None):
     directory=directory.expanduser().resolve();directory.mkdir(parents=True,exist_ok=False)
     session=None;markers=[];reason='error';result={};status=1
     metadata=dict(experiment='repeated-tour-wake',point=args.point,mode=args.mode,
+        requested_turn_mode=args.turn_mode,
         cloud=args.mode=='real',wake_words=list(TrialSession.interrupt_wake_words),speaker_chunk_ms=200,simulate_pause_s=args.pause,
         speaker_gain=args.gain,speaker_volume=100,
         enter_semantics='mark about-to-speak only; never requests wake or resume',markers=markers)

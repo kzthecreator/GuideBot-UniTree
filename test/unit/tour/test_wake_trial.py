@@ -17,7 +17,10 @@ build_trial,mark_attempt,main=wake_trial.build_trial,wake_trial.mark_attempt,wak
 class Identity:
     def __init__(self,*args,**kwargs):self.stats={}
     def reset(self):pass
-    def process(self,pcm,*args,**kwargs):return pcm
+    def process(self,pcm,received_at=None,*args,**kwargs):
+        self.received_at=received_at
+        return pcm
+    def output_end_at(self):return self.received_at
     def close(self):pass
     def add_reference(self,*args,**kwargs):pass
     def stop_reference(self,*args):pass

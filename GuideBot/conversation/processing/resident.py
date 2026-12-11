@@ -58,6 +58,7 @@ class ResidentAudio:
                 self.echo=PlaybackEcho(delay_ms=0,model=installation()/'models'/MODEL,threads=threads)
                 self.echo_threads=threads
             elif threads!=self.echo_threads:raise ValueError('AEC threads changed during competition')
+            self.echo.align_on_resume = options.get('question_after_stop', False)
             self.echo.reset_stage()
             extra['echo']=Borrowed(self.echo)
         return extra

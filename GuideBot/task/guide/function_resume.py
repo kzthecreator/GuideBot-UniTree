@@ -158,7 +158,9 @@ class FunctionResumeMixin:
                 self.planner.selected = self.planner.previous_boundary()
                 self.report('tour.approved_resume', '从最近已验收切点恢复讲稿。',
                             interruption_id=self.planner.interruption_id, **self.planner.selected)
-            elif not self.question_content_seen and self.planner.interruption_id:
+            elif (not self.question_content_seen or (
+                    getattr(self, 'question_repeat_used', False) and not self.answer_audio_since_context)
+                  ) and self.planner.interruption_id:
                 # No recognized question and no cloud answer: cancel the empty
                 # interruption locally, replaying the interrupted clause.
                 boundary = self.planner.previous_boundary()

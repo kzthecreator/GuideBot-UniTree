@@ -7,7 +7,13 @@
       "reason": "independent_segment_start",
       "text_offset": 0,
       "start_s": 0.0,
-      "sample": 0
+      "sample": 0,
+      "topic_id": "companies",
+      "topic_name": "入驻企业与产品",
+      "transition_type": "topic_continuation",
+      "opening_role": "topic_intro",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:0:35",
@@ -15,7 +21,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 35,
       "start_s": 6.725,
-      "sample": 156840
+      "sample": 156840,
+      "topic_id": "companies",
+      "topic_name": "入驻企业与产品",
+      "transition_type": "topic_continuation",
+      "opening_role": "explanation",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:0:108",
@@ -23,7 +35,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 108,
       "start_s": 21.27,
-      "sample": 506460
+      "sample": 506460,
+      "topic_id": "companies",
+      "topic_name": "入驻企业与产品",
+      "transition_type": "list_continuation",
+      "opening_role": "list_item",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:0:139",
@@ -31,7 +49,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 139,
       "start_s": 26.935,
-      "sample": 642060
+      "sample": 642060,
+      "topic_id": "companies",
+      "topic_name": "入驻企业与产品",
+      "transition_type": "list_continuation",
+      "opening_role": "list_item",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:0:159",
@@ -39,7 +63,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 159,
       "start_s": 30.85,
-      "sample": 735780
+      "sample": 735780,
+      "topic_id": "companies",
+      "topic_name": "入驻企业与产品",
+      "transition_type": "list_continuation",
+      "opening_role": "list_item",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:0:181",
@@ -47,7 +77,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 181,
       "start_s": 34.72,
-      "sample": 828420
+      "sample": 828420,
+      "topic_id": "companies",
+      "topic_name": "入驻企业与产品",
+      "transition_type": "list_continuation",
+      "opening_role": "list_item",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:0:266",
@@ -55,7 +91,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 266,
       "start_s": 51.625,
-      "sample": 1234200
+      "sample": 1234200,
+      "topic_id": "enterprise_services",
+      "topic_name": "企业服务体系",
+      "transition_type": "topic_change",
+      "opening_role": "topic_intro",
+      "bridge_hint": "我们接着看看园区怎样为企业提供服务。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:0:292",
@@ -63,7 +105,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 292,
       "start_s": 56.635,
-      "sample": 1355400
+      "sample": 1355400,
+      "topic_id": "enterprise_services",
+      "topic_name": "企业服务体系",
+      "transition_type": "topic_continuation",
+      "opening_role": "explanation",
+      "bridge_hint": "我们接着看看园区怎样为企业提供服务。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "approved-clause:14",
@@ -71,7 +119,13 @@
       "opening": "其中“一中心”是党群服务中心，“一站点”是人大代表联络站，“三平台”则是行政、人才、金融服务平台",
       "reason": "approved_clause",
       "start_s": 60.85,
-      "sample": 1456680
+      "sample": 1456680,
+      "topic_id": "enterprise_services",
+      "topic_name": "企业服务体系",
+      "transition_type": "topic_continuation",
+      "opening_role": "explanation",
+      "bridge_hint": "我们接着看看园区怎样为企业提供服务。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:0:363",
@@ -79,7 +133,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 363,
       "start_s": 70.42,
-      "sample": 1685460
+      "sample": 1685460,
+      "topic_id": "enterprise_services",
+      "topic_name": "企业服务体系",
+      "transition_type": "topic_continuation",
+      "opening_role": "explanation",
+      "bridge_hint": "我们接着看看园区怎样为企业提供服务。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:1:0",
@@ -87,7 +147,13 @@
       "reason": "independent_segment_start",
       "text_offset": 388,
       "start_s": 75.775125,
-      "sample": 1818603
+      "sample": 1818603,
+      "topic_id": "party_services",
+      "topic_name": "党群服务中心",
+      "transition_type": "topic_change",
+      "opening_role": "topic_intro",
+      "bridge_hint": "我们回到园区的党群服务。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:1:143",
@@ -95,7 +161,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 531,
       "start_s": 105.315,
-      "sample": 2521740
+      "sample": 2521740,
+      "topic_id": "party_services",
+      "topic_name": "党群服务中心",
+      "transition_type": "topic_continuation",
+      "opening_role": "explanation",
+      "bridge_hint": "我们回到园区的党群服务。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:1:186",
@@ -103,7 +175,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 574,
       "start_s": 114.695,
-      "sample": 2749020
+      "sample": 2749020,
+      "topic_id": "party_services",
+      "topic_name": "党群服务中心",
+      "transition_type": "topic_continuation",
+      "opening_role": "explanation",
+      "bridge_hint": "我们回到园区的党群服务。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:1:212",
@@ -111,7 +189,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 600,
       "start_s": 120.165,
-      "sample": 2879280
+      "sample": 2879280,
+      "topic_id": "liaison",
+      "topic_name": "人大代表联络站",
+      "transition_type": "topic_change",
+      "opening_role": "topic_intro",
+      "bridge_hint": "我们接着了解园区的人大代表联络站。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:1:270",
@@ -119,7 +203,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 658,
       "start_s": 130.365,
-      "sample": 3123660
+      "sample": 3123660,
+      "topic_id": "liaison",
+      "topic_name": "人大代表联络站",
+      "transition_type": "topic_continuation",
+      "opening_role": "explanation",
+      "bridge_hint": "我们接着了解园区的人大代表联络站。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:1:347",
@@ -127,7 +217,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 735,
       "start_s": 146.27,
-      "sample": 3505800
+      "sample": 3505800,
+      "topic_id": "liaison",
+      "topic_name": "人大代表联络站",
+      "transition_type": "topic_continuation",
+      "opening_role": "explanation",
+      "bridge_hint": "我们接着了解园区的人大代表联络站。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:1:395",
@@ -135,7 +231,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 783,
       "start_s": 154.88,
-      "sample": 3712800
+      "sample": 3712800,
+      "topic_id": "liaison",
+      "topic_name": "人大代表联络站",
+      "transition_type": "topic_continuation",
+      "opening_role": "explanation",
+      "bridge_hint": "我们接着了解园区的人大代表联络站。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:2:0",
@@ -143,7 +245,13 @@
       "reason": "independent_segment_start",
       "text_offset": 829,
       "start_s": 164.40812499999998,
-      "sample": 3945795
+      "sample": 3945795,
+      "topic_id": "platforms",
+      "topic_name": "行政、人才与金融服务",
+      "transition_type": "topic_change",
+      "opening_role": "topic_intro",
+      "bridge_hint": "我们接着看看企业能获得哪些服务。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:2:40",
@@ -151,7 +259,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 869,
       "start_s": 173.03499999999997,
-      "sample": 4147800
+      "sample": 4147800,
+      "topic_id": "platforms",
+      "topic_name": "行政、人才与金融服务",
+      "transition_type": "topic_continuation",
+      "opening_role": "explanation",
+      "bridge_hint": "我们接着看看企业能获得哪些服务。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:2:81",
@@ -159,7 +273,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 910,
       "start_s": 180.31,
-      "sample": 4322160
+      "sample": 4322160,
+      "topic_id": "platforms",
+      "topic_name": "行政、人才与金融服务",
+      "transition_type": "list_continuation",
+      "opening_role": "list_item",
+      "bridge_hint": "我们接着看看企业能获得哪些服务。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:2:123",
@@ -167,7 +287,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 952,
       "start_s": 189.21499999999997,
-      "sample": 4536840
+      "sample": 4536840,
+      "topic_id": "platforms",
+      "topic_name": "行政、人才与金融服务",
+      "transition_type": "list_continuation",
+      "opening_role": "list_item",
+      "bridge_hint": "我们接着看看企业能获得哪些服务。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:2:154",
@@ -175,7 +301,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 983,
       "start_s": 195.815,
-      "sample": 4695780
+      "sample": 4695780,
+      "topic_id": "platforms",
+      "topic_name": "行政、人才与金融服务",
+      "transition_type": "list_continuation",
+      "opening_role": "list_item",
+      "bridge_hint": "我们接着看看企业能获得哪些服务。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:2:184",
@@ -183,7 +315,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 1013,
       "start_s": 202.07,
-      "sample": 4844340
+      "sample": 4844340,
+      "topic_id": "closing",
+      "topic_name": "导览收尾",
+      "transition_type": "topic_change",
+      "opening_role": "summary",
+      "bridge_hint": "我们接着把园区介绍讲完。",
+      "safe_to_resume": true
     },
     {
       "sentence_id": "point_2:2:203",
@@ -191,7 +329,13 @@
       "reason": "acoustic_pause_and_exact_asr_prefix",
       "text_offset": 1032,
       "start_s": 205.57999999999998,
-      "sample": 4930200
+      "sample": 4930200,
+      "topic_id": "closing",
+      "topic_name": "导览收尾",
+      "transition_type": "topic_continuation",
+      "opening_role": "summary",
+      "bridge_hint": "我们接着把园区介绍讲完。",
+      "safe_to_resume": true
     }
   ]
 }

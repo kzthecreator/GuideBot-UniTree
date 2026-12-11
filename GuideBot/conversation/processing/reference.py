@@ -10,23 +10,38 @@ REFERENCE_QUEUE_BLOCKS = 32
 
 
 class PlaybackEcho(LocalVQEEcho):
-    """Zero-delay streaming AEC with a fresh processor after speaker stops."""
+    """Streaming AEC with a fresh processor and optional alignment on resume."""
 
-    def __init__(self, *args, on_event=None, **kwargs):
+    def __init__(self, *args, on_event=None, align_on_resume=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.on_event = on_event
         self.on_far = None
         self.reset_on_playback = False
-        self.stats.update(adapter='PlaybackEcho', calibration_enabled=False,
-                          reference_delay_ms=self.delay*1000)
+        self.align_on_resume = align_on_resume
+        self.base_delay = self.delay
+        self.resume_calibration = None
+        self.resume_shift = 0.
+        self.stats.update(adapter='PlaybackEcho', reference_delay_ms=self.delay*1000)
 
     def begin_playback(self, response_id):
         with self.process_lock:
             reset = self.reset_on_playback
             if reset:
                 self.processor.reset()
+                with self.lock:
+                    if self.resume_shift:
+                        self.reference = deque((start - self.resume_shift, pcm)
+                                               for start, pcm in self.reference)
+                        self.reference_until -= self.resume_shift
+                        self.resume_shift = 0.
+                        self.delay = self.base_delay
+                    self.pending.clear()
+                    self.capture_until = None
+                if self.align_on_resume:
+                    self.resume_calibration = (bytearray(), bytearray())
                 self.reset_on_playback = False
             self.stats['playback_response_id'] = response_id
+            self.stats['calibration_enabled'] = self.align_on_resume
         if reset and self.on_event is not None:
             self.on_event('aec.processor_reset_after_stop', response_id=response_id)
 
@@ -34,12 +49,16 @@ class PlaybackEcho(LocalVQEEcho):
         with self.process_lock:
             super().stop_reference(stopped_at)
             self.reset_on_playback = True
+            self.resume_calibration = None
 
     def reset_stage(self):
         self.reset_timeline()
         with self.process_lock:
             self.reset_on_playback = False
+            self.resume_calibration = None
+            self.resume_shift = 0.
             with self.lock:
+                self.delay = self.base_delay
                 self.reference.clear()
                 self.reference_until = 0.0
 
@@ -52,7 +71,49 @@ class PlaybackEcho(LocalVQEEcho):
         return start
 
     def process(self, pcm, received_at):
-        return super().process(pcm, received_at, trace=self.on_event, on_far=self.on_far)
+        return super().process(pcm, received_at, trace=self.on_event, on_far=self.on_far,
+                               observe=self._align_resumed_reference if self.resume_calibration is not None else None)
+
+    def _align_resumed_reference(self, near, far, reset_clock):
+        if self.resume_calibration is None:
+            return
+        captured, reference = self.resume_calibration
+        if reset_clock:
+            captured.clear()
+            reference.clear()
+        captured.extend(near.tobytes())
+        reference.extend(far.tobytes())
+        if len(captured) < 4 * RATE * 2:
+            return
+        self.resume_calibration = None
+        lag, confidence = reference_lag(captured, reference)
+        # Keep a short reference lead for the streaming canceller.
+        shift = max(0., lag - .016) if confidence >= .45 and .08 <= lag <= .30 else 0.
+        if shift:
+            with self.lock:
+                self.reference = deque((start + shift, samples) for start, samples in self.reference)
+                self.reference_until += shift
+                self.resume_shift = self.delay = shift
+            self.processor.reset()
+        if self.on_event is not None:
+            self.on_event('aec.resume_reference_aligned', correlation=confidence,
+                          measured_ms=lag * 1000, applied_ms=shift * 1000)
+
+
+def reference_lag(captured, reference):
+    search = int(.4 * RATE)
+    mic = np.frombuffer(captured, '<i2').astype(float)[search:]
+    ref = np.frombuffer(reference, '<i2').astype(float)
+    cross = correlate(ref, mic, mode='valid', method='fft')
+    energy = np.r_[0., np.cumsum(ref * ref)]
+    reference_energy = energy[len(mic):] - energy[:-len(mic)]
+    scores = abs(cross) / np.sqrt(np.maximum(1., reference_energy * np.sum(mic * mic)))
+    peak = int(np.argmax(scores))
+    return (search - peak) / RATE, float(scores[peak])
+
+    def output_end_at(self):
+        """End of the last complete AEC block on the microphone sample clock."""
+        return self.capture_until - len(self.pending) / (2 * RATE)
 
 
 class CalibratedEcho(LocalVQEEcho):
@@ -97,18 +158,10 @@ class CalibratedEcho(LocalVQEEcho):
         if len(self.calibration_near) < 4 * RATE:
             return
         started = time.monotonic()
-        search = int(0.4 * RATE)
-        mic = np.frombuffer(self.calibration_near, '<i2').astype(float)[search:]
-        ref = np.frombuffer(self.calibration_far, '<i2').astype(float)
-        cross = correlate(ref, mic, mode='valid', method='fft')
-        energy = np.r_[0., np.cumsum(ref * ref)]
-        reference_energy = energy[len(mic):] - energy[:-len(mic)]
-        scores = abs(cross) / np.sqrt(np.maximum(1., reference_energy * np.sum(mic * mic)))
-        peak = int(np.argmax(scores))
-        confidence = float(scores[peak])
+        lag, confidence = reference_lag(self.calibration_near, self.calibration_far)
         self.calibration_done = True
         if confidence >= 0.30:
-            self.calibration_shift = (search - peak) / RATE
+            self.calibration_shift = lag
         if self.on_event is not None:
             self.on_event('aec.calibration_estimated', started, correlation=confidence,
                           delay_ms=None if self.calibration_shift is None else self.calibration_shift*1000,
