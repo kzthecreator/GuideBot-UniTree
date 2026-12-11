@@ -27,6 +27,14 @@ class PlaybackEchoTests(unittest.TestCase):
             self.assertEqual(len(echo.processor.references),2)
             echo.close();baseline.close()
 
+    def test_output_end_excludes_pending_samples(self):
+        with patch('GuideBot.conversation.processing.localvqe.Processor', FakeProcessor):
+            echo = PlaybackEcho()
+        self.addCleanup(echo.close)
+        output = echo.process(bytes(640), 1.020)
+        self.assertEqual(len(output), 512)
+        self.assertAlmostEqual(echo.output_end_at(), 1.016)
+
     def test_frontend_constructs_direct_echo_at_zero_delay(self):
         with patch('GuideBot.conversation.processing.frontend.PlaybackEcho') as factory:
             f=Frontend({'aec_threads':1},tour=True,wake=Mock(),denoiser=Mock())

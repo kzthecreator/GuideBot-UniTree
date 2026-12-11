@@ -74,6 +74,10 @@ class PlaybackEcho(LocalVQEEcho):
         return super().process(pcm, received_at, trace=self.on_event, on_far=self.on_far,
                                observe=self._align_resumed_reference if self.resume_calibration is not None else None)
 
+    def output_end_at(self):
+        """End of the last complete AEC block on the microphone sample clock."""
+        return self.capture_until - len(self.pending) / (2 * RATE)
+
     def _align_resumed_reference(self, near, far, reset_clock):
         if self.resume_calibration is None:
             return
@@ -110,10 +114,6 @@ def reference_lag(captured, reference):
     scores = abs(cross) / np.sqrt(np.maximum(1., reference_energy * np.sum(mic * mic)))
     peak = int(np.argmax(scores))
     return (search - peak) / RATE, float(scores[peak])
-
-    def output_end_at(self):
-        """End of the last complete AEC block on the microphone sample clock."""
-        return self.capture_until - len(self.pending) / (2 * RATE)
 
 
 class CalibratedEcho(LocalVQEEcho):

@@ -1,3 +1,9 @@
+# 2026-12-11 Task 2 首次打断崩溃修复
+
+22:25 企业墙真机测试在 SDK 停播后因 PlaybackEcho 缺少 output_end_at 崩溃。已恢复类方法并保护 WebSocket 关闭过程免受重复取消。Python 3.8 的 905 项单测和 Task2 预检通过，实际采播与 SSL 清理待真机复测。详见 [修改笔记](task2-smart-turn-v2.md)。
+
+---
+
 # 2026-12-11 Task 2 正式入口采用 Smart Turn V2
 
 企业墙 20:09 独立真机日志确认千问使用 `smart_turn_v2`。正式 Task 2 原先在导览配置里指定 Server VAD，本轮将默认判停切换为 Smart Turn V2。正式入口与独立测试共用 QwenTourSession，经过唤醒、停播后音频上传、云端判停、环境音补答和本地续讲。独立测试仍可显式选择 Server VAD。

@@ -220,10 +220,20 @@ class M260CSession(ServiceRealtimeSession):
                 self.fail(error)
 
     def _close_socket(self):
-        if self.loop is not None and not self.loop.is_closed():
-            # fail() can run on either the audio capture thread or the transport thread.
-            self.loop.call_soon_threadsafe(self.transport_task.cancel)
+        loop = self.loop
+        if loop is not None:
+            try:
+                loop.call_soon_threadsafe(self._cancel_transport)
+            except RuntimeError:
+                if not loop.is_closed():
+                    raise
 
+    def _cancel_transport(self):
+        # Capture failure and stop() can both request shutdown. A second
+        # cancellation can interrupt the WebSocket close already in progress.
+        if self.transport_task is not None and not self.transport_cancel_requested:
+            self.transport_cancel_requested = True
+            self.transport_task.cancel()
 
 
     def _ready_message(self):
@@ -590,6 +600,7 @@ class M260CSession(ServiceRealtimeSession):
     async def _dialogue(self):
         self.loop = asyncio.get_running_loop()
         self.transport_task = asyncio.current_task()
+        self.transport_cancel_requested = False
         recovery_reason = None
         timeout_id = None
         initial_transport_pending = not self.ready.is_set()
