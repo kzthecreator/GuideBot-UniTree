@@ -87,9 +87,11 @@ class IntegratedNavigator:
                 'guidebot-navigation', str(REPO/'runtime/navigation/env.sh'),
                 str(self.nav_root/'scripts'/runner_name(self.config)), '--live', '--run-tag', self.run,
                 '--expected-fsm','801','--max-forward','.8','--turn-floor','.8',
-                '--route',self.config['route'],'--crowd','apply','--crowd-fallback','audience',
+                '--route',self.config['route'],'--crowd','off',
                 '--prealign','off','--relocalize','apply']
         argv += ['--handoff-file', str(self.handoff_file)]
+        if self.config.get('nav2_arrival'):
+            argv.append('--nav2-arrival')
         if self.config.get('turn_only_degrees') is not None:
             argv += ['--turn-only-degrees',str(self.config['turn_only_degrees']),
                      '--turn-health-mode',self.config.get('turn_health_mode','independent'),
@@ -187,14 +189,17 @@ class IntegratedNavigator:
             raise RuntimeError(str(state['error']))
         if state.get('speed_limit05_restore_error'):
             raise RuntimeError('Navigation speed limit cleanup failed')
-        departure_wait = (
+        departure_reason = (state.get('departure_quality') or {}).get('reason')
+        static_overlap = (state.get('stage') in {'checking_departure', 'recovering', 'localization_wait'}
+                          and departure_reason == 'pose_footprint_intersects_map')
+        departure_wait = static_overlap or (
             state.get('stage') == 'localization_wait'
             and state.get('recovery') == 'awaiting_valid_stationary_localization'
             and state.get('departure_action') == 'persistent_mismatch_relocalization'
         )
         if departure_wait and not self.departure_wait_reported:
             self.emit('departure_blocked', point=state.get('point'),
-                      reason=(state.get('departure_quality') or {}).get('reason')
+                      reason=departure_reason
                       or 'stationary_localization_unverified',
                       retries=state.get('geometry_retry_n'))
         self.departure_wait_reported = departure_wait
@@ -221,6 +226,9 @@ class IntegratedNavigator:
                 return  # Previous station may still be waiting for next to be consumed.
             if time.time()-state.get('updated', 0) > 5:
                 raise RuntimeError('Navigation station status expired')
+            if self.config.get('nav2_arrival'):
+                with (self.directory / 'arrivals.jsonl').open('a') as output:
+                    output.write(json.dumps(state) + '\n')
             self.pending = None
             self.current_index = index
             self.emit('arrived', point_id=point, task_id=task)

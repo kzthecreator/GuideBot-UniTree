@@ -5,8 +5,6 @@ from dataclasses import dataclass
 import io
 import math
 import os
-import re
-import struct
 import uuid
 import wave
 
@@ -14,7 +12,6 @@ from websockets.protocol import State
 
 
 RATE = 16000
-FRAME_BYTES = RATE * 2 // 50
 ASR = 'conversation.item.input_audio_transcription.completed'
 
 
@@ -22,15 +19,6 @@ ASR = 'conversation.item.input_audio_transcription.completed'
 class EnrollmentConfig:
     enabled: bool = False
     single_visitor: bool = False
-    min_valid_turns: int = 2
-    max_enrollment_turns: int = 4
-    min_total_speech_seconds: float = 4.5
-    min_turn_speech_seconds: float = 1.2
-    max_turn_speech_seconds: float = 8
-    max_urls: int = 3
-    min_rms: float = 200
-    max_silence_ratio: float = .55
-    max_clip_ratio: float = .01
     registration_timeout_s: float = 30
     candidate_ready_ttl_s: float = 60
     history_turns: int = 10
@@ -40,130 +28,67 @@ class EnrollmentConfig:
         for name in ('enabled', 'single_visitor'):
             if type(getattr(self, name)) is not bool:
                 raise ValueError(name)
-        for name, limit in (('max_urls', 5), ('max_enrollment_turns', 5),
-                            ('min_valid_turns', 5), ('history_turns', 50), ('url_ttl_s', 3600)):
+        for name, limit in (('history_turns', 50), ('url_ttl_s', 3600)):
             value = getattr(self, name)
             if type(value) is not int or not 1 <= value <= limit:
                 raise ValueError(name)
-        for name, limit in (('min_total_speech_seconds', 60), ('min_turn_speech_seconds', 30),
-                            ('max_turn_speech_seconds', 30), ('min_rms', 32768),
-                            ('max_silence_ratio', 1), ('max_clip_ratio', 1),
-                            ('registration_timeout_s', 120), ('candidate_ready_ttl_s', 300)):
+        for name, limit in (('registration_timeout_s', 120), ('candidate_ready_ttl_s', 300)):
             value = getattr(self, name)
             if type(value) not in (int, float) or not math.isfinite(value) or not 0 < value <= limit:
                 raise ValueError(name)
-        if not (self.min_valid_turns <= min(self.max_urls, self.max_enrollment_turns)
-                and self.min_turn_speech_seconds <= self.max_turn_speech_seconds):
-            raise ValueError('inconsistent enrollment thresholds')
 
 
 class VoiceprintEnrollmentCollector:
-    def __init__(self, config, accepted):
-        self.config = config
-        self.accepted = accepted
+    def __init__(self):
         self.phase = None
         self.pcm = bytearray()
-        self.overflow = False
-        self.frame = bytearray()
-        self.trailing_bytes = 0
-        self.active_bytes = 0
         self.item = None
-        self.turns = 0
-        self.pending = OrderedDict()
-        self.early = OrderedDict()
-        self.seen = set()
+        self.sample = None
+        self.response_id = None
+        self.has_audio = False
         self.samples = []
-        self.voiced_samples = []
-        self.sample_limit = int(config.max_turn_speech_seconds * RATE) * 2
+        self.last_completed_response = None
 
     def wire(self, pcm, sample_count, phase):
         if phase != self.phase:
             self.phase = phase
             self.pcm.clear()
-            self.overflow = False
-            self.frame.clear()
-            self.trailing_bytes = self.active_bytes = 0
-            self.item = None
-        if self.item or self.turns >= self.config.max_enrollment_turns:
-            return
-        offset = 0
-        while offset < len(pcm) and not self.overflow:
-            size = min(FRAME_BYTES - len(self.frame), len(pcm) - offset)
-            self.frame.extend(pcm[offset:offset + size])
-            offset += size
-            if len(self.frame) < FRAME_BYTES:
-                continue
-            active = self.frame_has_energy(self.frame)
-            if active or self.pcm:
-                if len(self.pcm) < self.sample_limit:
-                    self.pcm.extend(self.frame[:self.sample_limit - len(self.pcm)])
-                if active:
-                    self.overflow = self.trailing_bytes + self.active_bytes + FRAME_BYTES > self.sample_limit
-                    self.active_bytes = len(self.pcm)
-                    self.trailing_bytes = 0
-                else:
-                    self.trailing_bytes += FRAME_BYTES
-            self.frame.clear()
-
-    def frame_has_energy(self, pcm):
-        return sum(value * value for (value,) in struct.iter_unpack('<h', pcm)) >= (
-            len(pcm) // 2 * self.config.min_rms ** 2)
+            self.item = self.sample = self.response_id = None
+            self.has_audio = False
+        if self.item is None:
+            self.pcm.extend(pcm)
 
     def observe(self, event):
-        kind, item = event['type'], event.get('item_id')
-        if not item:
-            return
-        if kind == 'input_audio_buffer.committed':
-            if self.item or item in self.seen or self.turns >= self.config.max_enrollment_turns:
-                return
+        kind = event['type']
+        item = event.get('item_id')
+        if kind == 'input_audio_buffer.committed' and item and self.item is None:
             self.item = item
-            self.seen.add(item)
-            self.turns += 1
-            self.pending[item] = bytes(self.pcm[:self.active_bytes]) if not self.overflow else b''
+            self.sample = bytes(self.pcm)
             self.pcm.clear()
-        elif kind in (ASR, 'conversation.item.input_audio_transcription.failed'):
-            if item in self.seen and item not in self.pending:
+        elif kind == 'response.created':
+            self.response_id = event['response']['id']
+            self.has_audio = False
+        elif kind == 'response.audio.delta' and event.get('response_id') == self.response_id:
+            self.has_audio |= bool(event.get('delta'))
+        elif kind == 'response.done':
+            response = event['response']
+            if response.get('id') != self.response_id or not self.sample:
                 return
-            self.early[item] = (event.get('transcript') or '')[:2048] if kind == ASR else ''
-            if len(self.early) > 10:
-                self.early.popitem(last=False)
-        if item in self.pending and item in self.early:
-            pcm, transcript = self.pending.pop(item), self.early.pop(item)
-            voiced = self.quality(pcm, transcript)
-            if voiced:
-                ranked = sorted([*zip(self.voiced_samples, self.samples), (voiced, pcm)],
-                                key=lambda sample: sample[0], reverse=True)
-                ranked = ranked[:self.config.max_urls]
-                self.voiced_samples, self.samples = map(list, zip(*ranked))
-                self.accepted(voiced / RATE)
+            if self.has_audio and response.get('status') == 'completed':
+                self.samples.append(self.sample)
+                self.last_completed_response = self.response_id
+                self.sample = None
+                return 'accepted'
+            if self.has_audio or response.get('status') != 'completed':
+                self.sample = None
+                return 'failed'
 
-    @property
-    def exhausted(self):
-        return self.turns >= self.config.max_enrollment_turns and not self.pending
-
-    def ready(self):
-        return (len(self.samples) >= self.config.min_valid_turns
-                and sum(self.voiced_samples) >= RATE * self.config.min_total_speech_seconds)
-
-    def quality(self, pcm, transcript):
-        words = re.sub(r'[\W_]+', '', transcript)
-        if not words or all(char in '嗯啊哦呃额唔哼诶欸呀' for char in words):
-            return 0
-        count = len(pcm) // 2
-        if count < self.config.min_turn_speech_seconds * RATE:
-            return 0
-        quiet = 0
-        for offset in range(0, len(pcm), FRAME_BYTES):
-            frame = pcm[offset:offset + FRAME_BYTES]
-            if not self.frame_has_energy(frame):
-                quiet += len(frame) // 2
-        clipped = sum(abs(value) >= 32760 for (value,) in struct.iter_unpack('<h', pcm))
-        voiced = count - quiet
-        if (quiet > count * self.config.max_silence_ratio
-                or clipped > count * self.config.max_clip_ratio
-                or voiced < self.config.min_turn_speech_seconds * RATE):
-            return 0
-        return voiced
+    def playback_samples(self, response_id):
+        if response_id and response_id == self.last_completed_response:
+            return list(self.samples)
+        if response_id == self.response_id and self.has_audio and self.sample:
+            return [*self.samples, self.sample]
+        return []
 
 
 def wav_bytes(pcm):
@@ -349,9 +274,12 @@ class VoiceprintEnrollment:
         self.config = config
         self.storage = storage
         self.history = ConversationHistory(config.history_turns)
-        self.collector = VoiceprintEnrollmentCollector(
-            config, lambda seconds: self.report('turn_accepted', seconds=seconds))
+        self.collector = VoiceprintEnrollmentCollector()
         self.task = None
+        self.attempt = 0
+        self.attempt_response = None
+        self.attempt_previous = None
+        self.attempt_sample_count = 0
         self.candidate = None
         self.injected = set()
         self.expiry = None
@@ -365,23 +293,51 @@ class VoiceprintEnrollment:
         self.session.report('qwen.voiceprint.' + stage, 'Qwen 声纹注册', **details)
 
     def wire(self, *args):
-        if self.collector:
+        if self.collector and not self.active and len(self.collector.samples) < 4:
             self.collector.wire(*args)
 
     def observe(self, event):
         self.history.observe(event)
-        if self.collector is None:
+        if self.collector is None or self.active or len(self.collector.samples) >= 4:
             return
-        self.collector.observe(event)
-        if self.collector.ready():
-            samples = self.collector.samples
-            self.report('capture_completed', sample_count=len(samples), turns=self.collector.turns,
-                        speech_s=sum(self.collector.voiced_samples) / RATE)
-            self.collector = None
-            self.task = asyncio.create_task(self.prepare(samples))
-        elif self.collector.exhausted:
-            self.collector = None
-            self.report('disabled', reason='insufficient_samples')
+        result = self.collector.observe(event)
+        if result == 'accepted':
+            self.report('turn_accepted', count=len(self.collector.samples))
+        if result == 'failed' and event['response']['id'] == self.attempt_response:
+            self._discard_attempt()
+            self.attempt -= 1
+
+    def playback_started(self, response_id):
+        if self.active or self.collector is None:
+            return
+        samples = self.collector.playback_samples(response_id)
+        if len(samples) == 3 and self.attempt == 0:
+            self._start_attempt(response_id, samples)
+        elif len(samples) == 4 and self.attempt == 1 and self.candidate is None:
+            self._start_attempt(response_id, samples)
+
+    def _discard_attempt(self):
+        previous = self.task
+        if previous and not previous.done() and previous is not self.attempt_previous:
+            previous.cancel()
+        if self.candidate:
+            self.expire()
+        return previous
+
+    def _start_attempt(self, response_id, samples):
+        previous = self._discard_attempt()
+        self.attempt += 1
+        self.attempt_response = response_id
+        self.attempt_sample_count = len(samples)
+        self.report('capture_completed', sample_count=len(samples), attempt=self.attempt)
+        self.attempt_previous = previous
+        self.task = asyncio.create_task(self._prepare_after(previous, samples))
+
+    async def _prepare_after(self, previous, samples):
+        if previous:
+            await asyncio.shield(asyncio.gather(previous, return_exceptions=True))
+        self.attempt_previous = None
+        await self.prepare(samples)
 
     async def prepare(self, samples):
         loop = asyncio.get_running_loop()
@@ -453,7 +409,8 @@ class VoiceprintEnrollment:
 
     async def switch(self, router, receiver):
         candidate = self.candidate
-        if not candidate or receiver.done() or self.history.awaiting_transcript:
+        if (not candidate or receiver.done() or self.history.awaiting_transcript
+                or len(self.collector.samples) < self.attempt_sample_count):
             return False
         self.expiry.cancel()
         self.candidate = None
@@ -527,6 +484,8 @@ class VoiceprintEnrollment:
         if self.task:
             self.task.cancel()
             await asyncio.gather(self.task, return_exceptions=True)
+        if self.attempt_previous:
+            await asyncio.gather(self.attempt_previous, return_exceptions=True)
         if self.candidate:
             candidate, self.candidate = self.candidate, None
             await self._close_candidate_transport(candidate)

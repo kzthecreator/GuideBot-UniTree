@@ -126,6 +126,7 @@ class GestureService:
             raise RuntimeError('DEEPSEEK_API_KEY is not set; gesture planning disabled')
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.log = (self.directory / 'gesture.jsonl').open('w', encoding='utf-8')
+        self.diagnostics.start()
         self.pool = ThreadPoolExecutor(max_workers=1 if self.semantic else 2, thread_name_prefix='gesture-planner')
         self.thread = threading.Thread(target=self._run, name='gesture-scheduler', daemon=True)
         self.thread.start()
@@ -157,7 +158,7 @@ class GestureService:
             self.log.write(json.dumps(value, ensure_ascii=False) + '\n')
             self.log.flush()
             try:
-                self.diagnostics.observe(value)
+                self.diagnostics.submit(value)
             except OSError:
                 pass
         if self.on_event:
@@ -357,12 +358,16 @@ class GestureService:
             value = strict_json(encoded)
             text=value['text']
             from GuideBot.task.guide.gestures import validate_segment
-            units,plans=validate_segment(value,self.catalog)
+            timings = []
+            units, plans = validate_segment(value, self.catalog, timings=timings)
             self.scheduler.text(rid,text)
             self.scheduler.replies[rid].allow_anchor_grace = False
             self.scheduler.alignment(rid,dict(version=1,anchors=value['anchors']))
             self.replies[rid]=PlanningReply(text=text,complete=True,prepared=True,sent_offset=len(text))
-            for plan in plans:self.scheduler.add(rid,plan,units)
+            for plan, timing in zip(plans, timings):
+                job = self.scheduler.add(rid, plan, units)
+                if job is not None:
+                    job.prepared_timing = timing
             self._emit('gesture.prepared',response_id=rid,actions=len(plans))
         except (ValueError,KeyError,TypeError):
             self._emit('gesture.rejected',response_id=rid,reason='invalid_prepared_plan')
@@ -552,7 +557,8 @@ class GestureService:
         close_planner = getattr(self.planner, 'close', None)
         if callable(close_planner):
             close_planner()
-        if self.log:
+        if self.log and not self.log.closed:
+            self.diagnostics.close()
             self.log.close()
 
 

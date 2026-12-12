@@ -42,6 +42,7 @@ class ROSGestureService:
         self.error = None
         self.lock = threading.Lock()
         self.navigation_waiters = {}
+        self.prepared_waiters = {}
 
     def rpc(self, request, timeout=8):
         return call(self.root/'ros.sock', request, timeout)
@@ -73,6 +74,12 @@ class ROSGestureService:
 
     def _event(self, kind, details):
         with self.lock:
+            if kind == 'gesture.prepared' or (kind == 'gesture.rejected' and
+                                              details.get('reason') == 'invalid_prepared_plan'):
+                prepared = self.prepared_waiters.get(details.get('response_id'))
+                if prepared is not None:
+                    prepared['accepted'] = kind == 'gesture.prepared'
+                    prepared['done'].set()
             if kind == 'gesture.navigation_ready':
                 waiter = self.navigation_waiters.get(details.get('response_id'))
                 if waiter is not None:
@@ -83,6 +90,25 @@ class ROSGestureService:
                 self.log.flush()
         if self.callback:
             self.callback(kind, **dict(details))
+
+    def load_prepared(self, response_id, segment, timeout=3.):
+        if not self.running or self.failed.is_set():
+            raise RuntimeError('Gesture transport unavailable for prepared audio')
+        started = time.monotonic()
+        result = dict(done=threading.Event(), accepted=False)
+        with self.lock:
+            self.prepared_waiters[response_id] = result
+        try:
+            self.submit('prepared', response_id, text=json.dumps(segment, ensure_ascii=False))
+            if not result['done'].wait(timeout):
+                raise RuntimeError('Fixed gesture load was not acknowledged before the load timeout')
+            if not result['accepted']:
+                raise RuntimeError('Fixed gesture plan rejected')
+            self._event('gesture.load_finished', dict(response_id=response_id,
+                        duration_s=round(time.monotonic()-started, 3)))
+        finally:
+            with self.lock:
+                self.prepared_waiters.pop(response_id, None)
 
     def quiesce_for_navigation(self, response_id, timeout=10):
         if not self.running or self.failed.is_set():

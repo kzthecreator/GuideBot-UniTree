@@ -93,19 +93,6 @@ class Frontend:
             if self.trace:
                 self.trace('frontend.playback_stopped', stopped_at=stopped_at)
 
-    def advance_echo(self, pcm, received_at, *, gap_samples=0):
-        """Advance only the continuous sidechain for stale queued capture."""
-        if self.echo is None:
-            return None
-        if 0 < gap_samples <= SMALL_GAP_SAMPLES:
-            self.advance_echo(bytes(gap_samples*2), received_at-len(pcm)/32000)
-        elif gap_samples > SMALL_GAP_SAMPLES:
-            self.echo.reset_timeline()
-        result = self.echo.process(pcm, received_at)
-        self.stats['aec_samples'] += len(result)//2
-        self._record('microphone-aec', result)
-        return result
-
     def process(self, pcm, received_at, token=None, *, gap_samples=0):
         mode, epoch = self.snapshot()
         key = (mode, epoch, token if mode == 'tour_playback' else None)
@@ -116,6 +103,7 @@ class Frontend:
             self.denoise.reset()
             if self.echo is not None:
                 if mode == 'tour_playback' and token is not None:
+                    self.echo.discard_pending()
                     self.echo.begin_playback(token[1])
             self.key = key
             if self.trace:
@@ -141,15 +129,12 @@ class Frontend:
                     # Ordered with audio in the transport queue. Do not bump the
                     # mode epoch: preceding complete ASR jobs remain eligible.
                     prefix = [AudioFrame(b'', mode, epoch, token, gap_samples)]
-        # Keep the same continuous causal AEC state as the frozen diagnostic.
-        # Its output is used only by playback wake detection, never by uplink.
-        aec_pcm = None
-        if self.echo is not None:
-            aec_pcm = self.advance_echo(pcm, received_at)
         if mode == 'off' or (mode == 'tour_playback' and token is None):
             return []
         if mode == 'tour_playback':
-            result = aec_pcm
+            result = self.echo.process(pcm, received_at)
+            self.stats['aec_samples'] += len(result)//2
+            self._record('microphone-aec', result)
         else:
             if mode == 'wake':
                 clean = self.denoise.process(raw)

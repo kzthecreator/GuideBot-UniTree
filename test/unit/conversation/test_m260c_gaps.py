@@ -33,6 +33,7 @@ def detector():
     d.last_hits_ms = []
     d.trace = None
     d.pool = ControlledPool()
+    d.vad_pool = ControlledPool()
     return d
 
 

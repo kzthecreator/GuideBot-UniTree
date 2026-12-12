@@ -20,7 +20,13 @@ case "$action" in
     fi
     map_name="${2:-lab_20261125}"
     if [[ ! "$map_name" =~ ^[a-zA-Z0-9_-]+$ || ! -f "$ROOT/maps/$map_name.yaml" ]]; then
-      echo '请提供 maps/ 下已存在的地图名（不含.yaml）' >&2; exit 2
+      printf '当前 maps/ 下找不到地图 %s。可用地图名如下。\n' "$map_name" >&2
+      for map_file in "$ROOT"/maps/*.yaml; do
+        [[ -f "$map_file" ]] || continue
+        map_file="${map_file##*/}"
+        printf '  %s\n' "${map_file%.yaml}" >&2
+      done
+      exit 2
     fi
     for existing in guidebot-mapping guidebot-nav-preview guidebot-nav-preview-04 "$container"; do
       if docker inspect "$existing" >/dev/null 2>&1; then

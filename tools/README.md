@@ -2,6 +2,12 @@
 
 一次性安装、迁移、修复工具放在 `test/tools`；这里保留经常运行的入口。
 
+## Task 2 单点语音测试
+
+在 GuideBot 环境运行 `python 'tools/task2:guide/test_conversation.py'`。选择 1（沙盘）或 2（企业墙），再按 Enter 开始。也可以用 `--point 1` 或 `--point 2` 直接指定点位。
+
+播报中说“小波小波”，提问并等 Qwen 回答、导览恢复后即可再次打断。测试只使用语音设备。输入 `stop` 或按 Ctrl+C 可提前结束。日志和录音路径在结束时打印。
+
 ## 反复唤醒打断与续讲
 
 在 GuideBot 环境、仓库根目录运行：
@@ -31,7 +37,7 @@ python tools/task2:guide/test_tour_wake.py --point 1 --mode real
 | experiment.json | 模式、人工标记时间、当时播放位置、采集样本位置、退出原因 |
 | events.jsonl | ASR转录、窗口、实际命中、AEC参考覆盖、播放停止与续讲事件 |
 | microphone-16k.wav | 连续原始麦克风混音 |
-| microphone-aec-16k.wav | 连续AEC旁路输出，包含暂停和问答时段 |
+| microphone-aec-16k.wav | 导览播放期间的 AEC 输出 |
 | aec-reference-16k.wav | AEC实际使用的参考音频 |
 | wake-input-16k.wav | 唤醒前端输出；ASR实际输入映射另看wake.input事件 |
 | speaker-16k.wav | 提交给扬声器的音频参考，非声学回采 |

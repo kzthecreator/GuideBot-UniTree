@@ -37,6 +37,7 @@ class NavigationHandoffTests(unittest.TestCase):
                 owned[0]=False
                 events.append('navigation.release')
             session=TourSession.__new__(TourSession)
+            session.navigation_quiesced_response_id = None
             session.tour=Mock()
             session.tour.snapshot.return_value={'phase':'NARRATING'}
             session.tour.dispatch.return_value=[dict(kind='navigate',point_id='point_2',task_id='nav')]
@@ -62,6 +63,7 @@ class NavigationHandoffTests(unittest.TestCase):
 
     def test_failed_handoff_does_not_start_navigation(self):
         session=TourSession.__new__(TourSession)
+        session.navigation_quiesced_response_id = None
         session.tour=Mock();session.tour.snapshot.return_value={}
         session.tour.dispatch.return_value=[dict(kind='navigate',point_id='point_2',task_id='nav')]
         session.gestures=Mock();session.prepared_gestures={}
@@ -73,6 +75,7 @@ class NavigationHandoffTests(unittest.TestCase):
 
     def test_final_guide_completion_waits_for_handoff_before_reporting_complete(self):
         session=TourSession.__new__(TourSession)
+        session.navigation_quiesced_response_id = None
         session.tour=Mock();session.tour.snapshot.return_value={'phase':'NARRATING'}
         session.tour.dispatch.return_value=[dict(kind='completed')]
         session.gestures=Mock();session.prepared_gestures={}

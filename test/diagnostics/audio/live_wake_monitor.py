@@ -14,8 +14,7 @@ class LiveWakeMonitor:
             from GuideBot.task.guide.doubao import TourQuestionSession
             words = TourQuestionSession.interrupt_wake_words
             detector_factory = lambda: ASRWakeDetector(
-                DEFAULT_ASR, keywords=words, hotwords=' '.join(words),
-                max_keyword_gap_ms=TourQuestionSession.interrupt_max_keyword_gap_ms,
+                DEFAULT_ASR, keywords=words,
             )
         self.detector=detector_factory()
         try:

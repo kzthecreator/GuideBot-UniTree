@@ -2,6 +2,8 @@
 import json
 import threading
 
+from GuideBot.actions.catalog import Catalog
+
 from GuideBot.task.guide.resume_planner import ResumePlanner
 from GuideBot.task.guide.skills import resume_tool
 from GuideBot.task.guide.resume import remaining_gestures
@@ -22,6 +24,10 @@ class FunctionResumeMixin:
         self.departure_markers = {key:tail_start(planner.data) for key,planner in self.planners.items()}
         self.playback_offset = 0.0
         self.departure_prepare = None
+        self.departure_release = None
+        self.departure_release_thread = None
+        self.departure_release_error = None
+        self.departure_action_end = 0.
         self.departure_prepared = False
         self.answer_audio_since_context = False
         self.question_content_seen = False
@@ -29,6 +35,11 @@ class FunctionResumeMixin:
         super().__init__(*args, **kwargs)
         self.voice_interrupt_enabled = False
         self.prepared_gestures = dict(segments={key: asset['actions'] for key, asset in scene_assets.items()}) if self.gesture_enabled else None
+        if self.prepared_gestures is not None:
+            from GuideBot.task.guide.gestures import validate_segment
+            timings = []
+            validate_segment(scene_assets['point_1']['actions'], Catalog(), timings=timings)
+            self.departure_action_end = max((row['deadline_s'] for row in timings), default=0.)
         self.resume_segments = (self.prepared_gestures or {}).get('segments', {})
 
     @property
@@ -52,6 +63,28 @@ class FunctionResumeMixin:
                     estimated_played_s=played, marker_s=threshold)
         self._set_audio_mode('off')
         self.departure_prepare()
+
+    def _release_tick(self):
+        if (not self.departure_prepared or self.departure_release is None
+                or self.departure_release_thread is not None or self.tour.point['id'] != 'point_1'
+                or self.tour.phase != 'NARRATING' or self.tour.output_id is None):
+            return
+        rid = self.tour.output_id
+        played = self.playback_offset + self.speaker.estimated_played_seconds(rid)
+        if played < self.departure_action_end:
+            return
+
+        def release():
+            try:
+                if self.gestures is not None:
+                    self.gestures.quiesce_for_navigation(rid)
+                self.departure_release()
+            except Exception as error:
+                self.departure_release_error = error
+
+        self.departure_release_thread = threading.Thread(target=release, daemon=True,
+                                                         name='narration-upper-body-release')
+        self.departure_release_thread.start()
 
     def _set_audio_mode(self, mode):
         if mode == 'tour_playback' and not self._wake_allowed():
@@ -176,11 +209,16 @@ class FunctionResumeMixin:
         self.playback_offset = planner.selected['audio_offset_s'] if planner.selected else 0.0
         prepared = self.scene_assets[key]['actions'] if self.gesture_enabled else None
         if prepared is not None and self.playback_offset:
-            from GuideBot.actions.catalog import Catalog
             prepared = remaining_gestures(prepared, self.playback_offset, Catalog())
         return self.playback_offset, prepared
 
     def _dispatch(self, kind, **fields):
+        if kind == 'playback_drained' and self.departure_release_thread is not None:
+            if self.tour.point['id'] == 'point_1' and fields['response_id'] == self.tour.output_id:
+                self.departure_release_thread.join()
+                if self.departure_release_error is not None:
+                    raise self.departure_release_error
+                self.navigation_quiesced_response_id = fields['response_id']
         if kind == 'planner_pause':
             kind = 'pause'
         if kind in {'play_point','stop'}:

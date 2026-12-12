@@ -20,13 +20,19 @@ def validate_waypoints(config, task=None):
     for ident in itinerary(task):
         point = config.get('waypoints', {}).get(ident)
         if not isinstance(point, dict) or any(type(point.get(k)) not in (int, float) or
-                not math.isfinite(point[k]) for k in ('x', 'y', 'yaw', 'audience_yaw')):
+                not math.isfinite(point[k]) for k in ('x', 'y', 'yaw')):
             raise ValueError('请配置独立导航点：' + ident)
+
+
+def departure_blocked_message(reason):
+    if reason == 'pose_footprint_intersects_map':
+        return '拒绝出发。估计的 G1 轮廓与静态地图阻挡栅格重叠，底盘保持停用。请核对实际站位、朝向与地图。'
+    return '出发定位复核未通过，底盘保持停用。请核对实际站位、朝向与地图。'
 
 
 class Navigator:
     def __init__(self, config, directory, stopping, task=None, release=None, acquire=None,
-                 point_ids=None, lifecycle=None, before_move=None, after_move=None):
+                 point_ids=None, lifecycle=None, before_move=None, after_move=None, nav2_arrival=False):
         if point_ids is None:
             validate_waypoints(config, task)
         else:
@@ -35,7 +41,7 @@ class Navigator:
             for ident in point_ids:
                 point = config.get('waypoints', {}).get(ident, {})
                 if any(type(point.get(k)) not in (int,float) or not math.isfinite(point[k])
-                       for k in ('x','y','yaw','audience_yaw')):
+                       for k in ('x','y','yaw')):
                     raise ValueError('请先录入点位：'+ident)
         from GuideBot.navigation.nav2_05 import IntegratedNavigator, NAV
         self.events = queue.Queue()
@@ -44,9 +50,11 @@ class Navigator:
         self.mutex = threading.Lock()
         self.config,self.directory=config,Path(directory)
         self.lifecycle,self.before_move,self.after_move=lifecycle,before_move,after_move
+        self.nav2_arrival = nav2_arrival
         self.ids=itinerary(task) if point_ids is None else list(point_ids)
         self.progress=0
         self.preparation=None
+        self.release_lock = threading.Lock()
         self.retired=[]
         self.prepare_lock=threading.Lock()
         if lifecycle is not None:
@@ -57,11 +65,18 @@ class Navigator:
         ids = itinerary(task) if point_ids is None else list(point_ids)
         route.write_text(json.dumps(dict(map_id=config['map_id'],points=[dict(config['waypoints'][i],id=i) for i in ids])))
         options = dict(route=str(route), stations=[dict(navigation_id=i,point_id=i) for i in ids],
-                       runner='tour_integrated_05.py')
+                       runner='tour_integrated_05.py', nav2_arrival=nav2_arrival)
         self.driver = IntegratedNavigator(options, lambda kind, **fields: self.events.put((kind, fields)), directory)
         self.route = route
 
-    def navigate(self, point_id):
+    def release_upper_body(self):
+        if self.release:
+            with self.release_lock:
+                if self.stopping.is_set():
+                    raise InterruptedError('Navigation cancelled')
+                return self.release()
+
+    def navigate(self, point_id, load_arrival=None):
         if self.stopping.is_set():raise InterruptedError('Navigation cancelled')
         if self.lifecycle is not None:self.lifecycle.emit('navigation.departure_requested',point=point_id)
         item=self.preparation
@@ -70,12 +85,13 @@ class Navigator:
             if item['point']!=point_id:raise ValueError('Prepared point mismatch')
             if self.before_move:self.before_move()
             # Do not hold mutex: the preparation thread owns it while resuming.
-            self._parallel(release_upper_body=self.release,
+            self._parallel(release_upper_body=self.release_upper_body if self.release else None,
                            finish_preparation=lambda:self._wait_preparation(item))
             ownership_released=True
         with self.mutex:
             if self.lifecycle is not None:
-                return self._navigate_leg(point_id,ownership_released=ownership_released)
+                return self._navigate_leg(point_id, ownership_released=ownership_released,
+                                          load_arrival=load_arrival)
             if self.stopping.is_set():
                 raise InterruptedError('Navigation cancelled')
             if self.release:
@@ -89,9 +105,13 @@ class Navigator:
                     continue
                 if kind == 'fault':
                     raise RuntimeError(fields['reason'])
+                if kind == 'departure_blocked':
+                    print('前往 {}。{}'.format(point_id, departure_blocked_message(fields['reason'])), flush=True)
                 if kind == 'arrived' and fields.get('task_id') == token and fields.get('point_id') == point_id:
                     if self.acquire:
                         self.acquire()
+                    if load_arrival:
+                        load_arrival()
                     return
             self.driver.cancel()
             raise InterruptedError('Navigation cancelled')
@@ -149,7 +169,8 @@ class Navigator:
         route.write_text(json.dumps(dict(map_id=self.config['map_id'],points=[dict(self.config['waypoints'][point_id],id=point_id)])))
         self.route=route
         options=dict(route=str(route),stations=[dict(navigation_id=point_id,point_id=point_id)],
-                     runner='tour_integrated_05.py',deferred_departure=deferred)
+                     runner='tour_integrated_05.py', deferred_departure=deferred,
+                     nav2_arrival=self.nav2_arrival)
         self.driver=IntegratedNavigator(options,lambda kind,**fields:self.events.put((kind,fields)),self.directory/('leg-'+str(self.progress+1)))
         self.leg_token=uuid.uuid4().hex
         self.driver.go_to(point_id,self.leg_token)
@@ -191,7 +212,7 @@ class Navigator:
             if item['error'] is not None:raise item['error']
         self.retired=[]
 
-    def _navigate_leg(self, point_id, ownership_released=False):
+    def _navigate_leg(self, point_id, ownership_released=False, load_arrival=None):
         from GuideBot.navigation.nav2_05 import IntegratedNavigator,NAV
         if self.stopping.is_set():raise InterruptedError('Navigation cancelled')
         if self.progress>=len(self.ids) or self.ids[self.progress]!=point_id:
@@ -200,7 +221,7 @@ class Navigator:
         success=False
         try:
             if self.preparation is None:
-                self._parallel(release_upper_body=self.release, resume_navigation=self.lifecycle.resume)
+                self._parallel(release_upper_body=self.release_upper_body if self.release else None, resume_navigation=self.lifecycle.resume)
                 self._create_leg(point_id)
             else:
                 if self.release and not ownership_released:self._timed('release_upper_body',self.release)
@@ -214,11 +235,12 @@ class Navigator:
                 if kind == 'departure_blocked':
                     self.lifecycle.emit(
                         'navigation.departure_blocked', **fields,
-                        message='出发定位复核未通过，底盘保持停用。请核对实际站位、朝向与地图。')
+                        message=departure_blocked_message(fields['reason']))
                 if kind=='arrived' and fields.get('task_id')==token and fields.get('point_id')==point_id:
                     self.lifecycle.emit('navigation.arrived_confirmed',point=point_id)
                     self._timed('stop_navigation_bridge',self.driver.finish_and_wait)
-                    self._parallel(park_navigation=lambda:self.lifecycle.suspend(point_id), acquire_upper_body=self.acquire)
+                    self._parallel(park_navigation=lambda:self.lifecycle.suspend(point_id), acquire_upper_body=self.acquire,
+                                   load_fixed_actions=load_arrival)
                     self.lifecycle.emit('navigation.arrival_handoff_ready',point=point_id)
                     self.progress+=1;success=True
                     return

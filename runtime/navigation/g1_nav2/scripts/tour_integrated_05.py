@@ -210,6 +210,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
     from std_msgs.msg import String
     from navigation_health_turn09 import NavigationHealth
     from motion_interlock import health_error
+    nav2_arrival = os.getenv('GUIDEBOT_NAV2_ARRIVAL') == '1'
     from tour_motion05 import departure_quality, travel_velocity, should_refresh, TRAVEL_SPEED_MPS
     from speed_limit05 import SessionSpeedLimit
     from arrival_quality03 import cache_usable, confirmed_heading, stationary_history, wrap
@@ -255,6 +256,8 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
     # by an arrival-time `seq = ...`, which latched reordered_sequence).
     tx_seq = [0]
     following, last_command, enabled_at = False, None, None
+    final_translation_since = None
+    final_deadline = None
     guard = {'stamp': 0., 'data': {}}
     odom, grids, grid_seq = {}, {}, {'global': 0}
     odom_history = []
@@ -306,10 +309,28 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                 raise
 
     def velocity(message):
-        nonlocal last_command
+        nonlocal last_command, final_translation_since
         if following and not turn_control['active']:
             last_command = time.monotonic()
-            send(travel_velocity(message.linear.x, message.linear.y, message.angular.z))
+            command = travel_velocity(message.linear.x, message.linear.y, message.angular.z)
+            if final_deadline is not None and nav2_arrival:
+                # Let translation requests settle before moving. Pure turns
+                # at the station belong to the guarded alignment channel.
+                if command[0] <= 0.:
+                    final_translation_since = None
+                elif final_translation_since is None:
+                    final_translation_since = last_command
+                if final_translation_since is None or last_command-final_translation_since < .15:
+                    command = (0., 0., 0.)
+                try:
+                    with Path(status_path).with_name('terminal_velocity_history.jsonl').open('a') as trace:
+                        trace.write(json.dumps(dict(run=run_tag, monotonic=last_command, point=state.get('point'),
+                                                    guard_request=guard['data'].get('request'),
+                                                    guarded=[message.linear.x, message.angular.z],
+                                                    bridge_request=command))+'\n')
+                except OSError:
+                    pass
+            send(command)
 
     def turn_velocity(message):
         nonlocal last_command
@@ -670,7 +691,8 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                 return False
             crowd_pending[0] = None
             crowd_transform[0] = None
-            save(departure_action='persistent_mismatch_relocalization')
+            save(departure_action='persistent_mismatch_relocalization',
+                 departure_quality=results[-1] if results else state.get('departure_quality', {}))
             fix = wait_for_verified_geometry()
             arrival_checkpoint()
             if fix.get('applied'):
@@ -1123,14 +1145,15 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             length, path_points, approach, initial = precheck(goal, pose_x, pose_y, tick=arrival_checkpoint)
             arrival_checkpoint()
             goal.pose.header.stamp = node.get_clock().now().to_msg()
-            goal.pose.pose.orientation.z = math.sin(approach/2)
-            goal.pose.pose.orientation.w = math.cos(approach/2)
+            if not nav2_arrival:
+                goal.pose.pose.orientation.z = math.sin(approach/2)
+                goal.pose.pose.orientation.w = math.cos(approach/2)
             save('navigating', recovery='geometry_recovery_resume',
                  geometry_restarts=attempt, path_length_m=round(length, 2), path_points=path_points,
                  arrival_recovery_s=round(time.monotonic()-recovery_started, 3))
             return send_goal(goal, tick=arrival_checkpoint)
 
-        def finish_station_after_turn(goal, target, facing, facing_source):
+        def finish_station_after_turn(goal, target, facing, facing_source, *, settle_timeout=30., measure_only=False):
             """Accept a stopped, stable estimate without scan-match recovery."""
             nonlocal following
             from arrival_stability import ArrivalStability
@@ -1150,7 +1173,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                 # The lease keeps scan-paced AMCL feedback enabled. Its older
                 # serial stop/pose decision is deliberately not used here.
                 with ConfirmationLease('arrival', after_ns=after_ns):
-                    deadline = started+30.
+                    deadline = started+settle_timeout
                     while time.monotonic() < deadline:
                         arrival_checkpoint()
                         rclpy.spin_once(node, timeout_sec=.02)
@@ -1161,6 +1184,8 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                         arrival_checkpoint()
                         x, y, yaw, _ = current_pose()
                         distance = math.hypot(x-target['x'], y-target['y'])
+                        if measure_only:
+                            return x, y, yaw
                         if not math.isfinite(distance) or distance > arrive_radius:
                             raise RuntimeError('stable arrival estimate outside goal radius')
                         if facing is not None and abs(wrap(facing-yaw)) > .2:
@@ -1172,7 +1197,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                              arrival_confirmation_s=round(now-started, 3),
                              deferred_costmap_refresh=True)
                         return distance, facing, False
-                    raise RuntimeError('arrival odometry/AMCL did not stabilize within 30 seconds')
+                    raise RuntimeError(f'arrival odometry/AMCL did not stabilize within {settle_timeout:g} seconds')
             finally:
                 arrival_stability[0] = None
                 send((0., 0., 0.))
@@ -1234,7 +1259,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
         align_pub = node.create_publisher(Twist, '/guidebot/nav2/raw_cmd_vel', 1)
         turn_pub = node.create_publisher(Twist, TURN_INPUT, 1)
 
-        def align(target, seconds, stop_on_next=False, local_reference=False):
+        def align(target, seconds, stop_on_next=False, local_reference=False, *, stop_angle=.12):
             # G1 in-place turns crawl; a steady pure-rotation command through
             # smoother+guard beats MPPI's intermittent rotate-then-drive. The
             # bridge promotes the pure 0.2 request to --turn-floor (0.8 here),
@@ -1300,7 +1325,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                     yaw_now = odom.get('yaw', 0.) if local_reference else current_pose()[2]
                     selected_target = local_target if local_reference else target
                     remaining = wrap(selected_target-yaw_now)
-                    if abs(remaining) <= .12:
+                    if abs(remaining) <= stop_angle:
                         break
                     if now-started > seconds:
                         raise RuntimeError('alignment timed out before reaching its heading')
@@ -1583,8 +1608,9 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                         if ' start ' in str(exc):
                             continue
                         raise
-                    goal.pose.pose.orientation.z = math.sin(info[2]/2)
-                    goal.pose.pose.orientation.w = math.cos(info[2]/2)
+                    if not nav2_arrival:
+                        goal.pose.pose.orientation.z = math.sin(info[2]/2)
+                        goal.pose.pose.orientation.w = math.cos(info[2]/2)
                     result = send_goal(goal, tick=publish)
                     ok = True
                     return info, result
@@ -1667,25 +1693,34 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
         for offset, point in enumerate(points):
             index = start_index+offset
             clear_leg_state(state)
+            final_deadline = None
+            final_translation_since = None
             crowd_cached[0] = None
             crowd_recheck[0] = None
             geometry_match_budget[0] = leg_restarts
             corridor_stats['path'] = [(station['x'], station['y']) for station in route]
             following = False
-            departure_phase[0] = index == start_index
+            prepare_file = os.getenv('GUIDEBOT_PREPARE_FILE') if index == start_index else None
             save('checking_departure', point=point['id'], index=index+1, total=total)
-            wait_for_departure_stop()
-            verify_departure_geometry()
-            departure_phase[0] = False
+            if not prepare_file:
+                departure_phase[0] = index == start_index
+                wait_for_departure_stop()
+                verify_departure_geometry()
+                departure_phase[0] = False
             x, y, yaw, _ = current_pose()
             target = point
             goal = goal_pose(point)
             start_fix = None
             rolled_future = None
             try:
-                (length, path_points, approach, initial), precheck_clear = \
-                    precheck_with_clear(goal, x, y)
+                if prepare_file:
+                    (length, path_points, approach, initial) = precheck(goal, x, y)
+                    precheck_clear = None
+                else:
+                    (length, path_points, approach, initial), precheck_clear = precheck_with_clear(goal, x, y)
             except RuntimeError as exc:
+                if prepare_file:
+                    raise
                 text = str(exc)
                 if ' start ' in text:
                     start_fix = dict(problem=text, motion_recovery=False)
@@ -1709,39 +1744,61 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                     goal = goal_pose(target)
                     precheck_clear = (['substitute:'+str(tries)] if tries
                                       else ['retry_clear'])
-            goal.pose.pose.orientation.z = math.sin(approach/2)
-            goal.pose.pose.orientation.w = math.cos(approach/2)
+            if not nav2_arrival:
+                goal.pose.pose.orientation.z = math.sin(approach/2)
+                goal.pose.pose.orientation.w = math.cos(approach/2)
             leg_limit = min(900., 120.+80.*length)
             if rolled_future is not None:
                 save('navigating', point=point['id'], index=index+1, total=total,
                      time_limit_s=round(leg_limit, 1), replans=0, start_fix=start_fix)
                 result_future = rolled_future
             else:
-                prepare_file = os.getenv('GUIDEBOT_PREPARE_FILE')
-                if prepare_file and index == start_index:
+                if prepare_file:
+                    from arrival_stability import ArrivalStability
                     from departure_gate import committed
-                    save('prepared', point=point['id'], index=index+1, total=total)
-                    def commit_ready():
-                        queued = read_command()  # Enforce parent lease even while waiting.
-                        if queued and queued.get('command') == 'stop':
-                            raise RuntimeError('Prepared navigation cancelled')
-                        return committed(prepare_file, run_tag)
-                    if not spin_until(commit_ready, 180.):
-                        raise RuntimeError('Prepared departure commit timed out')
-                    # Perception and route may have changed during narration.
-                    # Do not reuse a stale path as permission to move.
+                    from localization_confirmation import ConfirmationLease
+
+                    after_ns = node.get_clock().now().nanoseconds
+                    checker = ArrivalStability(after_ns)
+                    arrival_stability[0] = checker
                     departure_phase[0] = True
-                    # A matched departure needs fresh standstill evidence, not
-                    # the 3.2s quiet window reserved for initialpose recovery.
-                    # verify_departure_geometry retains the long window if
-                    # scan/map matching fails and a pose reset is required.
-                    wait_for_departure_stop(arrival=True)
-                    verify_departure_geometry()
-                    departure_phase[0] = False
-                    x, y, yaw, _ = current_pose()
-                    (length, path_points, approach, initial), precheck_clear = precheck_with_clear(goal, x, y)
-                    goal.pose.pose.orientation.z = math.sin(approach/2)
-                    goal.pose.pose.orientation.w = math.cos(approach/2)
+                    try:
+                        with ConfirmationLease('arrival', after_ns=after_ns):
+                            save('prepared', point=point['id'], index=index+1, total=total)
+
+                            def commit_ready():
+                                queued = read_command()
+                                if queued and queued.get('command') == 'stop':
+                                    raise RuntimeError('Prepared navigation cancelled')
+                                return committed(prepare_file, run_tag)
+
+                            if not spin_until(commit_ready, 180.):
+                                raise RuntimeError('Prepared departure commit timed out')
+                            if not spin_until(lambda: checker.status(time.monotonic())['stable'], 3.,
+                                              arrival_checkpoint):
+                                raise RuntimeError('Departure odometry/AMCL did not stabilize within 3 seconds')
+                            arrival_checkpoint()
+                            px, py, yaw, _ = current_pose()
+                            # Reuse the preview only if its start and corridor still agree
+                            # with the current estimate and latest global costmap.
+                            try:
+                                if math.hypot(px-x, py-y) > .05:
+                                    raise RuntimeError('Prepared path start moved')
+                                for key, grid in grids.items():
+                                    valid_cell(grid, px, py, key+' start')
+                                for path_x, path_y in corridor_stats['path']:
+                                    valid_cell(grids['global'], path_x, path_y, 'prepared path')
+                            except RuntimeError:
+                                (length, path_points, approach, initial) = precheck(
+                                    goal, px, py, tick=arrival_checkpoint)
+                            if not checker.status(time.monotonic())['stable']:
+                                raise RuntimeError('Departure estimate lost stability during path check')
+                    finally:
+                        arrival_stability[0] = None
+                        departure_phase[0] = False
+                    if not nav2_arrival:
+                        goal.pose.pose.orientation.z = math.sin(approach/2)
+                        goal.pose.pose.orientation.w = math.cos(approach/2)
                 save('ready_for_enable', point=point['id'], index=index+1, total=total,
                      path_length_m=round(length, 2), path_points=path_points,
                      approach_yaw=round(approach, 3), captured_yaw=round(point['yaw'], 3),
@@ -1767,6 +1824,8 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                          yaw_error=round(left, 3))
                     problem = start_problem()
                     if problem is not None:
+                        if prepare_file:
+                            raise RuntimeError('Departure path blocked after alignment: '+problem)
                         # The G1 turn is not a true pivot; a big turn can walk
                         # the base onto mapped furniture. Recover before plan.
                         start_fix = dict(problem=problem, motion_recovery=False)
@@ -1782,6 +1841,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             leg_restart_n = 0
             pending_confirmed_arrival = False
             near_stall_recoveries = 0
+            nav2_status = None
             clears, last_clear, reloc_leg = 0, 0., False
             subs, last_sub_t = 0, 0.
             last_move = time.monotonic()
@@ -1829,8 +1889,9 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                         length, path_points, approach, initial = \
                             recover_aborted_goal(goal, leg_restart_n)
                         goal.pose.header.stamp = node.get_clock().now().to_msg()
-                        goal.pose.pose.orientation.z = math.sin(approach/2)
-                        goal.pose.pose.orientation.w = math.cos(approach/2)
+                        if not nav2_arrival:
+                            goal.pose.pose.orientation.z = math.sin(approach/2)
+                            goal.pose.pose.orientation.w = math.cos(approach/2)
                         result_future = send_goal(goal)
                         blocked_since, resends = None, 0
                         clears, last_clear, reloc_leg = 0, 0., False
@@ -1873,6 +1934,50 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                     if (crowd_mode != 'off' and crowd_pending[0] is None
                             and near_distance <= min(5., arrive_radius+4.*max(speed_ema, .2))):
                         crowd_pending[0] = crowd_begin(crowd_timeout)
+                if nav2_arrival and nav_completed and near_distance is None:
+                    raise RuntimeError('Nav2 到站后缺少当前位姿')
+                if nav2_arrival and near_distance is not None:
+                    if final_deadline is None and (nav_completed or near_distance <= .55):
+                        final_deadline = now + 20.
+                        save(final_approach_started_monotonic=now)
+                    if final_deadline is not None and now >= final_deadline:
+                        raise RuntimeError('末段对位超时，已停车。位置误差 {:.2f} m，朝向误差 {:.2f} rad。'.format(
+                            near_distance, wrap(target['yaw']-pyaw)))
+                    if nav_completed or near_distance <= .15:
+                        following = False
+                        send((0., 0., 0.))
+                        if nav_completed:
+                            nav2_status = result_future.result().status
+                        else:
+                            cancellation = goal_handle.cancel_goal_async()
+                            if not spin_until(cancellation.done, 2., arrival_checkpoint):
+                                raise RuntimeError('末段对位未收到 Nav2 取消确认')
+                            if not spin_until(result_future.done, 2., arrival_checkpoint):
+                                raise RuntimeError('末段对位未等到 Nav2 停止')
+                            nav2_status = result_future.result().status
+                            if nav2_status not in (4, 5):
+                                raise RuntimeError('Nav2 ended before final alignment: '+str(nav2_status))
+                        save('checking_arrival',
+                             nav2_status=nav2_status, arrival_policy='recorded_pose_settled')
+                        x, y, yaw = finish_station_after_turn(goal, target, None, None, settle_timeout=3., measure_only=True)
+                        distance = math.hypot(x-target['x'], y-target['y'])
+                        if distance <= .15 and abs(wrap(yaw-target['yaw'])) > .2:
+                            save('aligning', arrival_alignment='in_place')
+                            remaining_time = final_deadline - time.monotonic()
+                            if remaining_time <= 0:
+                                raise RuntimeError('末段对位超时，已停车')
+                            align(target['yaw'], min(6., remaining_time), stop_angle=.16)
+                            x, y, yaw = finish_station_after_turn(goal, target, None, None, settle_timeout=3., measure_only=True)
+                            distance = math.hypot(x-target['x'], y-target['y'])
+                        yaw_error = wrap(yaw-target['yaw'])
+                        save(arrival_pose=dict(x=x, y=y, yaw=yaw),
+                             arrival_target=dict(x=target['x'], y=target['y'], yaw=target['yaw']),
+                             distance_m=distance, yaw_error_rad=yaw_error)
+                        if distance <= .15 and abs(yaw_error) <= .2:
+                            save(arrival_estimate_stable=True, arrival_position_verified=True)
+                            break
+                        raise RuntimeError('末段验收未通过，已停车。位置误差 {:.2f} m，朝向误差 {:.2f} rad。'.format(
+                            distance, yaw_error))
                 if crowd_pending[0] is not None and crowd_mode == 'apply':
                     try:
                         completed = json.loads(crowd_result.read_text())
@@ -1887,7 +1992,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                 # dwell aligns the heading in one continuous turn. Requiring
                 # the tight 0.18 m ring fights the turn-floor limit cycle.
                 settled = nav_completed or (near_since is not None and now-near_since >= arrive_hold)
-                if settled:
+                if settled and not nav2_arrival:
                     following = False
                     send((0., 0., 0.))
                     arrival_stopped[0] = time.monotonic()
@@ -1919,7 +2024,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                     save('navigating', point=point['id'], index=index+1, total=total,
                          cancel_xy=round(near_distance, 2), recovery='cancel_xy')
                     break
-                if stalled > 8. and near_distance is not None and near_distance <= 3.:
+                if not nav2_arrival and stalled > 8. and near_distance is not None and near_distance <= 3.:
                     # Already stationary near this goal: use the same full
                     # recovery as arrival, rather than the legacy centimetre
                     # stall matcher. This never monitors normal walking.
@@ -1967,8 +2072,9 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                     if stand is not None:
                         target, (length, path_points, approach, initial), _ = stand
                         goal = goal_pose(target)
-                        goal.pose.pose.orientation.z = math.sin(approach/2)
-                        goal.pose.pose.orientation.w = math.cos(approach/2)
+                        if not nav2_arrival:
+                            goal.pose.pose.orientation.z = math.sin(approach/2)
+                            goal.pose.pose.orientation.w = math.cos(approach/2)
                         leg_limit = min(900., 120.+80.*length)
                         result_future = send_goal(goal)
                         blocked_since, resends = None, 0
@@ -2074,7 +2180,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             except Exception:
                 distance = None
             arrived_wall = time.time()
-            save('presenting' if crowd_mode == 'apply' else 'arrived',
+            save('presenting',
                  point=point['id'], index=index+1, total=total,
                  distance_m=distance, replans=resends, auto_continue=auto_continue)
             next_at = time.monotonic()+2.5 if auto_continue else math.inf
@@ -2129,7 +2235,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                     else:
                         crowd = dict(crowd)
                 prefetch = dict(crowd)
-                save('presenting' if crowd_mode == 'apply' else 'arrived',
+                save('presenting',
                      point=point['id'], index=index+1, total=total,
                      distance_m=distance, replans=resends,
                      auto_continue=auto_continue,
@@ -2175,8 +2281,20 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                             save('presenting', point=point['id'], index=index+1, total=total,
                                  distance_m=distance, crowd_turn='blocked',
                                  crowd_source=source, arrival_turn_status='blocked')
-            distance, final_yaw, correction_pressed = finish_station_after_turn(
-                goal, target, final_yaw, source)
+            if not nav2_arrival and crowd_mode == 'off':
+                final_yaw = point['yaw']
+                source = 'recorded_yaw'
+                needs_turn = abs(wrap(final_yaw-current_pose()[2])) > .2
+                save('presenting', arrival_heading_source=source,
+                     arrival_target_yaw=final_yaw,
+                     arrival_turn_status='turning' if needs_turn else 'already_facing')
+                if needs_turn:
+                    left, _ = align(final_yaw, 30., local_reference=True)
+                    save(arrival_turn_status='completed', arrival_yaw_error_rad=left)
+            correction_pressed = False
+            if not nav2_arrival:
+                distance, final_yaw, correction_pressed = finish_station_after_turn(
+                    goal, target, final_yaw, source)
             if state.get('crowd_source') == 'crowd_recheck':
                 source = 'crowd_recheck'
                 crowd = state['crowd_recheck_result']
@@ -2304,6 +2422,7 @@ def main():
     from bridge_enable import set_enabled
     from tour_policy070401 import validate_audience_points
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--nav2-arrival', action='store_true', help='Use recorded pose with guarded final alignment')
     parser.add_argument('--turn-only-degrees',type=float,help='Standalone relative turn; bypasses route driving and narration')
     parser.add_argument('--turn-health-mode',choices=['independent','shared'],default='independent')
     parser.add_argument('--turn-timeout',type=float,default=30.)
@@ -2393,6 +2512,8 @@ def main():
         return_path.relative_to((root/'routes').resolve())
         if not return_path.is_file():
             parser.error('--return-point must name an existing JSON file')
+    if args.nav2_arrival:
+        args.crowd = 'off'
     if args.crowd == 'apply' and args.crowd_fallback == 'audience':
         checked = list(points[args.start_index:])
         if return_path is not None:
@@ -2412,8 +2533,8 @@ def main():
             parser.error('turn-only angle must be 10..170 degrees in either direction')
         if not math.isfinite(args.turn_timeout) or not 5<=args.turn_timeout<=60:
             parser.error('turn timeout must be 5..60 seconds')
-    if args.auto_continue or args.start_index or args.return_point or (args.crowd != 'apply' and args.turn_only_degrees is None):
-        parser.error('Integrated runner requires all stations, crowd apply and explicit narration release')
+    if args.auto_continue or args.start_index or args.return_point:
+        parser.error('Integrated runner requires all stations and explicit narration release')
     import re
     if not args.run_tag or not re.fullmatch('[a-f0-9]{32}', args.run_tag):
         parser.error('--run-tag must be a session UUID hex')
@@ -2484,6 +2605,8 @@ def main():
             if not sock.exists():
                 raise RuntimeError('bridge did not start')
             worker_env = (['-e', 'GUIDEBOT_PREPARE_FILE=/work/runtime/'+Path(args.prepare_file).name] if args.prepare_file else [])
+            if args.nav2_arrival:
+                worker_env += ['-e', 'GUIDEBOT_NAV2_ARRIVAL=1']
             if args.turn_only_degrees is not None:
                 worker_env += ['-e','GUIDEBOT_TURN_TEST_RUN='+tag,
                                '-e','GUIDEBOT_TURN_DEGREES='+str(args.turn_only_degrees),

@@ -30,7 +30,7 @@ class TourAECResumeTests(unittest.TestCase):
         echo.begin_playback('next-stage')
         events.assert_not_called()
 
-    def test_aec_sidechain_advances_through_pause_without_changing_uploaded_audio(self):
+    def test_aec_runs_only_during_narration_and_listening_pcm_is_preserved(self):
         echo=Mock();echo.stats={};echo.process.side_effect=lambda pcm,t:bytes(len(pcm))
         f=Frontend({'denoise_model':'unused'},tour=True,wake=Mock(),denoiser=Identity(),echo=echo)
         try:
@@ -40,9 +40,24 @@ class TourAECResumeTests(unittest.TestCase):
             f.set_mode('listen');a=f.process(raw,1.048);b=f.process(raw,1.064)
             self.assertEqual(b''.join(a+b),raw+raw[:128])
             f.set_mode('tour_playback');f.process(raw,1.080,(1,'resumed'))
-            self.assertEqual(echo.process.call_count,5)
-            echo.discard_pending.assert_not_called()
+            self.assertEqual(echo.process.call_count,2)
+            self.assertEqual(echo.discard_pending.call_count,2)
         finally:f.close()
+
+    def test_only_guide_narration_enables_aec_on_playback(self):
+        from types import SimpleNamespace
+        from GuideBot.task.guide.qwen import QwenTourSession
+
+        session = QwenTourSession.__new__(QwenTourSession)
+        session.tour = SimpleNamespace(session_id='test')
+        session.frontend = Mock()
+        session._set_audio_mode = Mock()
+        session._enqueue = Mock()
+        with patch.object(RealtimeSession, '_playback_event'):
+            session._playback_event('playback.started', response_id='cloud-answer')
+            session._set_audio_mode.assert_not_called()
+            session._playback_event('playback.started', response_id='tour-test-1')
+        session._set_audio_mode.assert_called_once_with('tour_playback')
 
     def test_actual_speaker_stop_is_forwarded_to_frontend_reference_timeline(self):
         session=M260CSession.__new__(M260CSession);session.frontend=Mock()
@@ -50,14 +65,14 @@ class TourAECResumeTests(unittest.TestCase):
             session._playback_event('playback.stopped',reason='tour_question_begin')
         session.frontend.stop_playback.assert_called_once_with(12.5)
 
-    def test_stale_captured_packet_only_advances_echo_not_new_listening_framing(self):
+    def test_stale_captured_packet_is_discarded_before_dsp(self):
         s=M260CSession.__new__(M260CSession)
         s.capture_expected_seq=0;s.stats={'microphone_packets':0,'nonzero_packets':0}
         s.audio_diagnostic=None;s.frontend=Mock();s.frontend.snapshot.return_value=('listen',2)
         s.speaker=Mock();s.speaker.processing_token.return_value=None;s._queue_microphone=Mock()
         stale=(('tour_playback',1),(0,'old'))
         s._process_capture_packet(0,np.ones((256,8),dtype='<i2'),1.016,stale)
-        s.frontend.process.assert_not_called();s.frontend.advance_echo.assert_called_once()
+        s.frontend.process.assert_not_called();s.frontend.echo.process.assert_not_called()
         s._queue_microphone.assert_not_called()
         self.assertEqual(s.stats['capture_stale_packets'],1)
 

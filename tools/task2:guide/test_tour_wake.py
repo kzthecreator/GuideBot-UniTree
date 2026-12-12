@@ -80,6 +80,7 @@ class SimulatedDialogue:
 
 
 class SimulatedTrial(TrialSession):
+    background_qwen = False
     simulation_pause=2.0
 
     @asynccontextmanager
@@ -144,12 +145,16 @@ def mark_attempt(session,index,at,expected_phrase='小波小波'):
     return row
 
 
-def main(argv=None):
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--point',type=int,choices=(1,2),default=1)
-    parser.add_argument('--mode',choices=('simulate','real'),default='simulate',
-        help='simulate：本地模拟回复；real：真实Qwen问答及函数规划续播')
-    parser.add_argument('--pause',type=float,default=2.,help='模拟回答等待秒数，默认2；真实模式忽略')
+def main(argv=None, *, dialogue_only=False):
+    description = 'Task 2 单点语音测试，使用真实 Qwen 问答和续讲。' if dialogue_only else __doc__
+    parser=argparse.ArgumentParser(description=description)
+    parser.add_argument('--point',type=int,choices=(1,2),default=None if dialogue_only else 1)
+    if dialogue_only:
+        parser.set_defaults(mode='real', pause=2.)
+    else:
+        parser.add_argument('--mode',choices=('simulate','real'),default='simulate',
+            help='simulate：本地模拟回复；real：真实Qwen问答及函数规划续播')
+        parser.add_argument('--pause',type=float,default=2.,help='模拟回答等待秒数，默认2；真实模式忽略')
     parser.add_argument('--gain',type=float,default=float(os.getenv('G1_SPEAKER_GAIN','1.5')))
     parser.add_argument('--control',help='M260C控制串口')
     parser.add_argument('--data',help='M260C原始音频串口')
@@ -157,6 +162,16 @@ def main(argv=None):
     args=parser.parse_args(argv)
     if not math.isfinite(args.pause) or not 0<=args.pause<=30:parser.error('--pause应为0到30秒')
     if not math.isfinite(args.gain) or not 0<args.gain<=4:parser.error('--gain应在0到4之间')
+    if args.point is None:
+        try:
+            while args.point is None:
+                choice = input('请选择 1（point1 沙盘）或 2（point2 企业墙），q 退出：').strip().lower()
+                if choice == 'q':
+                    return 0
+                if choice in ('1', '2'):
+                    args.point = int(choice)
+        except (EOFError, KeyboardInterrupt):
+            return 0
     print('播放point{}，模式{}；识别到“小波小波”才打断。'.format(args.point,args.mode),flush=True)
     print('播放中空Enter标记双词，输入 single 再按Enter标记单词，输入 stop 结束。',flush=True)
     if args.mode=='real':print('真实模式会连接Qwen：打断后请提问，模型回答并选择续播点。',flush=True)

@@ -106,6 +106,13 @@ class QwenM260CSession(M260CSession):
         if self.answer_after_final_asr and self.endpoint is None:
             raise RuntimeError('Qwen answer_after_final_asr requires a local SpeechEndpoint')
 
+    def _playback_event(self, kind, **details):
+        super()._playback_event(kind, **details)
+        enrollment = getattr(self, '_enrollment', None)
+        loop = getattr(self, 'loop', None)
+        if kind == 'playback.started' and enrollment is not None and loop is not None:
+            loop.call_soon_threadsafe(enrollment.playback_started, details.get('response_id'))
+
     def _dialog_instructions(self):
         date = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
         return super()._dialog_instructions().replace('{beijing_date}', date)
@@ -193,6 +200,9 @@ class QwenM260CSession(M260CSession):
         return None
 
     async def _dialogue(self):
+        if getattr(self, 'local_task_wake', False):
+            await self._local_task_wake()
+            return
         self._enrollment = self._start_enrollment()
         self._hybrid_history = None
         if getattr(self, 'qwen', {}).get('hybrid_endpointing'):
@@ -235,19 +245,32 @@ class QwenM260CSession(M260CSession):
             return await self._enrollment.switch(ws, receiver)
         return False
 
+    async def _prepare_semantic_dialogue(self):
+        history, enrollment = self._hybrid_history, self._enrollment
+        candidate = await self._open_qwen_dialogue(
+            observer=enrollment.observe if enrollment else history.observe,
+            wire=enrollment.wire if enrollment else None, turn_mode='smart_turn_v2')
+        try:
+            updated = await asyncio.wait_for(
+                candidate.initialize(self._dialog_instructions(), self.voice), self.dialog_timeout_s)
+            self.report('qwen.semantic_preconnect_ready', '语义判停候选连接已就绪。')
+            return candidate, updated
+        except BaseException:
+            await candidate.close()
+            raise
+
     async def _switch_to_semantic_turn(self, router, receiver):
         history, enrollment = self._hybrid_history, self._enrollment
+        pending = getattr(self, '_semantic_preconnect', None)
+        if pending is not None and not pending.done():
+            return False
+        self._semantic_preconnect = None
         candidate = None
         phase = 'connect'
         started = self.loop.time()
         self.report('qwen.semantic_switch_started', '首轮播报结束，正在切换语义判停。')
         try:
-            candidate = await self._open_qwen_dialogue(
-                observer=enrollment.observe if enrollment else history.observe,
-                wire=enrollment.wire if enrollment else None, turn_mode='smart_turn_v2')
-            phase = 'session_update'
-            updated = await asyncio.wait_for(
-                candidate.initialize(self._dialog_instructions(), self.voice), self.dialog_timeout_s)
+            candidate, updated = pending.result() if pending is not None else await self._prepare_semantic_dialogue()
             self._decode(json.dumps(updated))
             phase = 'history_sync'
             if history.awaiting_transcript:
@@ -327,9 +350,18 @@ class QwenM260CSession(M260CSession):
                     await dialogue.close()
                 raise
         transport = QwenDialogueRouter(dialogue) if enrollment or hybrid_history else dialogue
+        if getattr(self, 'arrival_audio_gate', None) is not None and hybrid_history and dialogue.turn_mode == 'server_vad':
+            self._semantic_preconnect = asyncio.create_task(self._prepare_semantic_dialogue())
         try:
             yield transport
         finally:
+            pending = getattr(self, '_semantic_preconnect', None)
+            self._semantic_preconnect = None
+            if pending is not None:
+                pending.cancel()
+                results = await asyncio.gather(pending, return_exceptions=True)
+                if isinstance(results[0], tuple):
+                    await results[0][0].close()
             if transport is not None:
                 try:
                     await transport.close()

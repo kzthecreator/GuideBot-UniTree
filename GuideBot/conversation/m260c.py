@@ -56,7 +56,7 @@ def audio_settings():
 
 
 class WakeWord:
-    """SeACo fixed windows; no KWS or VAD gate."""
+    """SeACo and Silero evaluate the same fixed wake window in parallel."""
     def __init__(self, options, model=None):
         from GuideBot.conversation.processing.wake import ASRWakeDetector
         self.detector = ASRWakeDetector(
@@ -250,14 +250,17 @@ class M260CSession(ServiceRealtimeSession):
                             max_keyword_gap_ms=self.audio_options.get('wake_max_keyword_gap_ms'), window_s=2, hop_s=1)
         return super()._start_audio(upload)
 
+    def _is_narration_audio(self, response_id):
+        return self.idle_after_reply
+
     def _speaker_reference(self, pcm, started_at, **details):
-        if self.frontend is not None:
+        if self.frontend is not None and self._is_narration_audio(details.get('response_id')):
             self.frontend.add_reference(pcm, started_at, **details)
         return super()._speaker_reference(pcm, started_at, **details)
 
     def _playback_event(self, kind, **details):
         frontend = getattr(self, 'frontend', None)
-        if (kind=='playback.started' and getattr(self,'idle_after_reply',False)
+        if (kind=='playback.started' and self._is_narration_audio(details.get('response_id'))
                 and not getattr(self,'capture_paused',threading.Event()).is_set()):
             # Arrival dispatch changes the tour state before narration starts.
             # Restore wake detection here, after navigation's off mode.
@@ -332,16 +335,16 @@ class M260CSession(ServiceRealtimeSession):
         for provider in ('豆包', 'Qwen', 'StepFun'):
             message = message.replace(provider+'已就绪', '已就绪')
         message = message.replace('小创', ' / '.join(self.audio_options['wake_words']))
-        receiver = asyncio.create_task(ws.recv())
+        receiver = asyncio.create_task(ws.recv()) if ws is not None else None
         def healthy():
             raw = getattr(ws, 'ws', ws)
-            return (self._capture_is_ready() and not receiver.done() and
+            return (self._capture_is_ready() and (receiver is None or not receiver.done()) and
                     not getattr(raw, 'closed', False))
         gate.prepare(self, healthy, lambda: self.report('ready', message))
         try:
             while not gate.released.is_set():
                 if self.stopping.is_set():raise InterruptedError('Stopped before final startup confirmation')
-                if receiver.done():
+                if receiver is not None and receiver.done():
                     # Consume idle/close/error events even while the user is
                     # deciding; an expired cloud connection is never ready.
                     self._decode(receiver.result())
@@ -349,8 +352,9 @@ class M260CSession(ServiceRealtimeSession):
                 await asyncio.sleep(.02)
         finally:
             gate.withdraw(self)
-            receiver.cancel()
-            await asyncio.gather(receiver, return_exceptions=True)
+            if receiver is not None:
+                receiver.cancel()
+                await asyncio.gather(receiver, return_exceptions=True)
 
     def pause_for_navigation(self):
         self.microphone_suspended.set();self._set_audio_mode('off')
@@ -402,15 +406,14 @@ class M260CSession(ServiceRealtimeSession):
         measured('record_raw')
         token = self.speaker.processing_token()
         if context is not None and context != (self.frontend.snapshot(), token):
-            self.frontend.advance_echo(pcm, received_at, gap_samples=missing_samples)
             self.stats['capture_stale_packets'] = self.stats.get('capture_stale_packets', 0)+1
             return
-        frames=self.frontend.process(pcm, received_at, token, gap_samples=missing_samples)
+        narration_token = token if token and self._is_narration_audio(token[1]) else None
+        frames = self.frontend.process(pcm, received_at, narration_token, gap_samples=missing_samples)
         measured('frontend')
         for frame in frames:
             if context is not None and context != (self.frontend.snapshot(), self.speaker.processing_token()):
-                # The AEC sidechain advances, but audio captured before a mode
-                # or playback transition cannot become a new wake/uplink frame.
+                # Reject frames whose mode or playback changed during processing.
                 continue
             if not self.frontend.current(frame, self.speaker.processing_token()):
                 continue
@@ -451,12 +454,36 @@ class M260CSession(ServiceRealtimeSession):
                       agc2_stats=frontend.stats.get('agc') if frontend else None)
         return result
 
+    async def _local_task_wake(self):
+        self.loop = asyncio.get_running_loop()
+        self.transport_task = asyncio.current_task()
+        try:
+            if not await self.loop.run_in_executor(None, self._start_audio):
+                return
+            await self._wait_startup_confirmation(None)
+            if getattr(self, 'startup_gate', None) is None:
+                self.report('ready', self._ready_message())
+            self._set_audio_mode('wake')
+            self.microphone_suspended.clear()
+            while not self.stopping.is_set():
+                try:
+                    pcm = self.input_queue.get_nowait()
+                except queue.Empty:
+                    await asyncio.sleep(.01)
+                    continue
+                if self._detect_wake(pcm):
+                    self._task_wake('wake')
+                    return
+        finally:
+            self.loop = self.transport_task = None
+
     async def _dialogue(self):
         self.loop = asyncio.get_running_loop()
         self.transport_task = asyncio.current_task()
         recovery_reason = None
         timeout_id = None
         initial_transport_pending = not self.ready.is_set()
+        arrival_gate = getattr(self, 'arrival_audio_gate', None)
         try:
             next_state = self._initial_dialog_state()
             while not self.stopping.is_set():
@@ -464,6 +491,19 @@ class M260CSession(ServiceRealtimeSession):
                 self._discard_microphone()
                 try:
                     async with self._connected_dialog() as ws:
+                        if arrival_gate is not None and not arrival_gate.is_set():
+                            receiver = asyncio.create_task(ws.recv())
+                            try:
+                                while not arrival_gate.is_set() and not self.stopping.is_set():
+                                    if receiver.done():
+                                        self._decode(receiver.result())
+                                        receiver = asyncio.create_task(ws.recv())
+                                    await asyncio.sleep(.02)
+                            finally:
+                                receiver.cancel()
+                                await asyncio.gather(receiver, return_exceptions=True)
+                            if self.stopping.is_set():
+                                return
                         if not self.ready.is_set():
                             started = time.monotonic()
                             if not await asyncio.get_running_loop().run_in_executor(None, self._start_audio):
@@ -495,6 +535,9 @@ class M260CSession(ServiceRealtimeSession):
                     self.report('qwen.asr_reconnect', '重新建立问答连接。',
                                 reason=str(error) or 'commit_unconfirmed', timeout_id=timeout_id)
                 except CloudResponseIdleTimeout as error:
+                    if arrival_gate is not None and not self.ready.is_set():
+                        self.report('qwen.preconnect_retry', '预连接空闲超时，正在重建。')
+                        continue
                     gate = getattr(self, 'startup_gate', None)
                     if gate is not None and not gate.released.is_set() and self.ready.is_set():
                         next_state = self._initial_dialog_state()
@@ -823,7 +866,7 @@ class M260CSession(ServiceRealtimeSession):
                             if rid is None:
                                 await self._send_event(ws, 'input_audio_mute.commit')
                                 state = 'reply'
-                                self._set_audio_mode('tour_playback' if self.idle_after_reply else 'off')
+                                self._set_audio_mode('off')
                                 rid = event.get('response_id') or uuid.uuid4().hex
                                 self.on_event(dict(type='response.created', response={'id': rid}))
                             marks = getattr(self, 'speech_marks', None)
@@ -913,6 +956,8 @@ class M260CSession(ServiceRealtimeSession):
                         await self._listen(ws)
                 if state == 'narration_pause' and self.loop.time() >= resume_at:
                     await self._finish_question()
+                    if getattr(self, 'background_qwen', False):
+                        return 'wake'
                     state, transition = 'wake', False
                     self._set_audio_mode('tour_playback')
                     reply_parts.clear()

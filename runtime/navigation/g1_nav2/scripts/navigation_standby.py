@@ -5,6 +5,7 @@ No hardware velocity publisher or goal lives here. A caller must stop its
 hardware bridge before requesting standby. Incoming commands never arm motion.
 """
 import argparse
+from contextlib import contextmanager
 import json
 import math
 import os
@@ -222,6 +223,26 @@ class Runtime:
         self.mode='standby';self.status(force=True)
         return dict(pose=pose)
 
+    @contextmanager
+    def resume_phase(self, phase):
+        started = time.monotonic()
+        error = None
+        try:
+            yield
+        except Exception as exc:
+            error = str(exc)
+            raise
+        finally:
+            finished = time.monotonic()
+            row = dict(seq=self.last_seq, phase=phase, started_monotonic=started,
+                       finished_monotonic=finished, duration_s=round(finished-started, 3),
+                       error=error)
+            try:
+                with (self.root / 'navigation_resume_history.jsonl').open('a') as out:
+                    out.write(json.dumps(row, ensure_ascii=False) + '\n')
+            except OSError as exc:
+                self.node.get_logger().warning('Could not write navigation resume timing: '+str(exc))
+
     def restore_pose(self,pose):
         msg=PoseWithCovarianceStamped();msg.header.frame_id='map';msg.header.stamp=self.node.get_clock().now().to_msg()
         for key in ('x','y','yaw'):
@@ -233,22 +254,40 @@ class Runtime:
         cov[0]=max(cov[0],.04);cov[7]=max(cov[7],.04);cov[35]=max(cov[35],math.radians(5)**2)
         msg.pose.covariance=cov
         self.stability.reset(msg.header.stamp.sec*10**9+msg.header.stamp.nanosec)
-        self.wait(lambda:self.initialpub.get_subscription_count()>0,5,'AMCL is not listening')
-        self.initialpub.publish(msg)
-        self.wait(lambda:self.stability.stable(time.monotonic()),20,'New AMCL estimates did not stabilize for 0.5s')
-        self.fresh_snapshot()
+        with self.resume_phase('publish_initial_pose'):
+            self.wait(lambda:self.initialpub.get_subscription_count()>0,5,'AMCL is not listening')
+            self.initialpub.publish(msg)
+        with self.resume_phase('wait_stable_amcl'):
+            self.wait(lambda:self.stability.stable(time.monotonic()),20,'New AMCL estimates did not stabilize for 0.5s')
+        with self.resume_phase('validate_localization_snapshot'):
+            self.fresh_snapshot()
 
     def resume(self,request):
         if self.mode!='standby':raise ValueError('Resume requires standby')
         pose=request['pose'];self.mode='resuming';self.status(force=True)
-        before=dict(self.counts);self.flow(True);self.start_helpers()
-        self.wait(lambda:self.counts.get('/scan',0)>before.get('/scan',0) and self.counts.get('/guidebot/nav2/guard_status',0)>before.get('/guidebot/nav2/guard_status',0),8,'New scan/guard data missing')
-        self.manage('localization_preview',2)
+        before = dict(self.counts)
+        with self.resume_phase('resume_sensor_flow'):
+            self.flow(True)
+            self.start_helpers()
+        with self.resume_phase('wait_scan_and_guard'):
+            self.wait(lambda: all(self.counts.get(topic, 0) > before.get(topic, 0)
+                                 for topic in ('/scan', '/guidebot/nav2/guard_status')),
+                      8, 'New scan/guard data missing')
+        with self.resume_phase('activate_localization'):
+            self.manage('localization_preview', 2)
         self.restore_pose(pose)
-        before=dict(self.counts);self.manage('navigation_guard',2)
-        self.wait(lambda:all(self.counts.get(k,0)>before.get(k,0) and time.monotonic()-self.latest[k][1]<=.75 for k in ['/global_costmap/costmap','/local_costmap/costmap']),10,'Fresh costmaps missing')
-        self.mode='active';self.status(force=True)
-        return dict(pose=self.fresh_snapshot(),estimate_stable=True)
+        before = dict(self.counts)
+        with self.resume_phase('activate_navigation'):
+            self.manage('navigation_guard', 2)
+        with self.resume_phase('wait_fresh_costmaps'):
+            self.wait(lambda: all(self.counts.get(topic, 0) > before.get(topic, 0)
+                                 and time.monotonic()-self.latest[topic][1] <= .75
+                                 for topic in ('/global_costmap/costmap', '/local_costmap/costmap')),
+                      10, 'Fresh costmaps missing')
+        self.mode = 'active'
+        self.status(force=True)
+        with self.resume_phase('final_pose_snapshot'):
+            return dict(pose=self.fresh_snapshot(), estimate_stable=True)
 
     def command(self,request):
         if (request.get('token')!=self.token or type(request.get('expires_monotonic')) not in (int,float)

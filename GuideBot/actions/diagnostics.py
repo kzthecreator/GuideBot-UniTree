@@ -1,5 +1,7 @@
 """Per-response diagnostics; command submission is not physical completion."""
 import json
+import queue
+import threading
 from pathlib import Path
 
 
@@ -8,7 +10,39 @@ class DialogueSummary:
         self.path = Path(directory) / 'gesture-summary.json'
         self.responses = {}
 
-    def observe(self, event):
+    def start(self):
+        self.pending = queue.SimpleQueue()
+        self.worker = threading.Thread(target=self._run, name='gesture-summary', daemon=True)
+        self.worker.start()
+
+    def submit(self, event):
+        self.pending.put(event)
+
+    def close(self):
+        self.pending.put(None)
+        self.worker.join(timeout=3)
+
+    def _run(self):
+        while True:
+            event = self.pending.get()
+            for index in range(256):
+                if event is None:
+                    break
+                self.observe(event, flush=False)
+                if index == 255:
+                    break
+                try:
+                    event = self.pending.get_nowait()
+                except queue.Empty:
+                    break
+            try:
+                self.flush()
+            except OSError:
+                pass
+            if event is None:
+                return
+
+    def observe(self, event, *, flush=True):
         rid = event.get('response_id')
         if not rid or rid == '__scheduler__':
             return
@@ -35,6 +69,10 @@ class DialogueSummary:
             if event.get('execution_error'):
                 row['errors'].append(event)
         row['updated_monotonic'] = event['monotonic']
+        if flush:
+            self.flush()
+
+    def flush(self):
         document = dict(note='Live snapshots. Dispatched means command submitted, not physical success. Alignment is estimated; inspect audio/video for actual synchrony.', responses=list(self.responses.values()))
         temporary = self.path.with_suffix('.tmp')
         temporary.write_text(json.dumps(document, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')

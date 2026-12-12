@@ -21,7 +21,7 @@ def signature(bundle, catalog):
                 for name,asset in sorted(catalog.assets.items())}))
 
 
-def validate_segment(segment, catalog, duration=None):
+def validate_segment(segment, catalog, duration=None, *, timings=None):
     """Validate the whole cached segment before installing any scheduler state."""
     text=segment['text']
     if not isinstance(text,str) or not 0 < len(text) <= 12000:
@@ -58,6 +58,8 @@ def validate_segment(segment, catalog, duration=None):
         if timing['start_s'] < end or (duration is not None and timing['deadline_s'] > duration):
             raise ValueError('Prepared plan overlaps or exceeds audio')
         end=timing['deadline_s'];plans.append(plan)
+        if timings is not None:
+            timings.append(timing)
     return units,plans
 
 

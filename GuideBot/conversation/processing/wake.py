@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 from GuideBot.conversation.processing.agc2 import AGC2
+from GuideBot.conversation.processing.endpoint import SpeechEndpoint
 
 from GuideBot.robot.audio.m260c.array import RATE
 
@@ -58,9 +59,15 @@ class ASRWakeDetector:
         self.previous_span = None
         self.last_hits_ms = []
         self.trace = None
+        self.vad = SpeechEndpoint(threshold=.10, min_speech_s=.15)
+        self.vad_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="wake-vad")
         self.pool = ThreadPoolExecutor(max_workers=1)
         try:
-            if model is None:self.pool.submit(self._recognize, np.zeros(self.window, dtype='<i2')).result()
+            silence = np.zeros(self.window, dtype='<i2')
+            warmup = self.vad_pool.submit(self._contains_speech, silence)
+            if model is None:
+                self.pool.submit(self._recognize, silence).result()
+            warmup.result()
         except BaseException:
             self.close()
             raise
@@ -116,6 +123,11 @@ class ASRWakeDetector:
                 spans.append((left, right))
         return spans
 
+    def _contains_speech(self, samples):
+        self.vad.reset()
+        self.vad.accept(samples.tobytes())
+        return self.vad.started
+
     def _recognize_window(self, samples, start, apply_agc=False):
         started = time.monotonic()
         cpu = time.thread_time()
@@ -127,11 +139,20 @@ class ASRWakeDetector:
                 agc.close()
         offset = start * 1000 / RATE
         asr_started = time.monotonic()
-        spans = [(offset + left, offset + right) for left, right in
-                 self._recognize_spans(samples, sample_offset=start)]
+        vad = self.vad_pool.submit(self._contains_speech, samples)
+        try:
+            spans = [(offset + left, offset + right) for left, right in
+                     self._recognize_spans(samples, sample_offset=start)]
+        finally:
+            asr_finished = time.monotonic()
+            has_speech = vad.result()
+        if spans and not has_speech and self.trace is not None:
+            self.trace('asr.wake_vad_rejected', sample_offset=start)
+        if not has_speech:
+            spans = []
         if self.trace is not None:
             self.trace('asr.finished', started, sample_offset=start, agc_ms=(asr_started-started)*1000,
-                       asr_ms=(time.monotonic()-asr_started)*1000,
+                       asr_ms=(asr_finished-asr_started)*1000,
                        thread_cpu_ms=(time.thread_time()-cpu)*1000, hits=len(spans))
         return spans, (time.monotonic() - started) * 1000
 
@@ -219,3 +240,4 @@ class ASRWakeDetector:
 
     def close(self):
         self.pool.shutdown(wait=True)
+        self.vad_pool.shutdown(wait=True)

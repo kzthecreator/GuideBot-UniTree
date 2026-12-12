@@ -18,6 +18,8 @@ class TourSession(ServiceRealtimeSession):
         self.tour_thread = None
         self.bundle = bundle
         self.prepared_gestures = None
+        self.preloaded_response_id = None
+        self.navigation_quiesced_response_id = None
         self.gesture_cache_status = None
         self.tour = TourController(bundle['definition']['points'], bundle['definition']['bundle_id'])
         if type(start_point) is not int or not 0 <= start_point < len(self.tour.points):
@@ -78,6 +80,9 @@ class TourSession(ServiceRealtimeSession):
         # The controller decides whether the next segment starts immediately.
         pass
 
+    def _is_narration_audio(self, response_id):
+        return bool(response_id and response_id.startswith(f'tour-{self.tour.session_id}-'))
+
     def _playback_event(self, kind, **details):
         super()._playback_event(kind, **details)
         if kind == 'playback.drained_estimated':
@@ -99,13 +104,24 @@ class TourSession(ServiceRealtimeSession):
         prepared = self.prepared_gestures['segments'][key] if self.prepared_gestures is not None else None
         return 0.0, prepared
 
+    def preload_next_narration(self):
+        if self.gestures is None or self.prepared_gestures is None:
+            return
+        key = self.tour.points[self.tour.point_index+1]['segments'][0]['key']
+        segment = self.prepared_gestures['segments'][key]
+        rid = self.tour.next_output_id
+        self.gestures.load_prepared(rid, segment)
+        self.preloaded_response_id = rid
+
     def _dispatch(self, kind, **fields):
         before = self.tour.snapshot()
         effects = self.tour.dispatch(kind, **fields)
         if kind == 'playback_drained' and self.gestures is not None:
             rid = fields['response_id']
             if any(e['kind'] in {'navigate', 'completed'} for e in effects):
-                self.gestures.quiesce_for_navigation(rid)
+                if rid != self.navigation_quiesced_response_id:
+                    self.gestures.quiesce_for_navigation(rid)
+                self.navigation_quiesced_response_id = None
             elif self.prepared_gestures is not None and any(e['kind'] == 'narrate' for e in effects):
                 self.gestures.submit('cancel', rid, reason='tour_segment_handoff')
             else:
@@ -126,13 +142,23 @@ class TourSession(ServiceRealtimeSession):
             elif action == 'narrate':
                 offset_s, segment = self._narration(effect['key'])
                 if self.gestures is not None and segment is not None:
-                    import json
-                    self.gestures.submit('prepared', effect['response_id'], text=json.dumps(segment,ensure_ascii=False))
+                    rid = effect['response_id']
+                    if rid == self.preloaded_response_id:
+                        self.preloaded_response_id = None
+                    else:
+                        loader = getattr(type(self.gestures), 'load_prepared', None)
+                        if callable(loader):
+                            loader(self.gestures, rid, segment)
+                        else:
+                            import json
+                            self.gestures.submit('prepared', rid, text=json.dumps(segment, ensure_ascii=False))
                 play_segment(self.speaker, self.bundle, effect['key'], effect['response_id'], offset_s=offset_s)
                 self.report('tour.narrating', self.tour.point['name'],
                             point_id=self.tour.point['id'], segment_index=self.tour.segment_index,
                             offset_s=offset_s)
             elif action == 'navigate':
+                if getattr(self.navigator, 'preload_narration', None) is not None:
+                    self.tour.next_output_id = self.tour.token('tour')
                 self.navigator.go_to(effect['point_id'], effect['task_id'])
                 message = ('请移动到下一讲解点；到达后输入 arrived '+effect['point_id']
                            if isinstance(self.navigator, ManualNavigator) else
@@ -273,6 +299,9 @@ class TourSession(ServiceRealtimeSession):
                     if command == 'start':
                         self.control_ready.set()
                     acknowledgement.set()
+                release_tick = getattr(self, '_release_tick', None)
+                if release_tick is not None:
+                    release_tick()
                 tick = getattr(self, '_departure_tick', None)
                 if tick is not None:tick()
                 now = time.monotonic()

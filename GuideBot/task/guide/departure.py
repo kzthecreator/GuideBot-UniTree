@@ -1,5 +1,5 @@
 """Locate the fixed non-interruptible departure tail in verified timestamps."""
-MARKER = '接下来，我们来看园区入驻企业的情况。'
+MARKER = '以上是香洲创港中心的整体规划与配套情况。'
 
 
 def tail_start(data):

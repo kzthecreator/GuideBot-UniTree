@@ -11,6 +11,7 @@ class TourController:
         self.phase, self.interaction = 'READY', 'LISTENING'
         self.point_index = self.segment_index = self.sequence = self.turn = 0
         self.output_id = self.answer_id = self.nav_task = None
+        self.next_output_id = None
         self.nav_target = None
         self.voice_active = self.committed = self.answer_done = self.answer_drained = False
         self.answer_audio = False
@@ -33,7 +34,8 @@ class TourController:
                     nav_target=self.nav_target, reason=self.reason)
 
     def _play(self):
-        self.output_id = self.token('tour')
+        self.output_id = self.next_output_id or self.token('tour')
+        self.next_output_id = None
         segment = self.point['segments'][self.segment_index]
         return [dict(kind='context'), dict(kind='narrate', response_id=self.output_id,
                                           key=segment['key'])]
@@ -78,6 +80,7 @@ class TourController:
         if kind == 'question_finish' and self.interaction == 'INTERRUPT_PENDING':
             return self._resume()
         if kind == 'play_point':
+            self.next_output_id = None
             index = event['index']
             if type(index) is not int or not 0 <= index < len(self.points):
                 raise ValueError(f'点位编号应为 0–{len(self.points) - 1}')

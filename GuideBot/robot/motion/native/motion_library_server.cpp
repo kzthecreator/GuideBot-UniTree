@@ -242,9 +242,10 @@ void ramp_down(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
     const ArmPose arm = fresh ? measured.arm : commanded_arm;
     const double yaw = fresh ? measured.yaw : commanded_yaw;
     auto wake = std::chrono::steady_clock::now();
-    for (int i = 0; i < 200; ++i) {
+    constexpr int kReleaseSteps = 50;
+    for (int i = 0; i < kReleaseSteps; ++i) {
         publish(publisher, cmd, initial, arm, yaw,
-                starting_weight * (1.0 - static_cast<double>(i + 1) / 200));
+                starting_weight * (1.0 - static_cast<double>(i + 1) / kReleaseSteps));
         wake += kOwnershipTick;
         std::this_thread::sleep_until(wake);
     }
@@ -1063,12 +1064,22 @@ bool return_home(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
     const auto start = std::chrono::steady_clock::now();
     auto wake = start;
     double play_elapsed = 0.0;
+    constexpr double kReturnLegSpeed = 0.12;
+    constexpr auto kReturnOverspeedWindow = std::chrono::milliseconds(100);
+    constexpr auto kReturnQuietTime = std::chrono::milliseconds(100);
+    constexpr auto kReturnPauseBudget = std::chrono::seconds(3);
+    auto paused_for = std::chrono::steady_clock::duration::zero();
+    auto pause_started = start;
+    auto last_leg_motion = start;
+    std::chrono::steady_clock::time_point overspeed_since{};
+    bool overspeed_active = false;
+    bool paused = false;
     std::cout << "Returning to startup pose in " << plan.total_duration << " s.\n";
     while (true) {
         const auto now = std::chrono::steady_clock::now();
         const Snapshot state = snapshot();
         if (now - wake > std::chrono::milliseconds(50) || !ready(state) ||
-            (check_leg_motion && state.max_leg_speed >= 0.12) ||
+            (check_leg_motion && !std::isfinite(state.max_leg_speed)) ||
             std::abs(state.yaw - yaw_command) > 0.12) {
             std::cerr << "[CONTROL-EXIT] phase=return_home lag_ms="
                       << std::chrono::duration<double, std::milli>(now-wake).count()
@@ -1085,8 +1096,38 @@ bool return_home(ChannelPublisher<LowCmd_>& publisher, LowCmd_& cmd,
                           << " tracking_error=" << std::abs(state.arm[i]-arm_command[i]) << "\n";
                 return false;
             }
+        if (check_leg_motion && state.max_leg_speed >= kReturnLegSpeed) {
+            last_leg_motion = now;
+            if (!overspeed_active) {
+                overspeed_since = state.time;
+                overspeed_active = true;
+            }
+            if (!paused && state.time - overspeed_since >= kReturnOverspeedWindow) {
+                paused = true;
+                pause_started = now;
+                std::cout << "[RETURN-HOLD] leg_speed=" << state.max_leg_speed << "\n";
+            }
+        } else {
+            overspeed_active = false;
+        }
+        if (paused) {
+            const auto pause_duration = now - pause_started;
+            if (paused_for + pause_duration >= kReturnPauseBudget) {
+                std::cerr << "[CONTROL-EXIT] phase=return_home reason=leg_motion_pause_timeout\n";
+                return false;
+            }
+            if (now - last_leg_motion < kReturnQuietTime) {
+                publish(publisher, cmd, initial, arm_command, yaw_command, 1.0);
+                wake += kTick;
+                std::this_thread::sleep_until(wake);
+                continue;
+            }
+            paused_for += pause_duration;
+            paused = false;
+            std::cout << "[RETURN-RESUME] leg feedback settled\n";
+        }
         const double elapsed = play_return ? play_elapsed :
-            std::chrono::duration<double>(now - start).count();
+            std::chrono::duration<double>(now - start - paused_for).count();
         const auto sample = standing_motion::sample(plan, elapsed);
         arm_command = sample.arm;
         yaw_command = sample.yaw;

@@ -27,6 +27,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--already-at-point0',action='store_true',
         help='确认已经在point0时跳过point0，首次Enter前往point1')
+    parser.add_argument('--nav2-arrival', action='store_true', help='启用 Nav2 与录点末段对位')
     args=parser.parse_args()
     with tool_lock():
         identity=active_map();points=read_points(identity)
@@ -42,7 +43,7 @@ def main():
             print('首次Enter前往point0，随后依次前往point1、point2、point3。')
         stopping=threading.Event()
         root=Path(tempfile.mkdtemp(prefix='route-',dir=str(STATE)))
-        navigator=Navigator(config,root,stopping,point_ids=order)
+        navigator=Navigator(config,root,stopping,point_ids=order, nav2_arrival=args.nav2_arrival)
         print('本轮日志：'+str(root))
         try:walk(navigator,order)
         finally:

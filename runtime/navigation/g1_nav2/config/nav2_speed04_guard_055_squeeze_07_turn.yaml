@@ -268,7 +268,7 @@ local_costmap:
         plugin: nav2_costmap_2d::StaticLayer
         map_subscribe_transient_local: true
       always_send_full_costmap: true
-      footprint: '[[0.35,0.30],[0.35,-0.30],[-0.35,-0.30],[-0.35,0.30]]'
+      footprint: '[[0.25,0.30],[0.25,-0.30],[-0.20,-0.30],[-0.20,0.30]]'
       footprint_padding: 0.03
       transform_tolerance: 0.3
       obstacle_layer:
@@ -338,7 +338,7 @@ global_costmap:
         inflation_radius: 0.85
         cost_scaling_factor: 2.0
       always_send_full_costmap: true
-      footprint: '[[0.35,0.30],[0.35,-0.30],[-0.35,-0.30],[-0.35,0.30]]'
+      footprint: '[[0.25,0.30],[0.25,-0.30],[-0.20,-0.30],[-0.20,0.30]]'
       footprint_padding: 0.03
       transform_tolerance: 0.3
 map_server:

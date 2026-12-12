@@ -60,46 +60,23 @@ PCM = struct.pack('<h', 1000) * 64000
 
 
 class CollectorTests(unittest.TestCase):
-    def test_event_order_dedup_and_quality(self):
-        collector = VoiceprintEnrollmentCollector(EnrollmentConfig(), lambda _: None)
-        for phase in range(1, 5):
-            sample = PCM if phase in (1, 4) else (b'\0' * len(PCM) if phase == 2 else PCM[:200])
-            transcript = '请问大厅在哪里' if phase != 4 else '下一站在哪里'
+    def test_only_completed_audio_answers_count_without_pcm_filtering(self):
+        collector = VoiceprintEnrollmentCollector()
+        samples = [bytes(200), PCM * 3, PCM[:200], PCM]
+        for phase, sample in enumerate(samples, 1):
+            item = str(phase)
             collector.wire(sample, len(sample) // 2, phase)
-            commit = event('input_audio_buffer.committed', item_id=str(phase))
-            final = event(ASR, item_id=str(phase), transcript=transcript)
-            for item in ([final, commit, final, commit] if phase % 2 else [commit, final]):
-                collector.observe(item)
-        self.assertEqual(collector.samples, [PCM, PCM])
-        self.assertTrue(collector.ready())
-        self.assertTrue(collector.exhausted)
-        collector.wire(PCM, len(PCM)//2, 5)
-        self.assertFalse(collector.pcm)
-
-    def test_trims_long_silence_and_preserves_frame_order(self):
-        collector = VoiceprintEnrollmentCollector(EnrollmentConfig(), lambda _: None)
-        padding = b'\0' * 32000 * 30
-        # Quiet samples inside active frames still belong to the speech window.
-        speech = struct.pack('<hhhh', 1000, 0, 0, 0) * 6400
-        for phase in (1, 2, 3):
-            stream = padding + speech + padding
-            for offset in range(0, len(stream), 1000):
-                chunk = stream[offset:offset + 1000]
-                collector.wire(chunk, len(chunk) // 2, phase)
-                self.assertLessEqual(len(collector.pcm), collector.sample_limit)
-            collector.observe(event('input_audio_buffer.committed', item_id=str(phase)))
-            collector.observe(event(ASR, item_id=str(phase), transcript='请问大厅在哪里'))
-        self.assertEqual(collector.samples, [speech] * 3)
-        self.assertTrue(collector.ready())
-
-    def test_rejects_overlong_speech_window(self):
-        collector = VoiceprintEnrollmentCollector(EnrollmentConfig(), lambda _: None)
-        for _ in range(3):
-            collector.wire(PCM, len(PCM) // 2, 1)
-        collector.observe(event('input_audio_buffer.committed', item_id='one'))
-        collector.observe(event(ASR, item_id='one', transcript='请问大厅在哪里'))
-        self.assertTrue(collector.overflow)
-        self.assertFalse(collector.samples)
+            collector.observe(event('input_audio_buffer.committed', item_id=item))
+            collector.observe(event('response.created', response={'id': item}))
+            self.assertFalse(collector.playback_samples(item))
+            collector.observe(event('response.audio.delta', response_id=item, delta='pcm'))
+            self.assertEqual(collector.playback_samples(item)[-1], sample)
+            done = event('response.done', response={
+                'id': item, 'status': 'cancelled' if phase == 4 else 'completed'})
+            collector.observe(done)
+            collector.observe(done)
+        self.assertEqual(collector.samples, samples[:3])
+        self.assertFalse(collector.playback_samples('4'))
 
     def test_wav_preserves_pcm(self):
         with wave.open(io.BytesIO(wav_bytes(PCM)), 'rb') as stream:
@@ -172,20 +149,25 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
             {'type': 'input_text', 'text': '问题two'}, {'type': 'output_text', 'text': '回答two'},
         ])
 
-    async def test_enrollment_starts_with_two_qualifying_turns(self):
+    async def test_enrollment_starts_during_third_answer_and_retries_during_fourth(self):
         from unittest.mock import AsyncMock, Mock
 
         enrollment = VoiceprintEnrollment(Mock(), EnrollmentConfig(), Mock())
         enrollment.prepare = AsyncMock()
-        for phase in (1, 2):
+        for phase in range(1, 6):
+            item = str(phase)
             enrollment.wire(PCM, len(PCM) // 2, phase)
-            enrollment.observe(event('input_audio_buffer.committed', item_id=str(phase)))
-            if phase == 2:
+            enrollment.observe(event('input_audio_buffer.committed', item_id=item))
+            enrollment.observe(event('response.created', response={'id': item}))
+            enrollment.observe(event('response.audio.delta', response_id=item, delta='pcm'))
+            enrollment.playback_started(item)
+            if phase < 3:
                 self.assertIsNone(enrollment.task)
-            enrollment.observe(event(ASR, item_id=str(phase), transcript='请问大厅在哪里'))
-        self.assertIsNotNone(enrollment.task)
-        await enrollment.task
-        enrollment.prepare.assert_awaited_once_with([PCM, PCM])
+            elif phase <= 4:
+                await enrollment.task
+                self.assertEqual(enrollment.prepare.await_args.args[0], [PCM] * phase)
+            enrollment.observe(event('response.done', response={'id': item, 'status': 'completed'}))
+        self.assertEqual(enrollment.prepare.await_count, 2)
 
     async def test_failed_candidate_closes_and_deletes_uploads(self):
         for events in (

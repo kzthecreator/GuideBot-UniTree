@@ -21,6 +21,7 @@ class Identity:
     def close(self):pass
     def add_reference(self,*args,**kwargs):pass
     def stop_reference(self,*args):pass
+    def discard_pending(self):pass
     def begin_playback(self,*args):pass
     def reset_timeline(self):pass
 

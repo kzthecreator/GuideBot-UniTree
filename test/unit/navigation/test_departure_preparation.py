@@ -96,7 +96,7 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(finished,[True])
 
     def test_tail_uses_word_timestamps_and_missing_marker_keeps_wake(self):
-        text='前文。接下来，我们来看园区入驻企业的情况。'
+        text='前文。以上是香洲创港中心的整体规划与配套情况。接下来，我们来看园区入驻企业的情况。'
         self.assertEqual(tail_start(dict(text=text,units=[dict(text_offset=0,start=0),dict(text_offset=3,start=12)])),12)
         self.assertIsNone(tail_start(dict(text='手工新讲稿',units=[])))
 
@@ -105,11 +105,11 @@ class FixedTailTests(unittest.TestCase):
         from types import SimpleNamespace
         from GuideBot.task.guide.function_resume import FunctionResumeMixin
         obj=object.__new__(FunctionResumeMixin)
-        data=dict(text='前文。接下来，我们来看园区入驻企业的情况。',units=[dict(text_offset=3,start=204.312)])
+        data=dict(text='前文。以上是香洲创港中心的整体规划与配套情况。接下来，我们来看园区入驻企业的情况。',units=[dict(text_offset=3,start=204.312)])
         obj.planners={'point_1':SimpleNamespace(data=data)}
         obj.departure_markers={'point_1':204.312}
         obj.tour=SimpleNamespace(point={'id':'point_1'},phase='NARRATING',interaction='LISTENING',output_id='new-playback')
-        obj.departure_prepare=Mock();obj.departure_prepared=False;obj.report=Mock();obj._set_audio_mode=Mock()
+        obj.departure_prepare=Mock();obj.departure_prepared=False;obj.departure_release=None;obj.report=Mock();obj._set_audio_mode=Mock()
         obj.playback_offset=200.;obj.speaker=Mock();obj.speaker.estimated_played_seconds.return_value=4.
         self.assertTrue(obj._wake_allowed());obj.departure_prepare.assert_not_called()
         obj.speaker.estimated_played_seconds.return_value=4.4

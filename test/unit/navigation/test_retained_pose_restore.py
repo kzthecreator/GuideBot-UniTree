@@ -1,5 +1,6 @@
 """Exercise the actual restore method with ROS-shaped slotted message fields."""
 import ast,math
+from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -22,7 +23,7 @@ class RetainedPoseTests(unittest.TestCase):
         env=dict(PoseWithCovarianceStamped=Message,math=math,time=SimpleNamespace(monotonic=lambda:1.))
         exec(compile(ast.fix_missing_locations(ast.Module(body=[method],type_ignores=[])),str(SCRIPT),'exec'),env)
         stamp=SimpleNamespace(sec=100,nanosec=1)
-        obj=SimpleNamespace(node=Mock(),initialpub=Mock(),stability=Mock(),wait=Mock(),fresh_snapshot=Mock())
+        obj=SimpleNamespace(node=Mock(),initialpub=Mock(),stability=Mock(),wait=Mock(),fresh_snapshot=Mock(),resume_phase=nullcontext)
         obj.node.get_clock.return_value.now.return_value.to_msg.return_value=stamp
         env['restore_pose'](obj,dict(x=1,y=2,yaw=.3,covariance=[0.]*36))
         obj.initialpub.publish.assert_called_once();msg=obj.initialpub.publish.call_args.args[0]

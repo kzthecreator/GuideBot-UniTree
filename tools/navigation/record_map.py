@@ -135,7 +135,9 @@ def main():
                 archive=publish_map(stage,args.name,old=old);published=True
                 print('地图已保存：'+str(MAPS/'current'))
                 if archive:print('旧地图已归档：'+str(archive))
-                print('旧点位不会沿用；下一步运行 python tools/navigation/record_points.py')
+                print('请先启动新地图的导航栈。')
+                print('bash runtime/navigation/g1_nav2/run_guard_055_squeeze_07_turn.sh start ' + args.name)
+                print('设置初始位置后运行 python tools/navigation/record_points.py 录制新点位。')
                 break
         finally:
             stop(rviz)

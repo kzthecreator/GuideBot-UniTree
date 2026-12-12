@@ -34,6 +34,7 @@ def parser():
     result.add_argument('--sync-knowledge', dest='sync_knowledge_before_start', action='store_true')
     result.add_argument('--service', choices=('conversation','competition'), help='Choose a business service; omitted opens a menu')
     result.add_argument('--task', type=int, choices=(1,2,3), help='Run only one competition task; omitted runs 1 -> 2 -> 3')
+    result.add_argument('--fast', action='store_true', help='Play only the task 2 opening and departure preheat sentences')
     result.add_argument('--check', action='store_true', help='Validate competition resources without hardware or API')
     result.add_argument('--voice')
     boolean_option(result, 'timestamps', default=None)

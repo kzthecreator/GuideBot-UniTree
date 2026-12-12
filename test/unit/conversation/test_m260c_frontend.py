@@ -52,12 +52,8 @@ class FrontendTests(unittest.TestCase):
                         self.assertEqual([len(x) for x in frames], [640]*4)
                         self.assertEqual(b''.join(frames), source.tobytes())
                         self.assertEqual(self.denoiser.calls, 0)
-                        if tour:
-                            self.assertEqual(self.echo.process.call_count,5)
-                            self.assertTrue(all(call.args[0]=='microphone-aec' for call in self.record.call_args_list))
-                        else:
-                            self.echo.process.assert_not_called()
-                            self.record.assert_not_called()
+                        self.echo.process.assert_not_called()
+                        self.record.assert_not_called()
                         self.wake.detect.assert_not_called()
                     finally: f.close()
 
@@ -82,8 +78,7 @@ class FrontendTests(unittest.TestCase):
                 self.assertEqual(self.denoiser.calls,0)
                 self.assertEqual(self.listen_denoiser.calls,4)
                 self.assertEqual(self.gain.calls,4)
-                if tour:self.assertEqual(self.echo.process.call_count,5)
-                else:self.echo.process.assert_not_called()
+                self.echo.process.assert_not_called()
                 self.assertEqual(self.listen_denoiser.resets,0)
             finally:f.close()
 
@@ -112,9 +107,10 @@ class FrontendTests(unittest.TestCase):
         try:
             f.set_mode('tour_playback')
             self.assertEqual(f.process(bytes(512), 0, None), [])
-            self.echo.process.assert_called_once_with(bytes(512),0)
+            self.echo.process.assert_not_called()
             token = (1,'response')
             frame, = f.process(bytes(512), 1, token)
+            self.echo.process.assert_called_once_with(bytes(512), 1)
             self.echo.begin_playback.assert_called_once_with('response')
             self.assertTrue(f.detect(frame,token))
             self.assertFalse(f.detect(frame,(2,'other')))
@@ -123,12 +119,12 @@ class FrontendTests(unittest.TestCase):
             self.assertFalse(f.current(frame,token))
         finally: f.close()
 
-    def test_waiting_reply_off_only_advances_aec_sidechain(self):
+    def test_waiting_reply_skips_aec(self):
         f = self.frontend(denoise=True, agc=True, tour=True)
         try:
             for i in range(5): self.assertEqual(f.process(bytes(512),i,(0,'old')),[])
             self.assertEqual(self.denoiser.calls,0)
-            self.assertEqual(self.echo.process.call_count,5)
+            self.echo.process.assert_not_called()
             self.wake.detect.assert_not_called()
         finally: f.close()
 

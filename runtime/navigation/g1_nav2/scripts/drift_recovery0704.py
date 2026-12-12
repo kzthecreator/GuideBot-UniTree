@@ -106,27 +106,30 @@ class RecoverySearch:
     def footprint_clear(self, poses):
         result = np.ones(len(poses), dtype=bool)
         resolution = self.field.resolution
-        extent = int(math.ceil(math.hypot(.38, .33)/resolution))+2
+        front, rear, half_width = .28, .23, .33  # Body dimensions plus 3 cm padding.
+        half_length = (front + rear) / 2
+        center_offset = (front - rear) / 2
+        extent = int(math.ceil(math.hypot(half_length, half_width)/resolution))+2
         offsets = np.array([(x, y) for y in range(-extent, extent+1)
                             for x in range(-extent, extent+1)])
         cosine, sine = math.cos(self.field.yaw), math.sin(self.field.yaw)
         for start in range(0, len(poses), 128):
             batch = poses[start:start+128]
             dx, dy = batch[:, 0]-self.field.origin[0], batch[:, 1]-self.field.origin[1]
-            cx = (cosine*dx+sine*dy)/resolution
-            cy = (-sine*dx+cosine*dy)/resolution
+            angle = batch[:, 2]-self.field.yaw
+            cx = (cosine*dx+sine*dy+center_offset*np.cos(angle))/resolution
+            cy = (-sine*dx+cosine*dy+center_offset*np.sin(angle))/resolution
             columns = np.floor(cx).astype(int)[:, None]+offsets[None, :, 0]
             rows = np.floor(cy).astype(int)[:, None]+offsets[None, :, 1]
             relative_x = (columns+.5-cx[:, None])*resolution
             relative_y = (rows+.5-cy[:, None])*resolution
-            angle = batch[:, 2]-self.field.yaw
             c, s = np.cos(angle)[:, None], np.sin(angle)[:, None]
             half_cell = resolution/2
             # Separating-axis test for the padded body rectangle and each cell.
-            overlap = ((np.abs(c*relative_x+s*relative_y) <= .38+half_cell*(np.abs(c)+np.abs(s)))
-                       & (np.abs(-s*relative_x+c*relative_y) <= .33+half_cell*(np.abs(c)+np.abs(s)))
-                       & (np.abs(relative_x) <= .38*np.abs(c)+.33*np.abs(s)+half_cell)
-                       & (np.abs(relative_y) <= .38*np.abs(s)+.33*np.abs(c)+half_cell))
+            overlap = ((np.abs(c*relative_x+s*relative_y) <= half_length+half_cell*(np.abs(c)+np.abs(s)))
+                       & (np.abs(-s*relative_x+c*relative_y) <= half_width+half_cell*(np.abs(c)+np.abs(s)))
+                       & (np.abs(relative_x) <= half_length*np.abs(c)+half_width*np.abs(s)+half_cell)
+                       & (np.abs(relative_y) <= half_length*np.abs(s)+half_width*np.abs(c)+half_cell))
             inside = ((columns >= 0) & (columns < self.field.ring.shape[1])
                       & (rows >= 0) & (rows < self.field.ring.shape[0]))
             blocked = np.ones(columns.shape, dtype=bool)

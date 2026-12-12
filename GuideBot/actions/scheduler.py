@@ -17,6 +17,7 @@ class Job:
     timing: tuple = None
     reason: str = ''
     anchor_pair: tuple = None
+    prepared_timing: dict = None
 
 
 @dataclass
@@ -306,7 +307,7 @@ class Scheduler:
                 if any(row['unit'] not in reply.anchors for row in frames):
                     continue
                 try:
-                    timing = compile_intent(self.catalog.assets[job.plan.action], frames,
+                    timing = job.prepared_timing or compile_intent(self.catalog.assets[job.plan.action], frames,
                                             reply.anchors, job.plan.parameters['hold_s'],
                                             allow_negative_start=reply.allow_anchor_grace,
                                             transition_s=job.plan.parameters.get('transition_s',.7 if reply.allow_anchor_grace else .5),
