@@ -1,0 +1,255 @@
+{
+  "audio_sha256": "3b8c3c922120f7abbfa9d089669a71a18669293850d78203995f2829b947532f",
+  "cuts": [
+    {
+      "sentence_id": "point_0:0:0",
+      "opening": "各位领导、各位来宾，大家好！",
+      "reason": "independent_segment_start",
+      "text_offset": 0,
+      "start_s": 0.0,
+      "sample": 0,
+      "topic_id": "welcome",
+      "bridge_hint": "我们回到园区导览。"
+    },
+    {
+      "sentence_id": "point_0:0:14",
+      "opening": "欢迎来到香洲创港中心。",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 14,
+      "start_s": 2.86,
+      "sample": 63960,
+      "topic_id": "welcome",
+      "bridge_hint": "我们回到园区导览。"
+    },
+    {
+      "sentence_id": "point_0:0:25",
+      "opening": "我是今天的讲解员。",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 25,
+      "start_s": 5.155,
+      "sample": 120720,
+      "topic_id": "welcome",
+      "bridge_hint": "我们回到园区导览。"
+    },
+    {
+      "sentence_id": "point_0:0:34",
+      "opening": "下面我将依次为大家介绍园区整体情况和入驻企业。",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 34,
+      "start_s": 7.05,
+      "sample": 164280,
+      "topic_id": "welcome",
+      "bridge_hint": "我们回到园区导览。"
+    },
+    {
+      "sentence_id": "point_0:0:57",
+      "opening": "讲解过程中，欢迎大家随时提问。",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 57,
+      "start_s": 11.79,
+      "sample": 277140,
+      "topic_id": "welcome",
+      "bridge_hint": "我们回到园区导览。"
+    },
+    {
+      "sentence_id": "point_1:0:0",
+      "opening": "各位领导，我们现在所处的位置，是正方集团打造的香洲区最大型产业创新综合体 —— 香洲创港中心项目。",
+      "reason": "independent_segment_start",
+      "text_offset": 73,
+      "start_s": 14.515916666666667,
+      "sample": 348382,
+      "topic_id": "location",
+      "bridge_hint": "我们接着看看园区的位置和周边情况。"
+    },
+    {
+      "sentence_id": "point_1:1:0",
+      "opening": "香洲创港中心坐落于香洲主城区，交通便利、配套完善，驱车 15 分钟就能抵达港珠澳大桥口岸、澳门和横琴，约 1 小时车程可到达香港、深圳、广州，区位优势十分突出。",
+      "reason": "independent_segment_start",
+      "text_offset": 122,
+      "start_s": 23.417666666666666,
+      "sample": 562024,
+      "topic_id": "location",
+      "bridge_hint": "我们接着看看园区的位置和周边情况。"
+    },
+    {
+      "sentence_id": "point_1:2:0",
+      "opening": "同时，项目位于珠海产业高地南屏科技工业园核心区域，这片不到全市 1% 工业用地的区域，创造了全市近四分之一的工业增加值，8 平方公里的土地实现了 1300 亿工业产值，亩产水平位居全国领先。",
+      "reason": "independent_segment_start",
+      "text_offset": 202,
+      "start_s": 39.30041666666666,
+      "sample": 943210,
+      "topic_id": "location",
+      "bridge_hint": "我们接着看看园区的位置和周边情况。"
+    },
+    {
+      "sentence_id": "point_1:3:0",
+      "opening": "我们的创港人大代表联络站设立于此，就是为了立足产业前沿，更好地服务产业发展、助力企业成长。",
+      "reason": "independent_segment_start",
+      "text_offset": 297,
+      "start_s": 57.63370833333333,
+      "sample": 1383209,
+      "topic_id": "location",
+      "bridge_hint": "我们接着看看园区的位置和周边情况。"
+    },
+    {
+      "sentence_id": "point_1:4:0",
+      "opening": "项目总占地面积 8.7 万平方米，总建筑面积近 50 万平方米，为不同发展阶段的企业，量身打造了 5 种全生命周期产业载体：针对初创型科技企业，打造了可拎包入驻的孵化器，目前已集聚 20 多位博士、40 多位硕士，还有众多海外及港澳科技人才；",
+      "reason": "independent_segment_start",
+      "text_offset": 342,
+      "start_s": 65.54929166666666,
+      "sample": 1573183,
+      "topic_id": "industry_space",
+      "bridge_hint": "我们接着看看园区为企业提供的产业空间。"
+    },
+    {
+      "sentence_id": "approved-clause:1",
+      "text_offset": 404,
+      "opening": "针对初创型科技企业，打造了可拎包入驻的孵化器，目前已集聚 20 多位博士、40 多位硕士，还有众",
+      "reason": "approved_clause",
+      "start_s": 76.54429166666667,
+      "sample": 1836523,
+      "topic_id": "industry_space",
+      "bridge_hint": "我们接着看看园区为企业提供的产业空间。"
+    },
+    {
+      "sentence_id": "point_1:4:121",
+      "opening": "针对生产实验型企业，配备了可承接小试、中试的研发产业楼；",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 463,
+      "start_s": 88.32591666666667,
+      "sample": 2118742,
+      "topic_id": "industry_space",
+      "bridge_hint": "我们接着看看园区为企业提供的产业空间。"
+    },
+    {
+      "sentence_id": "point_1:4:149",
+      "opening": "针对高速成长型企业，建设了 3 栋甲级标准研发办公楼；",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 491,
+      "start_s": 94.29091666666667,
+      "sample": 2261902,
+      "topic_id": "industry_space",
+      "bridge_hint": "我们接着看看园区为企业提供的产业空间。"
+    },
+    {
+      "sentence_id": "point_1:4:176",
+      "opening": "针对上市公司、独角兽企业，规划了 15 栋多层总部办公楼；",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 518,
+      "start_s": 99.51591666666667,
+      "sample": 2387362,
+      "topic_id": "industry_space",
+      "bridge_hint": "我们接着看看园区为企业提供的产业空间。"
+    },
+    {
+      "sentence_id": "point_1:4:205",
+      "opening": "针对生物医药创新企业，我们还与暨南大学联合打造了生物医药创新中心，为产业发展提供专业支撑。",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 547,
+      "start_s": 104.92091666666667,
+      "sample": 2517202,
+      "topic_id": "industry_space",
+      "bridge_hint": "我们接着看看园区为企业提供的产业空间。"
+    },
+    {
+      "sentence_id": "point_1:5:0",
+      "opening": "除了完善的产业载体，为了让企业安心发展、人才安居乐业，园区还打造了 5 大完善的配套体系：第一，有 2200 套多样化人才公寓，不仅有针对新来珠人才的 “一免两减” 免费入住人才房，还有纳入保障房系统的保障性住房，以及提供酒店式服务的 1-3 房不同户型人才公寓；",
+      "reason": "independent_segment_start",
+      "text_offset": 592,
+      "start_s": 114.08745833333333,
+      "sample": 2738099,
+      "topic_id": "amenities",
+      "bridge_hint": "我们接着看看园区的生活和商务配套。"
+    },
+    {
+      "sentence_id": "approved-clause:6",
+      "text_offset": 637,
+      "opening": "第一，有 2200 套多样化人才公寓，不仅有针对新来珠人才的 “一免两减” 免费入住人才房，还有",
+      "reason": "approved_clause",
+      "start_s": 122.40245833333333,
+      "sample": 2937119,
+      "topic_id": "amenities",
+      "bridge_hint": "我们接着看看园区的生活和商务配套。"
+    },
+    {
+      "sentence_id": "point_1:5:132",
+      "opening": "第二，建有 2 大产业邻里中心，涵盖餐饮、购物、运动、文化娱乐、日常便民等各类功能，足不出园就能满足生活所需；",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 724,
+      "start_s": 138.84591666666665,
+      "sample": 3328162,
+      "topic_id": "amenities",
+      "bridge_hint": "我们接着看看园区的生活和商务配套。"
+    },
+    {
+      "sentence_id": "point_1:5:187",
+      "opening": "第三，配备 2 家不同档次酒店，包括全球连锁的四星级城际酒店，以及知名的商务全季酒店，满足企业商务接待需求；",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 779,
+      "start_s": 150.30591666666666,
+      "sample": 3603502,
+      "topic_id": "amenities",
+      "bridge_hint": "我们接着看看园区的生活和商务配套。"
+    },
+    {
+      "sentence_id": "point_1:5:241",
+      "opening": "第四，打造了可容纳 1200 人的会展中心，为企业商务交流提供平台；",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 833,
+      "start_s": 161.42591666666667,
+      "sample": 3873562,
+      "topic_id": "amenities",
+      "bridge_hint": "我们接着看看园区的生活和商务配套。"
+    },
+    {
+      "sentence_id": "point_1:5:275",
+      "opening": "第五，园区内还规划了环绕式跑道、篮球场、匹克球场、健身房等多种运动休闲设施，让大家在工作之余，能随时享受运动的乐趣。",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 867,
+      "start_s": 167.88591666666667,
+      "sample": 4024582,
+      "topic_id": "amenities",
+      "bridge_hint": "我们接着看看园区的生活和商务配套。"
+    },
+    {
+      "sentence_id": "point_1:6:0",
+      "opening": "香洲创港中心自 2024 年正式投入使用以来，产业发展与人才引育同步推进、成效显著。",
+      "reason": "independent_segment_start",
+      "text_offset": 925,
+      "start_s": 179.667,
+      "sample": 4312008,
+      "topic_id": "growth",
+      "bridge_hint": "我们再回到园区的发展情况。"
+    },
+    {
+      "sentence_id": "point_1:6:42",
+      "opening": "目前园区已进驻企业超 150 家，近 4000 人在这里工作生活，投入使用首年，入园企业产值就突破 25 亿元，纳税超亿元，发展势头十分强劲。",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 967,
+      "start_s": 187.28591666666668,
+      "sample": 4493542,
+      "topic_id": "growth",
+      "bridge_hint": "我们再回到园区的发展情况。"
+    },
+    {
+      "sentence_id": "point_1:6:113",
+      "opening": "以上是香洲创港中心的整体规划与配套情况。",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 1038,
+      "start_s": 200.93091666666666,
+      "sample": 4820902,
+      "topic_id": "closing",
+      "bridge_hint": "我们接着把园区介绍讲完。"
+    },
+    {
+      "sentence_id": "point_1:6:133",
+      "opening": "接下来，我们来看园区入驻企业的情况。",
+      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "text_offset": 1058,
+      "start_s": 204.84091666666666,
+      "sample": 4914262,
+      "topic_id": "companies",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。"
+    }
+  ]
+}

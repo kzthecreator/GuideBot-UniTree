@@ -1,197 +1,245 @@
 {
-  "audio_sha256": "5eaec021432e7de0deefe52b3762ba2085ee8d3c46bbfa2455f45228cfb2d162",
+  "audio_sha256": "8917237986dd8377f512fb791a8ab71a4b9246c137f1c65213c9265115ec8de3",
   "cuts": [
     {
       "sentence_id": "point_2:0:0",
       "opening": "各位领导，我们面前这面企业墙，集中展示了园区部分进驻企业和他们的产品。",
-      "reason": "independent_segment_start",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 0,
       "start_s": 0.0,
-      "sample": 0
+      "sample": 0,
+      "topic_id": "companies",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。"
     },
     {
       "sentence_id": "point_2:0:35",
       "opening": "香洲创港中心锚定香洲区“1+6+X”主导产业方向，重点发力新一代信息技术、智能制造、健康科技3大关键产业领域，以上是我们部分进驻企业及产品的展示。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 35,
-      "start_s": 6.725,
-      "sample": 156840
+      "start_s": 6.539083333333333,
+      "sample": 146618,
+      "topic_id": "companies",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。"
     },
     {
       "sentence_id": "point_2:0:108",
       "opening": "比如钛芯动力，连续 7 年稳居亚马逊 3C 配件类目销量榜首；",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 108,
-      "start_s": 21.27,
-      "sample": 506460
+      "start_s": 20.063833333333335,
+      "sample": 477452,
+      "topic_id": "companies",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。"
     },
     {
       "sentence_id": "point_2:0:139",
       "opening": "经纬天地科技荣获“专精特新小巨人”资质；",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 139,
-      "start_s": 26.935,
-      "sample": 642060
+      "start_s": 25.751125,
+      "sample": 610107,
+      "topic_id": "companies",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。"
     },
     {
       "sentence_id": "point_2:0:159",
       "opening": "量引科技入选“创客中国”创业组 300 强；",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 159,
-      "start_s": 30.85,
-      "sample": 735780
+      "start_s": 29.651125,
+      "sample": 706107,
+      "topic_id": "companies",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。"
     },
     {
       "sentence_id": "point_2:0:181",
       "opening": "华音（珠海）数字科技的防窃密智能会议系统入选工信部视听系统典型案例，全省仅 6 席，还为阅兵指挥车、上海合作组织天津峰会提供音频设备与传输保障，充分彰显中国智造的硬实力。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 181,
-      "start_s": 34.72,
-      "sample": 828420
+      "start_s": 33.36020833333333,
+      "sample": 795125,
+      "topic_id": "companies",
+      "bridge_hint": "我们接着看看园区的入驻企业和产品。"
     },
     {
       "sentence_id": "point_2:0:266",
       "opening": "这些企业能够安心发展，离不开园区完善的企业服务体系。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 266,
-      "start_s": 51.625,
-      "sample": 1234200
+      "start_s": 48.37529166666667,
+      "sample": 1155487,
+      "topic_id": "enterprise_services",
+      "bridge_hint": "我们接着看看园区怎样为企业提供服务。"
     },
     {
       "sentence_id": "point_2:0:292",
       "opening": "园区构建了“一中心一站点三平台”的服务体系：其中“一中心”是党群服务中心，“一站点”是人大代表联络站，“三平台”则是行政、人才、金融服务平台。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 292,
-      "start_s": 56.635,
-      "sample": 1355400
+      "start_s": 52.969833333333334,
+      "sample": 1267196,
+      "topic_id": "enterprise_services",
+      "bridge_hint": "我们接着看看园区怎样为企业提供服务。"
     },
     {
       "sentence_id": "approved-clause:14",
       "text_offset": 314,
       "opening": "其中“一中心”是党群服务中心，“一站点”是人大代表联络站，“三平台”则是行政、人才、金融服务平台",
-      "reason": "approved_clause",
-      "start_s": 60.85,
-      "sample": 1456680
+      "reason": "independent_qwen_chunk_start",
+      "start_s": 56.969833333333334,
+      "sample": 1363196,
+      "topic_id": "enterprise_services",
+      "bridge_hint": "我们接着看看园区怎样为企业提供服务。"
     },
     {
       "sentence_id": "point_2:0:363",
       "opening": "三者同址运行、资源共享，把服务送到企业和员工身边。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 363,
-      "start_s": 70.42,
-      "sample": 1685460
+      "start_s": 66.108,
+      "sample": 1579632,
+      "topic_id": "enterprise_services",
+      "bridge_hint": "我们接着看看园区怎样为企业提供服务。"
     },
     {
       "sentence_id": "point_2:1:0",
       "opening": "“一中心”党群服务中心，秉持“创新价值、引领未来”的发展理念，按照“党委领导、区域统筹、多方参与、共驻共建、服务企业、服务党员”的工作思路，聚焦基层党建强化、政企链接打通、服务功能提升，搭建开放式、集约化、共享性的党建工作平台，实现党建阵地、形象展示、企业服务、群众办事等功能一体融合。",
-      "reason": "independent_segment_start",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 388,
-      "start_s": 75.775125,
-      "sample": 1818603
+      "start_s": 71.19891666666666,
+      "sample": 1701814,
+      "topic_id": "party_services",
+      "bridge_hint": "我们回到园区的党群服务。"
     },
     {
       "sentence_id": "point_2:1:143",
       "opening": "服务范围覆盖园区入驻企业及员工，并辐射南屏科技生态城片区，切实以党建引领赋能产业发展；",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 531,
-      "start_s": 105.315,
-      "sample": 2521740
+      "start_s": 99.05345833333334,
+      "sample": 2370323,
+      "topic_id": "party_services",
+      "bridge_hint": "我们回到园区的党群服务。"
     },
     {
       "sentence_id": "point_2:1:186",
       "opening": "园区会议区也为座谈研讨和党建人才活动提供了坚实阵地。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 574,
-      "start_s": 114.695,
-      "sample": 2749020
+      "start_s": 107.82075,
+      "sample": 2579778,
+      "topic_id": "party_services",
+      "bridge_hint": "我们回到园区的党群服务。"
     },
     {
       "sentence_id": "point_2:1:212",
       "opening": "“一站点”人大代表联络站，是全市首个深度嵌入现代化产业体系的代表联络站，于 2025 年 4 月 29 日正式启用。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 600,
-      "start_s": 120.165,
-      "sample": 2879280
+      "start_s": 113.10983333333333,
+      "sample": 2707196,
+      "topic_id": "liaison",
+      "bridge_hint": "我们接着了解园区的人大代表联络站。"
     },
     {
       "sentence_id": "point_2:1:270",
       "opening": "我们秉持“产业链上创新建站、产业一线深度履职”的理念，汇聚科技、教育、金融、法律等领域的 34 位五级人大代表，创新形成“企业家+专业人士”协同履职模式。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 658,
-      "start_s": 130.365,
-      "sample": 3123660
+      "start_s": 122.768,
+      "sample": 2942832,
+      "topic_id": "liaison",
+      "bridge_hint": "我们接着了解园区的人大代表联络站。"
     },
     {
       "sentence_id": "point_2:1:347",
       "opening": "围绕“三个常态化”，已接待群众 72 人次，收集意见建议 30 件，推动解决实际问题 28 件；",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 735,
-      "start_s": 146.27,
-      "sample": 3505800
+      "start_s": 136.72616666666667,
+      "sample": 3274468,
+      "topic_id": "liaison",
+      "bridge_hint": "我们接着了解园区的人大代表联络站。"
     },
     {
       "sentence_id": "point_2:1:395",
       "opening": "代表提出 15 件高质量建议并全部办结落实，在校企合作、银企合作、产业链协同等方面结出硕果。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 783,
-      "start_s": 154.88,
-      "sample": 3712800
+      "start_s": 145.20070833333332,
+      "sample": 3482177,
+      "topic_id": "liaison",
+      "bridge_hint": "我们接着了解园区的人大代表联络站。"
     },
     {
       "sentence_id": "point_2:2:0",
       "opening": "“三平台”行政、人才、金融服务平台，与“香企驿站”一体运行，覆盖企业全生命周期。",
-      "reason": "independent_segment_start",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 829,
-      "start_s": 164.40812499999998,
-      "sample": 3945795
+      "start_s": 153.98125,
+      "sample": 3690030,
+      "topic_id": "platforms",
+      "bridge_hint": "我们接着看看企业能获得哪些服务。"
     },
     {
       "sentence_id": "point_2:2:40",
       "opening": "2025 年以来，园区累计举办产业赋能活动 40余场，组织 20 家企业完成签约。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 869,
-      "start_s": 173.03499999999997,
-      "sample": 4147800
+      "start_s": 161.33941666666666,
+      "sample": 3868066,
+      "topic_id": "platforms",
+      "bridge_hint": "我们接着看看企业能获得哪些服务。"
     },
     {
       "sentence_id": "point_2:2:81",
       "opening": "行政服务上，从注册登记、政策咨询到政务便民业务，现场配有政务机，足不出园就能办成事；",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 910,
-      "start_s": 180.31,
-      "sample": 4322160
+      "start_s": 167.79941666666667,
+      "sample": 4021666,
+      "topic_id": "platforms",
+      "bridge_hint": "我们接着看看企业能获得哪些服务。"
     },
     {
       "sentence_id": "point_2:2:123",
       "opening": "人才服务上，依托人才驿站体系与人才公寓，链接招聘、住房等需求；",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 952,
-      "start_s": 189.21499999999997,
-      "sample": 4536840
+      "start_s": 176.46125,
+      "sample": 4227630,
+      "topic_id": "platforms",
+      "bridge_hint": "我们接着看看企业能获得哪些服务。"
     },
     {
       "sentence_id": "point_2:2:154",
       "opening": "金融服务上，通过银企对接，已为企业提供数百万元信用资金支持。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 983,
-      "start_s": 195.815,
-      "sample": 4695780
+      "start_s": 183.204875,
+      "sample": 4389957,
+      "topic_id": "platforms",
+      "bridge_hint": "我们接着看看企业能获得哪些服务。"
     },
     {
       "sentence_id": "point_2:2:184",
       "opening": "各位领导，以上就是香洲创港中心的介绍。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 1013,
-      "start_s": 202.07,
-      "sample": 4844340
+      "start_s": 188.87579166666666,
+      "sample": 4531339,
+      "topic_id": "closing",
+      "bridge_hint": "我们接着把园区介绍讲完。"
     },
     {
       "sentence_id": "point_2:2:203",
       "opening": "感谢各位的聆听，欢迎随时交流。",
-      "reason": "acoustic_pause_and_exact_asr_prefix",
+      "reason": "independent_qwen_chunk_start",
       "text_offset": 1032,
-      "start_s": 205.57999999999998,
-      "sample": 4930200
+      "start_s": 192.1885,
+      "sample": 4609884,
+      "topic_id": "closing",
+      "bridge_hint": "我们接着把园区介绍讲完。"
     }
   ]
 }

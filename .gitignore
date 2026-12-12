@@ -203,6 +203,7 @@ node_modules/
 
 # Versioned prepared narration and its archived business sources.
 !/assets/audio/*/audio.wav
+!/assets/audio/guide_resume_transition/*.wav
 !/archive/legacy/audio/*/audio.wav
 # CTest output when invoked from the checkout.
 /Testing/

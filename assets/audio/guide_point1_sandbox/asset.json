@@ -6,33 +6,24 @@
   "text": "text.txt",
   "timestamps": "timestamps.json",
   "actions": "actions.json",
-  "source": "Original opening PCM followed by original point1 PCM; no denoising, gain or synthesis",
-  "audio_sha256": "3b8c3c922120f7abbfa9d089669a71a18669293850d78203995f2829b947532f",
+  "source": "Qwen realtime text synthesis at approved resume boundaries",
+  "audio_sha256": "c3c77ce55ac325ed30a0834ca1a63521e3016514bcfd3cb30beacb0ef9bef160",
   "text_sha256": "4ad597a54aa2d693f1620b3eda926862a71e0d8974feb055b89243a29c07d05e",
   "voice_source": {
-    "model": "seeduplex-1.2.6.1",
-    "voice": "zh_female_vv_uranus_bigtts",
-    "speed": 0,
+    "provider": "qwen",
+    "model": "qwen-audio-3.1-realtime-flash",
+    "voice": "longanqian_v3.1",
+    "speech_rate": 1.1,
     "sample_rate": 24000,
     "response_format": "wav"
   },
-  "timestamps_sha256": "5f21d9feb1b4c98307477cd3065ae4a8dc7f0f647a44b8efb7599f8479a63813",
-  "actions_sha256": "30c3d86e70ea08810671bd98e774554de29194a3e1c0037fc2ef97ee3a93b868",
+  "timestamps_sha256": "32b7196f82123ae268dedd13100f5ae7105428d99302c9bd76e58102f786887b",
+  "actions_sha256": "ac3fcf8e26c86650078c7e3eeb217f1a489623a9de13fbb27a18121050b54530",
   "action_signature": "c57d8a921fefa263411a0ed822aca165a22b6afdc82315f722efb60390ce84a9",
-  "components": [
-    {
-      "source": "archive/legacy/audio/point0-before-merge-20261208",
-      "audio_sha256": "f11d1245e97fe73b6694faf40d23b8d6d44045c48e59854649b8337b9d6b32ab",
-      "start_frame": 0,
-      "frames": 348382,
-      "text_offset": 0
-    },
-    {
-      "source": "archive/legacy/audio/point1-before-merge-20261208",
-      "audio_sha256": "1370e70d81fa0f592fc3c349e086816d4bc0959a3b855828d520a220dec5c5eb",
-      "start_frame": 348382,
-      "frames": 4650667,
-      "text_offset": 73
-    }
-  ]
+  "motion_acceptance": {
+    "status": "accepted",
+    "date": "2026-12-12",
+    "method": "on_robot_standalone_motion_sync",
+    "action_count": 77
+  }
 }

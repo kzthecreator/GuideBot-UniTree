@@ -1,8 +1,10 @@
 """Provider-independent narration context and punctuation-boundary resume policy."""
 import json
+import re
 import threading
 
 from GuideBot.actions.catalog import Catalog
+from GuideBot.configuration import REPO
 
 from GuideBot.task.guide.resume_planner import ResumePlanner
 from GuideBot.task.guide.skills import resume_tool
@@ -158,17 +160,31 @@ class FunctionResumeMixin:
         if any(not isinstance(value, str) for value in args.values()):
             return dict(ok=False, error='invalid_arguments')
         from GuideBot.conversation.providers.qwen.session import QwenM260CSession
-        if isinstance(self, QwenM260CSession) and 'boundary_id' in args:
+        is_qwen = isinstance(self, QwenM260CSession)
+        if is_qwen and 'boundary_id' in args:
             return dict(ok=False, error='use_resume_text')
         result = self.planner.call(**args)
-        if args['action'] == 'context' and result.get('ok') and not isinstance(self, QwenM260CSession):
+        if args['action'] == 'context' and result.get('ok') and not is_qwen:
             # Retain the other providers' existing boundary-ID protocol.
             result['boundaries'] = self.planner.available_boundaries()
-        if args['action'] == 'context' and result.get('ok'):
             self.answer_audio_since_context = False
         self.report('tour.planner.function', '处理续播函数。', action=args['action'], result=result)
-        if args['action'] == 'plan' and result.get('ok') and self.answer_audio_since_context:
-            result = dict(result, _finish_response=True)
+        if args['action'] == 'plan' and result.get('ok'):
+            if is_qwen:
+                task = ('仅说一句过渡，不要重复已经播出的答案。' if self.answer_audio_since_context
+                        else '先简短回答访客问题，再说一句过渡。')
+                offset = result['text_offset']
+                preceding = self.planner.text[:offset].rstrip('。！？!?；;，,、”」 \n')
+                previous_sentence = re.split(r'[。！？!?\n]+', preceding)[-1].strip()
+                result = dict(result, _response_instructions=(
+                    '续播计划已确认。' + task + '过渡约15–20字，前半句必须具体回扣刚才的答案或切点前一句，'
+                    '后半句点出续播开头即将讲到的第一个具体信息。'
+                    '不要朗读原文，不要再调用续播工具。\n'
+                    '切点前一句：' + (previous_sentence or '无，请回扣刚才的答案') + '\n'
+                    '续播开头：' + result['next_text'] + '\n'
+                    '切点起的讲稿（最多150字）：' + self.planner.text[offset:offset + 150]))
+            elif self.answer_audio_since_context:
+                result = dict(result, _finish_response=True)
         return result
 
     def on_event(self, event):
@@ -184,6 +200,29 @@ class FunctionResumeMixin:
 
     def _resume_transition(self, reply_text):
         return None
+
+    async def _play_resume_fallback(self, spoken_reply):
+        from GuideBot.conversation.providers.qwen.session import QwenM260CSession
+        if (not isinstance(self, QwenM260CSession) or self._question_cancelled()
+                or self.tour.phase != 'NARRATING'
+                or not (self.planner.selected or (self.planner.hybrid and self.planner.interruption_id))):
+            return
+        sentences = re.split(r'[。！？!?；;\n]+', spoken_reply.strip('。！？!?；; ”」\n'))
+        last_sentence = sentences[-1].lstrip(' “「，,')
+        if re.search(r'(?:^|[，,、])\s*(?:我们\s*)?(?:接下来|接着|下面|随后|现在)\s*[，,]?\s*'
+                     r'(?:我们|看|来看|一起|请看|再看|了解|聊|介绍|继续|回到)', last_sentence):
+            self.report('tour.qwen_model_transition', last_sentence)
+            return
+        cut = self.planner.selected or self.planner.previous_boundary()
+        topic = cut.get('topic_id')
+        if topic and (REPO / 'assets/audio/guide_resume_transition' / f'{topic}.wav').is_file():
+            self.report('tour.qwen_local_transition', cut['bridge_hint'], topic_id=topic,
+                        offset_s=cut['audio_offset_s'])
+            await self._play_local_prompt('guide_resume_transition', filename=f'{topic}.wav',
+                                          cancelled=self._question_cancelled)
+        else:
+            self.report('tour.qwen_local_transition', '好，我们接着往下讲。')
+            await self._play_local_prompt('guide_resume_transition', cancelled=self._question_cancelled)
 
     async def _finish_question(self):
         if self.tour.phase == 'NARRATING' and self.planner.selected is None:

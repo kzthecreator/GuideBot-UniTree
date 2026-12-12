@@ -176,7 +176,7 @@ def validate(d, plans):
    active.append(current)
   output[pid]=rows
  return dict(ok=not issues,issues=issues,details=details,timelines=output)
-def prepare(d,plans,pid,sid,last_id):
+def prepare(d,plans,pid,sid,last_id,*,state_dir=None):
  check=validate(d,plans)
  first,last=sentence_range(plans,pid,sid,last_id)
  sentence_ids={f"{pid}_sentence_{n}" for n in range(first['number'],last['number']+1)}
@@ -188,9 +188,9 @@ def prepare(d,plans,pid,sid,last_id):
  if any(not all(lo<=k['offset']<hi for k in a['keyframes']) for a in actions):
   raise ValueError('有动作的到位锚点跨出所选句子，请扩大播放范围以包含该动作的全部锚点')
  start,end=first['sample_start'],last['sample_end']
- return build_rehearsal(d,pid,plans[pid]['audio'],f'{sid}_to_{last_id}',copy.deepcopy(sorted(actions,key=lambda row:row['start_s'])),start,end)
+ return build_rehearsal(d,pid,plans[pid]['audio'],f'{sid}_to_{last_id}',copy.deepcopy(sorted(actions,key=lambda row:row['start_s'])),start,end,state_dir=state_dir)
 
-def build_rehearsal(d,pid,source,sid,actions,sample_start,sample_end):
+def build_rehearsal(d,pid,source,sid,actions,sample_start,sample_end,*,state_dir=None):
  if actions:
   first=actions[0]
   cat=Catalog()
@@ -205,7 +205,7 @@ def build_rehearsal(d,pid,source,sid,actions,sample_start,sample_end):
  if actions:
   lead=max(lead,math.ceil((begin-actions[0]['start_s']+.3)*24000)/24000)
  shift=lead-begin
- out=STATE/'rehearsals'/('adaptive-v4-r%d-%s'%(d['revision'],sid));out.mkdir(parents=True,exist_ok=True)
+ out=(STATE if state_dir is None else state_dir)/'rehearsals'/('adaptive-v4-r%d-%s'%(d['revision'],sid));out.mkdir(parents=True,exist_ok=True)
  cat=Catalog(); start=actions[0]['start_s']+shift if actions else lead
  steps=[dict(type=cat.assets['B_Neutral_Rest']['entry']['type'],name='B_Neutral_Rest',transition_ms=1,hold_ms=round(start*1000)-1)]
  for i,a in enumerate(actions):

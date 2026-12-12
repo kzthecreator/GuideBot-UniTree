@@ -1,0 +1,18 @@
+{
+  "voice": "longanqian_v3.1",
+  "speech_rate": 1.1,
+  "transcripts": {
+    "audio": "好，我们接着往下讲。",
+    "companies": "我们接着看看园区的入驻企业和产品。",
+    "enterprise_services": "我们接着看看园区怎样为企业提供服务。",
+    "party_services": "我们回到园区的党群服务。",
+    "liaison": "我们接着了解园区的人大代表联络站。",
+    "platforms": "我们接着看看企业能获得哪些服务。",
+    "closing": "我们接着把园区介绍讲完。",
+    "welcome": "我们回到园区导览。",
+    "location": "我们接着看看园区的位置和周边情况。",
+    "industry_space": "我们接着看看园区为企业提供的产业空间。",
+    "amenities": "我们接着看看园区的生活和商务配套。",
+    "growth": "我们再回到园区的发展情况。"
+  }
+}

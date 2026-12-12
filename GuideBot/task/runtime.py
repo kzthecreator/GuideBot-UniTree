@@ -63,6 +63,10 @@ def preflight(options):
             if task == 2:
                 from GuideBot.task.guide.skills import resume_tool
                 resume_tool(provider)
+                if provider == 'qwen':
+                    from GuideBot.task.guide.assets import wav_info
+                    wav_info((REPO / 'assets/audio/guide_resume_transition/audio.wav').read_bytes(),
+                             max_duration_s=5)
         except (OSError, ValueError, KeyError) as error:
             issues.append(str(error))
     if issues:

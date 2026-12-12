@@ -6,17 +6,24 @@
   "text": "text.txt",
   "timestamps": "timestamps.json",
   "actions": "actions.json",
-  "source": "existing recording retained byte-for-byte",
-  "audio_sha256": "5eaec021432e7de0deefe52b3762ba2085ee8d3c46bbfa2455f45228cfb2d162",
+  "source": "Qwen realtime text synthesis at approved resume boundaries",
+  "audio_sha256": "8917237986dd8377f512fb791a8ab71a4b9246c137f1c65213c9265115ec8de3",
   "text_sha256": "7112b97e0c442ce81e6bb871472c290e0472e55a6f29a1b77c27e902f14a499b",
   "voice_source": {
-    "model": "seeduplex-1.2.6.1",
-    "voice": "zh_female_vv_uranus_bigtts",
-    "speed": 0,
+    "provider": "qwen",
+    "model": "qwen-audio-3.1-realtime-flash",
+    "voice": "longanqian_v3.1",
+    "speech_rate": 1.1,
     "sample_rate": 24000,
     "response_format": "wav"
   },
-  "timestamps_sha256": "cf6d5b2a124a92d1f727ca816ee33b399b3d29a4c2f82c96de3db078ca3f2ae8",
-  "actions_sha256": "b39d0691703f5bcd29a8be80781e43941de517b08fce1fe57a8cf81a87fa0d14",
-  "action_signature": "c57d8a921fefa263411a0ed822aca165a22b6afdc82315f722efb60390ce84a9"
+  "timestamps_sha256": "1b4842370121a4a2793c1c8ca8145353ff76969ddb8674a405d7bfb53f5db1fe",
+  "actions_sha256": "92c9d6ad61961b0d14379a5551a2edbf676506a853bc27f0c247a177dc7af109",
+  "action_signature": "c57d8a921fefa263411a0ed822aca165a22b6afdc82315f722efb60390ce84a9",
+  "motion_acceptance": {
+    "status": "accepted",
+    "date": "2026-12-12",
+    "method": "on_robot_standalone_motion_sync",
+    "action_count": 65
+  }
 }

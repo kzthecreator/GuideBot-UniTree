@@ -98,6 +98,7 @@ def build_trial(args,directory):
     from GuideBot.task.guide.assets import wav_info
     from GuideBot.conversation.m260c import audio_settings
     from GuideBot.conversation.configuration import apply_audio, configuration
+    from GuideBot.task.runtime import tour_resume_mode
     asset=AssetStore().get(SCENES[args.point]);key='point_'+str(args.point)
     if args.mode=='real':
         from GuideBot.conversation.providers.qwen.session import settings
@@ -123,6 +124,7 @@ def build_trial(args,directory):
         audio={key:wav_info(asset['audio'].read_bytes(),max_duration_s=600)},audio_paths={key:asset['audio']})
     session=cls(prepared['secret'],directory,bundle,profile.read_text(),
         '当前点位：{point_name}\n当前讲稿：{script}',scene_assets={key:asset},qwen=prepared,
+        resume_mode=tour_resume_mode() if args.mode=='real' else 'legacy',
         gestures=False,timestamps=False,diagnose_audio=True,chunk_ms=200,
         gain=args.gain,force_submit=configuration()['endpointing']['mode']=='local_vad' if args.mode=='real' else False)
     session.gesture_cache_status=None
