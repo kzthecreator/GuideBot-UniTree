@@ -219,7 +219,12 @@ class QwenM260CSession(M260CSession):
     def _make_wait_prompt(self):
         if getattr(self, 'provider_options', {}).get('consultant_wait_prompt') and not self.idle_after_reply:
             from GuideBot.conversation.providers.qwen.wait_prompt import ConsultantWaitPrompt
-            return ConsultantWaitPrompt(self.speaker, self.report)
+            from functools import partial
+            from GuideBot.conversation.providers.qwen.wait_asr import LanguageStream
+            return ConsultantWaitPrompt(
+                self.speaker, self.report,
+                language_stream=partial(LanguageStream, self.provider_options['url'], self.secret),
+            )
         return None
 
     async def _play_retry_prompt(self):

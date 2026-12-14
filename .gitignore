@@ -206,3 +206,8 @@ node_modules/
 !/archive/legacy/audio/*/audio.wav
 # CTest output when invoked from the checkout.
 /Testing/
+
+# Task 1 prerecorded waiting prompts
+!assets/audio/consultant_wait/en.wav
+!assets/audio/consultant_wait/yue.wav
+!assets/audio/consultant_wait/tone.wav

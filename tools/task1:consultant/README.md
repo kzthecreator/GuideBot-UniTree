@@ -26,3 +26,21 @@ python 'tools/task1:consultant/test_idle_wake.py'
 实验目录~/.local/state/guidebot/experiments/idle-wake-double-*：microphone-8ch-16k.wav原始8通道、microphone-16k.wav原始混音、microphone-denoise-16k.wav降噪输出、wake-input-16k.wav实际识别输入、capture-index.jsonl采集索引、events.jsonl（wake.mark、asr.transcript、wake.confirmed等）、session.json和result.json。退出时补齐尾窗的确认标记final_flush=true，便于区别实时检测。--control/--data可指定串口；--output指定新目录。
 
 独立 Qwen 测试默认保存整场诊断音轨。复现时读取整场 `microphone-uploaded-16k.wav` 和 `audio-index.jsonl`，从会话起点按每帧的 `elapsed`、`sample_offset` 和 `samples` 重建实时输入。保留背景声、自然停顿、发帧间隔及阶段切换。提问标记用于定位日志。
+
+## 回退后的问答与等待提示
+
+当前恢复到已确认中英文问答正常的版本。主问答按原 Prompt 和协议处理，不再使用独立 ASR 结果约束回答语言，不增加 600 毫秒等待，不做 Kiki 回答合成。流式 Qwen-ASR 继续只为等待提示选择语种：普通话 audio.wav、英语 en.wav、粤语为已验收的 Kiki yue.wav，未知时 tone.wav。游客说完约三秒仍未收到回答时才排入提示，回答较快时不播放。
+
+```bash
+python 'tools/task1:consultant/test_conversation.py' --voice-provider qwen
+```
+
+按 Enter 启动后直接用英语提问。events.jsonl 中 `client.qwen.wait_language` 记录提示语种，`client.qwen.wait_prompt` 记录选中的音频；这些字段不是服务端回答语言标签。录音与播放仍需 Enter 手动启动。
+
+离线复放保存的上传音轨（真实云端用量、不启动收音或播放）：
+
+```bash
+python test/tools/qwen/replay_answer_language.py --source <原测试目录> --output <新的结果目录> --prompt GuideBot/task/consultant/providers/qwen/prompt.md --turns 1 3
+```
+
+`--turns` 是原场次从 1 开始的轮次编号；省略时默认前两问。保留每问全部上传音频和帧间隔，使用原日志语音起止/ASR 提交时刻，不重新运行本地 VAD。主问答与语种识别均连接真实 Qwen，提示音仅保存成文件。输出提问、新回答、实际触发的等待提示、请求/回执和提示快照/哈希；结果放仓库外。历史粤语回答实验资料保留作证据，不代表当前运行配置。

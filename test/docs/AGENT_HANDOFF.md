@@ -1,3 +1,91 @@
+# 2026-12-14 恢复英语正常版本，保留粤语等待提示
+
+功能：按用户确认的回退范围，撤回为粤语回答新增的语种回调/每轮语言约束、600 毫秒等待和上一轮语种回退，以及后续 session.update 指令位置实验；恢复原问答协议。流式 ASR 继续只用于选择等待提示，保留普通话、英语、已验收的 Kiki 粤语等待提示及未知语种提示音；Kiki 不参与正式回答合成。此前粤语实验录音与报告保留，均非当前配置。
+
+受影响链路：正式/独立 Task 1 → 原 QwenDialogue 最终转写与事实路由 → 原 response.create.instructions → longanqian_v3.1 原生回答。旁路 ConsultantWaitPrompt → 流式 Qwen-ASR → 三语等待录音保持。protocol.py 与相关协议测试已与实验前 Git 基线一致；主 Prompt 与用户已确认英语正常的 consultant-conversation-20261214-202425-f43679/prompt.md 逐字节一致。等待模块恢复到实验前的清理行为，不再把语种结果留给回答链路。重启进程后加载。
+
+本轮验证：54 项流式语种、协议、默认配置、预连接、声纹、咨询入口与导览空闲测试通过，git diff --check 通过。Kiki yue.wav SHA256 仍为 3ed169e6f537a36d25113ba0d2e89db2945b71e553bf525cc3c1edd685ff4e69，与已验收生成记录一致。未修改依赖；命名 GuideBot 仍为 Python 3.10，缺少 sherpa_onnx；Python 3.8 和整机待测。
+
+本轮真实云端复测：重放上述英语正常场次第 1、3 问，保留各问全部 490 / 306 帧与原间隔，输入 PCM 哈希核对一致；省略了原场次中间一轮无关发言。两问分别识别为“Where can I find the nearest Cantonese restaurant nearby?”、“Can I book a hotel nearby?”，独立 ASR 均为 en，主问答均返回英文文本与完整音频。第一问触发 en.wav，保存的提示 PCM 与现有英语提示逐字节一致；第二问较快开始回答，不触发提示。请求日志确认只有初始化 session.update，没有每轮语种约束与额外 session 指令更新。原音色和 1.2 语速不变。数据在 ~/.local/state/guidebot/experiments/qwen-english-rollback-20261214/。
+
+复测使用原日志起止时间而非重新运行本地 VAD；未启动麦克风或机器人播放。当前 Tailscale 100.101.36.77:18765 的 /english-rollback/ 含两问与英语等待提示的播放器/时间线，页面及五条 WAV 的 HTTP 200 和下载字节一致性已验证。英语音频已提供供用户试听，现场发音、扬声器与完整任务交接仍待现场验收。
+
+---
+
+# 2026-12-14 Qwen Audio 文本转 Kiki 离线试验
+
+功能：按用户授权，用此前保存的两段提问重新调用当前 Qwen Audio，再将回答文本原样交给 qwen3-tts-flash / Kiki 合成，保持与已验收等待提示相同的 1.2 倍速处理。2/2 技术链路跑通，未改正式问答链路或回退后的 Prompt。
+
+受影响链路：原问答上传音轨 → 真实 Qwen-ASR / qwen-audio-3.1-realtime-flash → 回答转写文本 → 实验脚本 test/tools/qwen/synthesize_kiki_answers.py → Kiki → 实验 WAV / 试听对照页。没有人工改写或额外文字模型；本次不是纯文本模式、分句流式合成或整机播放。详细方法与证据见 test/experiments/reports/qwen-kiki-answer-proof.md。
+
+本轮验证：两问输入哈希与之前复测一致、ASR 均为 yue、TTS 输入逐字等于主模型回答、输出格式/哈希及非空非静音检查通过。含下载合成耗时 3.12 / 4.20 秒，后处理 9.16 / 0.15 秒；不是在线首音延迟。命名 GuideBot 当前 Python 3.10，未改依赖；未重跑本地 VAD，而使用录制控制时序。原始数据在 ~/.local/state/guidebot/experiments/qwen-audio-kiki-proof-20261214/。当前 Tailscale 100.101.36.77:18765 的 /kiki-answer-proof/ 页面和八条音频 HTTP 200 及下载字节一致性已验证。Kiki 回答发音/数字读法/听感待用户试听验收；现场与在线流式接入仍未验证。
+
+---
+
+# 2026-12-14 回退应用语种优先 Prompt
+
+功能：按用户要求撤回上一轮“应用指定回复语种优先”实验，恢复全局自动跟随规则，以及本轮“独立语音识别判断……除非访客明确要求……”的原指令措辞。主 Prompt 与 consultant-conversation-20261214-204453-a82a51/prompt.md 快照逐字节一致。
+
+受影响链路：Task 1 全局 Prompt 和 QwenDialogue 本轮回答指令恢复至本轮实验前；保留此前流式 ASR、600 毫秒等待/回退、session.update 指令发送和已验收 Kiki 等待提示。重启问答进程后加载恢复版本。实验录音/对照页保留作证据，不视为当前配置。
+
+验证：快照字节一致性通过；7 项回答语种协议测试通过，git diff --check 通过。本轮未调用云端或启动硬件，未重新验收实际粤语发音；该问题仍未解决。
+
+---
+
+# 2026-12-14 应用指定回复语种优先
+
+功能：按用户原文更新 Task 1 全局规则：「应用提供“本轮回复语种”时，以该设置决定回答文字和语音发音，不再自行根据输入音频、转写文字或历史对话重新选择语种。未提供时，才自动跟随访客语种。」核心任务与问候/澄清处的自动跟随表述统一引用该规则。每轮不再描述“独立识别判断”，改为直接设置“本轮回复语种：粤语/英语/普通话”，要求对应文字和语音发音；粤语附加自然措辞与发音要求。
+
+受影响链路：Task 1 全局 prompt → 原流式 ASR 语种/600 毫秒回退 → QwenDialogue 本轮指令 → session.update → response.create → 原主音色语音。未更换模型、音色、语速或等待提示素材。上一版仅修正 session 指令位置，用户已试听确认仍是普通话，本轮检验全局自动跟随规则是否冲突。
+
+本轮复测：脚本 test/tools/qwen/replay_answer_language.py 新增 --prompt，可明确加载修改后的提示并保存快照与哈希，避免沿用旧场次 prompt。用原 consultant-conversation-20261214-204453-a82a51 两问的 852 / 356 帧按原间隔连接真实主问答和 Qwen-ASR，结果在仓库外 ~/.local/state/guidebot/experiments/qwen-yue-language-priority-20261214/。两问输入 PCM 哈希与上一版复测一致，ASR 均为 yue，服务端两次回显确认全局原文与“本轮回复语种：粤语。”；返回完整音频 5.533 / 10.667 秒。仍使用录制起止时间，不重跑本地 VAD，不启动机器人播放。用户试听认为该轮效果仍不好，已要求回退本轮 Prompt 修改。
+
+验证：命名 GuideBot 环境 61 项相关单测通过，git diff --check 通过。本环境实际 Python 3.10、缺少 sherpa_onnx，未改依赖，Python 3.8 与整机待测。已重新确认 Tailscale 地址 100.101.36.77、端口 18765；/language-priority-retest/ 新旧回答对照页保留播放器和时间线，页面及六条音频均 HTTP 200 且下载字节与本地一致。
+
+---
+
+# 2026-12-14 粤语回答改用官方 session 指令并同音频复测
+
+功能：Task 1 的最终转写、路由事实和本轮语种要求统一通过 session.update.session.instructions 发送，再顺序发送 response.create；不再依赖该事件中未被官方列出的 response.instructions。最终转写失败的重说提示也使用同一发送方法。保留初始基础提示，下一轮从基础提示重新构造，避免上一轮问题和事实累积。
+
+受影响链路：正式/独立 Task 1 → QwenDialogue._answer_final_asr → 流式 ASR 语种和事实路由 → session.update.instructions → response.create → 原主音色语音。保留 600 毫秒等待、主音色 longanqian_v3.1、1.2 倍速和 Kiki 等待提示。用户已授权把刚才录音上传真实云端复测，未启动现场收音或机器人播放。
+
+本轮真实云端复测：source 为 consultant-conversation-20261214-204453-a82a51；结果在仓库外 ~/.local/state/guidebot/experiments/qwen-yue-session-instructions-20261214-replay/。完整复放两问的 852 / 356 帧，保留原上传间隔；question PCM 哈希与原音轨逐帧拼接完全一致。两轮独立 ASR 均判为 yue，未额外等待；两次服务端 session.updated 均回显了包含粤语发音要求的本轮指令，然后返回完整语音（5.533 / 10.4 秒）。回答转写仍接近原回答，用户试听确认仍是普通话；该版不能作为粤语发音验收通过。
+
+环境限制：当前命名 GuideBot 为 Python 3.10 且缺少 sherpa_onnx，本轮不改依赖，离线复测直接使用原日志的语音起止/ASR 提交时刻，语种结果仍来自真实 Qwen-ASR，不重跑本地 VAD。复测脚本 test/tools/qwen/replay_answer_language.py 不连接任何硬件。Python 3.8 和整机待验证。
+
+验证：先修改回归断言，确认旧代码因 response.create 内携带 instructions 失败，再修复发送位置。61 项相关语种、流式上传、协议、默认设置、预连接、声纹、咨询入口和导览空闲测试通过；扩大到 69 项时，68 通过，另 1 项导览主题过渡夹具因 assets/audio/guide_resume_transition/amenities.wav 缺失失败，该素材与函数未在本轮改动。git diff --check 通过。Tailscale 当前地址 100.101.36.77，端口 18765；/session-update-retest/ 的播放器/时间线页面及六条问答音频 HTTP 200 已验证。该页面保留原场次与本轮云端回答对照，不是现场声学录音。
+
+---
+
+# 2026-12-14 Task 1 ASR 语种约束回答
+
+功能：Task 1 在最终转写与应用侧查询完成后、response.create 之前，读取当前流式 ASR 的语种结果，按普通话、英语、粤语加入本轮回答语言约束。粤语明确要求自然粤语措辞和粤语发音；访客明确指定其他语言仍优先。结果未返回时额外等待最多 600 毫秒，超时/失败沿用上一轮已确认语种；首轮未知时不强加语种。等待超时不会取消 ASR；等待提示播出后也保留结果，直至回答开始或轮次结束。
+
+受影响链路：正式 Task 1 / tools/task1:consultant/test_conversation.py → QwenM260CSession 持有 ConsultantWaitPrompt → 流式 Qwen-ASR 语种 → QwenDialogue._answer_final_asr → 本轮 response.create.instructions → 原 Qwen Audio Realtime 语音。保留主问答音色 longanqian_v3.1、现有语速与 Kiki 粤语等待提示。日志 client.qwen.answer_language_ready 记录 current/previous/unknown、是否超时及额外等待时长；qwen.answer_language 绑定本轮 item_id 与实际发送的语言约束。这是输入语言与请求约束，不能视为模型返回的输出语言标签。
+
+已有验收：用户已接受 Kiki 等待提示，旧版备份已删除；旧场次最终回答的转写虽包含粤语词，用户确认实际发音为普通话，不能据转写宣称粤语输出通过。本轮验证：先新增回归确认旧链路缺少语种传递，再在命名 GuideBot 环境运行 61 项回答语种、流式上传、Qwen 协议、默认配置、预连接、声纹、独立咨询与导览空闲测试，全通过。覆盖最终 response.create 语种注入、识别晚到、超时后保留任务、上一轮回退、三语切换、提示音先播不丢结果。git diff --check 通过。该环境实际 Python 3.10，未改依赖；Python 3.8 待验证。本轮未调用云端或启动收音/播放，实际粤语发音与现场延迟待用户 Enter 启动后复测。
+
+---
+
+# 2026-12-14 Kiki 粤语等待提示
+
+功能：用户指出旧粤语读音不正确后，按要求调用 qwen3-tts-flash 的 Kiki 音色生成「請等陣，我幫您上網查一查。」。原生合成后经 librosa 保持音高加速到 1.2 倍，转为 16 kHz 单声道 PCM16，时长 1.867 秒。生成参数、请求 ID 与哈希保存在 assets/audio/consultant_wait/yue.provenance.json；原始 Kiki 合成保存在仓库外 ~/.local/state/guidebot/tts/kiki-wait/；用户试听接受后，旧粤语录音备份 previous-yue.wav 已删除。
+
+受影响链路：Task 1 等待提示语种 yue → assets/audio/consultant_wait/yue.wav → 现有播放器。新音色为 Kiki，区别于主问答 longanqian_v3.1；未修改主问答音色或语速配置。真实云端生成成功，WAV 格式通过校验；通过当前 Tailscale 地址 100.101.36.77:18765 验证试听页与新音频 HTTP 200、下载字节与运行资产完全一致。用户已试听接受 Kiki 版；未启动机器人播放，整机播放待现场验证。
+
+---
+
+# 2026-12-14 Task 1 语种判断流式上传
+
+功能：Task 1 开放问答时预连接 Qwen-ASR-Realtime；本地检测到开口后携带 500 毫秒前置缓存持续上传，判停后提交，以最终 language 与粤语词判断选择等待提示。仍按原判停时间计算三秒等待，结果未及时到达时使用 tone.wav。回答开始、重新提问、会话关闭会取消旧识别，上传队列有界，连接失败不阻塞主问答。
+
+受影响链路：正式 Task 1 / 单点咨询入口 → QwenM260CSession → ConsultantWaitPrompt → LanguageStream → qwen3-asr-flash-realtime → 普通话/英语/粤语等待录音或提示音。主 Qwen 问答音频上传与手动 Enter 启动方式沿用现有链路。
+
+本轮使用命名 GuideBot 环境运行 17 项流式语种、Qwen 协议和预连接测试，全通过；替身验证预连接、判停前上传、音频顺序完整、粤语结果、连续提问清理、回答取消与网络失败回退。git diff --check 通过。当前该环境实际为 Python 3.10，未改动依赖；项目要求的 Python 3.8 环境验证待补。未启动真实收音、播放或云 API，现场识别延迟与语种准确率待用户 Enter 启动验收，不能将替身测试视为云端或实机验收。
+
+---
+
 # 2026-12-14 Task 1 实时查询
 
 Qwen 咨询在本地判停后等最终转写，由应用路由珠海香洲天气和本机北京时间，再交给 Qwen 口播。高德附近商户和园区出发的驾车时长使用 AMAP_API_KEY。缺少高德密钥、接口超时或查询失败时，适用的问题回到 Qwen 原生搜索。应用侧查询等待上限 4 秒。该咨询模式使用手动提交，声纹注册依赖自动判停。
