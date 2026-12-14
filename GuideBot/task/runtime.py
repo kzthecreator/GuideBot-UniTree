@@ -209,10 +209,11 @@ class TaskConversation:
                                 self.owner.gesture_factory)
         finished = threading.Event()
         session.task_wake_callback = lambda state: finished.set()
-        session.detect_listen_wake = listening
+        session.detect_listen_wake = listening and task != 'consultant'
+        session.enable_listen_wake_after_first_reply = listening and task == 'consultant'
         session._initial_dialog_state = lambda: 'listen' if listening else 'wake'
         if task == 'consultant' and listening:
-            session._ready_message = lambda: '任务一问答已就绪，请直接提问；聆听时说“小波小波”结束问答，回复期间不打断。'
+            session._ready_message = lambda: '任务一问答已就绪，请直接提问；首轮回答播完后，聆听时说“小波小波”结束问答，回复期间不打断。'
         if task == 'consultant' and options.get('voice_provider') == 'qwen':
             session.local_task_wake = not listening
             if preparation is not None:

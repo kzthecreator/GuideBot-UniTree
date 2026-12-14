@@ -87,6 +87,10 @@ class QwenLocalResumeSession(FunctionResumeMixin, QwenTourSession):
     def _qwen_tool_handler(self):
         return None
 
+    async def _play_resume_fallback(self, spoken_reply):
+        # Resume the recording directly even if the cloud reply omitted a bridge.
+        pass
+
     def _capture_resume_point(self):
         if self.tour.phase != 'NARRATING':
             return

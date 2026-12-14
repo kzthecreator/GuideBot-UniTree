@@ -162,7 +162,7 @@ def snapshot(config,checkpoint,point=None,pose=None,runtime_token=None):
         prior=json.loads(Path(checkpoint).read_text())
         if watcher_alive(prior.get('watcher_pid'),checkpoint):data['watcher_pid']=prior['watcher_pid']
     except (OSError,ValueError):pass
-    atomic_json(checkpoint,data);start_watcher(checkpoint)
+    atomic_json(checkpoint,data)
     return data
 
 
@@ -210,7 +210,7 @@ def prepare_stationary_start(config,initial):
             print('导航初始化清理未完成：'+str(cleanup_error),flush=True)
         raise
     atexit.register(cleanup_parked_start,checkpoint)
-    print('位姿已保存、RViz已关闭；导航常驻低CPU待机，保留只读里程计监测。',flush=True)
+    print('位姿已保存、RViz已关闭；导航常驻低CPU待机。',flush=True)
     return dict(initial,checkpoint=str(checkpoint))
 
 
@@ -237,7 +237,7 @@ class StationaryStack:
 
     def resume(self):
         if self.closed or (self.stopping is not None and self.stopping.is_set()):raise InterruptedError('Navigation stopped')
-        data=validate_stationary(self.checkpoint)
+        data=json.loads(self.checkpoint.read_text())
         if data['map_id']!=self.config['map_id'] or data['map_sha256']!=fingerprint(self.config):
             raise RuntimeError('地图已改变，拒绝旧位姿先验')
         if not self.resident or not container_running(CONTAINER):raise RuntimeError('常驻导航栈已退出，请重新初始化main.py')
@@ -246,7 +246,6 @@ class StationaryStack:
         self.emit('navigation.restoring',point=data.get('point'))
         with self.phase('resume_retained_navigation'):
             result=self.runtime.call('resume',pose=data['pose'])
-        validate_stationary(self.checkpoint)
         self.started=True
         self.emit('navigation.restored',point=data.get('point'))
 
@@ -254,7 +253,7 @@ class StationaryStack:
         if not self.started:raise RuntimeError('Navigation stack is not owned by this leg')
         with self.phase('park_retained_navigation'):
             result=self.runtime.call('standby',bridge_stopped=True)
-        with self.phase('save_pose_start_watcher'):
+        with self.phase('save_pose_checkpoint'):
             snapshot(self.config,self.checkpoint,point,pose=result['pose'],runtime_token=self.runtime.token)
         self.started=False
         self.emit('navigation.stationary',point=point,checkpoint=str(self.checkpoint))

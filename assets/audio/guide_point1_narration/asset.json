@@ -14,9 +14,9 @@
   "text": "text.txt",
   "timestamps": "timestamps.json",
   "actions": "actions.json",
-  "audio_sha256": "aec0c5086f4d44b8474f15b3009ccf0929addabb42d47f6be54ca5941829fdc3",
-  "text_sha256": "0d39a046c0b9a0cad8ad38e51e5dcd4ae019a02b211c59e56c0db5d32de4da63",
-  "timestamps_sha256": "6e234346f2897909f539c792a9bd2136473549f2de6bf621aed9c327d7efe10c",
-  "actions_sha256": "107650779bfa14564c407f3c1e480f4f6c9aa6575e0ed1c7317f6a43121806ec",
+  "audio_sha256": "e3587f7d71967cd1d3157663a116caeca2a1be486f27d329eda7c0d4c7cc62b7",
+  "text_sha256": "d12b037172dcf24caed37ea0ba39fda6b3318e204933f5a31c80a06f6ae19622",
+  "timestamps_sha256": "4768cf30c1c927f8a89432011c053429cec97256a1870767166714e28cdbc04d",
+  "actions_sha256": "c1c27f389382ec97c9625de57932c4b28805f3f7484a31a773547855deb62232",
   "action_signature": "c57d8a921fefa263411a0ed822aca165a22b6afdc82315f722efb60390ce84a9"
 }

@@ -7,8 +7,8 @@
   "timestamps": "timestamps.json",
   "actions": "actions.json",
   "source": "Qwen realtime text synthesis at approved resume boundaries",
-  "audio_sha256": "c3c77ce55ac325ed30a0834ca1a63521e3016514bcfd3cb30beacb0ef9bef160",
-  "text_sha256": "4ad597a54aa2d693f1620b3eda926862a71e0d8974feb055b89243a29c07d05e",
+  "audio_sha256": "805d7f8cd48e98c965aee802ca91bfb15004c9337a703d77e6b76576a7f9e594",
+  "text_sha256": "0ac6f038566be83598d15522e3a5cd59a2ce6254d9c1a8f459cbf06d50dba3ea",
   "voice_source": {
     "provider": "qwen",
     "model": "qwen-audio-3.1-realtime-flash",
@@ -17,8 +17,8 @@
     "sample_rate": 24000,
     "response_format": "wav"
   },
-  "timestamps_sha256": "32b7196f82123ae268dedd13100f5ae7105428d99302c9bd76e58102f786887b",
-  "actions_sha256": "ac3fcf8e26c86650078c7e3eeb217f1a489623a9de13fbb27a18121050b54530",
+  "timestamps_sha256": "25cb38bd300237b60cb1bcb08425c82372d1b75bc519fd39d0309753d4e37657",
+  "actions_sha256": "2a194887c1667e387a209ad9546c261b6d3637904e8ddc7e8931582ed740aced",
   "action_signature": "c57d8a921fefa263411a0ed822aca165a22b6afdc82315f722efb60390ce84a9",
   "motion_acceptance": {
     "status": "accepted",

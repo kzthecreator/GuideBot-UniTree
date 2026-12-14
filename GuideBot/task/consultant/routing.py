@@ -1,5 +1,8 @@
 """Conservative fact and location routing for finalized consultant turns."""
+import asyncio
+from functools import partial
 import re
+import time
 
 
 PARK_ADDRESS = '珠海市香洲区卫康路199号'
@@ -19,8 +22,9 @@ FAQ = {
 
 
 class ConsultantRouter:
-    def __init__(self, *, public_search=True):
+    def __init__(self, *, public_search=True, live_queries=None):
         self.public_search = public_search
+        self.live_queries = live_queries
         self.enterprise_context = False
         self.pending_registration = False
 
@@ -90,13 +94,27 @@ class ConsultantRouter:
             return 'GENERAL', '直接解释访客所问的通用概念。'
         if re.search(r'园区|香洲创港中心', text) and re.search(r'几楼|楼层|实时空闲|几点营业', text):
             return 'INTERNAL_UNKNOWN', '仅在园区资料明确覆盖所问事实时回答，否则请访客向现场工作人员核实。'
-        if re.search(r'政策|截止|路况|营业时间|附近|周边', text):
+        if re.search(r'政策|截止|路况|营业时间|附近|周边|(?:驾车|开车).*(?:多久|多长时间)', text):
             return 'PUBLIC_SEARCH', '查找访客所问的具体公开事实，按原范围回答。'
         return None, None
 
     async def prepare(self, transcript):
         route, fact = self.classify(transcript)
         details = {'route': route or 'fallback', 'coverage': 'UNKNOWN', 'search_requested': False}
+        if self.live_queries is not None and route != 'INTERNAL_UNKNOWN':
+            started = time.monotonic()
+            try:
+                query = partial(self.live_queries.lookup, transcript, route)
+                result = await asyncio.wait_for(asyncio.get_running_loop().run_in_executor(None, query), 4)
+            except Exception as error:
+                details['lookup_error'] = type(error).__name__
+            else:
+                if result is not None:
+                    source, fact = result
+                    details.update(coverage='DIRECT', source=source,
+                                   lookup_ms=round((time.monotonic()-started)*1000))
+                    return details, fact
+
         if route in ('KB_DIRECT', 'GENERAL'):
             details['coverage'] = 'DIRECT'
         elif route == 'INTERNAL_UNKNOWN':

@@ -58,15 +58,15 @@ class StationaryChecks(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'尚未确认定位'):life.prepare_stationary_start({}, {})
         snap.assert_not_called();stop.assert_not_called()
 
-    def test_watcher_failure_during_initial_parking_cleans_owned_stack(self):
+    def test_snapshot_failure_during_initial_parking_cleans_owned_stack(self):
         with tempfile.TemporaryDirectory() as folder:
             runtime=Mock();runtime.token='owned';runtime.call.return_value=dict(pose={})
             with patch.object(life,'STATE',Path(folder)),patch.object(life,'acquire_owner'),patch.object(life,'assert_checkout'), \
                  patch.object(life,'NavigationRuntime',return_value=runtime),patch('builtins.input',return_value=''), \
                  patch.object(life,'read_pose',return_value=dict(footprint_clear=True)), \
-                 patch.object(life,'stop_monitors'),patch.object(life,'snapshot',side_effect=RuntimeError('watcher failed')), \
+                 patch.object(life,'stop_monitors'),patch.object(life,'snapshot',side_effect=RuntimeError('snapshot failed')), \
                  patch.object(life,'stop_stack') as stop:
-                with self.assertRaisesRegex(RuntimeError,'watcher failed'):life.prepare_stationary_start({}, {})
+                with self.assertRaisesRegex(RuntimeError,'snapshot failed'):life.prepare_stationary_start({}, {})
             stop.assert_called_once()
 
 class StackRestoreTests(unittest.TestCase):
@@ -78,24 +78,23 @@ class StackRestoreTests(unittest.TestCase):
             runtime=Mock();runtime.status.return_value=dict(mode='standby')
             runtime.call.side_effect=lambda *a,**kw:order.append('resume') or {}
             with patch.object(life,'NavigationRuntime',return_value=runtime):stack=life.StationaryStack(dict(map_id='m'),path)
-            with patch.object(life,'validate_stationary',side_effect=lambda *a:order.append('stationary_check') or data), \
+            with patch.object(life,'validate_stationary',side_effect=AssertionError('stationary watcher must not gate resume')), \
                  patch.object(life,'fingerprint',return_value='digest'),patch.object(life,'container_running',return_value=True), \
                  patch.object(life.subprocess,'Popen') as spawn,patch.object(life,'assert_checkout'), \
                  patch.object(life,'stop_watcher',side_effect=lambda *a:order.append('watcher_stop')):
                 stack.resume()
-            self.assertEqual(order,['stationary_check','resume','stationary_check'])
+            self.assertEqual(order,['resume'])
             runtime.call.assert_called_once_with('resume',pose=data['pose']);spawn.assert_not_called()
             self.assertTrue(stack.started)
 
-    def test_moved_or_changed_map_never_resumes(self):
+    def test_changed_map_never_resumes(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'pose.json';path.write_text(json.dumps(self.data()))
             with patch.object(life,'NavigationRuntime') as runtime:
                 stack=life.StationaryStack(dict(map_id='m'),path)
-                for moved in [True,False]:
-                    with patch.object(life,'validate_stationary',side_effect=RuntimeError('moved') if moved else None,return_value=self.data()), \
-                         patch.object(life,'fingerprint',return_value='changed'):
-                        with self.assertRaises(RuntimeError):stack.resume()
+                with patch.object(life,'fingerprint',return_value='changed'):
+                    with self.assertRaisesRegex(RuntimeError,'地图已改变'):
+                        stack.resume()
                 runtime.return_value.call.assert_not_called()
 
     def test_suspend_saves_actor_snapshot_without_starting_another_ros_node(self):

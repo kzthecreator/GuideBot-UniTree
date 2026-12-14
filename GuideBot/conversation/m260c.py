@@ -954,6 +954,11 @@ class M260CSession(ServiceRealtimeSession):
                     if getattr(self, 'task_wake_pending', False):
                         self._task_wake('listen')
                         return 'wake'
+                    if (completed_reply and heard_audio
+                            and getattr(self, 'enable_listen_wake_after_first_reply', False)):
+                        self.enable_listen_wake_after_first_reply = False
+                        self.task_wake_detector_started = False
+                        self.detect_listen_wake = True
                     rid = None
                     heard_audio = heard_text = uploaded = greeting = False
                     if self.idle_after_reply:
