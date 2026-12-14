@@ -211,7 +211,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
     from navigation_health_turn09 import NavigationHealth
     from motion_interlock import health_error
     nav2_arrival = os.getenv('GUIDEBOT_NAV2_ARRIVAL') == '1'
-    from tour_motion05 import departure_quality, travel_velocity, should_refresh, TRAVEL_SPEED_MPS
+    from tour_motion05 import travel_velocity, should_refresh, TRAVEL_SPEED_MPS
     from speed_limit05 import SessionSpeedLimit
     from arrival_quality03 import cache_usable, confirmed_heading, stationary_history, wrap
     from drift_recovery0704 import RecoveryField as MatchField
@@ -642,7 +642,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                     return results
             return []
 
-        def verify_departure_geometry():
+        def refresh_departure_costmaps():
             nonlocal following
             following = False
             arrival_checkpoint()
@@ -659,52 +659,6 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                     raise RuntimeError('deferred arrival perception refill timeout')
                 deferred_costmap_refresh[0] = False
                 save(deferred_costmap_refresh=False)
-
-            def sample_quality():
-                seen = set()
-                results = []
-                deadline = time.monotonic()+1.
-                while len(results) < 3 and time.monotonic() < deadline:
-                    arrival_checkpoint()
-                    rclpy.spin_once(node, timeout_sec=.03)
-                    quality = departure_quality(scan_map_quality())
-                    message = arrival_scan.get('geometry_message', arrival_scan.get('message'))
-                    stamp = None if message is None else (
-                        message.header.stamp.sec, message.header.stamp.nanosec)
-                    if stamp is not None and stamp not in seen:
-                        seen.add(stamp)
-                        results.append(quality)
-                return results if len(results) == 3 else []
-
-            results = sample_quality()
-            if results and all(item['ok'] for item in results):
-                save(departure_quality=results[-1], departure_geometry_samples=results,
-                     departure_action='matched_no_pose_reset')
-                return False
-            save('checking_departure', departure_quality=results[-1] if results else {},
-                 recovery='departure_relocalization')
-            wait_for_departure_stop()
-            results = sample_quality()
-            if results and all(item['ok'] for item in results):
-                save(departure_quality=results[-1], departure_geometry_samples=results,
-                     departure_action='matched_after_settling_no_pose_reset', recovery='departure_settled')
-                return False
-            crowd_pending[0] = None
-            crowd_transform[0] = None
-            save(departure_action='persistent_mismatch_relocalization',
-                 departure_quality=results[-1] if results else state.get('departure_quality', {}))
-            fix = wait_for_verified_geometry()
-            arrival_checkpoint()
-            if fix.get('applied'):
-                clear_costmaps()
-                if not wait_costmap_update(tick=arrival_checkpoint):
-                    raise RuntimeError('departure costmap update timeout')
-            results = sample_quality()
-            save(departure_quality=results[-1] if results else {}, departure_fix=fix,
-                 departure_geometry_samples=results)
-            if not results or not all(item['ok'] for item in results):
-                raise RuntimeError('departure scan/map mismatch; operator needed')
-            return bool(fix.get('applied'))
 
         def valid_cell(grid, x, y, label):
             ix = math.floor((x-grid.info.origin.position.x)/grid.info.resolution)
@@ -1705,7 +1659,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             if not prepare_file:
                 departure_phase[0] = index == start_index
                 wait_for_departure_stop()
-                verify_departure_geometry()
+                refresh_departure_costmaps()
                 departure_phase[0] = False
             x, y, yaw, _ = current_pose()
             target = point
@@ -1839,8 +1793,6 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             leg_start_pos = (odom['x'], odom['y'])
             blocked_since, resends = None, 0
             leg_restart_n = 0
-            pending_confirmed_arrival = False
-            near_stall_recoveries = 0
             nav2_status = None
             clears, last_clear, reloc_leg = 0, 0., False
             subs, last_sub_t = 0, 0.
@@ -1852,6 +1804,9 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             speed_ema, speed_pos, speed_t = 0., (odom['x'], odom['y']), time.monotonic()
             save('navigating', point=point['id'], index=index+1, total=total,
                  time_limit_s=round(leg_limit, 1), replans=0, start_fix=start_fix)
+            degraded_arrival = None
+            progress_position = last_pos
+            last_translation = last_move
             while not stop_requested:
                 rclpy.spin_once(node, timeout_sec=.02)
                 now = time.monotonic()
@@ -1880,31 +1835,20 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                     last_move, last_pos = now, (odom['x'], odom['y'])
                     last_yaw = odom.get('yaw', 0.)
                 stalled = now-last_move
-                nav_completed = pending_confirmed_arrival
-                pending_confirmed_arrival = False
-                if not nav_completed and result_future.done():
-                    status = result_future.result().status
-                    if status == 6 and leg_restart_n < leg_restarts:
-                        leg_restart_n += 1
-                        length, path_points, approach, initial = \
-                            recover_aborted_goal(goal, leg_restart_n)
-                        goal.pose.header.stamp = node.get_clock().now().to_msg()
-                        if not nav2_arrival:
-                            goal.pose.pose.orientation.z = math.sin(approach/2)
-                            goal.pose.pose.orientation.w = math.cos(approach/2)
-                        result_future = send_goal(goal)
-                        blocked_since, resends = None, 0
-                        clears, last_clear, reloc_leg = 0, 0., False
-                        near_since = None
-                        last_move = time.monotonic()
-                        last_pos = (odom['x'], odom['y'])
-                        last_yaw = odom.get('yaw', 0.)
-                        speed_ema, speed_pos, speed_t = 0., last_pos, last_move
-                        save('navigating', recovery='nav2_restart',
-                             restarts=leg_restart_n, nav2_status=None,
-                             path_length_m=round(length, 2), path_points=path_points,
-                             approach_yaw=round(approach, 3), replans=0)
-                        continue
+                if math.hypot(odom['x']-progress_position[0], odom['y']-progress_position[1]) > .1:
+                    progress_position = (odom['x'], odom['y'])
+                    last_translation = now
+                nav_completed = False
+                status = result_future.result().status if result_future.done() else None
+                if status == 6 and not nav_completed:
+                    following = False
+                    arrival_checkpoint()
+                    save('recovering', recovery='nav2_aborted_waiting_for_stop', nav2_status=status)
+                    remaining = max(0., 10.-(now-last_translation))
+                    spin_until(lambda: False, remaining, arrival_checkpoint)
+                    degraded_arrival = 'nav2_aborted'
+                    break
+                if status is not None and not nav_completed:
                     if status != 4:
                         raise RuntimeError('Nav2 ended with status '+str(status))
                     nav_completed = True
@@ -2024,25 +1968,9 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                     save('navigating', point=point['id'], index=index+1, total=total,
                          cancel_xy=round(near_distance, 2), recovery='cancel_xy')
                     break
-                if not nav2_arrival and stalled > 8. and near_distance is not None and near_distance <= 3.:
-                    # Already stationary near this goal: use the same full
-                    # recovery as arrival, rather than the legacy centimetre
-                    # stall matcher. This never monitors normal walking.
-                    near_stall_recoveries += 1
-                    save('recovering', recovery='near_goal_stall_geometry',
-                         stalled_s=round(stalled, 1), distance_m=near_distance,
-                         near_goal_stall_recoveries=near_stall_recoveries)
-                    resumed = recover_geometry(goal, target, near_stall_recoveries, force_match=True)
-                    pending_confirmed_arrival = resumed is None
-                    if resumed is not None:
-                        result_future = resumed
-                    blocked_since, resends = None, 0
-                    clears, last_clear, reloc_leg = 0, 0., False
-                    near_since = None
-                    last_move = time.monotonic()
-                    last_pos = (odom['x'], odom['y'])
-                    last_yaw = odom.get('yaw', 0.)
-                    continue
+                if blocked_for >= 10. or now-last_translation >= 10.:
+                    degraded_arrival = 'obstacle_blocked' if blocked_for >= 10. else 'no_translation'
+                    break
                 if should_refresh(stalled,blocked_for,blocked,clears,last_clear,now):
                     events = clear_costmaps()
                     wait_costmap_update()
@@ -2179,6 +2107,36 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                 distance = math.hypot(gx-target['x'], gy-target['y'])
             except Exception:
                 distance = None
+            if degraded_arrival is not None:
+                arrival_checkpoint()
+                if not result_future.done():
+                    cancellation = goal_handle.cancel_goal_async()
+                    if not spin_until(cancellation.done, 2., arrival_checkpoint):
+                        raise RuntimeError('blocked arrival goal cancellation timeout')
+                    if not spin_until(result_future.done, 2., arrival_checkpoint):
+                        raise RuntimeError('blocked arrival goal did not stop')
+                wait_for_departure_stop(stage='checking_arrival', arrival=True)
+                arrival_stopped[0] = time.monotonic()
+                crowd_pending[0] = None
+                crowd_recheck[0] = None
+                save('presenting', arrival_policy='blocked_in_place',
+                     blocked_arrival_reason=degraded_arrival, arrival_target_yaw=point['yaw'],
+                     arrival_turn_status='turning')
+                try:
+                    align(point['yaw'], 12., local_reference=True)
+                    save(arrival_turn_status='completed')
+                except RuntimeError as exc:
+                    if str(exc) not in ('alignment blocked; operator needed',
+                                        'alignment timed out before reaching its heading',
+                                        'alignment made no odometry progress for 8 seconds; stopped'):
+                        raise
+                    save(arrival_turn_status='incomplete', arrival_turn_reason=str(exc))
+                wait_for_departure_stop(stage='checking_arrival', arrival=True)
+                gx, gy, yaw, _ = current_pose()
+                distance = math.hypot(gx-point['x'], gy-point['y'])
+                save(arrival_pose=dict(x=gx, y=gy, yaw=yaw), distance_m=distance,
+                     arrival_yaw_error_rad=wrap(point['yaw']-yaw),
+                     arrival_position_verified=False)
             arrived_wall = time.time()
             save('presenting',
                  point=point['id'], index=index+1, total=total,
@@ -2194,7 +2152,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
             source = None
             final_yaw = None
             left = None
-            if crowd_mode != 'off':
+            if degraded_arrival is None and crowd_mode != 'off':
                 if crowd_mode == 'apply':
                     try:
                         reference = map_odom_pose()
@@ -2281,7 +2239,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                             save('presenting', point=point['id'], index=index+1, total=total,
                                  distance_m=distance, crowd_turn='blocked',
                                  crowd_source=source, arrival_turn_status='blocked')
-            if not nav2_arrival and crowd_mode == 'off':
+            if degraded_arrival is None and not nav2_arrival and crowd_mode == 'off':
                 final_yaw = point['yaw']
                 source = 'recorded_yaw'
                 needs_turn = abs(wrap(final_yaw-current_pose()[2])) > .2
@@ -2292,7 +2250,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                     left, _ = align(final_yaw, 30., local_reference=True)
                     save(arrival_turn_status='completed', arrival_yaw_error_rad=left)
             correction_pressed = False
-            if not nav2_arrival:
+            if degraded_arrival is None and not nav2_arrival:
                 distance, final_yaw, correction_pressed = finish_station_after_turn(
                     goal, target, final_yaw, source)
             if state.get('crowd_source') == 'crowd_recheck':
@@ -2300,7 +2258,7 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                 crowd = state['crowd_recheck_result']
             pressed = pressed or correction_pressed
             save(arrival_validation_pending=False)
-            if crowd_mode != 'off':
+            if degraded_arrival is None and crowd_mode != 'off':
                 entry = dict(run=run_tag, point=point['id'], index=index+1,
                              audience_observation=crowd,
                              detector='070401', tour_variant='070401', sample_phase='approach_prefetch',

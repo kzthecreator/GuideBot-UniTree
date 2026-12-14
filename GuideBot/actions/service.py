@@ -206,7 +206,7 @@ class GestureService:
                         self.mode, self.speaking_response = 'navigation', None
                         self._emit('gesture.mode', mode=self.mode, reason=reason)
                         self._emit('gesture.navigation_ready', response_id=rid)
-                    elif reason == 'tour_answer_interrupted':
+                    elif reason in {'tour_answer_interrupted', 'consultation_listening'}:
                         self._listen(reason)
                     elif rid == self.speaking_response:
                         if reason == 'tour_segment_handoff':

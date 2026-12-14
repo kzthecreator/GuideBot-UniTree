@@ -55,7 +55,8 @@ class ResidentAudio:
             from .localvqe import installation
             threads=options.get('aec_threads',1)
             if self.echo is None:
-                self.echo=PlaybackEcho(delay_ms=0,model=installation()/'models'/MODEL,threads=threads)
+                self.echo=PlaybackEcho(delay_ms=0,
+                                       model=installation()/'models'/MODEL,threads=threads)
                 self.echo_threads=threads
             elif threads!=self.echo_threads:raise ValueError('AEC threads changed during competition')
             self.echo.reset_stage()

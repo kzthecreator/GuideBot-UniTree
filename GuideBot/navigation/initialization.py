@@ -159,14 +159,14 @@ def select_initial_point(task, prompt=None):
 
 
 def initialize_navigation(config, task=None):
-    print('检查已手动启动的导航栈与RViz……',flush=True)
+    print('检查已手动启动的导航栈……',flush=True)
     require_navigation(config['map_id'])
-    require_rviz()
     print('请选择机器人实际所在点：此操作只设置地图中的位置估计，不会将机器人移动到该点。请保持机器人静止。',flush=True)
     while True:
         point = select_initial_point(task)
         try:
             if point is None:
+                require_rviz()
                 wait_pose_confirmation()
                 pose = read_pose()
                 print('已确认手动定位具有新鲜map→base_link反馈；请在RViz核对物理位置。',flush=True)

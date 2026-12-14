@@ -1,12 +1,16 @@
 """Task navigation facade over the frozen 05 file protocol and explicit itinerary."""
 import json
 import math
+import os
 from pathlib import Path
 import queue
+import signal
+import subprocess
 import threading
 import uuid
 
 from GuideBot.configuration import REPO
+from GuideBot.navigation.stack import nav_environment
 
 
 def itinerary(task=None):
@@ -170,7 +174,7 @@ class Navigator:
         self.route=route
         options=dict(route=str(route),stations=[dict(navigation_id=point_id,point_id=point_id)],
                      runner='tour_integrated_05.py', deferred_departure=deferred,
-                     nav2_arrival=self.nav2_arrival)
+                     nav2_arrival=self.nav2_arrival, rviz=True)
         self.driver=IntegratedNavigator(options,lambda kind,**fields:self.events.put((kind,fields)),self.directory/('leg-'+str(self.progress+1)))
         self.leg_token=uuid.uuid4().hex
         self.driver.go_to(point_id,self.leg_token)
@@ -212,6 +216,45 @@ class Navigator:
             if item['error'] is not None:raise item['error']
         self.retired=[]
 
+    def _open_rviz(self, point_id, directory, name):
+        from GuideBot.navigation.stack import NAV
+        env = nav_environment()
+        if not env.get('DISPLAY'):
+            print(f'[RViz] 前往 {point_id}。如需查看，请在启用 X11 转发的终端运行 main.py。', flush=True)
+            return None
+        log = directory / 'rviz.log'
+        try:
+            with log.open('w') as output:
+                process = subprocess.Popen(['bash', str(NAV/'scripts/run_rviz_viewer.sh')],
+                    stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
+                    env=dict(env, GUIDEBOT_RVIZ_CONTAINER=name))
+        except OSError as error:
+            print(f'[RViz] 启动失败 {error}', flush=True)
+            return None
+        print(f'[RViz] 前往 {point_id}，正在打开窗口。日志 {log}', flush=True)
+        return process
+
+    def _close_rviz(self, process, name):
+        try:
+            if process.poll() is None:
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+                try:
+                    process.wait(timeout=1)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=1)
+            result = subprocess.run(['docker', 'rm', '-f', name], capture_output=True,
+                                    text=True, timeout=3)
+            if result.returncode and 'No such container' not in result.stderr:
+                raise RuntimeError(result.stderr.strip())
+        except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
+            print(f'[RViz] 关闭失败 {error}', flush=True)
+            return
+        print('[RViz] 本段查看窗口已关闭。', flush=True)
+
     def _navigate_leg(self, point_id, ownership_released=False, load_arrival=None):
         from GuideBot.navigation.nav2_05 import IntegratedNavigator,NAV
         if self.stopping.is_set():raise InterruptedError('Navigation cancelled')
@@ -219,6 +262,8 @@ class Navigator:
             raise ValueError('Navigation must follow the task itinerary')
         if self.before_move and not ownership_released:self.before_move()
         success=False
+        viewer = None
+        viewer_name = 'guidebot-rviz-' + str(os.getuid()) + '-' + uuid.uuid4().hex
         try:
             if self.preparation is None:
                 self._parallel(release_upper_body=self.release_upper_body if self.release else None, resume_navigation=self.lifecycle.resume)
@@ -232,6 +277,8 @@ class Navigator:
                 try:kind,fields=self.events.get(timeout=.1)
                 except queue.Empty:continue
                 if kind=='fault':raise RuntimeError(fields['reason'])
+                if kind == 'rviz_ready' and fields.get('task_id') == token:
+                    viewer = self._open_rviz(point_id, self.driver.directory, viewer_name)
                 if kind == 'departure_blocked':
                     self.lifecycle.emit(
                         'navigation.departure_blocked', **fields,
@@ -239,6 +286,9 @@ class Navigator:
                 if kind=='arrived' and fields.get('task_id')==token and fields.get('point_id')==point_id:
                     self.lifecycle.emit('navigation.arrived_confirmed',point=point_id)
                     self._timed('stop_navigation_bridge',self.driver.finish_and_wait)
+                    if viewer is not None:
+                        self._close_rviz(viewer, viewer_name)
+                        viewer = None
                     self._parallel(park_navigation=lambda:self.lifecycle.suspend(point_id), acquire_upper_body=self.acquire,
                                    load_fixed_actions=load_arrival)
                     self.lifecycle.emit('navigation.arrival_handoff_ready',point=point_id)
@@ -250,7 +300,10 @@ class Navigator:
                 self._retire(self.driver,self.route)
                 self.driver=None;self.route=None
             else:
-                if self.driver is not None:self.driver.cancel_and_wait()
+                try:
+                    if self.driver is not None:self.driver.cancel_and_wait()
+                finally:
+                    if viewer is not None:self._close_rviz(viewer, viewer_name)
                 if self.route is not None:self.route.unlink(missing_ok=True)
             if not success:self.lifecycle.close()
             self.preparation=None

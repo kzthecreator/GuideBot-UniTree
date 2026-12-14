@@ -1,0 +1,22 @@
+{
+  "id": "guide_point1_narration",
+  "status": "ready",
+  "source": "ae3c9ea guide_point1_sandbox",
+  "voice_source": {
+    "provider": "qwen",
+    "model": "qwen-audio-3.1-realtime-flash",
+    "voice": "longanqian_v3.1",
+    "speech_rate": 1.1,
+    "sample_rate": 24000,
+    "response_format": "wav"
+  },
+  "audio": "audio.wav",
+  "text": "text.txt",
+  "timestamps": "timestamps.json",
+  "actions": "actions.json",
+  "audio_sha256": "aec0c5086f4d44b8474f15b3009ccf0929addabb42d47f6be54ca5941829fdc3",
+  "text_sha256": "0d39a046c0b9a0cad8ad38e51e5dcd4ae019a02b211c59e56c0db5d32de4da63",
+  "timestamps_sha256": "6e234346f2897909f539c792a9bd2136473549f2de6bf621aed9c327d7efe10c",
+  "actions_sha256": "107650779bfa14564c407f3c1e480f4f6c9aa6575e0ed1c7317f6a43121806ec",
+  "action_signature": "c57d8a921fefa263411a0ed822aca165a22b6afdc82315f722efb60390ce84a9"
+}

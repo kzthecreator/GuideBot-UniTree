@@ -22,7 +22,7 @@ from GuideBot.asset_store import AssetStore
 from GuideBot.configuration import REPO
 from GuideBot.task.guide.registration import atomic_json
 from GuideBot.task.guide.function_resume import FunctionResumeMixin
-from GuideBot.task.guide.qwen import QwenTourSession
+from GuideBot.task.guide.qwen import QwenLocalResumeSession, QwenTourSession
 
 SCENES={1:'guide_point1_sandbox',2:'guide_point2_company_wall'}
 
@@ -81,6 +81,7 @@ class SimulatedDialogue:
 
 class SimulatedTrial(TrialSession):
     background_qwen = False
+    repeat_unanswered_question = False
     simulation_pause=2.0
 
     @asynccontextmanager
@@ -94,6 +95,45 @@ class SimulatedTrial(TrialSession):
         return '模拟实验就绪：说“小波小波”打断；Enter只标记，模拟等待后自动续讲。'
 
 
+class AecWakeTrial(SimulatedTrial):
+    mark_only = False
+    stopped_at = None
+
+    def _ready_message(self):
+        return 'AEC 唤醒实验就绪。Enter 标记后请说“小波小波”。'
+
+    def _detect_wake(self, pcm):
+        detected = super()._detect_wake(pcm)
+        if detected and self.mark_only:
+            self.report('experiment.wake_hit', '已识别“小波小波”，继续播放。')
+            return False
+        return detected
+
+    async def _wake_tour(self, ws, state, rid, source):
+        self.stopped_at = None
+        await super()._wake_tour(ws, state, rid, source)
+
+    def _playback_event(self, kind, **details):
+        super()._playback_event(kind, **details)
+        if kind == 'playback.stopped' and details.get('reason') == 'tour_question_begin':
+            self.stopped_at = details['stop_finished']
+
+    async def _turns(self, ws, state):
+        if state != 'listen':
+            return await super()._turns(ws, state)
+        deadline = time.monotonic() + 3
+        while not self.stopping.is_set():
+            if self.stopped_at is not None:
+                if time.monotonic() >= self.stopped_at + 1:
+                    self.report('experiment.aec_resume', '停播已满 1 秒，恢复讲稿。')
+                    await self._finish_question()
+                    return 'wake'
+            elif time.monotonic() >= deadline:
+                raise RuntimeError('等待停播确认超时')
+            await asyncio.sleep(.01)
+        return 'wake'
+
+
 def build_trial(args,directory):
     from GuideBot.task.guide.assets import wav_info
     from GuideBot.conversation.m260c import audio_settings
@@ -102,31 +142,35 @@ def build_trial(args,directory):
     if args.mode=='real':
         from GuideBot.conversation.providers.qwen.session import settings
         prepared=apply_audio(settings({'prompt_task':'guide'}))
-        cls=TrialSession
+        cls=QwenLocalResumeSession if args.local_resume else TrialSession
     else:
         # Read local voice/DSP settings, never load credentials in simulation.
         cfg=json.loads((REPO/'GuideBot/conversation/providers/qwen/config/realtime.json').read_text())
         prepared=apply_audio(dict(cfg,secret='local-simulation-only',audio=audio_settings(),
                                   knowledge='',greeting=False,lead_ms=0))
-        cls=SimulatedTrial
+        cls=AecWakeTrial if args.mode in {'aec-resume', 'aec-mark'} else SimulatedTrial
     for flag,target in [('control','serial'),('data','data_serial')]:
         if getattr(args,flag):prepared['audio'][target]=getattr(args,flag)
     profile=REPO/'GuideBot/task/guide/providers/qwen/prompt.md'
     tools=json.loads((profile.parent/'skills.json').read_text())['tools']
-    if 'tour_resume' not in tools:raise ValueError('导览实验需要tour_resume技能')
-    from GuideBot.task.guide.skills import resume_tool
-    resume_tool('qwen')
+    if not args.local_resume:
+        if 'tour_resume' not in tools:raise ValueError('导览实验需要tour_resume技能')
+        from GuideBot.task.guide.skills import resume_tool
+        resume_tool('qwen')
     prepared['enable_search']='search' in tools and prepared.get('enable_search',False)
     bundle=dict(definition=dict(bundle_id='wake-repeat-trial',points=[dict(id=key,name=asset['id'],
         script=asset['text'],segments=[dict(key=key,text=asset['text'],start=0,end=len(asset['text']))])]),
         path=asset['path'],max_duration_s=600,
         audio={key:wav_info(asset['audio'].read_bytes(),max_duration_s=600)},audio_paths={key:asset['audio']})
-    session=cls(prepared['secret'],directory,bundle,profile.read_text(),
+    prompt = profile.read_text()
+    session=cls(prepared['secret'],directory,bundle,prompt,
         '当前点位：{point_name}\n当前讲稿：{script}',scene_assets={key:asset},qwen=prepared,
+        resume_mode='hybrid' if args.local_resume else 'legacy',
         gestures=False,timestamps=False,diagnose_audio=True,chunk_ms=200,
         gain=args.gain,force_submit=configuration()['endpointing']['mode']=='local_vad' if args.mode=='real' else False)
     session.gesture_cache_status=None
     if args.mode=='simulate':session.simulation_pause=args.pause
+    if args.mode=='aec-mark':session.mark_only=True
     return session,asset
 
 
@@ -152,9 +196,10 @@ def main(argv=None, *, dialogue_only=False):
     if dialogue_only:
         parser.set_defaults(mode='real', pause=2.)
     else:
-        parser.add_argument('--mode',choices=('simulate','real'),default='simulate',
-            help='simulate：本地模拟回复；real：真实Qwen问答及函数规划续播')
+        parser.add_argument('--mode',choices=('simulate','real','aec-resume','aec-mark'),default='simulate',
+            help='aec-resume 命中停播一秒再续讲，aec-mark 命中只打印。simulate 模拟问答，real 使用 Qwen')
         parser.add_argument('--pause',type=float,default=2.,help='模拟回答等待秒数，默认2；真实模式忽略')
+    parser.add_argument('--local-resume', action='store_true', help='Point 2 真实 Qwen 问答，本地选续讲切点')
     parser.add_argument('--gain',type=float,default=float(os.getenv('G1_SPEAKER_GAIN','1.5')))
     parser.add_argument('--control',help='M260C控制串口')
     parser.add_argument('--data',help='M260C原始音频串口')
@@ -172,9 +217,15 @@ def main(argv=None, *, dialogue_only=False):
                     args.point = int(choice)
         except (EOFError, KeyboardInterrupt):
             return 0
-    print('播放point{}，模式{}；识别到“小波小波”才打断。'.format(args.point,args.mode),flush=True)
+    if args.local_resume and (args.point != 2 or args.mode != 'real'):
+        parser.error('--local-resume 需要 Point 2 真实问答模式')
+    behavior = '识别到“小波小波”时只打印命中' if args.mode == 'aec-mark' else '识别到“小波小波”才打断'
+    print(f'播放 point{args.point}，模式 {args.mode}。{behavior}。',flush=True)
     print('播放中空Enter标记双词，输入 single 再按Enter标记单词，输入 stop 结束。',flush=True)
-    if args.mode=='real':print('真实模式会连接Qwen：打断后请提问，模型回答并选择续播点。',flush=True)
+    if args.local_resume:
+        print('真实 Qwen 问答，本地锁定续讲切点。', flush=True)
+    elif args.mode=='real':
+        print('真实模式会连接Qwen：打断后请提问，模型回答并选择续播点。',flush=True)
     try:
         answer=input('按Enter授权加载模型、录音和播放；Ctrl+C取消：')
         if answer.strip():return 0
@@ -184,7 +235,7 @@ def main(argv=None, *, dialogue_only=False):
     directory=directory.expanduser().resolve();directory.mkdir(parents=True,exist_ok=False)
     session=None;markers=[];reason='error';result={};status=1
     metadata=dict(experiment='repeated-tour-wake',point=args.point,mode=args.mode,
-        cloud=args.mode=='real',wake_words=list(TrialSession.interrupt_wake_words),speaker_chunk_ms=200,simulate_pause_s=args.pause,
+        cloud=args.mode=='real',local_resume=args.local_resume,wake_words=list(TrialSession.interrupt_wake_words),speaker_chunk_ms=200,simulate_pause_s=args.pause,
         speaker_gain=args.gain,speaker_volume=100,
         enter_semantics='mark about-to-speak only; never requests wake or resume',markers=markers)
     atomic_json(directory/'experiment.json',metadata)

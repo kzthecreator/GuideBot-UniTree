@@ -1,18 +1,14 @@
-"""Competition task 1: greeting, sandbox consultation and listening-only transition."""
-from contextlib import nullcontext
-
+"""Competition task 1 welcomes visitors and hosts the sandbox consultation."""
 from GuideBot.task.context import TaskOutcome
 
 
 def run(context):
     context.conversation.wait_wake('consultant')
-    prepare = getattr(type(context.conversation), 'prepare_consultation', None)
-    with prepare(context.conversation) if prepare is not None else nullcontext():
-        context.conversation.play(context.assets.get('consultant_point0_welcome'))
-        if getattr(getattr(context.conversation, 'owner', None), 'shared_transport', None) is not None:
-            arrival = context.assets.get('consultant_point1_arrival')
-            context.navigation.navigate('point1', load_arrival=lambda: context.conversation.preload_recording(arrival))
-        else:
-            context.navigation.navigate('point1')
-        context.conversation.questions_until_wake('consultant')
+    context.conversation.play(context.assets.get('guide_point0_welcome'))
+    narration = context.assets.get('guide_point1_narration')
+    if getattr(getattr(context.conversation, 'owner', None), 'shared_transport', None) is not None:
+        context.navigation.navigate('point1', load_arrival=lambda: context.conversation.preload_recording(narration))
+    else:
+        context.navigation.navigate('point1')
+    context.conversation.narrate_then_consult(narration)
     return TaskOutcome(next_task=2)

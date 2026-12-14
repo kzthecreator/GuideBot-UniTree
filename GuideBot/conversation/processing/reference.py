@@ -10,7 +10,7 @@ REFERENCE_QUEUE_BLOCKS = 32
 
 
 class PlaybackEcho(LocalVQEEcho):
-    """Zero-delay streaming AEC with a fresh processor after speaker stops."""
+    """Streaming AEC with a fresh processor after speaker stops."""
 
     def __init__(self, *args, on_event=None, **kwargs):
         super().__init__(*args, **kwargs)

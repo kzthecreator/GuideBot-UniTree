@@ -25,8 +25,8 @@ class CompetitionTasksTests(unittest.TestCase):
         nav=SimpleNamespace(navigate=lambda point:events.append(('navigate',point)))
         speech=SimpleNamespace(wait_wake=lambda task:events.append(('wake',task)),
             play=lambda asset:events.append(('play',asset)),
-            questions_until_wake=lambda task:events.append(('questions',task)),
-            guide=lambda first,second,navigation:events.extend([('guide',first),('navigate','point2'),('guide',second)]))
+            narrate_then_consult=lambda asset:events.extend([('play',asset),('questions','consultant')]),
+            guide=lambda asset,navigation:events.extend([('navigate','point2'),('guide',asset)]))
         context=TaskContext(nav,speech,SimpleNamespace(get=lambda key:key),lambda *a,**kw:None,stopping=threading.Event())
         return context,events
 
@@ -34,8 +34,9 @@ class CompetitionTasksTests(unittest.TestCase):
         context,events=self.context()
         result=TaskRunner(context).run()
         self.assertIsNone(result.next_task)
-        self.assertEqual(events,[('wake','consultant'),('play','consultant_point0_welcome'),
-            ('navigate','point1'),('questions','consultant'),('guide','guide_point1_sandbox'),('navigate','point2'),
+        self.assertEqual(events,[('wake','consultant'),('play','guide_point0_welcome'),
+            ('navigate','point1'),('play','guide_point1_narration'),('questions','consultant'),
+            ('play','guide_point2_departure'),('navigate','point2'),
             ('guide','guide_point2_company_wall'),('play','elevator_point3_departure'),('navigate','point3')])
 
     def test_standalone_does_not_travel_to_start_or_run_next_task(self):
@@ -53,7 +54,7 @@ class CompetitionTasksTests(unittest.TestCase):
         context,events=self.context()
         context.navigation.navigate=Mock(side_effect=RuntimeError('navigation failed'))
         with self.assertRaises(RuntimeError):TaskRunner(context).run()
-        self.assertEqual(events,[('wake','consultant'),('play','consultant_point0_welcome')])
+        self.assertEqual(events,[('wake','consultant'),('play','guide_point0_welcome')])
 
     def test_navigation_only_validates_selected_itinerary(self):
         config=dict(map_id='test',waypoints=dict(point2=dict(x=0.,y=1.,yaw=0.,audience_yaw=0.)))
@@ -68,8 +69,8 @@ class CompetitionTasksTests(unittest.TestCase):
     def test_placeholders_fail_before_device_or_cloud_construction(self):
         # Operator-prepared assets must not make this placeholder fixture pass.
         with patch.object(AssetStore, 'get', side_effect=ValueError(
-                'consultant_point0_welcome: 请配置')):
-            with self.assertRaisesRegex(ValueError,'consultant_point0_welcome'):
+                'guide_point0_welcome: 请配置')):
+            with self.assertRaisesRegex(ValueError,'guide_point0_welcome'):
                 preflight(dict(task=1,voice_provider='qwen'))
 
     def test_main_flag_keeps_configurable_action_backend(self):
@@ -142,7 +143,7 @@ class ThreeProviderGuideTests(unittest.TestCase):
     def test_all_three_construct_shared_function_resume_without_models(self):
         import tempfile
         from GuideBot.task.runtime import TaskConversation
-        first=AssetStore().get('guide_point1_sandbox');second=AssetStore().get('guide_point2_company_wall')
+        second=AssetStore().get('guide_point2_company_wall')
         for provider in ('qwen','stepfun','doubao'):
             with self.subTest(provider=provider),tempfile.TemporaryDirectory() as directory:
                 owner=SimpleNamespace(options=dict(voice_provider=provider),directory=Path(directory),gesture_factory=None)
@@ -150,9 +151,9 @@ class ThreeProviderGuideTests(unittest.TestCase):
                 prepared=dict(secret='test-only',instructions='task prompt',knowledge='facts',vector_store_id=None,
                     audio={},voice='longanqian_v3.1' if provider=='qwen' else 'jingdiannvsheng',speech_rate=1.,lead_ms=0,greeting=False)
                 captured=[]
-                conversation._run=lambda session,event:captured.append(session)
+                conversation._run=lambda session,event,**kwargs:captured.append(session)
                 with patch.object(conversation,'_options',return_value=(owner.options,prepared)),patch('GuideBot.conversation.m260c.WakeWord') as wake_factory:
-                    conversation.guide(first,second,Mock())
+                    conversation.guide(second,Mock())
                 self.assertEqual(wake_factory.call_args.args[0]['wake_words'], ['小波小波'])
                 self.assertNotIn('wake_hotwords', wake_factory.call_args.args[0])
                 self.assertNotIn('wake_max_keyword_gap_ms', wake_factory.call_args.args[0])
@@ -245,7 +246,8 @@ class CompetitionHostReadinessTests(unittest.TestCase):
                 return transport
             owner = CompetitionSession(dict(task=2,gesture_backend='simulated'),
                 root/'session', dict(navigation={}), factory)
-            with patch('GuideBot.task.runtime.Navigator'), patch('GuideBot.task.runtime.TaskRunner') as runner:
+            with patch('GuideBot.task.runtime.Navigator', return_value=Mock(close=Mock())) as navigator, \
+                    patch('GuideBot.task.runtime.TaskRunner') as runner:
                 runner.return_value.run.side_effect = lambda: release.wait(3)
                 try:
                     owner.start()
@@ -254,4 +256,12 @@ class CompetitionHostReadinessTests(unittest.TestCase):
                         session_id='fixture',generation=1), 1))
                 finally:
                     release.set()
-                    owner.stop()
+                    owner.thread.join(5)
+                    try:
+                        self.assertFalse(owner.thread.is_alive())
+                        navigator.return_value.close.assert_called_once_with()
+                        self.assertEqual(owner.errors, [])
+                        log = (root/'session'/'task-events.jsonl').read_text()
+                        self.assertIn('"event": "cleanup.finished"', log)
+                    finally:
+                        owner.stop()

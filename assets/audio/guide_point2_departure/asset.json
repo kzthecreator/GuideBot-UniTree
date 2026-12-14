@@ -1,0 +1,40 @@
+{
+  "id": "guide_point2_departure",
+  "voice_source": {
+    "provider": "qwen",
+    "settings": {
+      "voice": "longanqian_v3.1",
+      "speech_rate": 1.0,
+      "turn_mode": "smart_turn_v2",
+      "consultant_timeouts": {
+        "commit_s": 5,
+        "first_response_s": 25,
+        "later_response_s": 12,
+        "content_s": 25,
+        "search_s": 60
+      },
+      "enable_search": true,
+      "answer_after_final_asr": false,
+      "final_asr_timeout_s": 5,
+      "vocabulary": {
+        "香洲创港中心": 50
+      },
+      "max_history_turns": 50,
+      "consultant_fact_routing": false,
+      "voiceprint_enrollment": {
+        "enabled": true,
+        "single_visitor": true
+      }
+    }
+  },
+  "status": "ready",
+  "audio_sha256": "d65124a7744911b2350c53fd434ebd49a21c9279b25f28f9f058a001300debb7",
+  "text_sha256": "83db0695404f8c60f25e6dd446a6b18070da0013f8387afefe591b42d2dc8a12",
+  "audio": "audio.wav",
+  "text": "text.txt",
+  "timestamps": "timestamps.json",
+  "actions": "actions.json",
+  "timestamps_sha256": "403b2db5794d38c11e6804eb631db83549eec261e809b86875cc5cfb7b7c4cd6",
+  "actions_sha256": "f9434843baec88688e85709f8858fc724aa91b83f82702f0716dd59f42f9b015",
+  "action_signature": "c57d8a921fefa263411a0ed822aca165a22b6afdc82315f722efb60390ce84a9"
+}

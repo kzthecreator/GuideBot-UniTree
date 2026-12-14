@@ -1,19 +1,18 @@
 """05-only departure tolerance and slow travel policy; no ROS or hardware I/O."""
 import math
 
-TRAVEL_SPEED_MPS=.4
+TRAVEL_SPEED_MPS=.8
 
 
 def departure_quality(q):
     result=dict(q)
-    numeric=[q.get(k) for k in ('score','inliers','unknown','points')]
+    numeric=[q.get(k) for k in ('score','inliers','points')]
     accepted=(all(isinstance(v,(int,float)) and math.isfinite(v) for v in numeric)
               and q.get('footprint_clear') is True and q['points']>=120
-              and 0<=q['score']<=1.5 and .85<=q['inliers']<=1.
-              and 0<=q['unknown']<=.08)
-    result.update(ok=bool(accepted),departure_unknown_limit=.08)
+              and 0<=q['score']<=1.5 and .85<=q['inliers']<=1.)
+    result.update(ok=bool(accepted))
     if accepted and not q.get('ok'):
-        result.update(reason='departure_unknown_within_05_limit',raw_geometry_ok=False)
+        result.update(reason='departure_geometry_accepted',raw_geometry_ok=False)
     return result
 
 

@@ -7,7 +7,7 @@
     "tour_resume": {
       "type": "function",
       "name": "tour_resume",
-      "description": "先用context查询从本点开头到打断位置的已讲文本；用plan提交标点边界开始、且不晚于打断位置的续讲原文。",
+      "description": "先用context查询已讲文本，再用plan提交从标点边界开始且不晚于打断位置的续讲原文。等待plan成功后才开口回答并衔接续讲。",
       "parameters": {
         "type": "object",
         "properties": {

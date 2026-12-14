@@ -16,6 +16,7 @@ import uuid
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from GuideBot.configuration import REPO
 from GuideBot.navigation.assets import ASSETS, MAPS, active_map, atomic_json, map_identity
+from GuideBot.navigation import browser_monitor
 from tools.navigation.common import NAV, STATE, container_running, nav_environment, run, tool_lock
 
 
@@ -82,8 +83,12 @@ def main():
     args=parser.parse_args()
     if not re.fullmatch('[A-Za-z0-9_-]+',args.name):parser.error('地图名仅允许字母、数字、下划线和短横线')
     with tool_lock():
+        monitor = browser_monitor.current()
         for name in ('guidebot-nav-guard','guidebot-mapping','guidebot-nav-preview','guidebot-nav-preview-04'):
-            if container_running(name):raise RuntimeError('请先在原终端停止 '+name+'；建图不能与旧定位同时运行')
+            if container_running(name):
+                hint = ('。保留已打开的浏览器 RViz，然后重新运行本命令' if monitor
+                        else '。停止后可在支持 X11 的终端用本命令加 --rviz 监看')
+                raise RuntimeError('请先在原终端停止 '+name+hint)
         if args.rviz and not os.environ.get('DISPLAY'):raise RuntimeError('--rviz请在SSH X11转发终端使用')
         try:old=active_map()
         except FileNotFoundError:old=None
@@ -118,6 +123,11 @@ def main():
                 time.sleep(.25)
             else:raise RuntimeError('建图容器启动超时')
             if args.rviz:rviz,auth=open_rviz()
+            elif monitor:
+                directory, _ = monitor
+                print('建图监看可继续使用已有浏览器 RViz。连接地址文件 '+str(directory/'url'))
+            else:
+                print('需要图形监看时，可在支持 X11 的终端用 --rviz 启动本工具。')
             print('建图中：自行移动覆盖所需区域，推荐回到起点闭环。Ctrl+C放弃，不替换旧地图。')
             while True:
                 answer=input('确认地图完整后按Enter保存并替换；q放弃：').strip()

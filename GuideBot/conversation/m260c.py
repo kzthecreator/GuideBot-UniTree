@@ -713,19 +713,28 @@ class M260CSession(ServiceRealtimeSession):
     def _resume_transition(self, reply_text):
         return None
 
+    async def _play_resume_fallback(self, spoken_reply):
+        pass
+
     async def _finish_question(self):
         self._finish_speech_marks('question_finished_without_reply')
 
     def _question_cancelled(self):
         return False
 
+    def _make_wait_prompt(self):
+        return None
+
     async def _turns(self, ws, state):
+        wait_prompt = self._make_wait_prompt() if state == 'listen' else None
         rid = None
         heard_audio = heard_text = uploaded = False
         awaiting_reply = False
         greeting = transition = False
         completed_reply = False
         reply_parts = []
+        spoken_replies = {}
+        last_audio_id = None
         resume_at = None
         next_upload = 0.0
         deadline = None
@@ -775,6 +784,8 @@ class M260CSession(ServiceRealtimeSession):
                         raise
                     receiver = asyncio.create_task(ws.recv())
                     kind = event['type']
+                    if wait_prompt is not None:
+                        wait_prompt.observe(event, self.loop.time())
                     if kind == 'response.function_call_arguments.done' and state in {'listen', 'reply'}:
                         await self._handle_tool_calls(ws, event.get('items', []))
                         if event.get('pending_search'):
@@ -874,6 +885,8 @@ class M260CSession(ServiceRealtimeSession):
                                     event.get('delta') or event.get('text')):
                                 marks.reply(rid)
                             if kind == 'response.output_audio.delta' and event.get('delta'):
+                                if self.idle_after_reply:
+                                    last_audio_id = event.get('response_id') or rid
                                 if not heard_audio:
                                     if reply_timeouts:
                                         playback_start_deadline = self.loop.time() + 25
@@ -889,6 +902,13 @@ class M260CSession(ServiceRealtimeSession):
                                 reply_parts.append(event['delta'])
                                 self.on_event(dict(type='response.audio_transcript.delta', response_id=rid,
                                                    delta=event['delta']))
+                            if self.idle_after_reply and event.get('spoken'):
+                                spoken_id = event.get('response_id') or rid
+                                if kind == 'response.output_text.done' and event.get('text'):
+                                    spoken_replies[spoken_id] = event['text']
+                                elif kind == 'response.output_text.delta':
+                                    spoken_replies[spoken_id] = (spoken_replies.get(spoken_id, '')
+                                                                 + event.get('delta', ''))
                             if not heard_text and kind.startswith('response.output_text.') and (
                                     event.get('text') or event.get('delta')):
                                 heard_text = True
@@ -915,11 +935,15 @@ class M260CSession(ServiceRealtimeSession):
                           and state == 'listen' and awaiting_reply
                           and (getattr(self, 'force_submit', False) or reply_timeouts)):
                         self.report('doubao.no_reply', '云端结束本轮但未返回可见回复，重新开放收听。')
+                        if self.idle_after_reply:
+                            await self._play_resume_fallback('')
                         await self._finish_question()
                         if reply_timeouts:
                             raise ReopenAudioDialogue('no_reply')
                         return 'wake' if self.idle_after_reply else 'listen'
 
+                if wait_prompt is not None and state in {'listen', 'reply'}:
+                    wait_prompt.tick(self.loop.time())
                 if playback_start_deadline is not None:
                     if rid in getattr(self, 'playback_starts', {}):
                         playback_start_deadline = None
@@ -943,6 +967,10 @@ class M260CSession(ServiceRealtimeSession):
                             self.report('doubao.resume_transition', bridge, response_id=rid)
                             await self._send_event(ws, 'speech_text_buffer.commit', text=bridge)
                             continue
+                        spoken = spoken_replies.get(last_audio_id, '') if completed_reply else ''
+                        await self._play_resume_fallback(spoken)
+                        spoken_replies.clear()
+                        last_audio_id = None
                         state = 'narration_pause'
                         resume_at = self.loop.time() + getattr(self, 'resume_pause_s', 1.0)
                     else:
@@ -984,6 +1012,8 @@ class M260CSession(ServiceRealtimeSession):
                     if self.idle_after_reply and state == 'listen':
                         self.report('doubao.question_timeout', '未识别到问题，恢复导览。')
                     self._interrupt(rid, 'doubao_reply_timeout')
+                    if self.idle_after_reply and (awaiting_reply or state == 'reply'):
+                        await self._play_resume_fallback('')
                     await self._finish_question()
                     return 'wake' if self.idle_after_reply else 'listen'
 
@@ -1006,6 +1036,8 @@ class M260CSession(ServiceRealtimeSession):
                             and self._task_wake(state)):
                         return 'wake'
                     await self._send_event(ws, 'input_audio_buffer.append', audio=base64.b64encode(pcm).decode('ascii'))
+                    if wait_prompt is not None:
+                        wait_prompt.accept_audio(pcm, self.loop.time())
                     self.stats['uploaded_bytes'] += len(pcm)
                     if getattr(self, 'audio_diagnostic', None) is not None:
                         self.audio_diagnostic.write('microphone-uploaded', pcm, time.monotonic(),
@@ -1078,6 +1110,8 @@ class M260CSession(ServiceRealtimeSession):
                         await self._send_event(ws, 'response.cancel')
                         return 'listen'
         finally:
+            if wait_prompt is not None:
+                wait_prompt.close()
             self._set_audio_mode('off')
             receiver.cancel()
             await asyncio.gather(receiver, return_exceptions=True)

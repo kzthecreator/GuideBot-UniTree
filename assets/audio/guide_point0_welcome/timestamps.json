@@ -1,0 +1,331 @@
+{
+  "version": 1,
+  "point_id": "guide_point0_welcome",
+  "audio": "audio.wav",
+  "audio_sha256": "cf52f5ad207d1e41d77446aec5d9f03be315467bdc9abdac20e07144d5f51866",
+  "text": "各位领导、各位来宾，大家好！欢迎来到香洲创港中心。我是今天的讲解员。下面我将依次为大家介绍园区整体情况和入驻企业。讲解过程中，欢迎大家随时提问。",
+  "sample_rate": 24000,
+  "duration_s": 13.4055,
+  "units": [
+    {
+      "text": "各",
+      "text_offset": 0,
+      "start": 0.11
+    },
+    {
+      "text": "位",
+      "text_offset": 1,
+      "start": 0.21
+    },
+    {
+      "text": "领",
+      "text_offset": 2,
+      "start": 0.35
+    },
+    {
+      "text": "导",
+      "text_offset": 3,
+      "start": 0.49
+    },
+    {
+      "text": "各",
+      "text_offset": 5,
+      "start": 0.89
+    },
+    {
+      "text": "位",
+      "text_offset": 6,
+      "start": 1.03
+    },
+    {
+      "text": "来",
+      "text_offset": 7,
+      "start": 1.15
+    },
+    {
+      "text": "宾",
+      "text_offset": 8,
+      "start": 1.31
+    },
+    {
+      "text": "大",
+      "text_offset": 10,
+      "start": 1.77
+    },
+    {
+      "text": "家",
+      "text_offset": 11,
+      "start": 1.89
+    },
+    {
+      "text": "好",
+      "text_offset": 12,
+      "start": 2.07
+    },
+    {
+      "text": "欢",
+      "text_offset": 14,
+      "start": 2.8450416666666665
+    },
+    {
+      "text": "迎",
+      "text_offset": 15,
+      "start": 2.9650416666666666
+    },
+    {
+      "text": "来",
+      "text_offset": 16,
+      "start": 3.1250416666666667
+    },
+    {
+      "text": "到",
+      "text_offset": 17,
+      "start": 3.285041666666667
+    },
+    {
+      "text": "香",
+      "text_offset": 18,
+      "start": 3.4850416666666666
+    },
+    {
+      "text": "洲",
+      "text_offset": 19,
+      "start": 3.6450416666666667
+    },
+    {
+      "text": "创",
+      "text_offset": 20,
+      "start": 3.8250416666666665
+    },
+    {
+      "text": "港",
+      "text_offset": 21,
+      "start": 3.9850416666666666
+    },
+    {
+      "text": "中",
+      "text_offset": 22,
+      "start": 4.165041666666666
+    },
+    {
+      "text": "心",
+      "text_offset": 23,
+      "start": 4.4050416666666665
+    },
+    {
+      "text": "我",
+      "text_offset": 25,
+      "start": 5.052333333333333
+    },
+    {
+      "text": "是",
+      "text_offset": 26,
+      "start": 5.192333333333333
+    },
+    {
+      "text": "今",
+      "text_offset": 27,
+      "start": 5.332333333333334
+    },
+    {
+      "text": "天",
+      "text_offset": 28,
+      "start": 5.512333333333333
+    },
+    {
+      "text": "的",
+      "text_offset": 29,
+      "start": 5.612333333333333
+    },
+    {
+      "text": "讲",
+      "text_offset": 30,
+      "start": 5.792333333333334
+    },
+    {
+      "text": "解",
+      "text_offset": 31,
+      "start": 5.952333333333334
+    },
+    {
+      "text": "员",
+      "text_offset": 32,
+      "start": 6.152333333333333
+    },
+    {
+      "text": "下",
+      "text_offset": 34,
+      "start": 6.785041666666666
+    },
+    {
+      "text": "面",
+      "text_offset": 35,
+      "start": 6.965041666666667
+    },
+    {
+      "text": "我",
+      "text_offset": 36,
+      "start": 7.105041666666667
+    },
+    {
+      "text": "将",
+      "text_offset": 37,
+      "start": 7.265041666666667
+    },
+    {
+      "text": "依",
+      "text_offset": 38,
+      "start": 7.385041666666667
+    },
+    {
+      "text": "次",
+      "text_offset": 39,
+      "start": 7.485041666666667
+    },
+    {
+      "text": "为",
+      "text_offset": 40,
+      "start": 7.605041666666667
+    },
+    {
+      "text": "大",
+      "text_offset": 41,
+      "start": 7.725041666666667
+    },
+    {
+      "text": "家",
+      "text_offset": 42,
+      "start": 7.845041666666667
+    },
+    {
+      "text": "介",
+      "text_offset": 43,
+      "start": 8.025041666666667
+    },
+    {
+      "text": "绍",
+      "text_offset": 44,
+      "start": 8.205041666666666
+    },
+    {
+      "text": "园",
+      "text_offset": 45,
+      "start": 8.425041666666667
+    },
+    {
+      "text": "区",
+      "text_offset": 46,
+      "start": 8.605041666666667
+    },
+    {
+      "text": "整",
+      "text_offset": 47,
+      "start": 8.725041666666666
+    },
+    {
+      "text": "体",
+      "text_offset": 48,
+      "start": 8.905041666666667
+    },
+    {
+      "text": "情",
+      "text_offset": 49,
+      "start": 9.045041666666666
+    },
+    {
+      "text": "况",
+      "text_offset": 50,
+      "start": 9.245041666666667
+    },
+    {
+      "text": "和",
+      "text_offset": 51,
+      "start": 9.425041666666667
+    },
+    {
+      "text": "入",
+      "text_offset": 52,
+      "start": 9.850041666666666
+    },
+    {
+      "text": "驻",
+      "text_offset": 53,
+      "start": 9.970041666666667
+    },
+    {
+      "text": "企",
+      "text_offset": 54,
+      "start": 10.150041666666667
+    },
+    {
+      "text": "业",
+      "text_offset": 55,
+      "start": 10.370041666666667
+    },
+    {
+      "text": "讲",
+      "text_offset": 57,
+      "start": 11.017333333333333
+    },
+    {
+      "text": "解",
+      "text_offset": 58,
+      "start": 11.137333333333334
+    },
+    {
+      "text": "过",
+      "text_offset": 59,
+      "start": 11.257333333333333
+    },
+    {
+      "text": "程",
+      "text_offset": 60,
+      "start": 11.417333333333334
+    },
+    {
+      "text": "中",
+      "text_offset": 61,
+      "start": 11.577333333333334
+    },
+    {
+      "text": "欢",
+      "text_offset": 63,
+      "start": 11.777333333333333
+    },
+    {
+      "text": "迎",
+      "text_offset": 64,
+      "start": 11.937333333333333
+    },
+    {
+      "text": "大",
+      "text_offset": 65,
+      "start": 12.057333333333334
+    },
+    {
+      "text": "家",
+      "text_offset": 66,
+      "start": 12.177333333333333
+    },
+    {
+      "text": "随",
+      "text_offset": 67,
+      "start": 12.357333333333333
+    },
+    {
+      "text": "时",
+      "text_offset": 68,
+      "start": 12.517333333333333
+    },
+    {
+      "text": "提",
+      "text_offset": 69,
+      "start": 12.637333333333334
+    },
+    {
+      "text": "问",
+      "text_offset": 70,
+      "start": 12.857333333333333
+    }
+  ]
+}

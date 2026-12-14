@@ -13,7 +13,6 @@ class VersionedAudioTests(unittest.TestCase):
         directory = Path(__file__).resolve().parents[3]/'archive/legacy/audio'
         import hashlib
         digest = hashlib.sha256((directory/'point0-before-merge-20261208/audio.wav').read_bytes()).hexdigest()
-        entry = {'file':'point0-before-merge-20261208/audio.wav'}
         original = Path.is_file
         def denied(path):
             if str(path) == '/inaccessible/source.wav':
@@ -21,7 +20,7 @@ class VersionedAudioTests(unittest.TestCase):
             return original(path)
         with patch.object(Path, 'is_file', denied):
             result = manual.source_audio_path(dict(source_audio='/inaccessible/source.wav', source_sha256=digest))
-        self.assertEqual(result, (directory/entry['file']).resolve())
+        self.assertEqual(hashlib.sha256(result.read_bytes()).hexdigest(), digest)
 
     def test_clean_cache_without_original_machine_recordings(self):
         original = manual.source_audio_path

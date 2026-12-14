@@ -96,6 +96,18 @@ class QwenDialogue:
         if 'type' not in event and event.get('code') and 'message' in event:
             # Gateway failures can arrive outside the Realtime event envelope.
             event = {'type': 'error', 'error': event}
+        if event.get('type') == 'response.created':
+            self.previous_audio_packet = None
+        if event.get('type') == 'response.audio.delta':
+            now = time.monotonic()
+            response_id = event.get('response_id')
+            prior = getattr(self, 'previous_audio_packet', None)
+            self.previous_audio_packet = (response_id, now)
+            if self.trace and prior is not None and prior[0] == response_id and now-prior[1] >= .5:
+                latency = getattr(self.ws, 'latency', None)
+                self.trace('qwen.cloud.audio_gap', response_id=response_id,
+                           connection_id=self.connection_id, gap_ms=round((now-prior[1])*1000),
+                           websocket_rtt_ms=round(latency*1000) if latency else None)
         self.last_event_type = event.get('type')
         self.last_event_at = time.monotonic()
         if self.last_event_type == 'input_audio_buffer.committed':
@@ -411,9 +423,11 @@ class QwenDialogue:
                 self.output_samples+=len(base64.b64decode(e['delta']))//2
                 return json.dumps(dict(type='response.output_audio.delta',delta=e['delta'],response_id=rid))
             if kind in ('response.audio_transcript.delta','response.text.delta'):
-                return json.dumps(dict(type='response.output_text.delta',delta=e.get('delta',''),response_id=rid))
+                return json.dumps(dict(type='response.output_text.delta',delta=e.get('delta',''),response_id=rid,
+                                       spoken=kind.startswith('response.audio_transcript.')))
             if kind in ('response.audio_transcript.done','response.text.done'):
-                return json.dumps(dict(type='response.output_text.done',text=e.get('transcript') or e.get('text',''),response_id=rid),ensure_ascii=False)
+                return json.dumps(dict(type='response.output_text.done',text=e.get('transcript') or e.get('text',''),
+                                       response_id=rid,spoken=kind.startswith('response.audio_transcript.')),ensure_ascii=False)
             if kind=='response.done':
                 self.response_active=False
                 response=e.get('response',{});status=response.get('status','completed')
@@ -444,6 +458,7 @@ class QwenDialogue:
         self.tool_rounds+=1
         if self.tool_rounds>8:raise RuntimeError('Qwen tool round limit exceeded')
         finish_response=False
+        instructions = None
         for call_id,item in list(self.tool_calls.items()):
             try:
                 args=json.loads(item.get('arguments') or '{}')
@@ -453,10 +468,17 @@ class QwenDialogue:
                 result=dict(ok=False,error='invalid_tool_arguments')
             result=dict(result)
             finish_response=bool(result.pop('_finish_response',False)) or finish_response
+            instructions = result.pop('_response_instructions', None) or instructions
             await self.emit('conversation.item.create',item=dict(type='function_call_output',
                 call_id=call_id,output=json.dumps(result,ensure_ascii=False)))
             self.finished_calls.add(call_id);del self.tool_calls[call_id]
-        if not finish_response:await self.emit('response.create')
+        if not finish_response:
+            if instructions:
+                await self.emit('response.create', response=dict(
+                    modalities=['text', 'audio'],
+                    instructions=self.instructions + '\n\n' + instructions))
+            else:
+                await self.emit('response.create')
         return finish_response
 
     async def close(self):await self.ws.close()

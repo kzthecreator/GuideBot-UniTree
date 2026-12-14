@@ -38,7 +38,8 @@ class Frontend:
             from .agc2 import AGC2
             self.agc = gain if gain is not None else AGC2()
         self.echo = (echo if echo is not None else PlaybackEcho(
-            delay_ms=0, model=installation()/'models'/MODEL, threads=options.get('aec_threads', 1),
+            delay_ms=0, model=installation()/'models'/MODEL,
+            threads=options.get('aec_threads', 1),
             on_event=trace)) if tour else None
         if self.echo is not None:
             self.echo.on_far = lambda pcm: self._record('aec-reference', pcm)

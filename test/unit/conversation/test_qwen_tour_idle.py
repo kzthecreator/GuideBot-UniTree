@@ -9,9 +9,44 @@ from unittest.mock import AsyncMock, Mock
 from types import SimpleNamespace
 
 from GuideBot.conversation.providers.qwen.session import QwenM260CSession
+from GuideBot.conversation.m260c import M260CSession
+from GuideBot.task.guide.qwen import QwenTourSession
 
 
 class QwenTourIdleTests(unittest.TestCase):
+    def test_ignored_create_rejection_falls_through_to_existing_timeout(self):
+        async def run():
+            session = self.session()
+            session.__class__ = QwenTourSession
+            session.secret = 'fixture'
+            session.loop = asyncio.get_running_loop()
+            session.question_timeout_s = .05
+            session._question_cancelled = Mock(return_value=False)
+            session._make_wait_prompt = Mock(return_value=None)
+            session._play_resume_fallback = AsyncMock()
+            session._interrupt = Mock()
+            session.user_turns = {}
+            session.current_turn = 0
+            events = iter([
+                dict(type='input_audio_buffer.committed', item_id='first'),
+                dict(type='error', error=dict(code='invalid_value', param='response.create',
+                     message='Cannot create response while user is speaking.')),
+            ])
+
+            async def recv():
+                event = next(events, None)
+                if event is None:
+                    await asyncio.Future()
+                return json.dumps(event)
+
+            result = await M260CSession._turns(session, SimpleNamespace(recv=recv), 'listen')
+            self.assertEqual(result, 'wake')
+            self.assertEqual([call.args for call in session._set_audio_mode.call_args_list], [('off',), ('off',)])
+            session._finish_question.assert_awaited_once()
+            session._play_resume_fallback.assert_awaited_once_with('')
+
+        asyncio.run(run())
+
     def session(self, idle_after_reply=True):
         s = QwenM260CSession.__new__(QwenM260CSession)
         s.secret = 'fixture-secret'

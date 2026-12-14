@@ -268,7 +268,7 @@ local_costmap:
         plugin: nav2_costmap_2d::StaticLayer
         map_subscribe_transient_local: true
       always_send_full_costmap: true
-      footprint: '[[0.25,0.30],[0.25,-0.30],[-0.20,-0.30],[-0.20,0.30]]'
+      footprint: '[[0.30,0.35],[0.30,-0.35],[-0.20,-0.35],[-0.20,0.35]]'
       footprint_padding: 0.03
       transform_tolerance: 0.3
       obstacle_layer:
@@ -333,12 +333,12 @@ global_costmap:
         # NavFn 按 长度+代价 选路, 3.0 时代价带只有 0.30-0.65m, 贴边比绕中间便宜,
         # 2026-11-27 实跑里贴边导致起点/目标频繁落进 253 圈, 重规划失败走走停停.
         # 0.85 把代价带外延到 0.85m, 2.0 让远端的代价衰减更慢 -> 走廊中间代价更低.
-        # 253 内切圈仍由 footprint(半宽 0.30) 决定, 不受影响, 0.64m 缝仍可过.
+        # 253 内切圈由外扩后的 footprint 决定。
         # 局部层保持 0.65/3.0: 控制器跟的就是居中后的全局路径, 不改它的紧急避让手感性.
         inflation_radius: 0.85
         cost_scaling_factor: 2.0
       always_send_full_costmap: true
-      footprint: '[[0.25,0.30],[0.25,-0.30],[-0.20,-0.30],[-0.20,0.30]]'
+      footprint: '[[0.30,0.35],[0.30,-0.35],[-0.20,-0.35],[-0.20,0.35]]'
       footprint_padding: 0.03
       transform_tolerance: 0.3
 map_server:
@@ -455,7 +455,7 @@ velocity_guard:
     # 可检测带只剩 0.50-0.55, 用于贴物起步; 比 wide 少约 10cm 停车余量, 其他不变.
     emergency_zone: 0.55
     slow_zone: 2.2
-    # 身体半宽 0.30m; 0.32 留 2cm 余量, 可过 >=0.64m 的缝 (左右各 0.32).
+    # 速度守卫前方检测带的半宽，独立于 Nav2 轮廓。
     guard_half_width: 0.32
     obstacle_deceleration: 0.5
     obstacle_reaction_time: 0.5

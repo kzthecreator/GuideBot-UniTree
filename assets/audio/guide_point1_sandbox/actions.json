@@ -4,5434 +4,6339 @@
     "text": "各位领导、各位来宾，大家好！欢迎来到香洲创港中心。我是今天的讲解员。下面我将依次为大家介绍园区整体情况和入驻企业。讲解过程中，欢迎大家随时提问。\n各位领导，我们现在所处的位置，是正方集团打造的香洲区最大型产业创新综合体 —— 香洲创港中心项目。香洲创港中心坐落于香洲主城区，交通便利、配套完善，驱车 15 分钟就能抵达港珠澳大桥口岸、澳门和横琴，约 1 小时车程可到达香港、深圳、广州，区位优势十分突出。同时，项目位于珠海产业高地南屏科技工业园核心区域，这片不到全市 1% 工业用地的区域，创造了全市近四分之一的工业增加值，8 平方公里的土地实现了 1300 亿工业产值，亩产水平位居全国领先。我们的创港人大代表联络站设立于此，就是为了立足产业前沿，更好地服务产业发展、助力企业成长。项目总占地面积 8.7 万平方米，总建筑面积近 50 万平方米，为不同发展阶段的企业，量身打造了 5 种全生命周期产业载体：针对初创型科技企业，打造了可拎包入驻的孵化器，目前已集聚 20 多位博士、40 多位硕士，还有众多海外及港澳科技人才；针对生产实验型企业，配备了可承接小试、中试的研发产业楼；针对高速成长型企业，建设了 3 栋甲级标准研发办公楼；针对上市公司、独角兽企业，规划了 15 栋多层总部办公楼；针对生物医药创新企业，我们还与暨南大学联合打造了生物医药创新中心，为产业发展提供专业支撑。除了完善的产业载体，为了让企业安心发展、人才安居乐业，园区还打造了 5 大完善的配套体系：第一，有 2200 套多样化人才公寓，不仅有针对新来珠人才的 “一免两减” 免费入住人才房，还有纳入保障房系统的保障性住房，以及提供酒店式服务的 1-3 房不同户型人才公寓；第二，建有 2 大产业邻里中心，涵盖餐饮、购物、运动、文化娱乐、日常便民等各类功能，足不出园就能满足生活所需；第三，配备 2 家不同档次酒店，包括全球连锁的四星级城际酒店，以及知名的商务全季酒店，满足企业商务接待需求；第四，打造了可容纳 1200 人的会展中心，为企业商务交流提供平台；第五，园区内还规划了环绕式跑道、篮球场、匹克球场、健身房等多种运动休闲设施，让大家在工作之余，能随时享受运动的乐趣。香洲创港中心自 2024 年正式投入使用以来，产业发展与人才引育同步推进、成效显著。目前园区已进驻企业超 150 家，近 4000 人在这里工作生活，投入使用首年，入园企业产值就突破 25 亿元，纳税超亿元，发展势头十分强劲。以上是香洲创港中心的整体规划与配套情况。接下来，我们来看园区入驻企业的情况。",
     "anchors": [
       {
-        "index": 0,
+        "unit_id": 0,
         "text": "各",
         "text_offset": 0,
-        "start": 0.09
+        "index": 0,
+        "start": 0.11
       },
       {
-        "index": 1,
+        "unit_id": 1,
         "text": "位",
         "text_offset": 1,
-        "start": 0.17
+        "index": 1,
+        "start": 0.21
       },
       {
-        "index": 2,
+        "unit_id": 2,
         "text": "领",
         "text_offset": 2,
-        "start": 0.29
+        "index": 2,
+        "start": 0.35
       },
       {
-        "index": 3,
+        "unit_id": 3,
         "text": "导",
         "text_offset": 3,
-        "start": 0.47
+        "index": 3,
+        "start": 0.49
       },
       {
-        "index": 4,
+        "unit_id": 4,
         "text": "各",
         "text_offset": 5,
-        "start": 0.71
+        "index": 4,
+        "start": 0.89
       },
       {
-        "index": 5,
+        "unit_id": 5,
         "text": "位",
         "text_offset": 6,
-        "start": 0.83
+        "index": 5,
+        "start": 1.03
       },
       {
-        "index": 6,
+        "unit_id": 6,
         "text": "来",
         "text_offset": 7,
-        "start": 0.99
+        "index": 6,
+        "start": 1.15
       },
       {
-        "index": 7,
+        "unit_id": 7,
         "text": "宾",
         "text_offset": 8,
-        "start": 1.21
+        "index": 7,
+        "start": 1.31
       },
       {
-        "index": 8,
+        "unit_id": 8,
         "text": "大",
         "text_offset": 10,
-        "start": 1.73
+        "index": 8,
+        "start": 1.77
       },
       {
-        "index": 9,
+        "unit_id": 9,
         "text": "家",
         "text_offset": 11,
-        "start": 1.91
+        "index": 9,
+        "start": 1.89
       },
       {
-        "index": 10,
+        "unit_id": 10,
         "text": "好",
         "text_offset": 12,
-        "start": 2.09
+        "index": 10,
+        "start": 2.07
       },
       {
-        "index": 11,
+        "unit_id": 11,
         "text": "欢",
         "text_offset": 14,
-        "start": 2.87
+        "index": 11,
+        "start": 2.8450416666666665
       },
       {
-        "index": 12,
+        "unit_id": 12,
         "text": "迎",
         "text_offset": 15,
-        "start": 2.99
+        "index": 12,
+        "start": 2.9650416666666666
       },
       {
-        "index": 13,
+        "unit_id": 13,
         "text": "来",
         "text_offset": 16,
-        "start": 3.15
+        "index": 13,
+        "start": 3.1250416666666667
       },
       {
-        "index": 14,
+        "unit_id": 14,
         "text": "到",
         "text_offset": 17,
-        "start": 3.35
+        "index": 14,
+        "start": 3.285041666666667
       },
       {
-        "index": 15,
+        "unit_id": 15,
         "text": "香",
         "text_offset": 18,
-        "start": 3.57
+        "index": 15,
+        "start": 3.4850416666666666
       },
       {
-        "index": 16,
+        "unit_id": 16,
         "text": "洲",
         "text_offset": 19,
-        "start": 3.81
+        "index": 16,
+        "start": 3.6450416666666667
       },
       {
-        "index": 17,
+        "unit_id": 17,
         "text": "创",
         "text_offset": 20,
-        "start": 3.99
+        "index": 17,
+        "start": 3.8250416666666665
       },
       {
-        "index": 18,
+        "unit_id": 18,
         "text": "港",
         "text_offset": 21,
-        "start": 4.17
+        "index": 18,
+        "start": 3.9850416666666666
       },
       {
-        "index": 19,
+        "unit_id": 19,
         "text": "中",
         "text_offset": 22,
-        "start": 4.35
+        "index": 19,
+        "start": 4.165041666666666
       },
       {
-        "index": 20,
+        "unit_id": 20,
         "text": "心",
         "text_offset": 23,
-        "start": 4.59
+        "index": 20,
+        "start": 4.4050416666666665
       },
       {
-        "index": 21,
+        "unit_id": 21,
         "text": "我",
         "text_offset": 25,
-        "start": 5.221
+        "index": 21,
+        "start": 5.052333333333333
       },
       {
-        "index": 22,
+        "unit_id": 22,
         "text": "是",
         "text_offset": 26,
-        "start": 5.401000000000001
+        "index": 22,
+        "start": 5.192333333333333
       },
       {
-        "index": 23,
+        "unit_id": 23,
         "text": "今",
         "text_offset": 27,
-        "start": 5.521
+        "index": 23,
+        "start": 5.332333333333334
       },
       {
-        "index": 24,
+        "unit_id": 24,
         "text": "天",
         "text_offset": 28,
-        "start": 5.7010000000000005
+        "index": 24,
+        "start": 5.512333333333333
       },
       {
-        "index": 25,
+        "unit_id": 25,
         "text": "的",
         "text_offset": 29,
-        "start": 5.821000000000001
+        "index": 25,
+        "start": 5.612333333333333
       },
       {
-        "index": 26,
+        "unit_id": 26,
         "text": "讲",
         "text_offset": 30,
-        "start": 5.941000000000001
+        "index": 26,
+        "start": 5.792333333333334
       },
       {
-        "index": 27,
+        "unit_id": 27,
         "text": "解",
         "text_offset": 31,
-        "start": 6.121
+        "index": 27,
+        "start": 5.952333333333334
       },
       {
-        "index": 28,
+        "unit_id": 28,
         "text": "员",
         "text_offset": 32,
-        "start": 6.301
+        "index": 28,
+        "start": 6.152333333333333
       },
       {
-        "index": 29,
+        "unit_id": 29,
         "text": "下",
         "text_offset": 34,
-        "start": 7.081
+        "index": 29,
+        "start": 6.785041666666666
       },
       {
-        "index": 30,
+        "unit_id": 30,
         "text": "面",
         "text_offset": 35,
-        "start": 7.261
+        "index": 30,
+        "start": 6.965041666666667
       },
       {
-        "index": 31,
+        "unit_id": 31,
         "text": "我",
         "text_offset": 36,
-        "start": 7.481
+        "index": 31,
+        "start": 7.105041666666667
       },
       {
-        "index": 32,
+        "unit_id": 32,
         "text": "将",
         "text_offset": 37,
-        "start": 7.6610000000000005
+        "index": 32,
+        "start": 7.265041666666667
       },
       {
-        "index": 33,
+        "unit_id": 33,
         "text": "依",
         "text_offset": 38,
-        "start": 7.821000000000001
+        "index": 33,
+        "start": 7.385041666666667
       },
       {
-        "index": 34,
+        "unit_id": 34,
         "text": "次",
         "text_offset": 39,
-        "start": 7.961
+        "index": 34,
+        "start": 7.485041666666667
       },
       {
-        "index": 35,
+        "unit_id": 35,
         "text": "为",
         "text_offset": 40,
-        "start": 8.141
+        "index": 35,
+        "start": 7.605041666666667
       },
       {
-        "index": 36,
+        "unit_id": 36,
         "text": "大",
         "text_offset": 41,
-        "start": 8.32
+        "index": 36,
+        "start": 7.725041666666667
       },
       {
-        "index": 37,
+        "unit_id": 37,
         "text": "家",
         "text_offset": 42,
-        "start": 8.441
+        "index": 37,
+        "start": 7.845041666666667
       },
       {
-        "index": 38,
+        "unit_id": 38,
         "text": "介",
         "text_offset": 43,
-        "start": 8.621
+        "index": 38,
+        "start": 8.025041666666667
       },
       {
-        "index": 39,
+        "unit_id": 39,
         "text": "绍",
         "text_offset": 44,
-        "start": 8.841000000000001
+        "index": 39,
+        "start": 8.205041666666666
       },
       {
-        "index": 40,
+        "unit_id": 40,
         "text": "园",
         "text_offset": 45,
-        "start": 9.101
+        "index": 40,
+        "start": 8.425041666666667
       },
       {
-        "index": 41,
+        "unit_id": 41,
         "text": "区",
         "text_offset": 46,
-        "start": 9.321
+        "index": 41,
+        "start": 8.605041666666667
       },
       {
-        "index": 42,
+        "unit_id": 42,
         "text": "整",
         "text_offset": 47,
-        "start": 9.461
+        "index": 42,
+        "start": 8.725041666666666
       },
       {
-        "index": 43,
+        "unit_id": 43,
         "text": "体",
         "text_offset": 48,
-        "start": 9.681000000000001
+        "index": 43,
+        "start": 8.905041666666667
       },
       {
-        "index": 44,
+        "unit_id": 44,
         "text": "情",
         "text_offset": 49,
-        "start": 9.861
+        "index": 44,
+        "start": 9.045041666666666
       },
       {
-        "index": 45,
+        "unit_id": 45,
         "text": "况",
         "text_offset": 50,
-        "start": 10.101
+        "index": 45,
+        "start": 9.245041666666667
       },
       {
-        "index": 46,
+        "unit_id": 46,
         "text": "和",
         "text_offset": 51,
-        "start": 10.361
+        "index": 46,
+        "start": 9.425041666666667
       },
       {
-        "index": 47,
+        "unit_id": 47,
         "text": "入",
         "text_offset": 52,
-        "start": 10.581
+        "index": 47,
+        "start": 9.850041666666666
       },
       {
-        "index": 48,
+        "unit_id": 48,
         "text": "驻",
         "text_offset": 53,
-        "start": 10.701
+        "index": 48,
+        "start": 9.970041666666667
       },
       {
-        "index": 49,
+        "unit_id": 49,
         "text": "企",
         "text_offset": 54,
-        "start": 10.901
+        "index": 49,
+        "start": 10.150041666666667
       },
       {
-        "index": 50,
+        "unit_id": 50,
         "text": "业",
         "text_offset": 55,
-        "start": 11.141
+        "index": 50,
+        "start": 10.370041666666667
       },
       {
-        "index": 51,
+        "unit_id": 51,
         "text": "讲",
         "text_offset": 57,
-        "start": 11.721
+        "index": 51,
+        "start": 11.017333333333333
       },
       {
-        "index": 52,
+        "unit_id": 52,
         "text": "解",
         "text_offset": 58,
-        "start": 11.901
+        "index": 52,
+        "start": 11.137333333333334
       },
       {
-        "index": 53,
+        "unit_id": 53,
         "text": "过",
         "text_offset": 59,
-        "start": 12.021
+        "index": 53,
+        "start": 11.257333333333333
       },
       {
-        "index": 54,
+        "unit_id": 54,
         "text": "程",
         "text_offset": 60,
-        "start": 12.201
+        "index": 54,
+        "start": 11.417333333333334
       },
       {
-        "index": 55,
+        "unit_id": 55,
         "text": "中",
         "text_offset": 61,
-        "start": 12.381
+        "index": 55,
+        "start": 11.577333333333334
       },
       {
-        "index": 56,
+        "unit_id": 56,
         "text": "欢",
         "text_offset": 63,
-        "start": 12.741
+        "index": 56,
+        "start": 11.777333333333333
       },
       {
-        "index": 57,
+        "unit_id": 57,
         "text": "迎",
         "text_offset": 64,
-        "start": 12.861
+        "index": 57,
+        "start": 11.937333333333333
       },
       {
-        "index": 58,
+        "unit_id": 58,
         "text": "大",
         "text_offset": 65,
-        "start": 13.041
+        "index": 58,
+        "start": 12.057333333333334
       },
       {
-        "index": 59,
+        "unit_id": 59,
         "text": "家",
         "text_offset": 66,
-        "start": 13.221
+        "index": 59,
+        "start": 12.177333333333333
       },
       {
-        "index": 60,
+        "unit_id": 60,
         "text": "随",
         "text_offset": 67,
-        "start": 13.461
+        "index": 60,
+        "start": 12.357333333333333
       },
       {
-        "index": 61,
+        "unit_id": 61,
         "text": "时",
         "text_offset": 68,
-        "start": 13.621
+        "index": 61,
+        "start": 12.517333333333333
       },
       {
-        "index": 62,
+        "unit_id": 62,
         "text": "提",
         "text_offset": 69,
-        "start": 13.801
+        "index": 62,
+        "start": 12.637333333333334
       },
       {
-        "index": 63,
+        "unit_id": 63,
         "text": "问",
         "text_offset": 70,
-        "start": 13.961
+        "index": 63,
+        "start": 12.857333333333333
       },
       {
-        "index": 64,
+        "unit_id": 64,
         "text": "各",
         "text_offset": 73,
-        "start": 14.565916666666668
+        "index": 64,
+        "start": 13.4755
       },
       {
-        "index": 65,
+        "unit_id": 65,
         "text": "位",
         "text_offset": 74,
-        "start": 14.645916666666668
+        "index": 65,
+        "start": 13.6355
       },
       {
-        "index": 66,
+        "unit_id": 66,
         "text": "领",
         "text_offset": 75,
-        "start": 14.765916666666667
+        "index": 66,
+        "start": 13.7555
       },
       {
-        "index": 67,
+        "unit_id": 67,
         "text": "导",
         "text_offset": 76,
-        "start": 14.985916666666668
+        "index": 67,
+        "start": 13.9355
       },
       {
-        "index": 68,
+        "unit_id": 68,
         "text": "我",
         "text_offset": 78,
-        "start": 15.465916666666667
+        "index": 68,
+        "start": 14.2355
       },
       {
-        "index": 69,
+        "unit_id": 69,
         "text": "们",
         "text_offset": 79,
-        "start": 15.585916666666668
+        "index": 69,
+        "start": 14.4155
       },
       {
-        "index": 70,
+        "unit_id": 70,
         "text": "现",
         "text_offset": 80,
-        "start": 15.705916666666667
+        "index": 70,
+        "start": 14.5955
       },
       {
-        "index": 71,
+        "unit_id": 71,
         "text": "在",
         "text_offset": 81,
-        "start": 15.885916666666667
+        "index": 71,
+        "start": 14.7755
       },
       {
-        "index": 72,
+        "unit_id": 72,
         "text": "所",
         "text_offset": 82,
-        "start": 16.065916666666666
+        "index": 72,
+        "start": 14.9755
       },
       {
-        "index": 73,
+        "unit_id": 73,
         "text": "处",
         "text_offset": 83,
-        "start": 16.225916666666667
+        "index": 73,
+        "start": 15.1355
       },
       {
-        "index": 74,
+        "unit_id": 74,
         "text": "的",
         "text_offset": 84,
-        "start": 16.365916666666667
+        "index": 74,
+        "start": 15.2555
       },
       {
-        "index": 75,
+        "unit_id": 75,
         "text": "位",
         "text_offset": 85,
-        "start": 16.485916666666668
+        "index": 75,
+        "start": 15.3555
       },
       {
-        "index": 76,
+        "unit_id": 76,
         "text": "置",
         "text_offset": 86,
-        "start": 16.745916666666666
+        "index": 76,
+        "start": 15.5755
       },
       {
-        "index": 77,
+        "unit_id": 77,
         "text": "是",
         "text_offset": 88,
-        "start": 17.165916666666668
+        "index": 77,
+        "start": 15.8955
       },
       {
-        "index": 78,
+        "unit_id": 78,
         "text": "正",
         "text_offset": 89,
-        "start": 17.425916666666666
+        "index": 78,
+        "start": 16.1155
       },
       {
-        "index": 79,
+        "unit_id": 79,
         "text": "方",
         "text_offset": 90,
-        "start": 17.605916666666666
+        "index": 79,
+        "start": 16.3155
       },
       {
-        "index": 80,
+        "unit_id": 80,
         "text": "集",
         "text_offset": 91,
-        "start": 17.725916666666667
+        "index": 80,
+        "start": 16.4955
       },
       {
-        "index": 81,
+        "unit_id": 81,
         "text": "团",
         "text_offset": 92,
-        "start": 17.94591666666667
+        "index": 81,
+        "start": 16.7155
       },
       {
-        "index": 82,
+        "unit_id": 82,
         "text": "打",
         "text_offset": 93,
-        "start": 18.085916666666666
+        "index": 82,
+        "start": 16.9155
       },
       {
-        "index": 83,
+        "unit_id": 83,
         "text": "造",
         "text_offset": 94,
-        "start": 18.325916666666668
+        "index": 83,
+        "start": 17.0955
       },
       {
-        "index": 84,
+        "unit_id": 84,
         "text": "的",
         "text_offset": 95,
-        "start": 18.485916666666668
+        "index": 84,
+        "start": 17.2555
       },
       {
-        "index": 85,
+        "unit_id": 85,
         "text": "香",
         "text_offset": 96,
-        "start": 18.725916666666667
+        "index": 85,
+        "start": 17.4955
       },
       {
-        "index": 86,
+        "unit_id": 86,
         "text": "洲",
         "text_offset": 97,
-        "start": 18.905916666666666
+        "index": 86,
+        "start": 17.7355
       },
       {
-        "index": 87,
+        "unit_id": 87,
         "text": "区",
         "text_offset": 98,
-        "start": 19.12591666666667
+        "index": 87,
+        "start": 17.9355
       },
       {
-        "index": 88,
+        "unit_id": 88,
         "text": "最",
         "text_offset": 99,
-        "start": 19.385916666666667
+        "index": 88,
+        "start": 18.1555
       },
       {
-        "index": 89,
+        "unit_id": 89,
         "text": "大",
         "text_offset": 100,
-        "start": 19.565916666666666
+        "index": 89,
+        "start": 18.3555
       },
       {
-        "index": 90,
+        "unit_id": 90,
         "text": "型",
         "text_offset": 101,
-        "start": 19.80591666666667
+        "index": 90,
+        "start": 18.5955
       },
       {
-        "index": 91,
+        "unit_id": 91,
         "text": "产",
         "text_offset": 102,
-        "start": 20.105916666666666
+        "index": 91,
+        "start": 18.8155
       },
       {
-        "index": 92,
+        "unit_id": 92,
         "text": "业",
         "text_offset": 103,
-        "start": 20.285916666666665
+        "index": 92,
+        "start": 19.0355
       },
       {
-        "index": 93,
+        "unit_id": 93,
         "text": "创",
         "text_offset": 104,
-        "start": 20.505916666666668
+        "index": 93,
+        "start": 19.2155
       },
       {
-        "index": 94,
+        "unit_id": 94,
         "text": "新",
         "text_offset": 105,
-        "start": 20.685916666666667
+        "index": 94,
+        "start": 19.3555
       },
       {
-        "index": 95,
+        "unit_id": 95,
         "text": "综",
         "text_offset": 106,
-        "start": 20.825916666666668
+        "index": 95,
+        "start": 19.5155
       },
       {
-        "index": 96,
+        "unit_id": 96,
         "text": "合",
         "text_offset": 107,
-        "start": 20.985916666666668
+        "index": 96,
+        "start": 19.6955
       },
       {
-        "index": 97,
+        "unit_id": 97,
         "text": "体",
         "text_offset": 108,
-        "start": 21.205916666666667
+        "index": 97,
+        "start": 19.9155
       },
       {
-        "index": 98,
+        "unit_id": 98,
         "text": "香",
         "text_offset": 113,
-        "start": 21.705916666666667
+        "index": 98,
+        "start": 20.5155
       },
       {
-        "index": 99,
+        "unit_id": 99,
         "text": "洲",
         "text_offset": 114,
-        "start": 21.925916666666666
+        "index": 99,
+        "start": 20.7155
       },
       {
-        "index": 100,
+        "unit_id": 100,
         "text": "创",
         "text_offset": 115,
-        "start": 22.165916666666668
+        "index": 100,
+        "start": 20.9555
       },
       {
-        "index": 101,
+        "unit_id": 101,
         "text": "港",
         "text_offset": 116,
-        "start": 22.345916666666668
+        "index": 101,
+        "start": 21.1355
       },
       {
-        "index": 102,
+        "unit_id": 102,
         "text": "中",
         "text_offset": 117,
-        "start": 22.544916666666666
+        "index": 102,
+        "start": 21.3155
       },
       {
-        "index": 103,
+        "unit_id": 103,
         "text": "心",
         "text_offset": 118,
-        "start": 22.70491666666667
+        "index": 103,
+        "start": 21.4955
       },
       {
-        "index": 104,
+        "unit_id": 104,
         "text": "项",
         "text_offset": 119,
-        "start": 22.845916666666668
+        "index": 104,
+        "start": 21.6755
       },
       {
-        "index": 105,
+        "unit_id": 105,
         "text": "目",
         "text_offset": 120,
-        "start": 23.005916666666668
+        "index": 105,
+        "start": 21.8955
       },
       {
-        "index": 106,
+        "unit_id": 106,
         "text": "香",
         "text_offset": 122,
-        "start": 23.52766666666667
+        "index": 106,
+        "start": 22.528208333333332
       },
       {
-        "index": 107,
+        "unit_id": 107,
         "text": "洲",
         "text_offset": 123,
-        "start": 23.727666666666668
+        "index": 107,
+        "start": 22.788208333333333
       },
       {
-        "index": 108,
+        "unit_id": 108,
         "text": "创",
         "text_offset": 124,
-        "start": 23.947666666666667
+        "index": 108,
+        "start": 22.988208333333333
       },
       {
-        "index": 109,
+        "unit_id": 109,
         "text": "港",
         "text_offset": 125,
-        "start": 24.12766666666667
+        "index": 109,
+        "start": 23.168208333333332
       },
       {
-        "index": 110,
+        "unit_id": 110,
         "text": "中",
         "text_offset": 126,
-        "start": 24.30766666666667
+        "index": 110,
+        "start": 23.36820833333333
       },
       {
-        "index": 111,
+        "unit_id": 111,
         "text": "心",
         "text_offset": 127,
-        "start": 24.507666666666665
+        "index": 111,
+        "start": 23.628208333333333
       },
       {
-        "index": 112,
+        "unit_id": 112,
         "text": "坐",
         "text_offset": 128,
-        "start": 24.787666666666667
+        "index": 112,
+        "start": 23.888208333333335
       },
       {
-        "index": 113,
+        "unit_id": 113,
         "text": "落",
         "text_offset": 129,
-        "start": 24.947666666666667
+        "index": 113,
+        "start": 24.068208333333335
       },
       {
-        "index": 114,
+        "unit_id": 114,
         "text": "于",
         "text_offset": 130,
-        "start": 25.12766666666667
+        "index": 114,
+        "start": 24.248208333333334
       },
       {
-        "index": 115,
+        "unit_id": 115,
         "text": "香",
         "text_offset": 131,
-        "start": 25.387666666666668
+        "index": 115,
+        "start": 24.408208333333334
       },
       {
-        "index": 116,
+        "unit_id": 116,
         "text": "洲",
         "text_offset": 132,
-        "start": 25.567666666666668
+        "index": 116,
+        "start": 24.608208333333334
       },
       {
-        "index": 117,
+        "unit_id": 117,
         "text": "主",
         "text_offset": 133,
-        "start": 25.747666666666667
+        "index": 117,
+        "start": 24.728208333333335
       },
       {
-        "index": 118,
+        "unit_id": 118,
         "text": "城",
         "text_offset": 134,
-        "start": 25.967666666666666
+        "index": 118,
+        "start": 24.948208333333334
       },
       {
-        "index": 119,
+        "unit_id": 119,
         "text": "区",
         "text_offset": 135,
-        "start": 26.227666666666668
+        "index": 119,
+        "start": 25.208208333333335
       },
       {
-        "index": 120,
+        "unit_id": 120,
         "text": "交",
         "text_offset": 137,
-        "start": 26.767666666666667
+        "index": 120,
+        "start": 25.688208333333332
       },
       {
-        "index": 121,
+        "unit_id": 121,
         "text": "通",
         "text_offset": 138,
-        "start": 26.947666666666667
+        "index": 121,
+        "start": 25.908208333333334
       },
       {
-        "index": 122,
+        "unit_id": 122,
         "text": "便",
         "text_offset": 139,
-        "start": 27.12766666666667
+        "index": 122,
+        "start": 26.088208333333334
       },
       {
-        "index": 123,
+        "unit_id": 123,
         "text": "利",
         "text_offset": 140,
-        "start": 27.367666666666665
+        "index": 123,
+        "start": 26.328208333333333
       },
       {
-        "index": 124,
+        "unit_id": 124,
         "text": "配",
         "text_offset": 142,
-        "start": 27.647666666666666
+        "index": 124,
+        "start": 26.64425
       },
       {
-        "index": 125,
+        "unit_id": 125,
         "text": "套",
         "text_offset": 143,
-        "start": 27.84766666666667
+        "index": 125,
+        "start": 26.76425
       },
       {
-        "index": 126,
+        "unit_id": 126,
         "text": "完",
         "text_offset": 144,
-        "start": 28.007666666666665
+        "index": 126,
+        "start": 26.94425
       },
       {
-        "index": 127,
+        "unit_id": 127,
         "text": "善",
         "text_offset": 145,
-        "start": 28.247666666666667
+        "index": 127,
+        "start": 27.18425
       },
       {
-        "index": 128,
+        "unit_id": 128,
         "text": "驱",
         "text_offset": 147,
-        "start": 28.80766666666667
+        "index": 128,
+        "start": 27.66425
       },
       {
-        "index": 129,
+        "unit_id": 129,
         "text": "车",
         "text_offset": 148,
-        "start": 28.98766666666667
+        "index": 129,
+        "start": 27.86425
       },
       {
-        "index": 130,
+        "unit_id": 130,
         "text": "15",
         "text_offset": 150,
-        "start": 29.16766666666667
+        "index": 130,
+        "start": 28.02425
       },
       {
-        "index": 131,
+        "unit_id": 131,
         "text": "分",
         "text_offset": 153,
-        "start": 29.34766666666667
+        "index": 131,
+        "start": 28.32425
       },
       {
-        "index": 132,
+        "unit_id": 132,
         "text": "钟",
         "text_offset": 154,
-        "start": 29.48766666666667
+        "index": 132,
+        "start": 28.52425
       },
       {
-        "index": 133,
+        "unit_id": 133,
         "text": "就",
         "text_offset": 155,
-        "start": 29.707666666666668
+        "index": 133,
+        "start": 28.74425
       },
       {
-        "index": 134,
+        "unit_id": 134,
         "text": "能",
         "text_offset": 156,
-        "start": 29.887666666666668
+        "index": 134,
+        "start": 28.86425
       },
       {
-        "index": 135,
+        "unit_id": 135,
         "text": "抵",
         "text_offset": 157,
-        "start": 30.067666666666668
+        "index": 135,
+        "start": 28.98425
       },
       {
-        "index": 136,
+        "unit_id": 136,
         "text": "达",
         "text_offset": 158,
-        "start": 30.247666666666667
+        "index": 136,
+        "start": 29.16425
       },
       {
-        "index": 137,
+        "unit_id": 137,
         "text": "港",
         "text_offset": 159,
-        "start": 30.427666666666667
+        "index": 137,
+        "start": 29.36425
       },
       {
-        "index": 138,
+        "unit_id": 138,
         "text": "珠",
         "text_offset": 160,
-        "start": 30.66766666666667
+        "index": 138,
+        "start": 29.52425
       },
       {
-        "index": 139,
+        "unit_id": 139,
         "text": "澳",
         "text_offset": 161,
-        "start": 30.827666666666666
+        "index": 139,
+        "start": 29.64425
       },
       {
-        "index": 140,
+        "unit_id": 140,
         "text": "大",
         "text_offset": 162,
-        "start": 30.967666666666666
+        "index": 140,
+        "start": 29.80425
       },
       {
-        "index": 141,
+        "unit_id": 141,
         "text": "桥",
         "text_offset": 163,
-        "start": 31.147666666666666
+        "index": 141,
+        "start": 30.04425
       },
       {
-        "index": 142,
+        "unit_id": 142,
         "text": "口",
         "text_offset": 164,
-        "start": 31.327666666666666
+        "index": 142,
+        "start": 30.22425
       },
       {
-        "index": 143,
+        "unit_id": 143,
         "text": "岸",
         "text_offset": 165,
-        "start": 31.507666666666665
+        "index": 143,
+        "start": 30.44425
       },
       {
-        "index": 144,
+        "unit_id": 144,
         "text": "澳",
         "text_offset": 167,
-        "start": 31.687666666666665
+        "index": 144,
+        "start": 30.70425
       },
       {
-        "index": 145,
+        "unit_id": 145,
         "text": "门",
         "text_offset": 168,
-        "start": 32.04766666666667
+        "index": 145,
+        "start": 30.94425
       },
       {
-        "index": 146,
+        "unit_id": 146,
         "text": "和",
         "text_offset": 169,
-        "start": 32.28766666666667
+        "index": 146,
+        "start": 31.18425
       },
       {
-        "index": 147,
+        "unit_id": 147,
         "text": "横",
         "text_offset": 170,
-        "start": 32.52766666666667
+        "index": 147,
+        "start": 31.36425
       },
       {
-        "index": 148,
+        "unit_id": 148,
         "text": "琴",
         "text_offset": 171,
-        "start": 32.70766666666667
+        "index": 148,
+        "start": 31.62425
       },
       {
-        "index": 149,
+        "unit_id": 149,
         "text": "约",
         "text_offset": 173,
-        "start": 32.967666666666666
+        "index": 149,
+        "start": 32.32425
       },
       {
-        "index": 150,
+        "unit_id": 150,
         "text": "1",
         "text_offset": 175,
-        "start": 33.58766666666667
+        "index": 150,
+        "start": 32.48425
       },
       {
-        "index": 151,
+        "unit_id": 151,
         "text": "小",
         "text_offset": 177,
-        "start": 33.78766666666667
+        "index": 151,
+        "start": 32.62425
       },
       {
-        "index": 152,
+        "unit_id": 152,
         "text": "时",
         "text_offset": 178,
-        "start": 33.967666666666666
+        "index": 152,
+        "start": 32.80425
       },
       {
-        "index": 153,
+        "unit_id": 153,
         "text": "车",
         "text_offset": 179,
-        "start": 34.147666666666666
+        "index": 153,
+        "start": 32.96425
       },
       {
-        "index": 154,
+        "unit_id": 154,
         "text": "程",
         "text_offset": 180,
-        "start": 34.26766666666667
+        "index": 154,
+        "start": 33.14425
       },
       {
-        "index": 155,
+        "unit_id": 155,
         "text": "可",
         "text_offset": 181,
-        "start": 34.48766666666667
+        "index": 155,
+        "start": 33.32425
       },
       {
-        "index": 156,
+        "unit_id": 156,
         "text": "到",
         "text_offset": 182,
-        "start": 34.72766666666667
+        "index": 156,
+        "start": 33.50425
       },
       {
-        "index": 157,
+        "unit_id": 157,
         "text": "达",
         "text_offset": 183,
-        "start": 34.867666666666665
+        "index": 157,
+        "start": 33.64425
       },
       {
-        "index": 158,
+        "unit_id": 158,
         "text": "香",
         "text_offset": 184,
-        "start": 35.04766666666667
+        "index": 158,
+        "start": 33.86425
       },
       {
-        "index": 159,
+        "unit_id": 159,
         "text": "港",
         "text_offset": 185,
-        "start": 35.34766666666667
+        "index": 159,
+        "start": 34.08425
       },
       {
-        "index": 160,
+        "unit_id": 160,
         "text": "深",
         "text_offset": 187,
-        "start": 35.58766666666667
+        "index": 160,
+        "start": 34.40425
       },
       {
-        "index": 161,
+        "unit_id": 161,
         "text": "圳",
         "text_offset": 188,
-        "start": 36.007666666666665
+        "index": 161,
+        "start": 34.68425
       },
       {
-        "index": 162,
+        "unit_id": 162,
         "text": "广",
         "text_offset": 190,
-        "start": 36.24766666666667
+        "index": 162,
+        "start": 35.08875
       },
       {
-        "index": 163,
+        "unit_id": 163,
         "text": "州",
         "text_offset": 191,
-        "start": 36.62766666666667
+        "index": 163,
+        "start": 35.34875
       },
       {
-        "index": 164,
+        "unit_id": 164,
         "text": "区",
         "text_offset": 193,
-        "start": 36.88766666666667
+        "index": 164,
+        "start": 36.124291666666664
       },
       {
-        "index": 165,
+        "unit_id": 165,
         "text": "位",
         "text_offset": 194,
-        "start": 37.44766666666667
+        "index": 165,
+        "start": 36.264291666666665
       },
       {
-        "index": 166,
+        "unit_id": 166,
         "text": "优",
         "text_offset": 195,
-        "start": 37.62766666666667
+        "index": 166,
+        "start": 36.444291666666665
       },
       {
-        "index": 167,
+        "unit_id": 167,
         "text": "势",
         "text_offset": 196,
-        "start": 37.78766666666667
+        "index": 167,
+        "start": 36.624291666666664
       },
       {
-        "index": 168,
+        "unit_id": 168,
         "text": "十",
         "text_offset": 197,
-        "start": 37.98766666666667
+        "index": 168,
+        "start": 36.74429166666667
       },
       {
-        "index": 169,
+        "unit_id": 169,
         "text": "分",
         "text_offset": 198,
-        "start": 38.22766666666667
+        "index": 169,
+        "start": 36.904291666666666
       },
       {
-        "index": 170,
+        "unit_id": 170,
         "text": "突",
         "text_offset": 199,
-        "start": 38.40766666666667
+        "index": 170,
+        "start": 37.10429166666667
       },
       {
-        "index": 171,
+        "unit_id": 171,
         "text": "出",
         "text_offset": 200,
-        "start": 38.58766666666667
+        "index": 171,
+        "start": 37.32429166666667
       },
       {
-        "index": 172,
+        "unit_id": 172,
         "text": "同",
         "text_offset": 202,
-        "start": 39.57041666666667
+        "index": 172,
+        "start": 38.09883333333333
       },
       {
-        "index": 173,
+        "unit_id": 173,
         "text": "时",
         "text_offset": 203,
-        "start": 40.01041666666667
+        "index": 173,
+        "start": 38.41883333333333
       },
       {
-        "index": 174,
+        "unit_id": 174,
         "text": "项",
         "text_offset": 205,
-        "start": 40.19041666666667
+        "index": 174,
+        "start": 38.59883333333333
       },
       {
-        "index": 175,
+        "unit_id": 175,
         "text": "目",
         "text_offset": 206,
-        "start": 40.31041666666667
+        "index": 175,
+        "start": 38.718833333333336
       },
       {
-        "index": 176,
+        "unit_id": 176,
         "text": "位",
         "text_offset": 207,
-        "start": 40.53041666666667
+        "index": 176,
+        "start": 38.898833333333336
       },
       {
-        "index": 177,
+        "unit_id": 177,
         "text": "于",
         "text_offset": 208,
-        "start": 40.750416666666666
+        "index": 177,
+        "start": 39.01883333333333
       },
       {
-        "index": 178,
+        "unit_id": 178,
         "text": "珠",
         "text_offset": 209,
-        "start": 40.930416666666666
+        "index": 178,
+        "start": 39.23883333333333
       },
       {
-        "index": 179,
+        "unit_id": 179,
         "text": "海",
         "text_offset": 210,
-        "start": 41.110416666666666
+        "index": 179,
+        "start": 39.438833333333335
       },
       {
-        "index": 180,
+        "unit_id": 180,
         "text": "产",
         "text_offset": 211,
-        "start": 41.31041666666667
+        "index": 180,
+        "start": 39.578833333333336
       },
       {
-        "index": 181,
+        "unit_id": 181,
         "text": "业",
         "text_offset": 212,
-        "start": 41.49041666666667
+        "index": 181,
+        "start": 39.73883333333333
       },
       {
-        "index": 182,
+        "unit_id": 182,
         "text": "高",
         "text_offset": 213,
-        "start": 41.67041666666667
+        "index": 182,
+        "start": 39.91883333333333
       },
       {
-        "index": 183,
+        "unit_id": 183,
         "text": "地",
         "text_offset": 214,
-        "start": 41.91041666666667
+        "index": 183,
+        "start": 40.17883333333333
       },
       {
-        "index": 184,
+        "unit_id": 184,
         "text": "南",
         "text_offset": 215,
-        "start": 42.17041666666667
+        "index": 184,
+        "start": 40.398833333333336
       },
       {
-        "index": 185,
+        "unit_id": 185,
         "text": "屏",
         "text_offset": 216,
-        "start": 42.41041666666667
+        "index": 185,
+        "start": 40.63883333333333
       },
       {
-        "index": 186,
+        "unit_id": 186,
         "text": "科",
         "text_offset": 217,
-        "start": 42.59041666666667
+        "index": 186,
+        "start": 40.83883333333333
       },
       {
-        "index": 187,
+        "unit_id": 187,
         "text": "技",
         "text_offset": 218,
-        "start": 42.71041666666667
+        "index": 187,
+        "start": 40.95883333333333
       },
       {
-        "index": 188,
+        "unit_id": 188,
         "text": "工",
         "text_offset": 219,
-        "start": 42.99041666666667
+        "index": 188,
+        "start": 41.13883333333333
       },
       {
-        "index": 189,
+        "unit_id": 189,
         "text": "业",
         "text_offset": 220,
-        "start": 43.19041666666667
+        "index": 189,
+        "start": 41.31883333333333
       },
       {
-        "index": 190,
+        "unit_id": 190,
         "text": "园",
         "text_offset": 221,
-        "start": 43.37041666666667
+        "index": 190,
+        "start": 41.55883333333333
       },
       {
-        "index": 191,
+        "unit_id": 191,
         "text": "核",
         "text_offset": 222,
-        "start": 43.55041666666667
+        "index": 191,
+        "start": 41.73883333333333
       },
       {
-        "index": 192,
+        "unit_id": 192,
         "text": "心",
         "text_offset": 223,
-        "start": 43.81041666666667
+        "index": 192,
+        "start": 41.91883333333333
       },
       {
-        "index": 193,
+        "unit_id": 193,
         "text": "区",
         "text_offset": 224,
-        "start": 44.35041666666667
+        "index": 193,
+        "start": 42.158833333333334
       },
       {
-        "index": 194,
+        "unit_id": 194,
         "text": "域",
         "text_offset": 225,
-        "start": 44.53041666666667
+        "index": 194,
+        "start": 42.718833333333336
       },
       {
-        "index": 195,
+        "unit_id": 195,
         "text": "这",
         "text_offset": 227,
-        "start": 44.71041666666667
+        "index": 195,
+        "start": 42.898833333333336
       },
       {
-        "index": 196,
+        "unit_id": 196,
         "text": "片",
         "text_offset": 228,
-        "start": 44.91041666666667
+        "index": 196,
+        "start": 43.078833333333336
       },
       {
-        "index": 197,
+        "unit_id": 197,
         "text": "不",
         "text_offset": 229,
-        "start": 45.15041666666667
+        "index": 197,
+        "start": 43.19883333333333
       },
       {
-        "index": 198,
+        "unit_id": 198,
         "text": "到",
         "text_offset": 230,
-        "start": 45.39041666666667
+        "index": 198,
+        "start": 43.438833333333335
       },
       {
-        "index": 199,
+        "unit_id": 199,
         "text": "全",
         "text_offset": 231,
-        "start": 45.57041666666667
+        "index": 199,
+        "start": 43.618833333333335
       },
       {
-        "index": 200,
+        "unit_id": 200,
         "text": "市",
         "text_offset": 232,
-        "start": 45.750416666666666
+        "index": 200,
+        "start": 43.798833333333334
       },
       {
-        "index": 201,
+        "unit_id": 201,
         "text": "1",
         "text_offset": 234,
-        "start": 45.89041666666667
+        "index": 201,
+        "start": 43.91883333333333
       },
       {
-        "index": 202,
+        "unit_id": 202,
         "text": "工",
         "text_offset": 237,
-        "start": 46.07041666666667
+        "index": 202,
+        "start": 44.09883333333333
       },
       {
-        "index": 203,
+        "unit_id": 203,
         "text": "业",
         "text_offset": 238,
-        "start": 46.250416666666666
+        "index": 203,
+        "start": 44.298833333333334
       },
       {
-        "index": 204,
+        "unit_id": 204,
         "text": "用",
         "text_offset": 239,
-        "start": 46.47041666666667
+        "index": 204,
+        "start": 44.478833333333334
       },
       {
-        "index": 205,
+        "unit_id": 205,
         "text": "地",
         "text_offset": 240,
-        "start": 46.67041666666667
+        "index": 205,
+        "start": 44.658833333333334
       },
       {
-        "index": 206,
+        "unit_id": 206,
         "text": "的",
         "text_offset": 241,
-        "start": 46.79041666666667
+        "index": 206,
+        "start": 44.81883333333333
       },
       {
-        "index": 207,
+        "unit_id": 207,
         "text": "区",
         "text_offset": 242,
-        "start": 46.97041666666667
+        "index": 207,
+        "start": 44.95883333333333
       },
       {
-        "index": 208,
+        "unit_id": 208,
         "text": "域",
         "text_offset": 243,
-        "start": 47.19041666666667
+        "index": 208,
+        "start": 45.09883333333333
       },
       {
-        "index": 209,
+        "unit_id": 209,
         "text": "创",
         "text_offset": 245,
-        "start": 47.59041666666667
+        "index": 209,
+        "start": 45.19883333333333
       },
       {
-        "index": 210,
+        "unit_id": 210,
         "text": "造",
         "text_offset": 246,
-        "start": 47.81041666666667
+        "index": 210,
+        "start": 45.438833333333335
       },
       {
-        "index": 211,
+        "unit_id": 211,
         "text": "了",
         "text_offset": 247,
-        "start": 47.95041666666667
+        "index": 211,
+        "start": 45.91883333333333
       },
       {
-        "index": 212,
+        "unit_id": 212,
         "text": "全",
         "text_offset": 248,
-        "start": 48.19041666666667
+        "index": 212,
+        "start": 46.09883333333333
       },
       {
-        "index": 213,
+        "unit_id": 213,
         "text": "市",
         "text_offset": 249,
-        "start": 48.43041666666667
+        "index": 213,
+        "start": 46.23883333333333
       },
       {
-        "index": 214,
+        "unit_id": 214,
         "text": "近",
         "text_offset": 250,
-        "start": 48.67041666666667
+        "index": 214,
+        "start": 46.618833333333335
       },
       {
-        "index": 215,
+        "unit_id": 215,
         "text": "四",
         "text_offset": 251,
-        "start": 48.87041666666667
+        "index": 215,
+        "start": 46.91883333333333
       },
       {
-        "index": 216,
+        "unit_id": 216,
         "text": "分",
         "text_offset": 252,
-        "start": 49.070416666666674
+        "index": 216,
+        "start": 47.118833333333335
       },
       {
-        "index": 217,
+        "unit_id": 217,
         "text": "之",
         "text_offset": 253,
-        "start": 49.250416666666666
+        "index": 217,
+        "start": 47.298833333333334
       },
       {
-        "index": 218,
+        "unit_id": 218,
         "text": "一",
         "text_offset": 254,
-        "start": 49.43041666666667
+        "index": 218,
+        "start": 47.478833333333334
       },
       {
-        "index": 219,
+        "unit_id": 219,
         "text": "的",
         "text_offset": 255,
-        "start": 49.61041666666667
+        "index": 219,
+        "start": 47.59883333333333
       },
       {
-        "index": 220,
+        "unit_id": 220,
         "text": "工",
         "text_offset": 256,
-        "start": 49.83041666666667
+        "index": 220,
+        "start": 47.718833333333336
       },
       {
-        "index": 221,
+        "unit_id": 221,
         "text": "业",
         "text_offset": 257,
-        "start": 50.03041666666667
+        "index": 221,
+        "start": 47.83883333333333
       },
       {
-        "index": 222,
+        "unit_id": 222,
         "text": "增",
         "text_offset": 258,
-        "start": 50.210416666666674
+        "index": 222,
+        "start": 48.01883333333333
       },
       {
-        "index": 223,
+        "unit_id": 223,
         "text": "加",
         "text_offset": 259,
-        "start": 50.45041666666667
+        "index": 223,
+        "start": 48.13883333333333
       },
       {
-        "index": 224,
+        "unit_id": 224,
         "text": "值",
         "text_offset": 260,
-        "start": 51.09041666666667
+        "index": 224,
+        "start": 48.31883333333333
       },
       {
-        "index": 225,
+        "unit_id": 225,
         "text": "8",
         "text_offset": 262,
-        "start": 51.31041666666667
+        "index": 225,
+        "start": 48.578833333333336
       },
       {
-        "index": 226,
+        "unit_id": 226,
         "text": "平",
         "text_offset": 264,
-        "start": 51.49041666666667
+        "index": 226,
+        "start": 49.05883333333333
       },
       {
-        "index": 227,
+        "unit_id": 227,
         "text": "方",
         "text_offset": 265,
-        "start": 51.61041666666667
+        "index": 227,
+        "start": 49.27883333333333
       },
       {
-        "index": 228,
+        "unit_id": 228,
         "text": "公",
         "text_offset": 266,
-        "start": 51.79041666666667
+        "index": 228,
+        "start": 49.478833333333334
       },
       {
-        "index": 229,
+        "unit_id": 229,
         "text": "里",
         "text_offset": 267,
-        "start": 51.93041666666667
+        "index": 229,
+        "start": 49.59883333333333
       },
       {
-        "index": 230,
+        "unit_id": 230,
         "text": "的",
         "text_offset": 268,
-        "start": 52.05041666666667
+        "index": 230,
+        "start": 49.77883333333333
       },
       {
-        "index": 231,
+        "unit_id": 231,
         "text": "土",
         "text_offset": 269,
-        "start": 52.29041666666667
+        "index": 231,
+        "start": 49.898833333333336
       },
       {
-        "index": 232,
+        "unit_id": 232,
         "text": "地",
         "text_offset": 270,
-        "start": 52.55041666666667
+        "index": 232,
+        "start": 50.05883333333333
       },
       {
-        "index": 233,
+        "unit_id": 233,
         "text": "实",
         "text_offset": 271,
-        "start": 52.77041666666667
+        "index": 233,
+        "start": 50.298833333333334
       },
       {
-        "index": 234,
+        "unit_id": 234,
         "text": "现",
         "text_offset": 272,
-        "start": 52.95041666666667
+        "index": 234,
+        "start": 50.55883333333333
       },
       {
-        "index": 235,
+        "unit_id": 235,
         "text": "了",
         "text_offset": 273,
-        "start": 53.15041666666667
+        "index": 235,
+        "start": 50.73883333333333
       },
       {
-        "index": 236,
+        "unit_id": 236,
         "text": "1300",
         "text_offset": 275,
-        "start": 53.49041666666667
+        "index": 236,
+        "start": 50.938833333333335
       },
       {
-        "index": 237,
+        "unit_id": 237,
         "text": "亿",
         "text_offset": 280,
-        "start": 53.69041666666667
+        "index": 237,
+        "start": 51.658833333333334
       },
       {
-        "index": 238,
+        "unit_id": 238,
         "text": "工",
         "text_offset": 281,
-        "start": 53.87041666666667
+        "index": 238,
+        "start": 51.81883333333333
       },
       {
-        "index": 239,
+        "unit_id": 239,
         "text": "业",
         "text_offset": 282,
-        "start": 54.05041666666667
+        "index": 239,
+        "start": 51.95883333333333
       },
       {
-        "index": 240,
+        "unit_id": 240,
         "text": "产",
         "text_offset": 283,
-        "start": 54.19041666666667
+        "index": 240,
+        "start": 52.09883333333333
       },
       {
-        "index": 241,
+        "unit_id": 241,
         "text": "值",
         "text_offset": 284,
-        "start": 54.37041666666667
+        "index": 241,
+        "start": 52.298833333333334
       },
       {
-        "index": 242,
+        "unit_id": 242,
         "text": "亩",
         "text_offset": 286,
-        "start": 54.63041666666667
+        "index": 242,
+        "start": 52.55883333333333
       },
       {
-        "index": 243,
+        "unit_id": 243,
         "text": "产",
         "text_offset": 287,
-        "start": 55.15041666666667
+        "index": 243,
+        "start": 53.17883333333333
       },
       {
-        "index": 244,
+        "unit_id": 244,
         "text": "水",
         "text_offset": 288,
-        "start": 55.33041666666667
+        "index": 244,
+        "start": 53.398833333333336
       },
       {
-        "index": 245,
+        "unit_id": 245,
         "text": "平",
         "text_offset": 289,
-        "start": 55.53041666666667
+        "index": 245,
+        "start": 53.578833333333336
       },
       {
-        "index": 246,
+        "unit_id": 246,
         "text": "位",
         "text_offset": 290,
-        "start": 55.77041666666667
+        "index": 246,
+        "start": 53.81883333333333
       },
       {
-        "index": 247,
+        "unit_id": 247,
         "text": "居",
         "text_offset": 291,
-        "start": 56.070416666666674
+        "index": 247,
+        "start": 54.05883333333333
       },
       {
-        "index": 248,
+        "unit_id": 248,
         "text": "全",
         "text_offset": 292,
-        "start": 56.31041666666667
+        "index": 248,
+        "start": 54.258833333333335
       },
       {
-        "index": 249,
+        "unit_id": 249,
         "text": "国",
         "text_offset": 293,
-        "start": 56.63041666666667
+        "index": 249,
+        "start": 54.478833333333334
       },
       {
-        "index": 250,
+        "unit_id": 250,
         "text": "领",
         "text_offset": 294,
-        "start": 56.850416666666675
+        "index": 250,
+        "start": 54.67883333333333
       },
       {
-        "index": 251,
+        "unit_id": 251,
         "text": "先",
         "text_offset": 295,
-        "start": 57.05041666666667
+        "index": 251,
+        "start": 54.85883333333334
       },
       {
-        "index": 252,
+        "unit_id": 252,
         "text": "我",
         "text_offset": 297,
-        "start": 57.683708333333335
+        "index": 252,
+        "start": 55.551541666666665
       },
       {
-        "index": 253,
+        "unit_id": 253,
         "text": "们",
         "text_offset": 298,
-        "start": 57.76370833333334
+        "index": 253,
+        "start": 55.67154166666667
       },
       {
-        "index": 254,
+        "unit_id": 254,
         "text": "的",
         "text_offset": 299,
-        "start": 57.88370833333334
+        "index": 254,
+        "start": 55.79154166666667
       },
       {
-        "index": 255,
+        "unit_id": 255,
         "text": "创",
         "text_offset": 300,
-        "start": 57.96370833333334
+        "index": 255,
+        "start": 55.97154166666667
       },
       {
-        "index": 256,
+        "unit_id": 256,
         "text": "港",
         "text_offset": 301,
-        "start": 58.10370833333334
+        "index": 256,
+        "start": 56.15154166666667
       },
       {
-        "index": 257,
+        "unit_id": 257,
         "text": "人",
         "text_offset": 302,
-        "start": 58.28370833333334
+        "index": 257,
+        "start": 56.331541666666666
       },
       {
-        "index": 258,
+        "unit_id": 258,
         "text": "大",
         "text_offset": 303,
-        "start": 58.40370833333334
+        "index": 258,
+        "start": 56.451541666666664
       },
       {
-        "index": 259,
+        "unit_id": 259,
         "text": "代",
         "text_offset": 304,
-        "start": 58.58370833333334
+        "index": 259,
+        "start": 56.57154166666667
       },
       {
-        "index": 260,
+        "unit_id": 260,
         "text": "表",
         "text_offset": 305,
-        "start": 58.70370833333334
+        "index": 260,
+        "start": 56.691541666666666
       },
       {
-        "index": 261,
+        "unit_id": 261,
         "text": "联",
         "text_offset": 306,
-        "start": 58.88370833333334
+        "index": 261,
+        "start": 56.81154166666666
       },
       {
-        "index": 262,
+        "unit_id": 262,
         "text": "络",
         "text_offset": 307,
-        "start": 59.003708333333336
+        "index": 262,
+        "start": 56.97154166666667
       },
       {
-        "index": 263,
+        "unit_id": 263,
         "text": "站",
         "text_offset": 308,
-        "start": 59.16370833333334
+        "index": 263,
+        "start": 57.15154166666667
       },
       {
-        "index": 264,
+        "unit_id": 264,
         "text": "设",
         "text_offset": 309,
-        "start": 59.40370833333334
+        "index": 264,
+        "start": 57.331541666666666
       },
       {
-        "index": 265,
+        "unit_id": 265,
         "text": "立",
         "text_offset": 310,
-        "start": 59.52370833333334
+        "index": 265,
+        "start": 57.511541666666666
       },
       {
-        "index": 266,
+        "unit_id": 266,
         "text": "于",
         "text_offset": 311,
-        "start": 59.66370833333334
+        "index": 266,
+        "start": 57.631541666666664
       },
       {
-        "index": 267,
+        "unit_id": 267,
         "text": "此",
         "text_offset": 312,
-        "start": 59.88370833333334
+        "index": 267,
+        "start": 57.85154166666667
       },
       {
-        "index": 268,
+        "unit_id": 268,
         "text": "就",
         "text_offset": 314,
-        "start": 60.30370833333334
+        "index": 268,
+        "start": 58.411541666666665
       },
       {
-        "index": 269,
+        "unit_id": 269,
         "text": "是",
         "text_offset": 315,
-        "start": 60.48370833333334
+        "index": 269,
+        "start": 58.53154166666667
       },
       {
-        "index": 270,
+        "unit_id": 270,
         "text": "为",
         "text_offset": 316,
-        "start": 60.60370833333334
+        "index": 270,
+        "start": 58.65154166666667
       },
       {
-        "index": 271,
+        "unit_id": 271,
         "text": "了",
         "text_offset": 317,
-        "start": 60.78370833333334
+        "index": 271,
+        "start": 58.771541666666664
       },
       {
-        "index": 272,
+        "unit_id": 272,
         "text": "立",
         "text_offset": 318,
-        "start": 60.96370833333334
+        "index": 272,
+        "start": 58.871541666666666
       },
       {
-        "index": 273,
+        "unit_id": 273,
         "text": "足",
         "text_offset": 319,
-        "start": 61.143708333333336
+        "index": 273,
+        "start": 59.051541666666665
       },
       {
-        "index": 274,
+        "unit_id": 274,
         "text": "产",
         "text_offset": 320,
-        "start": 61.323708333333336
+        "index": 274,
+        "start": 59.231541666666665
       },
       {
-        "index": 275,
+        "unit_id": 275,
         "text": "业",
         "text_offset": 321,
-        "start": 61.48370833333334
+        "index": 275,
+        "start": 59.411541666666665
       },
       {
-        "index": 276,
+        "unit_id": 276,
         "text": "前",
         "text_offset": 322,
-        "start": 61.66370833333334
+        "index": 276,
+        "start": 59.631541666666664
       },
       {
-        "index": 277,
+        "unit_id": 277,
         "text": "沿",
         "text_offset": 323,
-        "start": 61.88370833333334
+        "index": 277,
+        "start": 59.871541666666666
       },
       {
-        "index": 278,
+        "unit_id": 278,
         "text": "更",
         "text_offset": 325,
-        "start": 62.323708333333336
+        "index": 278,
+        "start": 60.191541666666666
       },
       {
-        "index": 279,
+        "unit_id": 279,
         "text": "好",
         "text_offset": 326,
-        "start": 62.503708333333336
+        "index": 279,
+        "start": 60.371541666666666
       },
       {
-        "index": 280,
+        "unit_id": 280,
         "text": "地",
         "text_offset": 327,
-        "start": 62.683708333333335
+        "index": 280,
+        "start": 60.551541666666665
       },
       {
-        "index": 281,
+        "unit_id": 281,
         "text": "服",
         "text_offset": 328,
-        "start": 62.80370833333334
+        "index": 281,
+        "start": 60.67154166666667
       },
       {
-        "index": 282,
+        "unit_id": 282,
         "text": "务",
         "text_offset": 329,
-        "start": 62.96370833333334
+        "index": 282,
+        "start": 60.771541666666664
       },
       {
-        "index": 283,
+        "unit_id": 283,
         "text": "产",
         "text_offset": 330,
-        "start": 63.143708333333336
+        "index": 283,
+        "start": 60.951541666666664
       },
       {
-        "index": 284,
+        "unit_id": 284,
         "text": "业",
         "text_offset": 331,
-        "start": 63.28370833333334
+        "index": 284,
+        "start": 61.091541666666664
       },
       {
-        "index": 285,
+        "unit_id": 285,
         "text": "发",
         "text_offset": 332,
-        "start": 63.44370833333334
+        "index": 285,
+        "start": 61.25154166666667
       },
       {
-        "index": 286,
+        "unit_id": 286,
         "text": "展",
         "text_offset": 333,
-        "start": 63.66370833333334
+        "index": 286,
+        "start": 61.49154166666667
       },
       {
-        "index": 287,
+        "unit_id": 287,
         "text": "助",
         "text_offset": 335,
-        "start": 64.02370833333333
+        "index": 287,
+        "start": 61.731541666666665
       },
       {
-        "index": 288,
+        "unit_id": 288,
         "text": "力",
         "text_offset": 336,
-        "start": 64.20370833333334
+        "index": 288,
+        "start": 61.89154166666667
       },
       {
-        "index": 289,
+        "unit_id": 289,
         "text": "企",
         "text_offset": 337,
-        "start": 64.40370833333334
+        "index": 289,
+        "start": 62.03154166666667
       },
       {
-        "index": 290,
+        "unit_id": 290,
         "text": "业",
         "text_offset": 338,
-        "start": 64.58370833333333
+        "index": 290,
+        "start": 62.17154166666667
       },
       {
-        "index": 291,
+        "unit_id": 291,
         "text": "成",
         "text_offset": 339,
-        "start": 64.76370833333334
+        "index": 291,
+        "start": 62.331541666666666
       },
       {
-        "index": 292,
+        "unit_id": 292,
         "text": "长",
         "text_offset": 340,
-        "start": 64.92370833333334
+        "index": 292,
+        "start": 62.551541666666665
       },
       {
-        "index": 293,
+        "unit_id": 293,
         "text": "项",
         "text_offset": 342,
-        "start": 65.79429166666667
+        "index": 293,
+        "start": 63.14245833333333
       },
       {
-        "index": 294,
+        "unit_id": 294,
         "text": "目",
         "text_offset": 343,
-        "start": 66.03429166666666
+        "index": 294,
+        "start": 63.34245833333333
       },
       {
-        "index": 295,
+        "unit_id": 295,
         "text": "总",
         "text_offset": 344,
-        "start": 66.23429166666666
+        "index": 295,
+        "start": 63.52245833333333
       },
       {
-        "index": 296,
+        "unit_id": 296,
         "text": "占",
         "text_offset": 345,
-        "start": 66.35429166666667
+        "index": 296,
+        "start": 63.70245833333333
       },
       {
-        "index": 297,
+        "unit_id": 297,
         "text": "地",
         "text_offset": 346,
-        "start": 66.53429166666666
+        "index": 297,
+        "start": 63.82245833333333
       },
       {
-        "index": 298,
+        "unit_id": 298,
         "text": "面",
         "text_offset": 347,
-        "start": 66.77429166666667
+        "index": 298,
+        "start": 63.982458333333334
       },
       {
-        "index": 299,
+        "unit_id": 299,
         "text": "积",
         "text_offset": 348,
-        "start": 67.01429166666667
+        "index": 299,
+        "start": 64.24245833333333
       },
       {
-        "index": 300,
+        "unit_id": 300,
         "text": "8",
         "text_offset": 350,
-        "start": 67.19429166666667
+        "index": 300,
+        "start": 64.48245833333333
       },
       {
-        "index": 301,
+        "unit_id": 301,
         "text": "7",
         "text_offset": 352,
-        "start": 67.43429166666667
+        "index": 301,
+        "start": 64.72245833333334
       },
       {
-        "index": 302,
+        "unit_id": 302,
         "text": "万",
         "text_offset": 354,
-        "start": 67.61429166666666
+        "index": 302,
+        "start": 64.96245833333333
       },
       {
-        "index": 303,
+        "unit_id": 303,
         "text": "平",
         "text_offset": 355,
-        "start": 67.79429166666667
+        "index": 303,
+        "start": 65.18245833333333
       },
       {
-        "index": 304,
+        "unit_id": 304,
         "text": "方",
         "text_offset": 356,
-        "start": 67.97429166666666
+        "index": 304,
+        "start": 65.36245833333334
       },
       {
-        "index": 305,
+        "unit_id": 305,
         "text": "米",
         "text_offset": 357,
-        "start": 68.19429166666667
+        "index": 305,
+        "start": 65.56245833333334
       },
       {
-        "index": 306,
+        "unit_id": 306,
         "text": "总",
         "text_offset": 359,
-        "start": 68.69429166666667
+        "index": 306,
+        "start": 65.78245833333334
       },
       {
-        "index": 307,
+        "unit_id": 307,
         "text": "建",
         "text_offset": 360,
-        "start": 68.91429166666667
+        "index": 307,
+        "start": 66.28245833333334
       },
       {
-        "index": 308,
+        "unit_id": 308,
         "text": "筑",
         "text_offset": 361,
-        "start": 69.07429166666667
+        "index": 308,
+        "start": 66.46245833333333
       },
       {
-        "index": 309,
+        "unit_id": 309,
         "text": "面",
         "text_offset": 362,
-        "start": 69.23429166666666
+        "index": 309,
+        "start": 66.60245833333333
       },
       {
-        "index": 310,
+        "unit_id": 310,
         "text": "积",
         "text_offset": 363,
-        "start": 69.47429166666666
+        "index": 310,
+        "start": 66.76245833333333
       },
       {
-        "index": 311,
+        "unit_id": 311,
         "text": "近",
         "text_offset": 364,
-        "start": 69.73429166666666
+        "index": 311,
+        "start": 66.94245833333333
       },
       {
-        "index": 312,
+        "unit_id": 312,
         "text": "50",
         "text_offset": 366,
-        "start": 69.95429166666666
+        "index": 312,
+        "start": 67.12245833333333
       },
       {
-        "index": 313,
+        "unit_id": 313,
         "text": "万",
         "text_offset": 369,
-        "start": 70.09429166666666
+        "index": 313,
+        "start": 67.48245833333333
       },
       {
-        "index": 314,
+        "unit_id": 314,
         "text": "平",
         "text_offset": 370,
-        "start": 70.27429166666667
+        "index": 314,
+        "start": 67.60245833333333
       },
       {
-        "index": 315,
+        "unit_id": 315,
         "text": "方",
         "text_offset": 371,
-        "start": 70.43429166666667
+        "index": 315,
+        "start": 67.78245833333334
       },
       {
-        "index": 316,
+        "unit_id": 316,
         "text": "米",
         "text_offset": 372,
-        "start": 70.61429166666666
+        "index": 316,
+        "start": 67.96245833333333
       },
       {
-        "index": 317,
+        "unit_id": 317,
         "text": "为",
         "text_offset": 374,
-        "start": 70.81429166666666
+        "index": 317,
+        "start": 68.14245833333334
       },
       {
-        "index": 318,
+        "unit_id": 318,
         "text": "不",
         "text_offset": 375,
-        "start": 71.33429166666667
+        "index": 318,
+        "start": 68.70245833333334
       },
       {
-        "index": 319,
+        "unit_id": 319,
         "text": "同",
         "text_offset": 376,
-        "start": 71.59429166666666
+        "index": 319,
+        "start": 68.88245833333333
       },
       {
-        "index": 320,
+        "unit_id": 320,
         "text": "发",
         "text_offset": 377,
-        "start": 71.73429166666666
+        "index": 320,
+        "start": 69.04245833333333
       },
       {
-        "index": 321,
+        "unit_id": 321,
         "text": "展",
         "text_offset": 378,
-        "start": 71.91429166666667
+        "index": 321,
+        "start": 69.16245833333333
       },
       {
-        "index": 322,
+        "unit_id": 322,
         "text": "阶",
         "text_offset": 379,
-        "start": 72.09429166666666
+        "index": 322,
+        "start": 69.34245833333334
       },
       {
-        "index": 323,
+        "unit_id": 323,
         "text": "段",
         "text_offset": 380,
-        "start": 72.27429166666667
+        "index": 323,
+        "start": 69.46245833333333
       },
       {
-        "index": 324,
+        "unit_id": 324,
         "text": "的",
         "text_offset": 381,
-        "start": 72.39429166666666
+        "index": 324,
+        "start": 69.64245833333334
       },
       {
-        "index": 325,
+        "unit_id": 325,
         "text": "企",
         "text_offset": 382,
-        "start": 72.55429166666667
+        "index": 325,
+        "start": 69.80245833333333
       },
       {
-        "index": 326,
+        "unit_id": 326,
         "text": "业",
         "text_offset": 383,
-        "start": 72.69429166666667
+        "index": 326,
+        "start": 69.88245833333333
       },
       {
-        "index": 327,
+        "unit_id": 327,
         "text": "量",
         "text_offset": 385,
-        "start": 72.93429166666667
+        "index": 327,
+        "start": 70.10245833333333
       },
       {
-        "index": 328,
+        "unit_id": 328,
         "text": "身",
         "text_offset": 386,
-        "start": 73.29429166666667
+        "index": 328,
+        "start": 70.36245833333334
       },
       {
-        "index": 329,
+        "unit_id": 329,
         "text": "打",
         "text_offset": 387,
-        "start": 73.53429166666666
+        "index": 329,
+        "start": 70.60245833333333
       },
       {
-        "index": 330,
+        "unit_id": 330,
         "text": "造",
         "text_offset": 388,
-        "start": 73.71429166666667
+        "index": 330,
+        "start": 70.78245833333334
       },
       {
-        "index": 331,
+        "unit_id": 331,
         "text": "了",
         "text_offset": 389,
-        "start": 73.87429166666666
+        "index": 331,
+        "start": 70.96145833333334
       },
       {
-        "index": 332,
+        "unit_id": 332,
         "text": "5",
         "text_offset": 391,
-        "start": 74.07429166666667
+        "index": 332,
+        "start": 71.08245833333334
       },
       {
-        "index": 333,
+        "unit_id": 333,
         "text": "种",
         "text_offset": 393,
-        "start": 74.27429166666667
+        "index": 333,
+        "start": 71.26245833333333
       },
       {
-        "index": 334,
+        "unit_id": 334,
         "text": "全",
         "text_offset": 394,
-        "start": 74.47429166666667
+        "index": 334,
+        "start": 71.44245833333333
       },
       {
-        "index": 335,
+        "unit_id": 335,
         "text": "生",
         "text_offset": 395,
-        "start": 74.75429166666666
+        "index": 335,
+        "start": 71.74245833333333
       },
       {
-        "index": 336,
+        "unit_id": 336,
         "text": "命",
         "text_offset": 396,
-        "start": 74.99429166666667
+        "index": 336,
+        "start": 71.92245833333334
       },
       {
-        "index": 337,
+        "unit_id": 337,
         "text": "周",
         "text_offset": 397,
-        "start": 75.15429166666667
+        "index": 337,
+        "start": 72.10245833333333
       },
       {
-        "index": 338,
+        "unit_id": 338,
         "text": "期",
         "text_offset": 398,
-        "start": 75.35429166666667
+        "index": 338,
+        "start": 72.28245833333334
       },
       {
-        "index": 339,
+        "unit_id": 339,
         "text": "产",
         "text_offset": 399,
-        "start": 75.53429166666666
+        "index": 339,
+        "start": 72.50245833333334
       },
       {
-        "index": 340,
+        "unit_id": 340,
         "text": "业",
         "text_offset": 400,
-        "start": 75.77429166666667
+        "index": 340,
+        "start": 72.76245833333333
       },
       {
-        "index": 341,
+        "unit_id": 341,
         "text": "载",
         "text_offset": 401,
-        "start": 75.93429166666667
+        "index": 341,
+        "start": 72.92245833333334
       },
       {
-        "index": 342,
+        "unit_id": 342,
         "text": "体",
         "text_offset": 402,
-        "start": 76.07429166666667
+        "index": 342,
+        "start": 73.08245833333334
       },
       {
-        "index": 343,
+        "unit_id": 343,
         "text": "针",
         "text_offset": 404,
-        "start": 76.31429166666666
+        "index": 343,
+        "start": 73.733375
       },
       {
-        "index": 344,
+        "unit_id": 344,
         "text": "对",
         "text_offset": 405,
-        "start": 76.97429166666667
+        "index": 344,
+        "start": 73.953375
       },
       {
-        "index": 345,
+        "unit_id": 345,
         "text": "初",
         "text_offset": 406,
-        "start": 77.19429166666667
+        "index": 345,
+        "start": 74.153375
       },
       {
-        "index": 346,
+        "unit_id": 346,
         "text": "创",
         "text_offset": 407,
-        "start": 77.55429166666667
+        "index": 346,
+        "start": 74.373375
       },
       {
-        "index": 347,
+        "unit_id": 347,
         "text": "型",
         "text_offset": 408,
-        "start": 77.77429166666667
+        "index": 347,
+        "start": 74.573375
       },
       {
-        "index": 348,
+        "unit_id": 348,
         "text": "科",
         "text_offset": 409,
-        "start": 77.99429166666667
+        "index": 348,
+        "start": 74.753375
       },
       {
-        "index": 349,
+        "unit_id": 349,
         "text": "技",
         "text_offset": 410,
-        "start": 78.17429166666666
+        "index": 349,
+        "start": 74.933375
       },
       {
-        "index": 350,
+        "unit_id": 350,
         "text": "企",
         "text_offset": 411,
-        "start": 78.33429166666667
+        "index": 350,
+        "start": 75.113375
       },
       {
-        "index": 351,
+        "unit_id": 351,
         "text": "业",
         "text_offset": 412,
-        "start": 78.55429166666667
+        "index": 351,
+        "start": 75.333375
       },
       {
-        "index": 352,
+        "unit_id": 352,
         "text": "打",
         "text_offset": 414,
-        "start": 78.95429166666666
+        "index": 352,
+        "start": 75.693375
       },
       {
-        "index": 353,
+        "unit_id": 353,
         "text": "造",
         "text_offset": 415,
-        "start": 79.13429166666667
+        "index": 353,
+        "start": 75.873375
       },
       {
-        "index": 354,
+        "unit_id": 354,
         "text": "了",
         "text_offset": 416,
-        "start": 79.35429166666667
+        "index": 354,
+        "start": 76.013375
       },
       {
-        "index": 355,
+        "unit_id": 355,
         "text": "可",
         "text_offset": 417,
-        "start": 79.55429166666667
+        "index": 355,
+        "start": 76.113375
       },
       {
-        "index": 356,
+        "unit_id": 356,
         "text": "拎",
         "text_offset": 418,
-        "start": 79.73429166666666
+        "index": 356,
+        "start": 76.293375
       },
       {
-        "index": 357,
+        "unit_id": 357,
         "text": "包",
         "text_offset": 419,
-        "start": 79.91429166666667
+        "index": 357,
+        "start": 76.473375
       },
       {
-        "index": 358,
+        "unit_id": 358,
         "text": "入",
         "text_offset": 420,
-        "start": 80.13429166666667
+        "index": 358,
+        "start": 76.653375
       },
       {
-        "index": 359,
+        "unit_id": 359,
         "text": "驻",
         "text_offset": 421,
-        "start": 80.31429166666666
+        "index": 359,
+        "start": 76.773375
       },
       {
-        "index": 360,
+        "unit_id": 360,
         "text": "的",
         "text_offset": 422,
-        "start": 80.45429166666666
+        "index": 360,
+        "start": 76.913375
       },
       {
-        "index": 361,
+        "unit_id": 361,
         "text": "孵",
         "text_offset": 423,
-        "start": 80.59429166666666
+        "index": 361,
+        "start": 77.013375
       },
       {
-        "index": 362,
+        "unit_id": 362,
         "text": "化",
         "text_offset": 424,
-        "start": 80.81429166666666
+        "index": 362,
+        "start": 77.193375
       },
       {
-        "index": 363,
+        "unit_id": 363,
         "text": "器",
         "text_offset": 425,
-        "start": 81.01429166666667
+        "index": 363,
+        "start": 77.433375
       },
       {
-        "index": 364,
+        "unit_id": 364,
         "text": "目",
         "text_offset": 427,
-        "start": 81.55429166666667
+        "index": 364,
+        "start": 77.953375
       },
       {
-        "index": 365,
+        "unit_id": 365,
         "text": "前",
         "text_offset": 428,
-        "start": 81.77429166666667
+        "index": 365,
+        "start": 78.153375
       },
       {
-        "index": 366,
+        "unit_id": 366,
         "text": "已",
         "text_offset": 429,
-        "start": 82.01429166666667
+        "index": 366,
+        "start": 78.393375
       },
       {
-        "index": 367,
+        "unit_id": 367,
         "text": "集",
         "text_offset": 430,
-        "start": 82.19429166666667
+        "index": 367,
+        "start": 78.553375
       },
       {
-        "index": 368,
+        "unit_id": 368,
         "text": "聚",
         "text_offset": 431,
-        "start": 82.39429166666667
+        "index": 368,
+        "start": 78.713375
       },
       {
-        "index": 369,
+        "unit_id": 369,
         "text": "20",
         "text_offset": 433,
-        "start": 82.61429166666667
+        "index": 369,
+        "start": 78.913375
       },
       {
-        "index": 370,
+        "unit_id": 370,
         "text": "多",
         "text_offset": 436,
-        "start": 82.75429166666667
+        "index": 370,
+        "start": 79.173375
       },
       {
-        "index": 371,
+        "unit_id": 371,
         "text": "位",
         "text_offset": 437,
-        "start": 82.87429166666666
+        "index": 371,
+        "start": 79.273375
       },
       {
-        "index": 372,
+        "unit_id": 372,
         "text": "博",
         "text_offset": 438,
-        "start": 83.03429166666666
+        "index": 372,
+        "start": 79.493375
       },
       {
-        "index": 373,
+        "unit_id": 373,
         "text": "士",
         "text_offset": 439,
-        "start": 83.21429166666667
+        "index": 373,
+        "start": 79.753375
       },
       {
-        "index": 374,
+        "unit_id": 374,
         "text": "40",
         "text_offset": 441,
-        "start": 83.49429166666667
+        "index": 374,
+        "start": 80.173375
       },
       {
-        "index": 375,
+        "unit_id": 375,
         "text": "多",
         "text_offset": 444,
-        "start": 83.91429166666667
+        "index": 375,
+        "start": 80.473375
       },
       {
-        "index": 376,
+        "unit_id": 376,
         "text": "位",
         "text_offset": 445,
-        "start": 84.09429166666666
+        "index": 376,
+        "start": 80.593375
       },
       {
-        "index": 377,
+        "unit_id": 377,
         "text": "硕",
         "text_offset": 446,
-        "start": 84.21429166666667
+        "index": 377,
+        "start": 80.773375
       },
       {
-        "index": 378,
+        "unit_id": 378,
         "text": "士",
         "text_offset": 447,
-        "start": 84.37429166666666
+        "index": 378,
+        "start": 81.013375
       },
       {
-        "index": 379,
+        "unit_id": 379,
         "text": "还",
         "text_offset": 449,
-        "start": 84.57429166666667
+        "index": 379,
+        "start": 81.593375
       },
       {
-        "index": 380,
+        "unit_id": 380,
         "text": "有",
         "text_offset": 450,
-        "start": 84.81429166666666
+        "index": 380,
+        "start": 81.713375
       },
       {
-        "index": 381,
+        "unit_id": 381,
         "text": "众",
         "text_offset": 451,
-        "start": 85.27429166666667
+        "index": 381,
+        "start": 81.893375
       },
       {
-        "index": 382,
+        "unit_id": 382,
         "text": "多",
         "text_offset": 452,
-        "start": 85.43429166666667
+        "index": 382,
+        "start": 82.093375
       },
       {
-        "index": 383,
+        "unit_id": 383,
         "text": "海",
         "text_offset": 453,
-        "start": 85.61429166666667
+        "index": 383,
+        "start": 82.313375
       },
       {
-        "index": 384,
+        "unit_id": 384,
         "text": "外",
         "text_offset": 454,
-        "start": 85.83429166666667
+        "index": 384,
+        "start": 82.533375
       },
       {
-        "index": 385,
+        "unit_id": 385,
         "text": "及",
         "text_offset": 455,
-        "start": 86.07429166666667
+        "index": 385,
+        "start": 82.793375
       },
       {
-        "index": 386,
+        "unit_id": 386,
         "text": "港",
         "text_offset": 456,
-        "start": 86.29429166666667
+        "index": 386,
+        "start": 82.913375
       },
       {
-        "index": 387,
+        "unit_id": 387,
         "text": "澳",
         "text_offset": 457,
-        "start": 86.59429166666666
+        "index": 387,
+        "start": 83.093375
       },
       {
-        "index": 388,
+        "unit_id": 388,
         "text": "科",
         "text_offset": 458,
-        "start": 86.79429166666667
+        "index": 388,
+        "start": 83.233375
       },
       {
-        "index": 389,
+        "unit_id": 389,
         "text": "技",
         "text_offset": 459,
-        "start": 86.97429166666667
+        "index": 389,
+        "start": 83.393375
       },
       {
-        "index": 390,
+        "unit_id": 390,
         "text": "人",
         "text_offset": 460,
-        "start": 87.17429166666668
+        "index": 390,
+        "start": 83.493375
       },
       {
-        "index": 391,
+        "unit_id": 391,
         "text": "才",
         "text_offset": 461,
-        "start": 87.31429166666666
+        "index": 391,
+        "start": 83.773375
       },
       {
-        "index": 392,
+        "unit_id": 392,
         "text": "针",
         "text_offset": 463,
-        "start": 87.47429166666667
+        "index": 392,
+        "start": 84.33883333333333
       },
       {
-        "index": 393,
+        "unit_id": 393,
         "text": "对",
         "text_offset": 464,
-        "start": 87.71429166666667
+        "index": 393,
+        "start": 84.55883333333334
       },
       {
-        "index": 394,
+        "unit_id": 394,
         "text": "生",
         "text_offset": 465,
-        "start": 88.43429166666667
+        "index": 394,
+        "start": 84.81883333333333
       },
       {
-        "index": 395,
+        "unit_id": 395,
         "text": "产",
         "text_offset": 466,
-        "start": 88.61429166666667
+        "index": 395,
+        "start": 85.05883333333334
       },
       {
-        "index": 396,
+        "unit_id": 396,
         "text": "实",
         "text_offset": 467,
-        "start": 88.91429166666667
+        "index": 396,
+        "start": 85.23883333333333
       },
       {
-        "index": 397,
+        "unit_id": 397,
         "text": "验",
         "text_offset": 468,
-        "start": 89.11429166666667
+        "index": 397,
+        "start": 85.41883333333334
       },
       {
-        "index": 398,
+        "unit_id": 398,
         "text": "型",
         "text_offset": 469,
-        "start": 89.33429166666667
+        "index": 398,
+        "start": 85.61883333333333
       },
       {
-        "index": 399,
+        "unit_id": 399,
         "text": "企",
         "text_offset": 470,
-        "start": 89.59429166666666
+        "index": 399,
+        "start": 85.87883333333333
       },
       {
-        "index": 400,
+        "unit_id": 400,
         "text": "业",
         "text_offset": 471,
-        "start": 89.77429166666667
+        "index": 400,
+        "start": 86.17883333333333
       },
       {
-        "index": 401,
+        "unit_id": 401,
         "text": "配",
         "text_offset": 473,
-        "start": 90.01429166666667
+        "index": 401,
+        "start": 86.71883333333334
       },
       {
-        "index": 402,
+        "unit_id": 402,
         "text": "备",
         "text_offset": 474,
-        "start": 90.41429166666667
+        "index": 402,
+        "start": 86.89883333333333
       },
       {
-        "index": 403,
+        "unit_id": 403,
         "text": "了",
         "text_offset": 475,
-        "start": 90.59429166666666
+        "index": 403,
+        "start": 87.07883333333334
       },
       {
-        "index": 404,
+        "unit_id": 404,
         "text": "可",
         "text_offset": 476,
-        "start": 90.77429166666667
+        "index": 404,
+        "start": 87.23883333333333
       },
       {
-        "index": 405,
+        "unit_id": 405,
         "text": "承",
         "text_offset": 477,
-        "start": 90.95429166666668
+        "index": 405,
+        "start": 87.43883333333333
       },
       {
-        "index": 406,
+        "unit_id": 406,
         "text": "接",
         "text_offset": 478,
-        "start": 91.17429166666668
+        "index": 406,
+        "start": 87.65883333333333
       },
       {
-        "index": 407,
+        "unit_id": 407,
         "text": "小",
         "text_offset": 479,
-        "start": 91.37429166666666
+        "index": 407,
+        "start": 87.89883333333333
       },
       {
-        "index": 408,
+        "unit_id": 408,
         "text": "试",
         "text_offset": 480,
-        "start": 91.67429166666668
+        "index": 408,
+        "start": 88.19883333333334
       },
       {
-        "index": 409,
+        "unit_id": 409,
         "text": "中",
         "text_offset": 482,
-        "start": 91.97429166666667
+        "index": 409,
+        "start": 88.62233333333333
       },
       {
-        "index": 410,
+        "unit_id": 410,
         "text": "试",
         "text_offset": 483,
-        "start": 92.33429166666667
+        "index": 410,
+        "start": 88.84233333333333
       },
       {
-        "index": 411,
+        "unit_id": 411,
         "text": "的",
         "text_offset": 484,
-        "start": 92.57429166666667
+        "index": 411,
+        "start": 88.96233333333333
       },
       {
-        "index": 412,
+        "unit_id": 412,
         "text": "研",
         "text_offset": 485,
-        "start": 92.73429166666666
+        "index": 412,
+        "start": 89.08233333333334
       },
       {
-        "index": 413,
+        "unit_id": 413,
         "text": "发",
         "text_offset": 486,
-        "start": 92.89429166666667
+        "index": 413,
+        "start": 89.26233333333333
       },
       {
-        "index": 414,
+        "unit_id": 414,
         "text": "产",
         "text_offset": 487,
-        "start": 93.13429166666667
+        "index": 414,
+        "start": 89.44233333333334
       },
       {
-        "index": 415,
+        "unit_id": 415,
         "text": "业",
         "text_offset": 488,
-        "start": 93.31429166666666
+        "index": 415,
+        "start": 89.56233333333333
       },
       {
-        "index": 416,
+        "unit_id": 416,
         "text": "楼",
         "text_offset": 489,
-        "start": 93.43429166666667
+        "index": 416,
+        "start": 89.76233333333333
       },
       {
-        "index": 417,
+        "unit_id": 417,
         "text": "针",
         "text_offset": 491,
-        "start": 93.65429166666667
+        "index": 417,
+        "start": 90.42595833333333
       },
       {
-        "index": 418,
+        "unit_id": 418,
         "text": "对",
         "text_offset": 492,
-        "start": 94.33429166666667
+        "index": 418,
+        "start": 90.58595833333334
       },
       {
-        "index": 419,
+        "unit_id": 419,
         "text": "高",
         "text_offset": 493,
-        "start": 94.53429166666666
+        "index": 419,
+        "start": 90.78595833333334
       },
       {
-        "index": 420,
+        "unit_id": 420,
         "text": "速",
         "text_offset": 494,
-        "start": 94.77429166666667
+        "index": 420,
+        "start": 90.96595833333333
       },
       {
-        "index": 421,
+        "unit_id": 421,
         "text": "成",
         "text_offset": 495,
-        "start": 94.99429166666667
+        "index": 421,
+        "start": 91.12595833333333
       },
       {
-        "index": 422,
+        "unit_id": 422,
         "text": "长",
         "text_offset": 496,
-        "start": 95.17429166666668
+        "index": 422,
+        "start": 91.28595833333334
       },
       {
-        "index": 423,
+        "unit_id": 423,
         "text": "型",
         "text_offset": 497,
-        "start": 95.35429166666667
+        "index": 423,
+        "start": 91.42595833333333
       },
       {
-        "index": 424,
+        "unit_id": 424,
         "text": "企",
         "text_offset": 498,
-        "start": 95.53429166666666
+        "index": 424,
+        "start": 91.60595833333333
       },
       {
-        "index": 425,
+        "unit_id": 425,
         "text": "业",
         "text_offset": 499,
-        "start": 95.71429166666667
+        "index": 425,
+        "start": 91.86595833333334
       },
       {
-        "index": 426,
+        "unit_id": 426,
         "text": "建",
         "text_offset": 501,
-        "start": 95.91429166666667
+        "index": 426,
+        "start": 92.36595833333334
       },
       {
-        "index": 427,
+        "unit_id": 427,
         "text": "设",
         "text_offset": 502,
-        "start": 96.33429166666667
+        "index": 427,
+        "start": 92.50595833333334
       },
       {
-        "index": 428,
+        "unit_id": 428,
         "text": "了",
         "text_offset": 503,
-        "start": 96.57429166666667
+        "index": 428,
+        "start": 92.64595833333334
       },
       {
-        "index": 429,
+        "unit_id": 429,
         "text": "3",
         "text_offset": 505,
-        "start": 96.75429166666667
+        "index": 429,
+        "start": 92.78595833333334
       },
       {
-        "index": 430,
+        "unit_id": 430,
         "text": "栋",
         "text_offset": 507,
-        "start": 96.97429166666667
+        "index": 430,
+        "start": 92.98595833333333
       },
       {
-        "index": 431,
+        "unit_id": 431,
         "text": "甲",
         "text_offset": 508,
-        "start": 97.19429166666667
+        "index": 431,
+        "start": 93.20595833333333
       },
       {
-        "index": 432,
+        "unit_id": 432,
         "text": "级",
         "text_offset": 509,
-        "start": 97.45429166666668
+        "index": 432,
+        "start": 93.38595833333333
       },
       {
-        "index": 433,
+        "unit_id": 433,
         "text": "标",
         "text_offset": 510,
-        "start": 97.69429166666666
+        "index": 433,
+        "start": 93.50595833333334
       },
       {
-        "index": 434,
+        "unit_id": 434,
         "text": "准",
         "text_offset": 511,
-        "start": 97.89429166666667
+        "index": 434,
+        "start": 93.66595833333334
       },
       {
-        "index": 435,
+        "unit_id": 435,
         "text": "研",
         "text_offset": 512,
-        "start": 98.07429166666667
+        "index": 435,
+        "start": 93.82595833333333
       },
       {
-        "index": 436,
+        "unit_id": 436,
         "text": "发",
         "text_offset": 513,
-        "start": 98.25429166666666
+        "index": 436,
+        "start": 93.96595833333333
       },
       {
-        "index": 437,
+        "unit_id": 437,
         "text": "办",
         "text_offset": 514,
-        "start": 98.43429166666667
+        "index": 437,
+        "start": 94.12595833333333
       },
       {
-        "index": 438,
+        "unit_id": 438,
         "text": "公",
         "text_offset": 515,
-        "start": 98.55429166666667
+        "index": 438,
+        "start": 94.26595833333333
       },
       {
-        "index": 439,
+        "unit_id": 439,
         "text": "楼",
         "text_offset": 516,
-        "start": 98.73429166666666
+        "index": 439,
+        "start": 94.48595833333333
       },
       {
-        "index": 440,
+        "unit_id": 440,
         "text": "针",
         "text_offset": 518,
-        "start": 98.97429166666666
+        "index": 440,
+        "start": 95.0205
       },
       {
-        "index": 441,
+        "unit_id": 441,
         "text": "对",
         "text_offset": 519,
-        "start": 99.59429166666666
+        "index": 441,
+        "start": 95.2005
       },
       {
-        "index": 442,
+        "unit_id": 442,
         "text": "上",
         "text_offset": 520,
-        "start": 99.81429166666666
+        "index": 442,
+        "start": 95.3205
       },
       {
-        "index": 443,
+        "unit_id": 443,
         "text": "市",
         "text_offset": 521,
-        "start": 100.05429166666667
+        "index": 443,
+        "start": 95.5005
       },
       {
-        "index": 444,
+        "unit_id": 444,
         "text": "公",
         "text_offset": 522,
-        "start": 100.19429166666666
+        "index": 444,
+        "start": 95.6205
       },
       {
-        "index": 445,
+        "unit_id": 445,
         "text": "司",
         "text_offset": 523,
-        "start": 100.37429166666666
+        "index": 445,
+        "start": 95.8405
       },
       {
-        "index": 446,
+        "unit_id": 446,
         "text": "独",
         "text_offset": 525,
-        "start": 100.59429166666666
+        "index": 446,
+        "start": 96.2605
       },
       {
-        "index": 447,
+        "unit_id": 447,
         "text": "角",
         "text_offset": 526,
-        "start": 100.97429166666666
+        "index": 447,
+        "start": 96.4405
       },
       {
-        "index": 448,
+        "unit_id": 448,
         "text": "兽",
         "text_offset": 527,
-        "start": 101.15429166666667
+        "index": 448,
+        "start": 96.6205
       },
       {
-        "index": 449,
+        "unit_id": 449,
         "text": "企",
         "text_offset": 528,
-        "start": 101.33429166666667
+        "index": 449,
+        "start": 96.8405
       },
       {
-        "index": 450,
+        "unit_id": 450,
         "text": "业",
         "text_offset": 529,
-        "start": 101.55429166666667
+        "index": 450,
+        "start": 97.0805
       },
       {
-        "index": 451,
+        "unit_id": 451,
         "text": "规",
         "text_offset": 531,
-        "start": 101.75429166666666
+        "index": 451,
+        "start": 97.3205
       },
       {
-        "index": 452,
+        "unit_id": 452,
         "text": "划",
         "text_offset": 532,
-        "start": 102.17429166666668
+        "index": 452,
+        "start": 97.5405
       },
       {
-        "index": 453,
+        "unit_id": 453,
         "text": "了",
         "text_offset": 533,
-        "start": 102.51429166666667
+        "index": 453,
+        "start": 97.7405
       },
       {
-        "index": 454,
+        "unit_id": 454,
         "text": "15",
         "text_offset": 535,
-        "start": 102.69429166666666
+        "index": 454,
+        "start": 97.9805
       },
       {
-        "index": 455,
+        "unit_id": 455,
         "text": "栋",
         "text_offset": 538,
-        "start": 102.95429166666666
+        "index": 455,
+        "start": 98.4005
       },
       {
-        "index": 456,
+        "unit_id": 456,
         "text": "多",
         "text_offset": 539,
-        "start": 103.13429166666666
+        "index": 456,
+        "start": 98.6205
       },
       {
-        "index": 457,
+        "unit_id": 457,
         "text": "层",
         "text_offset": 540,
-        "start": 103.37429166666666
+        "index": 457,
+        "start": 98.7805
       },
       {
-        "index": 458,
+        "unit_id": 458,
         "text": "总",
         "text_offset": 541,
-        "start": 103.61429166666667
+        "index": 458,
+        "start": 98.9205
       },
       {
-        "index": 459,
+        "unit_id": 459,
         "text": "部",
         "text_offset": 542,
-        "start": 103.83429166666667
+        "index": 459,
+        "start": 99.0605
       },
       {
-        "index": 460,
+        "unit_id": 460,
         "text": "办",
         "text_offset": 543,
-        "start": 104.03429166666666
+        "index": 460,
+        "start": 99.1805
       },
       {
-        "index": 461,
+        "unit_id": 461,
         "text": "公",
         "text_offset": 544,
-        "start": 104.21429166666667
+        "index": 461,
+        "start": 99.3405
       },
       {
-        "index": 462,
+        "unit_id": 462,
         "text": "楼",
         "text_offset": 545,
-        "start": 104.33429166666667
+        "index": 462,
+        "start": 99.5005
       },
       {
-        "index": 463,
+        "unit_id": 463,
         "text": "针",
         "text_offset": 547,
-        "start": 104.57429166666667
+        "index": 463,
+        "start": 100.19866666666667
       },
       {
-        "index": 464,
+        "unit_id": 464,
         "text": "对",
         "text_offset": 548,
-        "start": 105.17429166666668
+        "index": 464,
+        "start": 100.39866666666667
       },
       {
-        "index": 465,
+        "unit_id": 465,
         "text": "生",
         "text_offset": 549,
-        "start": 105.39429166666667
+        "index": 465,
+        "start": 100.57866666666666
       },
       {
-        "index": 466,
+        "unit_id": 466,
         "text": "物",
         "text_offset": 550,
-        "start": 105.65429166666667
+        "index": 466,
+        "start": 100.75866666666667
       },
       {
-        "index": 467,
+        "unit_id": 467,
         "text": "医",
         "text_offset": 551,
-        "start": 105.77429166666667
+        "index": 467,
+        "start": 100.93866666666666
       },
       {
-        "index": 468,
+        "unit_id": 468,
         "text": "药",
         "text_offset": 552,
-        "start": 105.97429166666666
+        "index": 468,
+        "start": 101.05866666666667
       },
       {
-        "index": 469,
+        "unit_id": 469,
         "text": "创",
         "text_offset": 553,
-        "start": 106.09429166666666
+        "index": 469,
+        "start": 101.23866666666666
       },
       {
-        "index": 470,
+        "unit_id": 470,
         "text": "新",
         "text_offset": 554,
-        "start": 106.33429166666667
+        "index": 470,
+        "start": 101.45866666666667
       },
       {
-        "index": 471,
+        "unit_id": 471,
         "text": "企",
         "text_offset": 555,
-        "start": 106.51429166666667
+        "index": 471,
+        "start": 101.63866666666667
       },
       {
-        "index": 472,
+        "unit_id": 472,
         "text": "业",
         "text_offset": 556,
-        "start": 106.69429166666666
+        "index": 472,
+        "start": 101.87866666666666
       },
       {
-        "index": 473,
+        "unit_id": 473,
         "text": "我",
         "text_offset": 558,
-        "start": 106.89429166666667
+        "index": 473,
+        "start": 102.17866666666667
       },
       {
-        "index": 474,
+        "unit_id": 474,
         "text": "们",
         "text_offset": 559,
-        "start": 107.29429166666667
+        "index": 474,
+        "start": 102.29866666666666
       },
       {
-        "index": 475,
+        "unit_id": 475,
         "text": "还",
         "text_offset": 560,
-        "start": 107.41429166666666
+        "index": 475,
+        "start": 102.43866666666666
       },
       {
-        "index": 476,
+        "unit_id": 476,
         "text": "与",
         "text_offset": 561,
-        "start": 107.53429166666666
+        "index": 476,
+        "start": 102.59866666666667
       },
       {
-        "index": 477,
+        "unit_id": 477,
         "text": "暨",
         "text_offset": 562,
-        "start": 107.75429166666666
+        "index": 477,
+        "start": 102.71866666666666
       },
       {
-        "index": 478,
+        "unit_id": 478,
         "text": "南",
         "text_offset": 563,
-        "start": 107.95429166666666
+        "index": 478,
+        "start": 102.83866666666667
       },
       {
-        "index": 479,
+        "unit_id": 479,
         "text": "大",
         "text_offset": 564,
-        "start": 108.13429166666666
+        "index": 479,
+        "start": 102.95866666666667
       },
       {
-        "index": 480,
+        "unit_id": 480,
         "text": "学",
         "text_offset": 565,
-        "start": 108.25429166666666
+        "index": 480,
+        "start": 103.17866666666667
       },
       {
-        "index": 481,
+        "unit_id": 481,
         "text": "联",
         "text_offset": 566,
-        "start": 108.51429166666667
+        "index": 481,
+        "start": 103.35866666666666
       },
       {
-        "index": 482,
+        "unit_id": 482,
         "text": "合",
         "text_offset": 567,
-        "start": 108.75429166666666
+        "index": 482,
+        "start": 103.53866666666667
       },
       {
-        "index": 483,
+        "unit_id": 483,
         "text": "打",
         "text_offset": 568,
-        "start": 108.89429166666667
+        "index": 483,
+        "start": 103.65866666666666
       },
       {
-        "index": 484,
+        "unit_id": 484,
         "text": "造",
         "text_offset": 569,
-        "start": 109.05429166666667
+        "index": 484,
+        "start": 103.83866666666667
       },
       {
-        "index": 485,
+        "unit_id": 485,
         "text": "了",
         "text_offset": 570,
-        "start": 109.27429166666667
+        "index": 485,
+        "start": 104.01866666666666
       },
       {
-        "index": 486,
+        "unit_id": 486,
         "text": "生",
         "text_offset": 571,
-        "start": 109.47429166666666
+        "index": 486,
+        "start": 104.19866666666667
       },
       {
-        "index": 487,
+        "unit_id": 487,
         "text": "物",
         "text_offset": 572,
-        "start": 109.67429166666668
+        "index": 487,
+        "start": 104.37866666666666
       },
       {
-        "index": 488,
+        "unit_id": 488,
         "text": "医",
         "text_offset": 573,
-        "start": 109.87429166666666
+        "index": 488,
+        "start": 104.55866666666667
       },
       {
-        "index": 489,
+        "unit_id": 489,
         "text": "药",
         "text_offset": 574,
-        "start": 110.01429166666667
+        "index": 489,
+        "start": 104.67866666666667
       },
       {
-        "index": 490,
+        "unit_id": 490,
         "text": "创",
         "text_offset": 575,
-        "start": 110.19429166666666
+        "index": 490,
+        "start": 104.85866666666666
       },
       {
-        "index": 491,
+        "unit_id": 491,
         "text": "新",
         "text_offset": 576,
-        "start": 110.41429166666666
+        "index": 491,
+        "start": 104.99866666666667
       },
       {
-        "index": 492,
+        "unit_id": 492,
         "text": "中",
         "text_offset": 577,
-        "start": 110.61429166666667
+        "index": 492,
+        "start": 105.15866666666666
       },
       {
-        "index": 493,
+        "unit_id": 493,
         "text": "心",
         "text_offset": 578,
-        "start": 110.73429166666666
+        "index": 493,
+        "start": 105.37866666666666
       },
       {
-        "index": 494,
+        "unit_id": 494,
         "text": "为",
         "text_offset": 580,
-        "start": 110.99429166666667
+        "index": 494,
+        "start": 106.03866666666667
       },
       {
-        "index": 495,
+        "unit_id": 495,
         "text": "产",
         "text_offset": 581,
-        "start": 111.57429166666667
+        "index": 495,
+        "start": 106.21866666666666
       },
       {
-        "index": 496,
+        "unit_id": 496,
         "text": "业",
         "text_offset": 582,
-        "start": 111.77429166666667
+        "index": 496,
+        "start": 106.39866666666667
       },
       {
-        "index": 497,
+        "unit_id": 497,
         "text": "发",
         "text_offset": 583,
-        "start": 111.95429166666666
+        "index": 497,
+        "start": 106.55866666666667
       },
       {
-        "index": 498,
+        "unit_id": 498,
         "text": "展",
         "text_offset": 584,
-        "start": 112.13429166666666
+        "index": 498,
+        "start": 106.75866666666667
       },
       {
-        "index": 499,
+        "unit_id": 499,
         "text": "提",
         "text_offset": 585,
-        "start": 112.37429166666666
+        "index": 499,
+        "start": 106.93866666666666
       },
       {
-        "index": 500,
+        "unit_id": 500,
         "text": "供",
         "text_offset": 586,
-        "start": 112.61429166666667
+        "index": 500,
+        "start": 107.11866666666667
       },
       {
-        "index": 501,
+        "unit_id": 501,
         "text": "专",
         "text_offset": 587,
-        "start": 112.83429166666667
+        "index": 501,
+        "start": 107.23866666666666
       },
       {
-        "index": 502,
+        "unit_id": 502,
         "text": "业",
         "text_offset": 588,
-        "start": 113.09429166666666
+        "index": 502,
+        "start": 107.41866666666667
       },
       {
-        "index": 503,
+        "unit_id": 503,
         "text": "支",
         "text_offset": 589,
-        "start": 113.27429166666667
+        "index": 503,
+        "start": 107.53866666666667
       },
       {
-        "index": 504,
+        "unit_id": 504,
         "text": "撑",
         "text_offset": 590,
-        "start": 113.45429166666666
+        "index": 504,
+        "start": 107.75866666666667
       },
       {
-        "index": 505,
+        "unit_id": 505,
         "text": "除",
         "text_offset": 592,
-        "start": 114.19745833333333
+        "index": 505,
+        "start": 108.65504166666666
       },
       {
-        "index": 506,
+        "unit_id": 506,
         "text": "了",
         "text_offset": 593,
-        "start": 114.33745833333333
+        "index": 506,
+        "start": 108.77504166666667
       },
       {
-        "index": 507,
+        "unit_id": 507,
         "text": "完",
         "text_offset": 594,
-        "start": 114.55745833333333
+        "index": 507,
+        "start": 108.93504166666666
       },
       {
-        "index": 508,
+        "unit_id": 508,
         "text": "善",
         "text_offset": 595,
-        "start": 114.73745833333334
+        "index": 508,
+        "start": 109.09504166666666
       },
       {
-        "index": 509,
+        "unit_id": 509,
         "text": "的",
         "text_offset": 596,
-        "start": 114.91745833333333
+        "index": 509,
+        "start": 109.21504166666666
       },
       {
-        "index": 510,
+        "unit_id": 510,
         "text": "产",
         "text_offset": 597,
-        "start": 115.03745833333333
+        "index": 510,
+        "start": 109.35504166666666
       },
       {
-        "index": 511,
+        "unit_id": 511,
         "text": "业",
         "text_offset": 598,
-        "start": 115.19745833333333
+        "index": 511,
+        "start": 109.49504166666667
       },
       {
-        "index": 512,
+        "unit_id": 512,
         "text": "载",
         "text_offset": 599,
-        "start": 115.45745833333334
+        "index": 512,
+        "start": 109.65504166666666
       },
       {
-        "index": 513,
+        "unit_id": 513,
         "text": "体",
         "text_offset": 600,
-        "start": 115.93745833333332
+        "index": 513,
+        "start": 109.91504166666667
       },
       {
-        "index": 514,
+        "unit_id": 514,
         "text": "为",
         "text_offset": 602,
-        "start": 116.05745833333333
+        "index": 514,
+        "start": 110.25504166666667
       },
       {
-        "index": 515,
+        "unit_id": 515,
         "text": "了",
         "text_offset": 603,
-        "start": 116.21745833333333
+        "index": 515,
+        "start": 110.37504166666666
       },
       {
-        "index": 516,
+        "unit_id": 516,
         "text": "让",
         "text_offset": 604,
-        "start": 116.47745833333333
+        "index": 516,
+        "start": 110.55504166666667
       },
       {
-        "index": 517,
+        "unit_id": 517,
         "text": "企",
         "text_offset": 605,
-        "start": 116.69745833333333
+        "index": 517,
+        "start": 110.73504166666666
       },
       {
-        "index": 518,
+        "unit_id": 518,
         "text": "业",
         "text_offset": 606,
-        "start": 116.91745833333333
+        "index": 518,
+        "start": 110.87504166666666
       },
       {
-        "index": 519,
+        "unit_id": 519,
         "text": "安",
         "text_offset": 607,
-        "start": 117.09745833333334
+        "index": 519,
+        "start": 111.03504166666667
       },
       {
-        "index": 520,
+        "unit_id": 520,
         "text": "心",
         "text_offset": 608,
-        "start": 117.27745833333333
+        "index": 520,
+        "start": 111.19504166666667
       },
       {
-        "index": 521,
+        "unit_id": 521,
         "text": "发",
         "text_offset": 609,
-        "start": 117.49745833333333
+        "index": 521,
+        "start": 111.39504166666667
       },
       {
-        "index": 522,
+        "unit_id": 522,
         "text": "展",
         "text_offset": 610,
-        "start": 117.81745833333333
+        "index": 522,
+        "start": 111.63504166666667
       },
       {
-        "index": 523,
+        "unit_id": 523,
         "text": "人",
         "text_offset": 612,
-        "start": 118.05745833333333
+        "index": 523,
+        "start": 111.93504166666666
       },
       {
-        "index": 524,
+        "unit_id": 524,
         "text": "才",
         "text_offset": 613,
-        "start": 118.29745833333332
+        "index": 524,
+        "start": 112.09504166666666
       },
       {
-        "index": 525,
+        "unit_id": 525,
         "text": "安",
         "text_offset": 614,
-        "start": 118.47745833333333
+        "index": 525,
+        "start": 112.21504166666666
       },
       {
-        "index": 526,
+        "unit_id": 526,
         "text": "居",
         "text_offset": 615,
-        "start": 118.65745833333332
+        "index": 526,
+        "start": 112.39504166666667
       },
       {
-        "index": 527,
+        "unit_id": 527,
         "text": "乐",
         "text_offset": 616,
-        "start": 118.87745833333334
+        "index": 527,
+        "start": 112.51504166666666
       },
       {
-        "index": 528,
+        "unit_id": 528,
         "text": "业",
         "text_offset": 617,
-        "start": 119.37745833333334
+        "index": 528,
+        "start": 112.75504166666667
       },
       {
-        "index": 529,
+        "unit_id": 529,
         "text": "园",
         "text_offset": 619,
-        "start": 119.63745833333333
+        "index": 529,
+        "start": 113.37504166666666
       },
       {
-        "index": 530,
+        "unit_id": 530,
         "text": "区",
         "text_offset": 620,
-        "start": 119.81745833333333
+        "index": 530,
+        "start": 113.53504166666667
       },
       {
-        "index": 531,
+        "unit_id": 531,
         "text": "还",
         "text_offset": 621,
-        "start": 119.99745833333333
+        "index": 531,
+        "start": 113.71504166666666
       },
       {
-        "index": 532,
+        "unit_id": 532,
         "text": "打",
         "text_offset": 622,
-        "start": 120.17745833333333
+        "index": 532,
+        "start": 113.83504166666667
       },
       {
-        "index": 533,
+        "unit_id": 533,
         "text": "造",
         "text_offset": 623,
-        "start": 120.35745833333333
+        "index": 533,
+        "start": 113.99504166666667
       },
       {
-        "index": 534,
+        "unit_id": 534,
         "text": "了",
         "text_offset": 624,
-        "start": 120.59745833333334
+        "index": 534,
+        "start": 114.17504166666667
       },
       {
-        "index": 535,
+        "unit_id": 535,
         "text": "5",
         "text_offset": 626,
-        "start": 120.83745833333333
+        "index": 535,
+        "start": 114.29504166666666
       },
       {
-        "index": 536,
+        "unit_id": 536,
         "text": "大",
         "text_offset": 628,
-        "start": 121.01745833333334
+        "index": 536,
+        "start": 114.47504166666667
       },
       {
-        "index": 537,
+        "unit_id": 537,
         "text": "完",
         "text_offset": 629,
-        "start": 121.23745833333334
+        "index": 537,
+        "start": 114.65504166666666
       },
       {
-        "index": 538,
+        "unit_id": 538,
         "text": "善",
         "text_offset": 630,
-        "start": 121.37745833333334
+        "index": 538,
+        "start": 114.79504166666666
       },
       {
-        "index": 539,
+        "unit_id": 539,
         "text": "的",
         "text_offset": 631,
-        "start": 121.49745833333333
+        "index": 539,
+        "start": 114.91504166666667
       },
       {
-        "index": 540,
+        "unit_id": 540,
         "text": "配",
         "text_offset": 632,
-        "start": 121.69745833333333
+        "index": 540,
+        "start": 115.01504166666666
       },
       {
-        "index": 541,
+        "unit_id": 541,
         "text": "套",
         "text_offset": 633,
-        "start": 121.91745833333333
+        "index": 541,
+        "start": 115.19504166666667
       },
       {
-        "index": 542,
+        "unit_id": 542,
         "text": "体",
         "text_offset": 634,
-        "start": 122.11645833333333
+        "index": 542,
+        "start": 115.41504166666667
       },
       {
-        "index": 543,
+        "unit_id": 543,
         "text": "系",
         "text_offset": 635,
-        "start": 122.47745833333333
+        "index": 543,
+        "start": 115.65504166666666
       },
       {
-        "index": 544,
+        "unit_id": 544,
         "text": "第",
         "text_offset": 637,
-        "start": 122.65745833333332
+        "index": 544,
+        "start": 116.50958333333334
       },
       {
-        "index": 545,
+        "unit_id": 545,
         "text": "一",
         "text_offset": 638,
-        "start": 123.19745833333333
+        "index": 545,
+        "start": 117.054625
       },
       {
-        "index": 546,
+        "unit_id": 546,
         "text": "有",
         "text_offset": 640,
-        "start": 123.51745833333334
+        "index": 546,
+        "start": 117.134625
       },
       {
-        "index": 547,
+        "unit_id": 547,
         "text": "2200",
         "text_offset": 642,
-        "start": 123.75745833333333
+        "index": 547,
+        "start": 117.654625
       },
       {
-        "index": 548,
+        "unit_id": 548,
         "text": "套",
         "text_offset": 647,
-        "start": 123.97745833333333
+        "index": 548,
+        "start": 118.554625
       },
       {
-        "index": 549,
+        "unit_id": 549,
         "text": "多",
         "text_offset": 648,
-        "start": 124.19745833333333
+        "index": 549,
+        "start": 118.734625
       },
       {
-        "index": 550,
+        "unit_id": 550,
         "text": "样",
         "text_offset": 649,
-        "start": 124.39745833333333
+        "index": 550,
+        "start": 118.814625
       },
       {
-        "index": 551,
+        "unit_id": 551,
         "text": "化",
         "text_offset": 650,
-        "start": 124.63745833333333
+        "index": 551,
+        "start": 118.994625
       },
       {
-        "index": 552,
+        "unit_id": 552,
         "text": "人",
         "text_offset": 651,
-        "start": 124.97745833333333
+        "index": 552,
+        "start": 119.174625
       },
       {
-        "index": 553,
+        "unit_id": 553,
         "text": "才",
         "text_offset": 652,
-        "start": 125.15745833333332
+        "index": 553,
+        "start": 119.314625
       },
       {
-        "index": 554,
+        "unit_id": 554,
         "text": "公",
         "text_offset": 653,
-        "start": 125.35745833333333
+        "index": 554,
+        "start": 119.494625
       },
       {
-        "index": 555,
+        "unit_id": 555,
         "text": "寓",
         "text_offset": 654,
-        "start": 125.47745833333333
+        "index": 555,
+        "start": 119.714625
       },
       {
-        "index": 556,
+        "unit_id": 556,
         "text": "不",
         "text_offset": 656,
-        "start": 125.69745833333333
+        "index": 556,
+        "start": 120.254625
       },
       {
-        "index": 557,
+        "unit_id": 557,
         "text": "仅",
         "text_offset": 657,
-        "start": 126.25745833333333
+        "index": 557,
+        "start": 120.374625
       },
       {
-        "index": 558,
+        "unit_id": 558,
         "text": "有",
         "text_offset": 658,
-        "start": 126.37745833333332
+        "index": 558,
+        "start": 120.494625
       },
       {
-        "index": 559,
+        "unit_id": 559,
         "text": "针",
         "text_offset": 659,
-        "start": 126.55745833333333
+        "index": 559,
+        "start": 120.614625
       },
       {
-        "index": 560,
+        "unit_id": 560,
         "text": "对",
         "text_offset": 660,
-        "start": 126.79745833333334
+        "index": 560,
+        "start": 120.794625
       },
       {
-        "index": 561,
+        "unit_id": 561,
         "text": "新",
         "text_offset": 661,
-        "start": 126.99745833333333
+        "index": 561,
+        "start": 120.974625
       },
       {
-        "index": 562,
+        "unit_id": 562,
         "text": "来",
         "text_offset": 662,
-        "start": 127.23745833333334
+        "index": 562,
+        "start": 121.094625
       },
       {
-        "index": 563,
+        "unit_id": 563,
         "text": "珠",
         "text_offset": 663,
-        "start": 127.39745833333333
+        "index": 563,
+        "start": 121.274625
       },
       {
-        "index": 564,
+        "unit_id": 564,
         "text": "人",
         "text_offset": 664,
-        "start": 127.57745833333333
+        "index": 564,
+        "start": 121.394625
       },
       {
-        "index": 565,
+        "unit_id": 565,
         "text": "才",
         "text_offset": 665,
-        "start": 127.77745833333333
+        "index": 565,
+        "start": 121.614625
       },
       {
-        "index": 566,
+        "unit_id": 566,
         "text": "的",
         "text_offset": 666,
-        "start": 127.97745833333333
+        "index": 566,
+        "start": 121.814625
       },
       {
-        "index": 567,
+        "unit_id": 567,
         "text": "一",
         "text_offset": 669,
-        "start": 128.19745833333332
+        "index": 567,
+        "start": 122.014625
       },
       {
-        "index": 568,
+        "unit_id": 568,
         "text": "免",
         "text_offset": 670,
-        "start": 128.43745833333332
+        "index": 568,
+        "start": 122.254625
       },
       {
-        "index": 569,
+        "unit_id": 569,
         "text": "两",
         "text_offset": 671,
-        "start": 128.6374583333333
+        "index": 569,
+        "start": 122.474625
       },
       {
-        "index": 570,
+        "unit_id": 570,
         "text": "减",
         "text_offset": 672,
-        "start": 128.8574583333333
+        "index": 570,
+        "start": 122.774625
       },
       {
-        "index": 571,
+        "unit_id": 571,
         "text": "免",
         "text_offset": 675,
-        "start": 129.11745833333333
+        "index": 571,
+        "start": 123.014625
       },
       {
-        "index": 572,
+        "unit_id": 572,
         "text": "费",
         "text_offset": 676,
-        "start": 129.39745833333333
+        "index": 572,
+        "start": 123.234625
       },
       {
-        "index": 573,
+        "unit_id": 573,
         "text": "入",
         "text_offset": 677,
-        "start": 129.61745833333333
+        "index": 573,
+        "start": 123.434625
       },
       {
-        "index": 574,
+        "unit_id": 574,
         "text": "住",
         "text_offset": 678,
-        "start": 129.79745833333334
+        "index": 574,
+        "start": 123.554625
       },
       {
-        "index": 575,
+        "unit_id": 575,
         "text": "人",
         "text_offset": 679,
-        "start": 129.93745833333332
+        "index": 575,
+        "start": 123.694625
       },
       {
-        "index": 576,
+        "unit_id": 576,
         "text": "才",
         "text_offset": 680,
-        "start": 130.1374583333333
+        "index": 576,
+        "start": 123.854625
       },
       {
-        "index": 577,
+        "unit_id": 577,
         "text": "房",
         "text_offset": 681,
-        "start": 130.25745833333332
+        "index": 577,
+        "start": 124.554625
       },
       {
-        "index": 578,
+        "unit_id": 578,
         "text": "还",
         "text_offset": 683,
-        "start": 130.49745833333333
+        "index": 578,
+        "start": 124.634625
       },
       {
-        "index": 579,
+        "unit_id": 579,
         "text": "有",
         "text_offset": 684,
-        "start": 131.03745833333332
+        "index": 579,
+        "start": 124.874625
       },
       {
-        "index": 580,
+        "unit_id": 580,
         "text": "纳",
         "text_offset": 685,
-        "start": 131.25745833333332
+        "index": 580,
+        "start": 124.954625
       },
       {
-        "index": 581,
+        "unit_id": 581,
         "text": "入",
         "text_offset": 686,
-        "start": 131.45745833333334
+        "index": 581,
+        "start": 125.114625
       },
       {
-        "index": 582,
+        "unit_id": 582,
         "text": "保",
         "text_offset": 687,
-        "start": 131.67745833333333
+        "index": 582,
+        "start": 125.294625
       },
       {
-        "index": 583,
+        "unit_id": 583,
         "text": "障",
         "text_offset": 688,
-        "start": 131.87745833333332
+        "index": 583,
+        "start": 125.414625
       },
       {
-        "index": 584,
+        "unit_id": 584,
         "text": "房",
         "text_offset": 689,
-        "start": 132.05745833333333
+        "index": 584,
+        "start": 125.594625
       },
       {
-        "index": 585,
+        "unit_id": 585,
         "text": "系",
         "text_offset": 690,
-        "start": 132.23745833333334
+        "index": 585,
+        "start": 125.774625
       },
       {
-        "index": 586,
+        "unit_id": 586,
         "text": "统",
         "text_offset": 691,
-        "start": 132.41745833333331
+        "index": 586,
+        "start": 125.954625
       },
       {
-        "index": 587,
+        "unit_id": 587,
         "text": "的",
         "text_offset": 692,
-        "start": 132.61745833333333
+        "index": 587,
+        "start": 126.174625
       },
       {
-        "index": 588,
+        "unit_id": 588,
         "text": "保",
         "text_offset": 693,
-        "start": 132.79745833333334
+        "index": 588,
+        "start": 126.254625
       },
       {
-        "index": 589,
+        "unit_id": 589,
         "text": "障",
         "text_offset": 694,
-        "start": 133.01745833333334
+        "index": 589,
+        "start": 126.434625
       },
       {
-        "index": 590,
+        "unit_id": 590,
         "text": "性",
         "text_offset": 695,
-        "start": 133.21745833333333
+        "index": 590,
+        "start": 126.594625
       },
       {
-        "index": 591,
+        "unit_id": 591,
         "text": "住",
         "text_offset": 696,
-        "start": 133.39745833333333
+        "index": 591,
+        "start": 126.734625
       },
       {
-        "index": 592,
+        "unit_id": 592,
         "text": "房",
         "text_offset": 697,
-        "start": 133.5774583333333
+        "index": 592,
+        "start": 127.374625
       },
       {
-        "index": 593,
+        "unit_id": 593,
         "text": "以",
         "text_offset": 699,
-        "start": 133.77745833333333
+        "index": 593,
+        "start": 127.554625
       },
       {
-        "index": 594,
+        "unit_id": 594,
         "text": "及",
         "text_offset": 700,
-        "start": 134.17745833333333
+        "index": 594,
+        "start": 127.734625
       },
       {
-        "index": 595,
+        "unit_id": 595,
         "text": "提",
         "text_offset": 701,
-        "start": 134.39745833333333
+        "index": 595,
+        "start": 127.814625
       },
       {
-        "index": 596,
+        "unit_id": 596,
         "text": "供",
         "text_offset": 702,
-        "start": 134.65745833333332
+        "index": 596,
+        "start": 127.994625
       },
       {
-        "index": 597,
+        "unit_id": 597,
         "text": "酒",
         "text_offset": 703,
-        "start": 134.8574583333333
+        "index": 597,
+        "start": 128.174625
       },
       {
-        "index": 598,
+        "unit_id": 598,
         "text": "店",
         "text_offset": 704,
-        "start": 135.21745833333333
+        "index": 598,
+        "start": 128.354625
       },
       {
-        "index": 599,
+        "unit_id": 599,
         "text": "式",
         "text_offset": 705,
-        "start": 135.3574583333333
+        "index": 599,
+        "start": 128.534625
       },
       {
-        "index": 600,
+        "unit_id": 600,
         "text": "服",
         "text_offset": 706,
-        "start": 135.55745833333333
+        "index": 600,
+        "start": 128.714625
       },
       {
-        "index": 601,
+        "unit_id": 601,
         "text": "务",
         "text_offset": 707,
-        "start": 135.71745833333333
+        "index": 601,
+        "start": 128.874625
       },
       {
-        "index": 602,
+        "unit_id": 602,
         "text": "的",
         "text_offset": 708,
-        "start": 135.8574583333333
+        "index": 602,
+        "start": 129.014625
       },
       {
-        "index": 603,
+        "unit_id": 603,
         "text": "1",
         "text_offset": 710,
-        "start": 136.09745833333332
+        "index": 603,
+        "start": 129.194625
       },
       {
-        "index": 604,
+        "unit_id": 604,
         "text": "3",
         "text_offset": 712,
-        "start": 136.27745833333333
+        "index": 604,
+        "start": 129.374625
       },
       {
-        "index": 605,
+        "unit_id": 605,
         "text": "房",
         "text_offset": 714,
-        "start": 136.51745833333334
+        "index": 605,
+        "start": 129.554625
       },
       {
-        "index": 606,
+        "unit_id": 606,
         "text": "不",
         "text_offset": 715,
-        "start": 136.75745833333332
+        "index": 606,
+        "start": 129.794625
       },
       {
-        "index": 607,
+        "unit_id": 607,
         "text": "同",
         "text_offset": 716,
-        "start": 136.99745833333333
+        "index": 607,
+        "start": 130.034625
       },
       {
-        "index": 608,
+        "unit_id": 608,
         "text": "户",
         "text_offset": 717,
-        "start": 137.15745833333332
+        "index": 608,
+        "start": 130.194625
       },
       {
-        "index": 609,
+        "unit_id": 609,
         "text": "型",
         "text_offset": 718,
-        "start": 137.3574583333333
+        "index": 609,
+        "start": 130.394625
       },
       {
-        "index": 610,
+        "unit_id": 610,
         "text": "人",
         "text_offset": 719,
-        "start": 137.53745833333332
+        "index": 610,
+        "start": 130.554625
       },
       {
-        "index": 611,
+        "unit_id": 611,
         "text": "才",
         "text_offset": 720,
-        "start": 137.73745833333334
+        "index": 611,
+        "start": 130.714625
       },
       {
-        "index": 612,
+        "unit_id": 612,
         "text": "公",
         "text_offset": 721,
-        "start": 137.91745833333331
+        "index": 612,
+        "start": 130.894625
       },
       {
-        "index": 613,
+        "unit_id": 613,
         "text": "寓",
         "text_offset": 722,
-        "start": 138.09745833333332
+        "index": 613,
+        "start": 131.054625
       },
       {
-        "index": 614,
+        "unit_id": 614,
         "text": "第",
         "text_offset": 724,
-        "start": 138.27745833333333
+        "index": 614,
+        "start": 131.84554166666666
       },
       {
-        "index": 615,
+        "unit_id": 615,
         "text": "二",
         "text_offset": 725,
-        "start": 138.81745833333332
+        "index": 615,
+        "start": 132.02554166666667
       },
       {
-        "index": 616,
+        "unit_id": 616,
         "text": "建",
         "text_offset": 727,
-        "start": 139.03745833333332
+        "index": 616,
+        "start": 132.50554166666666
       },
       {
-        "index": 617,
+        "unit_id": 617,
         "text": "有",
         "text_offset": 728,
-        "start": 139.47745833333332
+        "index": 617,
+        "start": 132.76554166666668
       },
       {
-        "index": 618,
+        "unit_id": 618,
         "text": "2",
         "text_offset": 730,
-        "start": 139.71745833333333
+        "index": 618,
+        "start": 132.96554166666667
       },
       {
-        "index": 619,
+        "unit_id": 619,
         "text": "大",
         "text_offset": 732,
-        "start": 139.97745833333332
+        "index": 619,
+        "start": 133.16554166666666
       },
       {
-        "index": 620,
+        "unit_id": 620,
         "text": "产",
         "text_offset": 733,
-        "start": 140.25745833333332
+        "index": 620,
+        "start": 133.38554166666665
       },
       {
-        "index": 621,
+        "unit_id": 621,
         "text": "业",
         "text_offset": 734,
-        "start": 140.49745833333333
+        "index": 621,
+        "start": 133.58554166666667
       },
       {
-        "index": 622,
+        "unit_id": 622,
         "text": "邻",
         "text_offset": 735,
-        "start": 140.71745833333333
+        "index": 622,
+        "start": 133.76554166666668
       },
       {
-        "index": 623,
+        "unit_id": 623,
         "text": "里",
         "text_offset": 736,
-        "start": 140.87745833333332
+        "index": 623,
+        "start": 133.94554166666666
       },
       {
-        "index": 624,
+        "unit_id": 624,
         "text": "中",
         "text_offset": 737,
-        "start": 141.03745833333332
+        "index": 624,
+        "start": 134.10554166666665
       },
       {
-        "index": 625,
+        "unit_id": 625,
         "text": "心",
         "text_offset": 738,
-        "start": 141.17745833333333
+        "index": 625,
+        "start": 134.34554166666666
       },
       {
-        "index": 626,
+        "unit_id": 626,
         "text": "涵",
         "text_offset": 740,
-        "start": 141.41745833333331
+        "index": 626,
+        "start": 134.76554166666668
       },
       {
-        "index": 627,
+        "unit_id": 627,
         "text": "盖",
         "text_offset": 741,
-        "start": 141.95745833333334
+        "index": 627,
+        "start": 134.94554166666666
       },
       {
-        "index": 628,
+        "unit_id": 628,
         "text": "餐",
         "text_offset": 742,
-        "start": 142.17745833333333
+        "index": 628,
+        "start": 135.24554166666667
       },
       {
-        "index": 629,
+        "unit_id": 629,
         "text": "饮",
         "text_offset": 743,
-        "start": 142.49745833333333
+        "index": 629,
+        "start": 135.48554166666668
       },
       {
-        "index": 630,
+        "unit_id": 630,
         "text": "购",
         "text_offset": 745,
-        "start": 142.75745833333332
+        "index": 630,
+        "start": 135.77954166666666
       },
       {
-        "index": 631,
+        "unit_id": 631,
         "text": "物",
         "text_offset": 746,
-        "start": 143.15745833333332
+        "index": 631,
+        "start": 136.03954166666668
       },
       {
-        "index": 632,
+        "unit_id": 632,
         "text": "运",
         "text_offset": 748,
-        "start": 143.45745833333334
+        "index": 632,
+        "start": 136.54308333333333
       },
       {
-        "index": 633,
+        "unit_id": 633,
         "text": "动",
         "text_offset": 749,
-        "start": 143.93745833333332
+        "index": 633,
+        "start": 136.68308333333334
       },
       {
-        "index": 634,
+        "unit_id": 634,
         "text": "文",
         "text_offset": 751,
-        "start": 144.21745833333333
+        "index": 634,
+        "start": 137.21958333333333
       },
       {
-        "index": 635,
+        "unit_id": 635,
         "text": "化",
         "text_offset": 752,
-        "start": 144.61745833333333
+        "index": 635,
+        "start": 137.37958333333333
       },
       {
-        "index": 636,
+        "unit_id": 636,
         "text": "娱",
         "text_offset": 753,
-        "start": 144.83745833333333
+        "index": 636,
+        "start": 137.55958333333334
       },
       {
-        "index": 637,
+        "unit_id": 637,
         "text": "乐",
         "text_offset": 754,
-        "start": 145.03745833333332
+        "index": 637,
+        "start": 137.73958333333334
       },
       {
-        "index": 638,
+        "unit_id": 638,
         "text": "日",
         "text_offset": 756,
-        "start": 145.23745833333334
+        "index": 638,
+        "start": 138.105625
       },
       {
-        "index": 639,
+        "unit_id": 639,
         "text": "常",
         "text_offset": 757,
-        "start": 145.63745833333334
+        "index": 639,
+        "start": 138.285625
       },
       {
-        "index": 640,
+        "unit_id": 640,
         "text": "便",
         "text_offset": 758,
-        "start": 145.81745833333332
+        "index": 640,
+        "start": 138.465625
       },
       {
-        "index": 641,
+        "unit_id": 641,
         "text": "民",
         "text_offset": 759,
-        "start": 146.03745833333332
+        "index": 641,
+        "start": 138.645625
       },
       {
-        "index": 642,
+        "unit_id": 642,
         "text": "等",
         "text_offset": 760,
-        "start": 146.23745833333334
+        "index": 642,
+        "start": 138.785625
       },
       {
-        "index": 643,
+        "unit_id": 643,
         "text": "各",
         "text_offset": 761,
-        "start": 146.41745833333334
+        "index": 643,
+        "start": 138.945625
       },
       {
-        "index": 644,
+        "unit_id": 644,
         "text": "类",
         "text_offset": 762,
-        "start": 146.65745833333332
+        "index": 644,
+        "start": 139.065625
       },
       {
-        "index": 645,
+        "unit_id": 645,
         "text": "功",
         "text_offset": 763,
-        "start": 146.87745833333332
+        "index": 645,
+        "start": 139.225625
       },
       {
-        "index": 646,
+        "unit_id": 646,
         "text": "能",
         "text_offset": 764,
-        "start": 147.07745833333334
+        "index": 646,
+        "start": 139.405625
       },
       {
-        "index": 647,
+        "unit_id": 647,
         "text": "足",
         "text_offset": 766,
-        "start": 147.61745833333333
+        "index": 647,
+        "start": 139.714625
       },
       {
-        "index": 648,
+        "unit_id": 648,
         "text": "不",
         "text_offset": 767,
-        "start": 147.79745833333334
+        "index": 648,
+        "start": 139.894625
       },
       {
-        "index": 649,
+        "unit_id": 649,
         "text": "出",
         "text_offset": 768,
-        "start": 147.91745833333334
+        "index": 649,
+        "start": 140.014625
       },
       {
-        "index": 650,
+        "unit_id": 650,
         "text": "园",
         "text_offset": 769,
-        "start": 148.11745833333333
+        "index": 650,
+        "start": 140.194625
       },
       {
-        "index": 651,
+        "unit_id": 651,
         "text": "就",
         "text_offset": 770,
-        "start": 148.39745833333333
+        "index": 651,
+        "start": 140.374625
       },
       {
-        "index": 652,
+        "unit_id": 652,
         "text": "能",
         "text_offset": 771,
-        "start": 148.53745833333335
+        "index": 652,
+        "start": 140.494625
       },
       {
-        "index": 653,
+        "unit_id": 653,
         "text": "满",
         "text_offset": 772,
-        "start": 148.69745833333332
+        "index": 653,
+        "start": 140.614625
       },
       {
-        "index": 654,
+        "unit_id": 654,
         "text": "足",
         "text_offset": 773,
-        "start": 148.93745833333332
+        "index": 654,
+        "start": 140.794625
       },
       {
-        "index": 655,
+        "unit_id": 655,
         "text": "生",
         "text_offset": 774,
-        "start": 149.17745833333333
+        "index": 655,
+        "start": 140.914625
       },
       {
-        "index": 656,
+        "unit_id": 656,
         "text": "活",
         "text_offset": 775,
-        "start": 149.35745833333334
+        "index": 656,
+        "start": 141.094625
       },
       {
-        "index": 657,
+        "unit_id": 657,
         "text": "所",
         "text_offset": 776,
-        "start": 149.51745833333334
+        "index": 657,
+        "start": 141.254625
       },
       {
-        "index": 658,
+        "unit_id": 658,
         "text": "需",
         "text_offset": 777,
-        "start": 149.77745833333333
+        "index": 658,
+        "start": 141.494625
       },
       {
-        "index": 659,
+        "unit_id": 659,
         "text": "第",
         "text_offset": 779,
-        "start": 150.33745833333333
+        "index": 659,
+        "start": 142.04191666666668
       },
       {
-        "index": 660,
+        "unit_id": 660,
         "text": "三",
         "text_offset": 780,
-        "start": 150.55745833333333
+        "index": 660,
+        "start": 142.24191666666667
       },
       {
-        "index": 661,
+        "unit_id": 661,
         "text": "配",
         "text_offset": 782,
-        "start": 151.03745833333335
+        "index": 661,
+        "start": 142.74691666666666
       },
       {
-        "index": 662,
+        "unit_id": 662,
         "text": "备",
         "text_offset": 783,
-        "start": 151.23745833333334
+        "index": 662,
+        "start": 142.86691666666667
       },
       {
-        "index": 663,
+        "unit_id": 663,
         "text": "2",
         "text_offset": 785,
-        "start": 151.47745833333335
+        "index": 663,
+        "start": 143.02691666666666
       },
       {
-        "index": 664,
+        "unit_id": 664,
         "text": "家",
         "text_offset": 787,
-        "start": 151.71745833333333
+        "index": 664,
+        "start": 143.22691666666665
       },
       {
-        "index": 665,
+        "unit_id": 665,
         "text": "不",
         "text_offset": 788,
-        "start": 151.89745833333333
+        "index": 665,
+        "start": 143.34691666666666
       },
       {
-        "index": 666,
+        "unit_id": 666,
         "text": "同",
         "text_offset": 789,
-        "start": 152.07745833333334
+        "index": 666,
+        "start": 143.52691666666666
       },
       {
-        "index": 667,
+        "unit_id": 667,
         "text": "档",
         "text_offset": 790,
-        "start": 152.25745833333332
+        "index": 667,
+        "start": 143.64691666666667
       },
       {
-        "index": 668,
+        "unit_id": 668,
         "text": "次",
         "text_offset": 791,
-        "start": 152.43745833333332
+        "index": 668,
+        "start": 143.82691666666668
       },
       {
-        "index": 669,
+        "unit_id": 669,
         "text": "酒",
         "text_offset": 792,
-        "start": 152.6374583333333
+        "index": 669,
+        "start": 144.00691666666665
       },
       {
-        "index": 670,
+        "unit_id": 670,
         "text": "店",
         "text_offset": 793,
-        "start": 152.81745833333332
+        "index": 670,
+        "start": 144.16691666666668
       },
       {
-        "index": 671,
+        "unit_id": 671,
         "text": "包",
         "text_offset": 795,
-        "start": 153.33745833333333
+        "index": 671,
+        "start": 144.80691666666667
       },
       {
-        "index": 672,
+        "unit_id": 672,
         "text": "括",
         "text_offset": 796,
-        "start": 153.53745833333335
+        "index": 672,
+        "start": 145.00691666666665
       },
       {
-        "index": 673,
+        "unit_id": 673,
         "text": "全",
         "text_offset": 797,
-        "start": 153.81745833333332
+        "index": 673,
+        "start": 145.24691666666666
       },
       {
-        "index": 674,
+        "unit_id": 674,
         "text": "球",
         "text_offset": 798,
-        "start": 154.01745833333334
+        "index": 674,
+        "start": 145.42691666666667
       },
       {
-        "index": 675,
+        "unit_id": 675,
         "text": "连",
         "text_offset": 799,
-        "start": 154.1374583333333
+        "index": 675,
+        "start": 145.60691666666668
       },
       {
-        "index": 676,
+        "unit_id": 676,
         "text": "锁",
         "text_offset": 800,
-        "start": 154.37745833333332
+        "index": 676,
+        "start": 145.82691666666668
       },
       {
-        "index": 677,
+        "unit_id": 677,
         "text": "的",
         "text_offset": 801,
-        "start": 154.55745833333333
+        "index": 677,
+        "start": 145.96691666666666
       },
       {
-        "index": 678,
+        "unit_id": 678,
         "text": "四",
         "text_offset": 802,
-        "start": 154.73745833333334
+        "index": 678,
+        "start": 146.14691666666667
       },
       {
-        "index": 679,
+        "unit_id": 679,
         "text": "星",
         "text_offset": 803,
-        "start": 154.97745833333335
+        "index": 679,
+        "start": 146.32691666666668
       },
       {
-        "index": 680,
+        "unit_id": 680,
         "text": "级",
         "text_offset": 804,
-        "start": 155.19745833333332
+        "index": 680,
+        "start": 146.50691666666665
       },
       {
-        "index": 681,
+        "unit_id": 681,
         "text": "城",
         "text_offset": 805,
-        "start": 155.45745833333334
+        "index": 681,
+        "start": 146.66691666666668
       },
       {
-        "index": 682,
+        "unit_id": 682,
         "text": "际",
         "text_offset": 806,
-        "start": 155.65745833333332
+        "index": 682,
+        "start": 146.78691666666666
       },
       {
-        "index": 683,
+        "unit_id": 683,
         "text": "酒",
         "text_offset": 807,
-        "start": 155.83745833333333
+        "index": 683,
+        "start": 146.96691666666666
       },
       {
-        "index": 684,
+        "unit_id": 684,
         "text": "店",
         "text_offset": 808,
-        "start": 156.05745833333333
+        "index": 684,
+        "start": 147.16691666666668
       },
       {
-        "index": 685,
+        "unit_id": 685,
         "text": "以",
         "text_offset": 810,
-        "start": 156.49745833333333
+        "index": 685,
+        "start": 147.68691666666666
       },
       {
-        "index": 686,
+        "unit_id": 686,
         "text": "及",
         "text_offset": 811,
-        "start": 156.73745833333334
+        "index": 686,
+        "start": 147.86691666666667
       },
       {
-        "index": 687,
+        "unit_id": 687,
         "text": "知",
         "text_offset": 812,
-        "start": 156.97745833333335
+        "index": 687,
+        "start": 148.00691666666665
       },
       {
-        "index": 688,
+        "unit_id": 688,
         "text": "名",
         "text_offset": 813,
-        "start": 157.21745833333333
+        "index": 688,
+        "start": 148.16691666666668
       },
       {
-        "index": 689,
+        "unit_id": 689,
         "text": "的",
         "text_offset": 814,
-        "start": 157.39745833333333
+        "index": 689,
+        "start": 148.34691666666666
       },
       {
-        "index": 690,
+        "unit_id": 690,
         "text": "商",
         "text_offset": 815,
-        "start": 157.61745833333333
+        "index": 690,
+        "start": 148.46691666666666
       },
       {
-        "index": 691,
+        "unit_id": 691,
         "text": "务",
         "text_offset": 816,
-        "start": 157.81745833333332
+        "index": 691,
+        "start": 148.64691666666667
       },
       {
-        "index": 692,
+        "unit_id": 692,
         "text": "全",
         "text_offset": 817,
-        "start": 158.09745833333332
+        "index": 692,
+        "start": 148.82691666666668
       },
       {
-        "index": 693,
+        "unit_id": 693,
         "text": "季",
         "text_offset": 818,
-        "start": 158.27745833333333
+        "index": 693,
+        "start": 148.98691666666667
       },
       {
-        "index": 694,
+        "unit_id": 694,
         "text": "酒",
         "text_offset": 819,
-        "start": 158.51745833333334
+        "index": 694,
+        "start": 149.10691666666668
       },
       {
-        "index": 695,
+        "unit_id": 695,
         "text": "店",
         "text_offset": 820,
-        "start": 158.95745833333334
+        "index": 695,
+        "start": 149.32691666666668
       },
       {
-        "index": 696,
+        "unit_id": 696,
         "text": "满",
         "text_offset": 822,
-        "start": 159.19745833333332
+        "index": 696,
+        "start": 149.82691666666668
       },
       {
-        "index": 697,
+        "unit_id": 697,
         "text": "足",
         "text_offset": 823,
-        "start": 159.43745833333332
+        "index": 697,
+        "start": 150.04691666666668
       },
       {
-        "index": 698,
+        "unit_id": 698,
         "text": "企",
         "text_offset": 824,
-        "start": 159.65745833333332
+        "index": 698,
+        "start": 150.18691666666666
       },
       {
-        "index": 699,
+        "unit_id": 699,
         "text": "业",
         "text_offset": 825,
-        "start": 159.85745833333334
+        "index": 699,
+        "start": 150.36691666666667
       },
       {
-        "index": 700,
+        "unit_id": 700,
         "text": "商",
         "text_offset": 826,
-        "start": 159.97745833333335
+        "index": 700,
+        "start": 150.52691666666666
       },
       {
-        "index": 701,
+        "unit_id": 701,
         "text": "务",
         "text_offset": 827,
-        "start": 160.15745833333332
+        "index": 701,
+        "start": 150.66691666666668
       },
       {
-        "index": 702,
+        "unit_id": 702,
         "text": "接",
         "text_offset": 828,
-        "start": 160.31745833333332
+        "index": 702,
+        "start": 150.78691666666666
       },
       {
-        "index": 703,
+        "unit_id": 703,
         "text": "待",
         "text_offset": 829,
-        "start": 160.45745833333334
+        "index": 703,
+        "start": 150.94691666666668
       },
       {
-        "index": 704,
+        "unit_id": 704,
         "text": "需",
         "text_offset": 830,
-        "start": 160.71745833333333
+        "index": 704,
+        "start": 151.12691666666666
       },
       {
-        "index": 705,
+        "unit_id": 705,
         "text": "求",
         "text_offset": 831,
-        "start": 161.37745833333332
+        "index": 705,
+        "start": 151.30691666666667
       },
       {
-        "index": 706,
+        "unit_id": 706,
         "text": "第",
         "text_offset": 833,
-        "start": 161.59745833333332
+        "index": 706,
+        "start": 151.879625
       },
       {
-        "index": 707,
+        "unit_id": 707,
         "text": "四",
         "text_offset": 834,
-        "start": 162.03745833333335
+        "index": 707,
+        "start": 152.099625
       },
       {
-        "index": 708,
+        "unit_id": 708,
         "text": "打",
         "text_offset": 836,
-        "start": 162.25745833333332
+        "index": 708,
+        "start": 152.519625
       },
       {
-        "index": 709,
+        "unit_id": 709,
         "text": "造",
         "text_offset": 837,
-        "start": 162.45745833333334
+        "index": 709,
+        "start": 152.659625
       },
       {
-        "index": 710,
+        "unit_id": 710,
         "text": "了",
         "text_offset": 838,
-        "start": 162.6374583333333
+        "index": 710,
+        "start": 152.839625
       },
       {
-        "index": 711,
+        "unit_id": 711,
         "text": "可",
         "text_offset": 839,
-        "start": 162.79745833333334
+        "index": 711,
+        "start": 153.019625
       },
       {
-        "index": 712,
+        "unit_id": 712,
         "text": "容",
         "text_offset": 840,
-        "start": 162.97745833333335
+        "index": 712,
+        "start": 153.179625
       },
       {
-        "index": 713,
+        "unit_id": 713,
         "text": "纳",
         "text_offset": 841,
-        "start": 163.17745833333333
+        "index": 713,
+        "start": 153.339625
       },
       {
-        "index": 714,
+        "unit_id": 714,
         "text": "1200",
         "text_offset": 843,
-        "start": 163.35745833333334
+        "index": 714,
+        "start": 153.479625
       },
       {
-        "index": 715,
+        "unit_id": 715,
         "text": "人",
         "text_offset": 848,
-        "start": 163.47745833333335
+        "index": 715,
+        "start": 154.199625
       },
       {
-        "index": 716,
+        "unit_id": 716,
         "text": "的",
         "text_offset": 849,
-        "start": 163.73745833333334
+        "index": 716,
+        "start": 154.319625
       },
       {
-        "index": 717,
+        "unit_id": 717,
         "text": "会",
         "text_offset": 850,
-        "start": 163.85745833333334
+        "index": 717,
+        "start": 154.419625
       },
       {
-        "index": 718,
+        "unit_id": 718,
         "text": "展",
         "text_offset": 851,
-        "start": 164.03745833333335
+        "index": 718,
+        "start": 154.599625
       },
       {
-        "index": 719,
+        "unit_id": 719,
         "text": "中",
         "text_offset": 852,
-        "start": 164.15745833333332
+        "index": 719,
+        "start": 154.779625
       },
       {
-        "index": 720,
+        "unit_id": 720,
         "text": "心",
         "text_offset": 853,
-        "start": 164.33745833333333
+        "index": 720,
+        "start": 154.999625
       },
       {
-        "index": 721,
+        "unit_id": 721,
         "text": "为",
         "text_offset": 855,
-        "start": 164.51745833333334
+        "index": 721,
+        "start": 155.499625
       },
       {
-        "index": 722,
+        "unit_id": 722,
         "text": "企",
         "text_offset": 856,
-        "start": 164.75745833333332
+        "index": 722,
+        "start": 155.679625
       },
       {
-        "index": 723,
+        "unit_id": 723,
         "text": "业",
         "text_offset": 857,
-        "start": 165.27745833333333
+        "index": 723,
+        "start": 155.899625
       },
       {
-        "index": 724,
+        "unit_id": 724,
         "text": "商",
         "text_offset": 858,
-        "start": 165.53745833333335
+        "index": 724,
+        "start": 156.039625
       },
       {
-        "index": 725,
+        "unit_id": 725,
         "text": "务",
         "text_offset": 859,
-        "start": 165.75745833333332
+        "index": 725,
+        "start": 156.179625
       },
       {
-        "index": 726,
+        "unit_id": 726,
         "text": "交",
         "text_offset": 860,
-        "start": 165.91745833333334
+        "index": 726,
+        "start": 156.319625
       },
       {
-        "index": 727,
+        "unit_id": 727,
         "text": "流",
         "text_offset": 861,
-        "start": 166.09745833333332
+        "index": 727,
+        "start": 156.499625
       },
       {
-        "index": 728,
+        "unit_id": 728,
         "text": "提",
         "text_offset": 862,
-        "start": 166.25745833333332
+        "index": 728,
+        "start": 156.679625
       },
       {
-        "index": 729,
+        "unit_id": 729,
         "text": "供",
         "text_offset": 863,
-        "start": 166.47745833333335
+        "index": 729,
+        "start": 156.819625
       },
       {
-        "index": 730,
+        "unit_id": 730,
         "text": "平",
         "text_offset": 864,
-        "start": 166.69745833333332
+        "index": 730,
+        "start": 157.019625
       },
       {
-        "index": 731,
+        "unit_id": 731,
         "text": "台",
         "text_offset": 865,
-        "start": 166.87745833333332
+        "index": 731,
+        "start": 157.239625
       },
       {
-        "index": 732,
+        "unit_id": 732,
         "text": "第",
         "text_offset": 867,
-        "start": 167.05745833333333
+        "index": 732,
+        "start": 158.00325
       },
       {
-        "index": 733,
+        "unit_id": 733,
         "text": "五",
         "text_offset": 868,
-        "start": 167.29745833333334
+        "index": 733,
+        "start": 158.20325
       },
       {
-        "index": 734,
+        "unit_id": 734,
         "text": "园",
         "text_offset": 870,
-        "start": 167.95745833333334
+        "index": 734,
+        "start": 158.80325
       },
       {
-        "index": 735,
+        "unit_id": 735,
         "text": "区",
         "text_offset": 871,
-        "start": 168.17745833333333
+        "index": 735,
+        "start": 158.98325
       },
       {
-        "index": 736,
+        "unit_id": 736,
         "text": "内",
         "text_offset": 872,
-        "start": 168.61745833333333
+        "index": 736,
+        "start": 159.16325
       },
       {
-        "index": 737,
+        "unit_id": 737,
         "text": "还",
         "text_offset": 873,
-        "start": 168.79745833333334
+        "index": 737,
+        "start": 159.34325
       },
       {
-        "index": 738,
+        "unit_id": 738,
         "text": "规",
         "text_offset": 874,
-        "start": 169.07745833333334
+        "index": 738,
+        "start": 159.48325
       },
       {
-        "index": 739,
+        "unit_id": 739,
         "text": "划",
         "text_offset": 875,
-        "start": 169.29745833333334
+        "index": 739,
+        "start": 159.70325
       },
       {
-        "index": 740,
+        "unit_id": 740,
         "text": "了",
         "text_offset": 876,
-        "start": 169.51745833333334
+        "index": 740,
+        "start": 159.88325
       },
       {
-        "index": 741,
+        "unit_id": 741,
         "text": "环",
         "text_offset": 877,
-        "start": 169.69745833333332
+        "index": 741,
+        "start": 160.06325
       },
       {
-        "index": 742,
+        "unit_id": 742,
         "text": "绕",
         "text_offset": 878,
-        "start": 169.87745833333332
+        "index": 742,
+        "start": 160.24325
       },
       {
-        "index": 743,
+        "unit_id": 743,
         "text": "式",
         "text_offset": 879,
-        "start": 170.09745833333332
+        "index": 743,
+        "start": 160.34325
       },
       {
-        "index": 744,
+        "unit_id": 744,
         "text": "跑",
         "text_offset": 880,
-        "start": 170.23745833333334
+        "index": 744,
+        "start": 160.52325
       },
       {
-        "index": 745,
+        "unit_id": 745,
         "text": "道",
         "text_offset": 881,
-        "start": 170.41745833333334
+        "index": 745,
+        "start": 160.76325
       },
       {
-        "index": 746,
+        "unit_id": 746,
         "text": "篮",
         "text_offset": 883,
-        "start": 170.65745833333332
+        "index": 746,
+        "start": 161.14225
       },
       {
-        "index": 747,
+        "unit_id": 747,
         "text": "球",
         "text_offset": 884,
-        "start": 171.07745833333334
+        "index": 747,
+        "start": 161.36225
       },
       {
-        "index": 748,
+        "unit_id": 748,
         "text": "场",
         "text_offset": 885,
-        "start": 171.25745833333332
+        "index": 748,
+        "start": 161.60225
       },
       {
-        "index": 749,
+        "unit_id": 749,
         "text": "匹",
         "text_offset": 887,
-        "start": 171.49745833333333
+        "index": 749,
+        "start": 162.10225
       },
       {
-        "index": 750,
+        "unit_id": 750,
         "text": "克",
         "text_offset": 888,
-        "start": 171.85745833333334
+        "index": 750,
+        "start": 162.28225
       },
       {
-        "index": 751,
+        "unit_id": 751,
         "text": "球",
         "text_offset": 889,
-        "start": 172.09745833333332
+        "index": 751,
+        "start": 162.46225
       },
       {
-        "index": 752,
+        "unit_id": 752,
         "text": "场",
         "text_offset": 890,
-        "start": 172.29745833333334
+        "index": 752,
+        "start": 162.70225
       },
       {
-        "index": 753,
+        "unit_id": 753,
         "text": "健",
         "text_offset": 892,
-        "start": 172.49745833333333
+        "index": 753,
+        "start": 163.05775
       },
       {
-        "index": 754,
+        "unit_id": 754,
         "text": "身",
         "text_offset": 893,
-        "start": 172.87745833333332
+        "index": 754,
+        "start": 163.25775
       },
       {
-        "index": 755,
+        "unit_id": 755,
         "text": "房",
         "text_offset": 894,
-        "start": 173.07745833333334
+        "index": 755,
+        "start": 163.45775
       },
       {
-        "index": 756,
+        "unit_id": 756,
         "text": "等",
         "text_offset": 895,
-        "start": 173.25745833333332
+        "index": 756,
+        "start": 163.63775
       },
       {
-        "index": 757,
+        "unit_id": 757,
         "text": "多",
         "text_offset": 896,
-        "start": 173.53745833333335
+        "index": 757,
+        "start": 163.75775
       },
       {
-        "index": 758,
+        "unit_id": 758,
         "text": "种",
         "text_offset": 897,
-        "start": 173.79745833333334
+        "index": 758,
+        "start": 163.93775
       },
       {
-        "index": 759,
+        "unit_id": 759,
         "text": "运",
         "text_offset": 898,
-        "start": 173.97745833333335
+        "index": 759,
+        "start": 164.09775
       },
       {
-        "index": 760,
+        "unit_id": 760,
         "text": "动",
         "text_offset": 899,
-        "start": 174.21745833333333
+        "index": 760,
+        "start": 164.23775
       },
       {
-        "index": 761,
+        "unit_id": 761,
         "text": "休",
         "text_offset": 900,
-        "start": 174.37745833333332
+        "index": 761,
+        "start": 164.35775
       },
       {
-        "index": 762,
+        "unit_id": 762,
         "text": "闲",
         "text_offset": 901,
-        "start": 174.51745833333334
+        "index": 762,
+        "start": 164.53775
       },
       {
-        "index": 763,
+        "unit_id": 763,
         "text": "设",
         "text_offset": 902,
-        "start": 174.71745833333333
+        "index": 763,
+        "start": 164.71775
       },
       {
-        "index": 764,
+        "unit_id": 764,
         "text": "施",
         "text_offset": 903,
-        "start": 174.89745833333333
+        "index": 764,
+        "start": 164.91775
       },
       {
-        "index": 765,
+        "unit_id": 765,
         "text": "让",
         "text_offset": 905,
-        "start": 175.1374583333333
+        "index": 765,
+        "start": 165.61775
       },
       {
-        "index": 766,
+        "unit_id": 766,
         "text": "大",
         "text_offset": 906,
-        "start": 175.73745833333334
+        "index": 766,
+        "start": 165.79775
       },
       {
-        "index": 767,
+        "unit_id": 767,
         "text": "家",
         "text_offset": 907,
-        "start": 175.85745833333334
+        "index": 767,
+        "start": 165.91675
       },
       {
-        "index": 768,
+        "unit_id": 768,
         "text": "在",
         "text_offset": 908,
-        "start": 176.09745833333332
+        "index": 768,
+        "start": 166.07775
       },
       {
-        "index": 769,
+        "unit_id": 769,
         "text": "工",
         "text_offset": 909,
-        "start": 176.33745833333333
+        "index": 769,
+        "start": 166.19775
       },
       {
-        "index": 770,
+        "unit_id": 770,
         "text": "作",
         "text_offset": 910,
-        "start": 176.51745833333334
+        "index": 770,
+        "start": 166.31775
       },
       {
-        "index": 771,
+        "unit_id": 771,
         "text": "之",
         "text_offset": 911,
-        "start": 176.69745833333332
+        "index": 771,
+        "start": 166.45775
       },
       {
-        "index": 772,
+        "unit_id": 772,
         "text": "余",
         "text_offset": 912,
-        "start": 176.87745833333332
+        "index": 772,
+        "start": 166.65775
       },
       {
-        "index": 773,
+        "unit_id": 773,
         "text": "能",
         "text_offset": 914,
-        "start": 177.09745833333332
+        "index": 773,
+        "start": 167.03775
       },
       {
-        "index": 774,
+        "unit_id": 774,
         "text": "随",
         "text_offset": 915,
-        "start": 177.49745833333333
+        "index": 774,
+        "start": 167.19775
       },
       {
-        "index": 775,
+        "unit_id": 775,
         "text": "时",
         "text_offset": 916,
-        "start": 177.67745833333333
+        "index": 775,
+        "start": 167.39775
       },
       {
-        "index": 776,
+        "unit_id": 776,
         "text": "享",
         "text_offset": 917,
-        "start": 177.85745833333334
+        "index": 776,
+        "start": 167.57775
       },
       {
-        "index": 777,
+        "unit_id": 777,
         "text": "受",
         "text_offset": 918,
-        "start": 178.03745833333335
+        "index": 777,
+        "start": 167.75775
       },
       {
-        "index": 778,
+        "unit_id": 778,
         "text": "运",
         "text_offset": 919,
-        "start": 178.25745833333332
+        "index": 778,
+        "start": 167.91775
       },
       {
-        "index": 779,
+        "unit_id": 779,
         "text": "动",
         "text_offset": 920,
-        "start": 178.45745833333334
+        "index": 779,
+        "start": 168.05775
       },
       {
-        "index": 780,
+        "unit_id": 780,
         "text": "的",
         "text_offset": 921,
-        "start": 178.6374583333333
+        "index": 780,
+        "start": 168.17775
       },
       {
-        "index": 781,
+        "unit_id": 781,
         "text": "乐",
         "text_offset": 922,
-        "start": 178.75745833333332
+        "index": 781,
+        "start": 168.27775
       },
       {
-        "index": 782,
+        "unit_id": 782,
         "text": "趣",
         "text_offset": 923,
-        "start": 178.87745833333332
+        "index": 782,
+        "start": 168.51775
       },
       {
-        "index": 783,
+        "unit_id": 783,
         "text": "香",
         "text_offset": 925,
-        "start": 179.952
+        "index": 783,
+        "start": 169.37045833333335
       },
       {
-        "index": 784,
+        "unit_id": 784,
         "text": "洲",
         "text_offset": 926,
-        "start": 180.132
+        "index": 784,
+        "start": 169.61045833333333
       },
       {
-        "index": 785,
+        "unit_id": 785,
         "text": "创",
         "text_offset": 927,
-        "start": 180.312
+        "index": 785,
+        "start": 169.83045833333333
       },
       {
-        "index": 786,
+        "unit_id": 786,
         "text": "港",
         "text_offset": 928,
-        "start": 180.492
+        "index": 786,
+        "start": 170.03045833333334
       },
       {
-        "index": 787,
+        "unit_id": 787,
         "text": "中",
         "text_offset": 929,
-        "start": 180.692
+        "index": 787,
+        "start": 170.21045833333332
       },
       {
-        "index": 788,
+        "unit_id": 788,
         "text": "心",
         "text_offset": 930,
-        "start": 180.992
+        "index": 788,
+        "start": 170.45045833333333
       },
       {
-        "index": 789,
+        "unit_id": 789,
         "text": "自",
         "text_offset": 931,
-        "start": 181.172
+        "index": 789,
+        "start": 170.69045833333334
       },
       {
-        "index": 790,
+        "unit_id": 790,
         "text": "2024",
         "text_offset": 933,
-        "start": 181.312
+        "index": 790,
+        "start": 170.87045833333335
       },
       {
-        "index": 791,
+        "unit_id": 791,
         "text": "年",
         "text_offset": 938,
-        "start": 181.472
+        "index": 791,
+        "start": 171.43045833333332
       },
       {
-        "index": 792,
+        "unit_id": 792,
         "text": "正",
         "text_offset": 939,
-        "start": 181.612
+        "index": 792,
+        "start": 171.57045833333333
       },
       {
-        "index": 793,
+        "unit_id": 793,
         "text": "式",
         "text_offset": 940,
-        "start": 181.812
+        "index": 793,
+        "start": 171.75045833333334
       },
       {
-        "index": 794,
+        "unit_id": 794,
         "text": "投",
         "text_offset": 941,
-        "start": 182.092
+        "index": 794,
+        "start": 171.93045833333332
       },
       {
-        "index": 795,
+        "unit_id": 795,
         "text": "入",
         "text_offset": 942,
-        "start": 182.292
+        "index": 795,
+        "start": 172.11045833333333
       },
       {
-        "index": 796,
+        "unit_id": 796,
         "text": "使",
         "text_offset": 943,
-        "start": 182.452
+        "index": 796,
+        "start": 172.23045833333333
       },
       {
-        "index": 797,
+        "unit_id": 797,
         "text": "用",
         "text_offset": 944,
-        "start": 182.592
+        "index": 797,
+        "start": 172.39045833333333
       },
       {
-        "index": 798,
+        "unit_id": 798,
         "text": "以",
         "text_offset": 945,
-        "start": 182.832
+        "index": 798,
+        "start": 172.53045833333334
       },
       {
-        "index": 799,
+        "unit_id": 799,
         "text": "来",
         "text_offset": 946,
-        "start": 183.012
+        "index": 799,
+        "start": 172.73045833333333
       },
       {
-        "index": 800,
+        "unit_id": 800,
         "text": "产",
         "text_offset": 948,
-        "start": 183.192
+        "index": 800,
+        "start": 173.23045833333333
       },
       {
-        "index": 801,
+        "unit_id": 801,
         "text": "业",
         "text_offset": 949,
-        "start": 183.732
+        "index": 801,
+        "start": 173.39045833333333
       },
       {
-        "index": 802,
+        "unit_id": 802,
         "text": "发",
         "text_offset": 950,
-        "start": 183.912
+        "index": 802,
+        "start": 173.53045833333334
       },
       {
-        "index": 803,
+        "unit_id": 803,
         "text": "展",
         "text_offset": 951,
-        "start": 184.052
+        "index": 803,
+        "start": 173.71045833333332
       },
       {
-        "index": 804,
+        "unit_id": 804,
         "text": "与",
         "text_offset": 952,
-        "start": 184.272
+        "index": 804,
+        "start": 173.89045833333333
       },
       {
-        "index": 805,
+        "unit_id": 805,
         "text": "人",
         "text_offset": 953,
-        "start": 184.472
+        "index": 805,
+        "start": 174.01045833333333
       },
       {
-        "index": 806,
+        "unit_id": 806,
         "text": "才",
         "text_offset": 954,
-        "start": 184.672
+        "index": 806,
+        "start": 174.19045833333334
       },
       {
-        "index": 807,
+        "unit_id": 807,
         "text": "引",
         "text_offset": 955,
-        "start": 184.852
+        "index": 807,
+        "start": 174.35045833333334
       },
       {
-        "index": 808,
+        "unit_id": 808,
         "text": "育",
         "text_offset": 956,
-        "start": 185.032
+        "index": 808,
+        "start": 174.57045833333333
       },
       {
-        "index": 809,
+        "unit_id": 809,
         "text": "同",
         "text_offset": 957,
-        "start": 185.252
+        "index": 809,
+        "start": 174.71045833333332
       },
       {
-        "index": 810,
+        "unit_id": 810,
         "text": "步",
         "text_offset": 958,
-        "start": 185.472
+        "index": 810,
+        "start": 174.89045833333333
       },
       {
-        "index": 811,
+        "unit_id": 811,
         "text": "推",
         "text_offset": 959,
-        "start": 185.712
+        "index": 811,
+        "start": 175.07045833333333
       },
       {
-        "index": 812,
+        "unit_id": 812,
         "text": "进",
         "text_offset": 960,
-        "start": 185.872
+        "index": 812,
+        "start": 175.31045833333334
       },
       {
-        "index": 813,
+        "unit_id": 813,
         "text": "成",
         "text_offset": 962,
-        "start": 186.352
+        "index": 813,
+        "start": 175.67045833333333
       },
       {
-        "index": 814,
+        "unit_id": 814,
         "text": "效",
         "text_offset": 963,
-        "start": 186.612
+        "index": 814,
+        "start": 175.85045833333334
       },
       {
-        "index": 815,
+        "unit_id": 815,
         "text": "显",
         "text_offset": 964,
-        "start": 186.792
+        "index": 815,
+        "start": 176.07045833333333
       },
       {
-        "index": 816,
+        "unit_id": 816,
         "text": "著",
         "text_offset": 965,
-        "start": 187.012
+        "index": 816,
+        "start": 176.29045833333333
       },
       {
-        "index": 817,
+        "unit_id": 817,
         "text": "目",
         "text_offset": 967,
-        "start": 187.572
+        "index": 817,
+        "start": 176.94683333333333
       },
       {
-        "index": 818,
+        "unit_id": 818,
         "text": "前",
         "text_offset": 968,
-        "start": 187.772
+        "index": 818,
+        "start": 177.12683333333334
       },
       {
-        "index": 819,
+        "unit_id": 819,
         "text": "园",
         "text_offset": 969,
-        "start": 188.052
+        "index": 819,
+        "start": 177.42683333333332
       },
       {
-        "index": 820,
+        "unit_id": 820,
         "text": "区",
         "text_offset": 970,
-        "start": 188.252
+        "index": 820,
+        "start": 177.64683333333332
       },
       {
-        "index": 821,
+        "unit_id": 821,
         "text": "已",
         "text_offset": 971,
-        "start": 188.452
+        "index": 821,
+        "start": 177.78683333333333
       },
       {
-        "index": 822,
+        "unit_id": 822,
         "text": "进",
         "text_offset": 972,
-        "start": 188.632
+        "index": 822,
+        "start": 177.96683333333334
       },
       {
-        "index": 823,
+        "unit_id": 823,
         "text": "驻",
         "text_offset": 973,
-        "start": 188.752
+        "index": 823,
+        "start": 178.12683333333334
       },
       {
-        "index": 824,
+        "unit_id": 824,
         "text": "企",
         "text_offset": 974,
-        "start": 188.93200000000002
+        "index": 824,
+        "start": 178.28683333333333
       },
       {
-        "index": 825,
+        "unit_id": 825,
         "text": "业",
         "text_offset": 975,
-        "start": 189.172
+        "index": 825,
+        "start": 178.44683333333333
       },
       {
-        "index": 826,
+        "unit_id": 826,
         "text": "超",
         "text_offset": 976,
-        "start": 189.43200000000002
+        "index": 826,
+        "start": 178.62683333333334
       },
       {
-        "index": 827,
+        "unit_id": 827,
         "text": "150",
         "text_offset": 978,
-        "start": 189.632
+        "index": 827,
+        "start": 178.76683333333332
       },
       {
-        "index": 828,
+        "unit_id": 828,
         "text": "家",
         "text_offset": 982,
-        "start": 189.792
+        "index": 828,
+        "start": 179.42683333333332
       },
       {
-        "index": 829,
+        "unit_id": 829,
         "text": "近",
         "text_offset": 984,
-        "start": 190.092
+        "index": 829,
+        "start": 179.86683333333335
       },
       {
-        "index": 830,
+        "unit_id": 830,
         "text": "4000",
         "text_offset": 986,
-        "start": 190.272
+        "index": 830,
+        "start": 180.04683333333332
       },
       {
-        "index": 831,
+        "unit_id": 831,
         "text": "人",
         "text_offset": 991,
-        "start": 190.772
+        "index": 831,
+        "start": 180.34683333333334
       },
       {
-        "index": 832,
+        "unit_id": 832,
         "text": "在",
         "text_offset": 992,
-        "start": 191.052
+        "index": 832,
+        "start": 180.46683333333334
       },
       {
-        "index": 833,
+        "unit_id": 833,
         "text": "这",
         "text_offset": 993,
-        "start": 191.252
+        "index": 833,
+        "start": 180.58683333333335
       },
       {
-        "index": 834,
+        "unit_id": 834,
         "text": "里",
         "text_offset": 994,
-        "start": 191.452
+        "index": 834,
+        "start": 180.70683333333332
       },
       {
-        "index": 835,
+        "unit_id": 835,
         "text": "工",
         "text_offset": 995,
-        "start": 191.672
+        "index": 835,
+        "start": 180.82683333333333
       },
       {
-        "index": 836,
+        "unit_id": 836,
         "text": "作",
         "text_offset": 996,
-        "start": 191.852
+        "index": 836,
+        "start": 180.94683333333333
       },
       {
-        "index": 837,
+        "unit_id": 837,
         "text": "生",
         "text_offset": 997,
-        "start": 191.992
+        "index": 837,
+        "start": 181.12683333333334
       },
       {
-        "index": 838,
+        "unit_id": 838,
         "text": "活",
         "text_offset": 998,
-        "start": 192.172
+        "index": 838,
+        "start": 181.36683333333335
       },
       {
-        "index": 839,
+        "unit_id": 839,
         "text": "投",
         "text_offset": 1000,
-        "start": 192.392
+        "index": 839,
+        "start": 182.06683333333334
       },
       {
-        "index": 840,
+        "unit_id": 840,
         "text": "入",
         "text_offset": 1001,
-        "start": 192.592
+        "index": 840,
+        "start": 182.26683333333332
       },
       {
-        "index": 841,
+        "unit_id": 841,
         "text": "使",
         "text_offset": 1002,
-        "start": 192.832
+        "index": 841,
+        "start": 182.36683333333335
       },
       {
-        "index": 842,
+        "unit_id": 842,
         "text": "用",
         "text_offset": 1003,
-        "start": 193.452
+        "index": 842,
+        "start": 182.54683333333332
       },
       {
-        "index": 843,
+        "unit_id": 843,
         "text": "首",
         "text_offset": 1004,
-        "start": 193.632
+        "index": 843,
+        "start": 182.72683333333333
       },
       {
-        "index": 844,
+        "unit_id": 844,
         "text": "年",
         "text_offset": 1005,
-        "start": 193.852
+        "index": 844,
+        "start": 182.96683333333334
       },
       {
-        "index": 845,
+        "unit_id": 845,
         "text": "入",
         "text_offset": 1007,
-        "start": 194.092
+        "index": 845,
+        "start": 183.38683333333333
       },
       {
-        "index": 846,
+        "unit_id": 846,
         "text": "园",
         "text_offset": 1008,
-        "start": 194.292
+        "index": 846,
+        "start": 183.50683333333333
       },
       {
-        "index": 847,
+        "unit_id": 847,
         "text": "企",
         "text_offset": 1009,
-        "start": 194.712
+        "index": 847,
+        "start": 183.68683333333334
       },
       {
-        "index": 848,
+        "unit_id": 848,
         "text": "业",
         "text_offset": 1010,
-        "start": 194.912
+        "index": 848,
+        "start": 183.80683333333334
       },
       {
-        "index": 849,
+        "unit_id": 849,
         "text": "产",
         "text_offset": 1011,
-        "start": 195.092
+        "index": 849,
+        "start": 183.98683333333332
       },
       {
-        "index": 850,
+        "unit_id": 850,
         "text": "值",
         "text_offset": 1012,
-        "start": 195.272
+        "index": 850,
+        "start": 184.16683333333333
       },
       {
-        "index": 851,
+        "unit_id": 851,
         "text": "就",
         "text_offset": 1013,
-        "start": 195.452
+        "index": 851,
+        "start": 184.28683333333333
       },
       {
-        "index": 852,
+        "unit_id": 852,
         "text": "突",
         "text_offset": 1014,
-        "start": 195.692
+        "index": 852,
+        "start": 184.46683333333334
       },
       {
-        "index": 853,
+        "unit_id": 853,
         "text": "破",
         "text_offset": 1015,
-        "start": 195.952
+        "index": 853,
+        "start": 184.70683333333332
       },
       {
-        "index": 854,
+        "unit_id": 854,
         "text": "25",
         "text_offset": 1017,
-        "start": 196.132
+        "index": 854,
+        "start": 184.98683333333332
       },
       {
-        "index": 855,
+        "unit_id": 855,
         "text": "亿",
         "text_offset": 1020,
-        "start": 196.312
+        "index": 855,
+        "start": 185.54683333333332
       },
       {
-        "index": 856,
+        "unit_id": 856,
         "text": "元",
         "text_offset": 1021,
-        "start": 196.572
+        "index": 856,
+        "start": 185.76683333333332
       },
       {
-        "index": 857,
+        "unit_id": 857,
         "text": "纳",
         "text_offset": 1023,
-        "start": 196.752
+        "index": 857,
+        "start": 186.42683333333332
       },
       {
-        "index": 858,
+        "unit_id": 858,
         "text": "税",
         "text_offset": 1024,
-        "start": 196.912
+        "index": 858,
+        "start": 186.64683333333332
       },
       {
-        "index": 859,
+        "unit_id": 859,
         "text": "超",
         "text_offset": 1025,
-        "start": 197.172
+        "index": 859,
+        "start": 186.82683333333333
       },
       {
-        "index": 860,
+        "unit_id": 860,
         "text": "亿",
         "text_offset": 1026,
-        "start": 197.692
+        "index": 860,
+        "start": 187.00683333333333
       },
       {
-        "index": 861,
+        "unit_id": 861,
         "text": "元",
         "text_offset": 1027,
-        "start": 197.93200000000002
+        "index": 861,
+        "start": 187.20683333333332
       },
       {
-        "index": 862,
+        "unit_id": 862,
         "text": "发",
         "text_offset": 1029,
-        "start": 198.192
+        "index": 862,
+        "start": 187.62683333333334
       },
       {
-        "index": 863,
+        "unit_id": 863,
         "text": "展",
         "text_offset": 1030,
-        "start": 198.372
+        "index": 863,
+        "start": 187.80683333333334
       },
       {
-        "index": 864,
+        "unit_id": 864,
         "text": "势",
         "text_offset": 1031,
-        "start": 198.632
+        "index": 864,
+        "start": 187.98683333333332
       },
       {
-        "index": 865,
+        "unit_id": 865,
         "text": "头",
         "text_offset": 1032,
-        "start": 199.232
+        "index": 865,
+        "start": 188.10683333333333
       },
       {
-        "index": 866,
+        "unit_id": 866,
         "text": "十",
         "text_offset": 1033,
-        "start": 199.412
+        "index": 866,
+        "start": 188.28683333333333
       },
       {
-        "index": 867,
+        "unit_id": 867,
         "text": "分",
         "text_offset": 1034,
-        "start": 199.552
+        "index": 867,
+        "start": 188.40683333333334
       },
       {
-        "index": 868,
+        "unit_id": 868,
         "text": "强",
         "text_offset": 1035,
-        "start": 199.772
+        "index": 868,
+        "start": 188.60683333333333
       },
       {
-        "index": 869,
+        "unit_id": 869,
         "text": "劲",
         "text_offset": 1036,
-        "start": 200.032
+        "index": 869,
+        "start": 188.84683333333334
       },
       {
-        "index": 870,
+        "unit_id": 870,
         "text": "以",
         "text_offset": 1038,
-        "start": 200.212
+        "index": 870,
+        "start": 189.601375
       },
       {
-        "index": 871,
+        "unit_id": 871,
         "text": "上",
         "text_offset": 1039,
-        "start": 200.412
+        "index": 871,
+        "start": 189.801375
       },
       {
-        "index": 872,
+        "unit_id": 872,
         "text": "是",
         "text_offset": 1040,
-        "start": 200.652
+        "index": 872,
+        "start": 190.021375
       },
       {
-        "index": 873,
+        "unit_id": 873,
         "text": "香",
         "text_offset": 1041,
-        "start": 201.192
+        "index": 873,
+        "start": 190.141375
       },
       {
-        "index": 874,
+        "unit_id": 874,
         "text": "洲",
         "text_offset": 1042,
-        "start": 201.372
+        "index": 874,
+        "start": 190.301375
       },
       {
-        "index": 875,
+        "unit_id": 875,
         "text": "创",
         "text_offset": 1043,
-        "start": 201.772
+        "index": 875,
+        "start": 190.421375
       },
       {
-        "index": 876,
+        "unit_id": 876,
         "text": "港",
         "text_offset": 1044,
-        "start": 201.972
+        "index": 876,
+        "start": 190.601375
       },
       {
-        "index": 877,
+        "unit_id": 877,
         "text": "中",
         "text_offset": 1045,
-        "start": 202.152
+        "index": 877,
+        "start": 190.781375
       },
       {
-        "index": 878,
+        "unit_id": 878,
         "text": "心",
         "text_offset": 1046,
-        "start": 202.292
+        "index": 878,
+        "start": 190.901375
       },
       {
-        "index": 879,
+        "unit_id": 879,
         "text": "的",
         "text_offset": 1047,
-        "start": 202.472
+        "index": 879,
+        "start": 191.021375
       },
       {
-        "index": 880,
+        "unit_id": 880,
         "text": "整",
         "text_offset": 1048,
-        "start": 202.652
+        "index": 880,
+        "start": 191.181375
       },
       {
-        "index": 881,
+        "unit_id": 881,
         "text": "体",
         "text_offset": 1049,
-        "start": 202.832
+        "index": 881,
+        "start": 191.361375
       },
       {
-        "index": 882,
+        "unit_id": 882,
         "text": "规",
         "text_offset": 1050,
-        "start": 203.052
+        "index": 882,
+        "start": 191.521375
       },
       {
-        "index": 883,
+        "unit_id": 883,
         "text": "划",
         "text_offset": 1051,
-        "start": 203.272
+        "index": 883,
+        "start": 191.721375
       },
       {
-        "index": 884,
+        "unit_id": 884,
         "text": "与",
         "text_offset": 1052,
-        "start": 203.392
+        "index": 884,
+        "start": 191.881375
       },
       {
-        "index": 885,
+        "unit_id": 885,
         "text": "配",
         "text_offset": 1053,
-        "start": 203.632
+        "index": 885,
+        "start": 192.001375
       },
       {
-        "index": 886,
+        "unit_id": 886,
         "text": "套",
         "text_offset": 1054,
-        "start": 203.812
+        "index": 886,
+        "start": 192.181375
       },
       {
-        "index": 887,
+        "unit_id": 887,
         "text": "情",
         "text_offset": 1055,
-        "start": 204.012
+        "index": 887,
+        "start": 192.301375
       },
       {
-        "index": 888,
+        "unit_id": 888,
         "text": "况",
         "text_offset": 1056,
-        "start": 204.192
+        "index": 888,
+        "start": 192.541375
       },
       {
-        "index": 889,
+        "unit_id": 889,
         "text": "接",
         "text_offset": 1058,
-        "start": 204.312
+        "index": 889,
+        "start": 193.25045833333334
       },
       {
-        "index": 890,
+        "unit_id": 890,
         "text": "下",
         "text_offset": 1059,
-        "start": 204.972
+        "index": 890,
+        "start": 193.39045833333333
       },
       {
-        "index": 891,
+        "unit_id": 891,
         "text": "来",
         "text_offset": 1060,
-        "start": 205.152
+        "index": 891,
+        "start": 193.55045833333332
       },
       {
-        "index": 892,
+        "unit_id": 892,
         "text": "我",
         "text_offset": 1062,
-        "start": 205.332
+        "index": 892,
+        "start": 193.83045833333333
       },
       {
-        "index": 893,
+        "unit_id": 893,
         "text": "们",
         "text_offset": 1063,
-        "start": 205.632
+        "index": 893,
+        "start": 193.91045833333334
       },
       {
-        "index": 894,
+        "unit_id": 894,
         "text": "来",
         "text_offset": 1064,
-        "start": 205.752
+        "index": 894,
+        "start": 194.05045833333332
       },
       {
-        "index": 895,
+        "unit_id": 895,
         "text": "看",
         "text_offset": 1065,
-        "start": 205.892
+        "index": 895,
+        "start": 194.23045833333333
       },
       {
-        "index": 896,
+        "unit_id": 896,
         "text": "园",
         "text_offset": 1066,
-        "start": 206.072
+        "index": 896,
+        "start": 194.47045833333334
       },
       {
-        "index": 897,
+        "unit_id": 897,
         "text": "区",
         "text_offset": 1067,
-        "start": 206.312
+        "index": 897,
+        "start": 194.69045833333334
       },
       {
-        "index": 898,
+        "unit_id": 898,
         "text": "入",
         "text_offset": 1068,
-        "start": 206.572
+        "index": 898,
+        "start": 194.89045833333333
       },
       {
-        "index": 899,
+        "unit_id": 899,
         "text": "驻",
         "text_offset": 1069,
-        "start": 206.752
+        "index": 899,
+        "start": 195.07045833333333
       },
       {
-        "index": 900,
+        "unit_id": 900,
         "text": "企",
         "text_offset": 1070,
-        "start": 206.93200000000002
+        "index": 900,
+        "start": 195.23045833333333
       },
       {
-        "index": 901,
+        "unit_id": 901,
         "text": "业",
         "text_offset": 1071,
-        "start": 207.112
+        "index": 901,
+        "start": 195.39045833333333
       },
       {
-        "index": 902,
+        "unit_id": 902,
         "text": "的",
         "text_offset": 1072,
-        "start": 207.312
+        "index": 902,
+        "start": 195.49045833333332
       },
       {
-        "index": 903,
+        "unit_id": 903,
         "text": "情",
         "text_offset": 1073,
-        "start": 207.452
+        "index": 903,
+        "start": 195.65045833333335
       },
       {
-        "index": 904,
+        "unit_id": 904,
         "text": "况",
         "text_offset": 1074,
-        "start": 207.592
+        "index": 904,
+        "start": 195.87045833333335
       }
     ],
     "plans": [
@@ -6309,5 +7214,5 @@
     }
   ],
   "note": "Original plans retained. Body keyframe indices shifted; first body entry transition recalculated from final opening pose.",
-  "reason": "Reviewed tour gestures from fde3809"
+  "reason": "Reviewed action order and text anchors retimed to the Qwen recording"
 }

@@ -48,7 +48,9 @@ class IntegratedNavigator:
         self.mutex = threading.RLock()
         self.stop_event = threading.Event()
         self.started = 0.
+        self.last_logged_status = None
         self.departure_wait_reported = False
+        self.rviz_reported = False
         self.prepare_file = self.nav_root/'runtime'/('prepare-'+self.run+'.json')
         self.bootstrap_file = self.nav_root/'runtime'/('bootstrap-'+self.run+'.json')
         self.handoff_file = self.nav_root/'runtime'/('handoff-'+self.run+'.json')
@@ -185,6 +187,17 @@ class IntegratedNavigator:
             if time.monotonic()-self.started > 30:
                 raise RuntimeError('Navigation did not publish this session within 30 seconds')
             return
+        diagnostic = {key: state.get(key) for key in (
+            'stage', 'point', 'index', 'recovery', 'departure_action',
+            'travel_speed_limit_mps', 'error', 'speed_limit05_restore_error',
+            'arrival_policy', 'blocked_arrival_reason', 'arrival_turn_status',
+            'arrival_pose', 'arrival_yaw_error_rad',
+        )}
+        if diagnostic != self.last_logged_status:
+            with (self.directory / 'navigation-status.jsonl').open('a') as output:
+                output.write(json.dumps(dict(time=time.time(), monotonic=time.monotonic(),
+                                             run=self.run, **diagnostic)) + '\n')
+            self.last_logged_status = diagnostic
         if state.get('error'):
             raise RuntimeError(str(state['error']))
         if state.get('speed_limit05_restore_error'):
@@ -219,6 +232,12 @@ class IntegratedNavigator:
             self.handoff_event.set()  # Completed-process fallback for older bridges.
             self.stop_event.set()
             return
+        if self.pending and state.get('stage') == 'navigating' and self.config.get('rviz'):
+            index, point, task = self.pending
+            if (state.get('point') == self.bindings[index]['navigation_id']
+                    and state.get('index') == index+1 and not self.rviz_reported):
+                self.rviz_reported = True
+                self.emit('rviz_ready', point_id=point, task_id=task)
         if self.pending and state.get('stage') == 'arrived':
             index, point, task = self.pending
             if (state.get('point') != self.bindings[index]['navigation_id']

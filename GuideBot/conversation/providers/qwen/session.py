@@ -215,19 +215,35 @@ class QwenM260CSession(M260CSession):
                 await self._enrollment.close_candidate()
                 self._enrollment = None
 
+    def _make_wait_prompt(self):
+        if getattr(self, 'provider_options', {}).get('consultant_wait_prompt') and not self.idle_after_reply:
+            from GuideBot.conversation.providers.qwen.wait_prompt import ConsultantWaitPrompt
+            return ConsultantWaitPrompt(self.speaker, self.report)
+        return None
+
     async def _play_retry_prompt(self):
+        await self._play_local_prompt('consultant_retry')
+
+    async def _play_local_prompt(self, name, *, filename='audio.wav', cancelled=None):
         from GuideBot.configuration import REPO
-        with wave.open(str(REPO/'assets/audio/consultant_retry/audio.wav'), 'rb') as audio:
+        with wave.open(str(REPO/'assets/audio'/name/filename), 'rb') as audio:
             pcm = audio.readframes(audio.getnframes())
         response_id = uuid.uuid4().hex
         self.speaker.feed_pcm16(response_id, pcm)
         self.speaker.finish(response_id)
         deadline = self.loop.time() + 5
-        while not self.stopping.is_set() and response_id in self.speaker.pending_response_ids():
-            if self.loop.time() >= deadline:
-                self.speaker.cancel(response_id, 'consultant_retry_playback_timeout')
-                break
-            await asyncio.sleep(.02)
+        try:
+            while response_id in self.speaker.pending_response_ids():
+                if self.stopping.is_set() or (cancelled is not None and cancelled()):
+                    self.speaker.cancel(response_id, name + '_cancelled')
+                    break
+                if self.loop.time() >= deadline:
+                    self.speaker.cancel(response_id, name + '_playback_timeout')
+                    break
+                await asyncio.sleep(.02)
+        except asyncio.CancelledError:
+            self.speaker.cancel(response_id, name + '_cancelled')
+            raise
 
     def _recover_active_transport(self):
         enrollment = self._enrollment

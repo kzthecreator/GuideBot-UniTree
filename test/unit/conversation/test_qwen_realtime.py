@@ -2,7 +2,7 @@
 import asyncio,base64,json,tempfile,unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from GuideBot.conversation.providers.qwen.protocol import QwenDialogue,settings
 
@@ -111,8 +111,44 @@ class QwenTests(unittest.TestCase):
         self.assertNotIn('private',json.dumps(d.redact({'error':'private','api_key':'private'})))
 
 
+class QwenTourFollowupTests(unittest.IsolatedAsyncioTestCase):
+    async def test_cloud_rejects_followup_after_new_speech_starts(self):
+        events = iter([
+            dict(type='response.done', response=dict(output=[
+                dict(type='function_call', name='tour_resume', call_id='context', arguments='{}')])),
+            dict(type='input_audio_buffer.speech_started', item_id='next'),
+            dict(type='error', error=dict(code='invalid_value', param='response.create',
+                 message='Cannot create response while user is speaking.')),
+            dict(type='input_audio_buffer.committed', item_id='next'),
+        ])
+        sent = []
+
+        async def recv():
+            return json.dumps(next(events))
+
+        async def send(message):
+            sent.append(json.loads(message)['type'])
+
+        dialogue = QwenDialogue(SimpleNamespace(send=send, recv=recv),
+                                tool_handler=lambda name, args: {})
+        self.assertEqual(json.loads(await dialogue.recv())['item_id'], 'next')
+        error = json.loads(await dialogue.recv())
+        self.assertEqual(error['type'], 'error')
+        self.assertEqual(error['error']['param'], 'response.create')
+        from GuideBot.task.guide.qwen import QwenTourSession
+        session = QwenTourSession.__new__(QwenTourSession)
+        session.secret = 'fixture'
+        session.report = Mock()
+        self.assertEqual(session._decode(json.dumps(error))['type'], 'qwen.response_create_rejected')
+        self.assertEqual(session._decode(await dialogue.recv())['item_id'], 'next')
+        error['error']['message'] = 'Unrelated failure'
+        with self.assertRaises(RuntimeError):
+            session._decode(json.dumps(error))
+        self.assertEqual(sent, ['conversation.item.create', 'response.create'])
+
+
 class QwenInvalidTurnRecoveryTests(unittest.IsolatedAsyncioTestCase):
-    async def test_only_matching_complete_question_is_recovered_once(self):
+    async def test_matching_nonempty_transcript_is_recovered_once(self):
         for reverse in (False, True):
             sent = []
 
@@ -124,15 +160,19 @@ class QwenInvalidTurnRecoveryTests(unittest.IsolatedAsyncioTestCase):
             await dialogue._recover_invalid_turn(dict(type='input_audio_buffer.speech_started', item_id='question'))
             invalid = dict(type='input_audio_buffer.speech_stopped', item_id='question', reason='turn_invalid')
             final = dict(type='conversation.item.input_audio_transcription.completed',
-                         item_id='question', transcript='今天的天气怎么样？')
+                         item_id='question', transcript='请问园区办公室在哪里？')
             for event in reversed((invalid, final)) if reverse else (invalid, final):
                 await dialogue._recover_invalid_turn(event)
             await dialogue._recover_invalid_turn(final)
             self.assertEqual([event['type'] for event in sent],
                              ['conversation.item.create', 'response.create'])
 
+            self.assertEqual(sent[0]['item']['content'][0]['text'], final['transcript'])
+
             for item, transcript, committed in (
-                    ('ambient', '嗨，今天。', False),
+                    ('empty', '  ', False),
+                    ('unclear', 'Can I find the office here?', False),
+                    ('short', '嗨。', False),
                     ('submitted', '园区有多少套公寓？', True)):
                 await dialogue._recover_invalid_turn(dict(type='input_audio_buffer.speech_started', item_id=item))
                 if committed:

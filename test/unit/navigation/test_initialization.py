@@ -36,7 +36,7 @@ class InitializationTests(unittest.TestCase):
         return dict(map_id='m', reference_start_point0=dict(x=0,y=0,yaw=.1),
                     waypoints={f'point{i}':dict(x=i,y=-i,yaw=.2*i) for i in range(1,4)})
 
-    def test_stack_then_rviz_then_pose_with_all_task_defaults(self):
+    def test_stack_then_saved_pose_without_rviz_with_all_task_defaults(self):
         for task, point in [(None,'point0'),(1,'point0'),(2,'point1'),(3,'point2')]:
             events=[]
             with patch.object(init,'require_navigation',side_effect=lambda m:events.append(('stack',m))), \
@@ -45,7 +45,7 @@ class InitializationTests(unittest.TestCase):
                  patch.object(init,'run',side_effect=lambda argv,**kw:events.append(('pose',argv))),patch('builtins.print'):
                 result=init.initialize_navigation(self.config(),task)
             self.assertEqual(result['point'],point)
-            self.assertEqual([e[0] for e in events],['stack','rviz','prompt','pose'])
+            self.assertEqual([e[0] for e in events],['stack','prompt','pose'])
             argv=events[-1][1]
             self.assertIn('/work/scripts/initialize_task_pose.py',argv[5])
             self.assertEqual(float(argv[argv.index('--x')+1]),int(point[-1]))

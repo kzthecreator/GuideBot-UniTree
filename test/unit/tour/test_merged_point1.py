@@ -1,9 +1,8 @@
 """Merged narration must preserve PCM, transcript offsets and offline action timing."""
-from pathlib import Path
 import unittest
 import wave
 
-from GuideBot.asset_store import AssetStore, REPO, legacy_scene_path, scene_path
+from GuideBot.asset_store import AssetStore, scene_path
 from GuideBot.navigation.navigator import itinerary, validate_waypoints
 
 
@@ -14,8 +13,8 @@ def pcm(path):
 
 class MergedPoint1Tests(unittest.TestCase):
     def test_merged_recording_is_exact_source_concatenation(self):
-        opening=legacy_scene_path('point_0')
-        old_body=legacy_scene_path('point_1')
+        opening=AssetStore().get('guide_point0_welcome')['path']
+        old_body=AssetStore().get('guide_point1_narration')['path']
         new=AssetStore().get('guide_point1_sandbox')
         first,n0,rate=pcm(opening/'audio.wav');second,n1,rate1=pcm(old_body/'audio.wav')
         joined,n,rate2=pcm(new['audio'])
@@ -26,7 +25,8 @@ class MergedPoint1Tests(unittest.TestCase):
 
     def test_word_starts_and_action_indices_shift_by_opening(self):
         import json
-        opening=legacy_scene_path('point_0');old_body=legacy_scene_path('point_1')
+        opening=AssetStore().get('guide_point0_welcome')['path']
+        old_body=AssetStore().get('guide_point1_narration')['path']
         old_words=json.loads((old_body/'timestamps.json').read_text())
         opening_words=json.loads((opening/'timestamps.json').read_text())
         asset=AssetStore().get('guide_point1_sandbox')
@@ -40,6 +40,8 @@ class MergedPoint1Tests(unittest.TestCase):
         opening_plans, body_plans = asset['actions']['plans'][:6], asset['actions']['plans'][6:]
         self.assertEqual(opening_plans, opening_actions)
         self.assertEqual(len(body_plans),71)
+        split_plans = AssetStore().get('guide_point1_narration')['actions']['plans']
+        self.assertEqual([plan['action'] for plan in split_plans], [plan['action'] for plan in body_plans])
         self.assertTrue(all(k['unit']>=base for row in body_plans for k in row['keyframes']))
         self.assertTrue(any(row['transition_s']<.5 for row in body_plans))
         self.assertEqual(scene_path('point_1'),asset['path'])

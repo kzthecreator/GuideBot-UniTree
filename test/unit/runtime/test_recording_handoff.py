@@ -11,6 +11,29 @@ from GuideBot.task.runner import TaskRunner
 from GuideBot.task.context import TaskContext
 
 class RecordingHandoffTests(unittest.TestCase):
+    def test_sandbox_recording_requests_listening_pose(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            audio = root/'audio.wav'
+            with wave.open(str(audio), 'wb') as stream:
+                stream.setparams((1, 2, 24000, 0, 'NONE', ''))
+                stream.writeframes(bytes(480))
+            transport = Mock()
+            owner = SimpleNamespace(directory=root, options={}, gesture_factory=Mock(return_value=transport),
+                                    stopping=threading.Event(), event=Mock())
+            conversation = TaskConversation(owner)
+            with patch('GuideBot.conversation.playback.StreamingSpeaker') as speaker:
+                callback = []
+                def build(*args, on_event, **kwargs):
+                    callback.append(on_event)
+                    return speaker.return_value
+                speaker.side_effect = build
+                speaker.return_value.finish.side_effect = lambda rid: callback[0]('playback.drained_estimated')
+                conversation.play(dict(id='guide_point1_narration', audio=audio, actions={},
+                                       manifest={'audio_sha256':'fixture'}))
+            transport.submit.assert_any_call('cancel', unittest.mock.ANY, reason='consultation_listening')
+            transport.quiesce_for_navigation.assert_not_called()
+
     def run_case(self, task, failed=False):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);audio=root/'audio.wav'
@@ -26,9 +49,9 @@ class RecordingHandoffTests(unittest.TestCase):
             owner=SimpleNamespace(directory=root,options={},gesture_factory=Mock(return_value=transport),
                 stopping=threading.Event(),event=Mock())
             conversation=TaskConversation(owner)
-            conversation.wait_wake=Mock();conversation.questions_until_wake=Mock()
+            conversation.wait_wake=Mock();conversation.narrate_then_consult=Mock()
             # The guide's real stage handoff is covered in test_navigation_handoff.
-            conversation.guide=Mock(side_effect=lambda *args:sequence.append('guide'))
+            conversation.guide=Mock(side_effect=lambda *args:sequence.extend(['navigate:point2','guide']))
             navigation=Mock()
             navigation.navigate.side_effect=lambda point:sequence.append('navigate:'+point)
             assets=Mock()
@@ -46,7 +69,7 @@ class RecordingHandoffTests(unittest.TestCase):
                     TaskRunner(context,task).run()
                     if task==1:self.assertEqual(sequence,['quiescent','navigate:point1'])
                     elif task==3:self.assertEqual(sequence,['quiescent','navigate:point3'])
-                    else:self.assertEqual(sequence,['quiescent','navigate:point1','guide','quiescent','navigate:point3'])
+                    else:self.assertEqual(sequence,['quiescent','navigate:point1','quiescent','navigate:point2','guide','quiescent','navigate:point3'])
             transport.submit.assert_any_call('prepared', unittest.mock.ANY,text='{}')
             self.assertFalse(any(call.args[0]=='cancel' for call in transport.submit.call_args_list))
 

@@ -17,6 +17,14 @@ def clip_scene(asset, directory, *, departure):
     first, second = cuts['cuts'][:2]
     if departure:
         tail = next(row for row in cuts['cuts'] if row['opening'] == MARKER)
+    spans = [(first, second['text_offset'], second['sample'])]
+    if departure:
+        with wave.open(str(asset['audio'])) as original:
+            spans.append((tail, len(data['text']), original.getnframes()))
+    return clip_spans(asset, directory, data, cuts, spans)
+
+
+def clip_spans(asset, directory, data, cuts, spans):
     directory.mkdir(parents=True, exist_ok=True)
     audio = directory / 'audio.wav'
     actions = asset['actions']
@@ -26,9 +34,6 @@ def clip_scene(asset, directory, *, departure):
     frames = 0
     with wave.open(str(asset['audio']), 'rb') as original, wave.open(str(audio), 'wb') as output:
         output.setparams(original.getparams())
-        spans = [(first, second['text_offset'], second['sample'])]
-        if departure:
-            spans.append((tail, len(data['text']), original.getnframes()))
         for cut, end_text, end_frame in spans:
             start_text, start_frame = cut['text_offset'], cut['sample']
             shift = (frames - start_frame) / 24000

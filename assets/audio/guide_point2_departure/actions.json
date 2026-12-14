@@ -1,0 +1,327 @@
+{
+  "version": 1,
+  "prepared": {
+    "text": "经过问答，希望您对园区有了更深入的了解；接下来，请和我一起前往企业展示墙，我为您介绍园区入驻企业的情况。",
+    "anchors": [
+      {
+        "index": 0,
+        "text": "经",
+        "text_offset": 0,
+        "start": 0.17
+      },
+      {
+        "index": 1,
+        "text": "过",
+        "text_offset": 1,
+        "start": 0.35
+      },
+      {
+        "index": 2,
+        "text": "问",
+        "text_offset": 2,
+        "start": 0.47
+      },
+      {
+        "index": 3,
+        "text": "答",
+        "text_offset": 3,
+        "start": 0.73
+      },
+      {
+        "index": 4,
+        "text": "希",
+        "text_offset": 5,
+        "start": 1.13
+      },
+      {
+        "index": 5,
+        "text": "望",
+        "text_offset": 6,
+        "start": 1.25
+      },
+      {
+        "index": 6,
+        "text": "您",
+        "text_offset": 7,
+        "start": 1.43
+      },
+      {
+        "index": 7,
+        "text": "对",
+        "text_offset": 8,
+        "start": 1.55
+      },
+      {
+        "index": 8,
+        "text": "园",
+        "text_offset": 9,
+        "start": 1.73
+      },
+      {
+        "index": 9,
+        "text": "区",
+        "text_offset": 10,
+        "start": 1.91
+      },
+      {
+        "index": 10,
+        "text": "有",
+        "text_offset": 11,
+        "start": 2.09
+      },
+      {
+        "index": 11,
+        "text": "了",
+        "text_offset": 12,
+        "start": 2.21
+      },
+      {
+        "index": 12,
+        "text": "更",
+        "text_offset": 13,
+        "start": 2.37
+      },
+      {
+        "index": 13,
+        "text": "深",
+        "text_offset": 14,
+        "start": 2.55
+      },
+      {
+        "index": 14,
+        "text": "入",
+        "text_offset": 15,
+        "start": 2.67
+      },
+      {
+        "index": 15,
+        "text": "的",
+        "text_offset": 16,
+        "start": 2.81
+      },
+      {
+        "index": 16,
+        "text": "了",
+        "text_offset": 17,
+        "start": 2.97
+      },
+      {
+        "index": 17,
+        "text": "解",
+        "text_offset": 18,
+        "start": 3.27
+      },
+      {
+        "index": 18,
+        "text": "接",
+        "text_offset": 20,
+        "start": 3.63
+      },
+      {
+        "index": 19,
+        "text": "下",
+        "text_offset": 21,
+        "start": 3.81
+      },
+      {
+        "index": 20,
+        "text": "来",
+        "text_offset": 22,
+        "start": 3.99
+      },
+      {
+        "index": 21,
+        "text": "请",
+        "text_offset": 24,
+        "start": 4.27
+      },
+      {
+        "index": 22,
+        "text": "和",
+        "text_offset": 25,
+        "start": 4.41
+      },
+      {
+        "index": 23,
+        "text": "我",
+        "text_offset": 26,
+        "start": 4.53
+      },
+      {
+        "index": 24,
+        "text": "一",
+        "text_offset": 27,
+        "start": 4.69
+      },
+      {
+        "index": 25,
+        "text": "起",
+        "text_offset": 28,
+        "start": 4.81
+      },
+      {
+        "index": 26,
+        "text": "前",
+        "text_offset": 29,
+        "start": 5.03
+      },
+      {
+        "index": 27,
+        "text": "往",
+        "text_offset": 30,
+        "start": 5.23
+      },
+      {
+        "index": 28,
+        "text": "企",
+        "text_offset": 31,
+        "start": 5.41
+      },
+      {
+        "index": 29,
+        "text": "业",
+        "text_offset": 32,
+        "start": 5.59
+      },
+      {
+        "index": 30,
+        "text": "展",
+        "text_offset": 33,
+        "start": 5.77
+      },
+      {
+        "index": 31,
+        "text": "示",
+        "text_offset": 34,
+        "start": 5.95
+      },
+      {
+        "index": 32,
+        "text": "墙",
+        "text_offset": 35,
+        "start": 6.19
+      },
+      {
+        "index": 33,
+        "text": "我",
+        "text_offset": 37,
+        "start": 6.55
+      },
+      {
+        "index": 34,
+        "text": "为",
+        "text_offset": 38,
+        "start": 6.67
+      },
+      {
+        "index": 35,
+        "text": "您",
+        "text_offset": 39,
+        "start": 6.83
+      },
+      {
+        "index": 36,
+        "text": "介",
+        "text_offset": 40,
+        "start": 7.01
+      },
+      {
+        "index": 37,
+        "text": "绍",
+        "text_offset": 41,
+        "start": 7.23
+      },
+      {
+        "index": 38,
+        "text": "园",
+        "text_offset": 42,
+        "start": 7.49
+      },
+      {
+        "index": 39,
+        "text": "区",
+        "text_offset": 43,
+        "start": 7.67
+      },
+      {
+        "index": 40,
+        "text": "入",
+        "text_offset": 44,
+        "start": 7.91
+      },
+      {
+        "index": 41,
+        "text": "驻",
+        "text_offset": 45,
+        "start": 8.07
+      },
+      {
+        "index": 42,
+        "text": "企",
+        "text_offset": 46,
+        "start": 8.21
+      },
+      {
+        "index": 43,
+        "text": "业",
+        "text_offset": 47,
+        "start": 8.37
+      },
+      {
+        "index": 44,
+        "text": "的",
+        "text_offset": 48,
+        "start": 8.49
+      },
+      {
+        "index": 45,
+        "text": "情",
+        "text_offset": 49,
+        "start": 8.65
+      },
+      {
+        "index": 46,
+        "text": "况",
+        "text_offset": 50,
+        "start": 8.91
+      }
+    ],
+    "plans": [
+      {
+        "action": "B_Open_Hold",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 12
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.656
+      },
+      {
+        "action": "L_Side_Present",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 28
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 0.805
+      },
+      {
+        "action": "R_Center_Present",
+        "keyframes": [
+          {
+            "frame": 0,
+            "unit": 38
+          }
+        ],
+        "hold_s": 0,
+        "transition_s": 1.0
+      }
+    ],
+    "excluded": []
+  },
+  "reason": "Offline preplanned actions"
+}

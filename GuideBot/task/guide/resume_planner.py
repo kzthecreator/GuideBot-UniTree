@@ -62,6 +62,8 @@ class ResumePlanner:
                                      next_text=self.text[offset:offset + 48],
                                      sentence_id=row['sentence_id'], offset_samples=sample,
                                      selection_reason=row['reason'])
+            if row.get('topic_id'):
+                boundaries[ident].update(topic_id=row['topic_id'], bridge_hint=row['bridge_hint'])
             last_offset, last_sample, last_start = offset, sample, start
         if not boundaries or next(iter(boundaries.values()))['offset_samples'] != 0:
             raise ValueError('Approved resume cuts must include the recording start')

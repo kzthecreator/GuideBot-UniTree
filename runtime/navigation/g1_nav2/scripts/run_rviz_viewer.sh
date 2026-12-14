@@ -5,7 +5,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ -z "${DISPLAY:-}" ]]; then
   echo 'DISPLAY为空：请先通过ssh -X（Windows）或ssh -Y（Mac/XQuartz）启用X11转发。' >&2; exit 2
 fi
-viewer="guidebot-rviz-$(id -u)-${DISPLAY//[^a-zA-Z0-9]/_}"
+viewer="${GUIDEBOT_RVIZ_CONTAINER:-guidebot-rviz-$(id -u)-${DISPLAY//[^a-zA-Z0-9]/_}}"
 if [[ "$(docker inspect --format '{{.State.Running}}' "$viewer" 2>/dev/null || true)" == true ]]; then
   echo '当前用户的RViz监控容器已运行。'; exit 0
 fi
