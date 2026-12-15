@@ -49,3 +49,16 @@ class HealthExecutorTests(unittest.TestCase):
         self.assertEqual(interlock.health_error(values,100.),'localization_unconfirmed')
         self.assertFalse(values['localization_ok']);self.assertNotIn('tf_ns',values)
         self.assertEqual(obj.last_failure['monitor_error'],'thread exited')
+
+    def test_localization_recovery_requires_healthy_zero_before_new_command(self):
+        gate = interlock.MotionInterlock()
+        healthy = dict.fromkeys(interlock.HEALTH_LIMITS, 100_000_000_000)
+        healthy['localization_ok'] = True
+        unhealthy = dict(healthy, localization_ok=False)
+        gate.check(True, healthy, 100., 100.)
+        self.assertEqual(gate.check(True, unhealthy, 100.02, 100.03), 'localization_unconfirmed')
+        self.assertEqual(gate.check(True, unhealthy, 100.03, 100.04, True), 'operator_rearm_required')
+        self.assertEqual(gate.check(True, healthy, 100.04, 100.05), 'operator_rearm_required')
+        self.assertEqual(gate.check(True, healthy, 100.05, 100.06, True), 'waiting_for_post_enable_command')
+        self.assertEqual(gate.check(True, healthy, 100.05, 100.07), 'waiting_for_post_enable_command')
+        self.assertIsNone(gate.check(True, healthy, 100.07, 100.08))

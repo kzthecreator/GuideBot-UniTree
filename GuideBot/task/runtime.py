@@ -31,7 +31,8 @@ def tour_resume_mode():
 def preflight(options):
     assets = AssetStore()
     issues = []
-    for task in ([options['task']] if options.get('task') else [1, 2, 3]):
+    tasks = [1, 2] if options.get('only_audio') else ([options['task']] if options.get('task') else [1, 2, 3])
+    for task in tasks:
         for ident in REQUIRED_ASSETS[task]:
             try:
                 asset = assets.get(ident)
@@ -41,14 +42,16 @@ def preflight(options):
                                   cuts_file=asset['path'] / 'resume_cuts.json')
             except (OSError, ValueError, KeyError) as error:
                 issues.append(str(error))
-    from GuideBot.navigation.assets import load_navigation
-    navigation = load_navigation()
-    try:
-        validate_waypoints(navigation, options.get('task'))
-    except ValueError as error:
-        issues.append(str(error))
+    navigation = None
+    if not options.get('only_audio'):
+        from GuideBot.navigation.assets import load_navigation
+        navigation = load_navigation()
+        try:
+            validate_waypoints(navigation, options.get('task'))
+        except ValueError as error:
+            issues.append(str(error))
     provider = options.get('voice_provider') or 'qwen'
-    for task in ([options['task']] if options.get('task') else [1, 2, 3]):
+    for task in tasks:
         if task == 3:
             continue
         profile = REPO / 'GuideBot/task' / {1:'consultant',2:'guide'}[task] / 'providers' / provider
@@ -296,6 +299,7 @@ class TaskConversation:
                        'guide_point2_departure': 'point2',
                        'elevator_point3_departure': 'point3'}.get(asset['id'])
         navigator = getattr(self.owner, 'navigator', None)
+        prepare_navigation = getattr(navigator, 'prepare', None)
         release_thread = None
         released_in_tail = threading.Event()
 
@@ -316,8 +320,8 @@ class TaskConversation:
         def event(kind, **fields):
             if kind == 'playback.started' and not preparation_started.is_set():
                 preparation_started.set()
-                if destination and navigator is not None:
-                    try:navigator.prepare(destination)
+                if destination and prepare_navigation is not None:
+                    try:prepare_navigation(destination)
                     except Exception as exc:error(exc)
             if gestures is not None:
                 if kind == 'playback.started':
@@ -399,7 +403,7 @@ class TaskConversation:
     def guide(self, second, navigation):
         from GuideBot.task.guide.assets import wav_info
         from GuideBot.task.guide.function_resume import FunctionResumeMixin
-        from GuideBot.task.guide.qwen import QwenLocalResumeSession, QwenTourSession
+        from GuideBot.task.guide.qwen import QwenParallelSearchResumeSession, QwenTourSession
         from GuideBot.task.guide.stepfun import StepFunTourSession
         from GuideBot.task.guide.doubao import DoubaoTourSession
         options, prepared = self._options('guide')
@@ -407,15 +411,11 @@ class TaskConversation:
         parent = {'qwen':QwenTourSession,'stepfun':StepFunTourSession,'doubao':DoubaoTourSession}[provider]
         resume_mode = tour_resume_mode()
         if provider == 'qwen' and resume_mode == 'hybrid':
-            session_type = QwenLocalResumeSession
+            session_type = QwenParallelSearchResumeSession
         else:
             session_type = type('FunctionResumeSession', (FunctionResumeMixin, parent), {})
         directory = self._directory('guide')
         scenes = {'point_2': second}
-        if options.get('fast'):
-            from GuideBot.task.guide.fast import clip_scene
-            scenes = {key: clip_scene(asset, directory / 'fast' / key, departure=False)
-                      for key, asset in scenes.items()}
         points = [dict(id=key,name=asset['id'],script=asset['text'],segments=[dict(key=key,text=asset['text'],start=0,end=len(asset['text']))]) for key,asset in scenes.items()]
         bundle = dict(definition=dict(points=points,bundle_id='competition-guide-scenes'),
             path=REPO/'assets',max_duration_s=600,
@@ -506,19 +506,24 @@ class CompetitionSession:
 
     def _run(self):
         try:
-            checkpoint=self.options.get('navigation_initialization',{}).get('checkpoint')
-            extra={}
-            if checkpoint:
-                from GuideBot.navigation.lifecycle import StationaryStack
-                self.stationary_stack=StationaryStack(self.prepared['navigation'],checkpoint,self.event,stopping=self.stopping)
-                extra=dict(lifecycle=self.stationary_stack,before_move=self._before_navigation,after_move=self._after_navigation)
-            self.navigator = Navigator(self.prepared['navigation'],self.directory,self.stopping,
-                self.options.get('task'),
-                release=self.motion_runtime.release if self.motion_runtime else None,
-                acquire=self.motion_runtime.acquire if self.motion_runtime else None,**extra)
+            only_audio = self.options.get('only_audio', False)
+            if only_audio:
+                from GuideBot.task.guide.navigation import InPlaceNavigator
+                self.navigator = InPlaceNavigator(self.stopping, self.event)
+            else:
+                checkpoint=self.options.get('navigation_initialization',{}).get('checkpoint')
+                extra={}
+                if checkpoint:
+                    from GuideBot.navigation.lifecycle import StationaryStack
+                    self.stationary_stack=StationaryStack(self.prepared['navigation'],checkpoint,self.event,stopping=self.stopping)
+                    extra=dict(lifecycle=self.stationary_stack,before_move=self._before_navigation,after_move=self._after_navigation)
+                self.navigator = Navigator(self.prepared['navigation'],self.directory,self.stopping,
+                    self.options.get('task'),
+                    release=self.motion_runtime.release if self.motion_runtime else None,
+                    acquire=self.motion_runtime.acquire if self.motion_runtime else None,**extra)
             context = TaskContext(self.navigator, TaskConversation(self), AssetStore(), self.event, stopping=self.stopping)
             self.ready.set()
-            TaskRunner(context,self.options.get('task')).run()
+            TaskRunner(context, self.options.get('task'), last_task=2 if only_audio else 3).run()
             self.completed = True
         except InterruptedError:
             pass

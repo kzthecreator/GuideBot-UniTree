@@ -43,6 +43,8 @@ def build_trial(args, directory):
         prepared['hybrid_endpointing'] = True
         if not args.verify_voiceprint:
             prepared['voiceprint_enrollment'] = dict(prepared.get('voiceprint_enrollment', {}), enabled=False)
+    elif options['voice_provider'] == 'qwen' and not options['force_submit'] and not prepared.get('answer_after_final_asr'):
+        prepared['hybrid_endpointing'] = True
     prepared['greeting'] = False
     from GuideBot.task.consultant.wake import configure_exit
     configure_exit(prepared)

@@ -193,6 +193,10 @@ class ConversationHistory:
             if response.get('id') != self.response_id:
                 return
             item, self.response_item = self.response_item, None
+            if item and not self.reply and any(
+                    entry.get('type') == 'function_call' for entry in response.get('output', [])):
+                self.latest_item = item
+                return
             if item and response.get('status') == 'completed':
                 self.answers[item] = self.reply
         if item and item in self.questions and item in self.answers:

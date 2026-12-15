@@ -1,4 +1,4 @@
-"""Competition task 3 stops at the separate elevator waypoint; no button control."""
+"""Navigate to the elevator waypoint before the host hands off to ELEPRESS2."""
 from GuideBot.task.context import TaskOutcome
 
 

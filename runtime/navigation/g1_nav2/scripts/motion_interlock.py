@@ -24,20 +24,30 @@ class MotionInterlock:
         self.armed_since = None
         self.active = False
         self.needs_rearm = False
+        self.rearm_reason = None
 
-    def check(self, armed, health, command_stamp, now):
+    def check(self, armed, health, command_stamp, now, localization_resume=False):
         if not armed:
             self.was_armed = self.active = self.needs_rearm = False
             self.armed_since = None
+            self.rearm_reason = None
             return 'operator_disabled'
         if not self.was_armed:
             self.was_armed = True
             self.armed_since = now
         if self.needs_rearm:
+            if (localization_resume and self.rearm_reason == 'localization_unconfirmed'
+                    and health_error(health, now) is None
+                    and command_stamp is not None and 0 <= now-command_stamp <= .25):
+                self.needs_rearm = False
+                self.rearm_reason = None
+                self.armed_since = command_stamp
+                return 'waiting_for_post_enable_command'
             return 'operator_rearm_required'
         reason = health_error(health, now)
         if reason:
             self.needs_rearm = True
+            self.rearm_reason = reason
             self.active = False
             return reason
         if command_stamp is None or command_stamp <= self.armed_since:

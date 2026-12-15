@@ -1,5 +1,7 @@
 """Python deployment bootstrap. All conversation activation is requested through ROS."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 import json
 import os
 import queue
@@ -34,7 +36,10 @@ def parser():
     result.add_argument('--sync-knowledge', dest='sync_knowledge_before_start', action='store_true')
     result.add_argument('--service', choices=('conversation','competition'), help='Choose a business service; omitted opens a menu')
     result.add_argument('--task', type=int, choices=(1,2,3), help='Run only one competition task; omitted runs 1 -> 2 -> 3')
-    result.add_argument('--fast', action='store_true', help='Play only the task 2 opening and departure preheat sentences')
+    result.add_argument('--only-audio', action='store_true',
+                        help='Run Task 1 → 2 with voice and gestures, without navigation')
+    result.add_argument('--elepress-root', type=Path, help='Installed ELEPRESS2 directory for task 3')
+    result.add_argument('--fast', action='store_true', help='Shorten the task 1 sandbox recording to its opening and question invitation')
     result.add_argument('--check', action='store_true', help='Validate competition resources without hardware or API')
     result.add_argument('--voice')
     boolean_option(result, 'timestamps', default=None)
@@ -166,6 +171,11 @@ def stop_worker(process):
 
 
 def main(argv=None):
+    with ExitStack() as handoff_cleanup:
+        return _main(argv, handoff_cleanup)
+
+
+def _main(argv, handoff_cleanup):
     args = parser().parse_args(argv)
     if sys.version_info[:2] != (3, 8):
         raise RuntimeError('ROS2 Foxy requires Python 3.8; current: '+sys.version.split()[0]+
@@ -179,9 +189,21 @@ def main(argv=None):
     args.voice_provider = args.voice_provider or common['provider']
     if args.force_submit is None:
         args.force_submit = common['endpointing']['mode'] == 'local_vad'
+    if args.only_audio and (args.service != 'competition' or args.task is not None):
+        raise ValueError('--only-audio runs Task 1 → 2 and cannot be combined with --task or --service conversation')
+    elevator_enabled = False
+    elevator_preparation = None
+    elepress_root = args.elepress_root
     if args.service == 'competition':
         from GuideBot.task.runtime import preflight
         navigation_prepared = preflight(vars(args))
+        if not args.only_audio and args.task in (None, 3):
+            elevator_enabled = True
+            if args.check:
+                from GuideBot.task.elevator.handoff import resolve_entry
+                resolve_entry(elepress_root)
+            if not args.check and not sys.stdin.isatty():
+                raise RuntimeError('ELEPRESS2 需要现场交互终端')
         if args.check:
             print('比赛资源检查通过；未启动设备或调用API。')
             return 0
@@ -189,6 +211,7 @@ def main(argv=None):
             args.gesture_backend = 'unitree'
     elif args.check:
         raise ValueError('--check validates the competition task entry')
+    del args.elepress_root
     from runtime.app.services import validate_options, voice_provider
     args.voice_provider = voice_provider(vars(args))
     shared_frontend = True
@@ -216,10 +239,11 @@ def main(argv=None):
     if args.service == 'competition':
         from GuideBot.navigation.lifecycle import acquire_owner
         acquire_owner()
-        from GuideBot.navigation.initialization import initialize_navigation
-        args.navigation_initialization = initialize_navigation(navigation_prepared['navigation'], args.task)
-        from GuideBot.navigation.lifecycle import prepare_stationary_start
-        args.navigation_initialization = prepare_stationary_start(navigation_prepared['navigation'],args.navigation_initialization)
+        if not args.only_audio:
+            from GuideBot.navigation.initialization import initialize_navigation
+            from GuideBot.navigation.lifecycle import prepare_stationary_start
+            args.navigation_initialization = initialize_navigation(navigation_prepared['navigation'], args.task)
+            args.navigation_initialization = prepare_stationary_start(navigation_prepared['navigation'], args.navigation_initialization)
     mode = 'robot' if args.gesture_backend == 'unitree' else 'simulation' if gestures else 'voice'
     runtime = LocalRuntime(timing=os.environ.get('GUIDEBOT_GESTURE_TIMING_MODE', 'immediate'),
                            prepared_only=args.no_motion)
@@ -278,6 +302,8 @@ def main(argv=None):
         if shared_frontend:
             confirm_initialized_start(runtime.root, session_id, child)
         print('ROS2 session active.', flush=True)
+        if args.only_audio:
+            print('语音动作联测已启动，按正式顺序运行任务一和任务二，各点位直接进入讲解。', flush=True)
         if args.service == 'competition':
             print('比赛任务已启动；聆听时空回车标记发言，讲稿播放时空回车打断；stop退出。',flush=True)
         else:
@@ -294,6 +320,18 @@ def main(argv=None):
                     raise RuntimeError(status['errors'][0])
                 if status['completed']:
                     stop_reason = 'competition_completed'
+                    if elevator_enabled:
+                        from GuideBot.task.elevator.handoff import ensure_vision, resolve_entry
+
+                        def prepare_elevator():
+                            entry = resolve_entry(elepress_root)
+                            ensure_vision(entry, vision_cleanup)
+                            return entry
+
+                        vision_cleanup = handoff_cleanup.enter_context(ExitStack())
+                        executor = handoff_cleanup.enter_context(
+                            ThreadPoolExecutor(max_workers=1, thread_name_prefix='elevator-vision'))
+                        elevator_preparation = executor.submit(prepare_elevator)
                     break
             health = check_session_health(runtime.root, session_id, mode)
             if health['state'] != 'active':
@@ -377,4 +415,7 @@ def main(argv=None):
     result = runtime.root/'session/result.json'
     if result.exists() and json.loads(result.read_text()).get('errors'):
         raise RuntimeError('Voice session reported errors; inspect '+str(result))
+    if elevator_preparation is not None:
+        from GuideBot.task.elevator.handoff import press_elevator
+        return press_elevator(elevator_preparation.result(), close_vision_on_exit=True)
     return 0

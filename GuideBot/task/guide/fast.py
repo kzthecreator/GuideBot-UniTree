@@ -24,6 +24,28 @@ def clip_scene(asset, directory, *, departure):
     return clip_spans(asset, directory, data, cuts, spans)
 
 
+def clip_consultation(asset, directory):
+    """Keep the sandbox introduction and the final invitation to ask questions."""
+    data = asset['timestamps']
+    text = data['text']
+    opening_end = text.index('。') + 1
+    invitation = '现在，请您向我提问。'
+    if not text.endswith(invitation):
+        raise ValueError('Fast sandbox narration requires the closing question invitation')
+    invitation_start = len(text) - len(invitation)
+    starts = {unit['text_offset']: unit['start'] for unit in data['units']}
+    with wave.open(str(asset['audio'])) as original:
+        rate = original.getframerate()
+        end_frame = original.getnframes()
+    opening = dict(text_offset=0, sample=0, start_s=0.)
+    tail = dict(text_offset=invitation_start,
+                sample=round((starts[invitation_start] - .08) * rate),
+                start_s=starts[invitation_start])
+    spans = [(opening, opening_end, round((starts[opening_end] - .08) * rate)),
+             (tail, len(text), end_frame)]
+    return clip_spans(asset, directory, data, {}, spans)
+
+
 def clip_spans(asset, directory, data, cuts, spans):
     directory.mkdir(parents=True, exist_ok=True)
     audio = directory / 'audio.wav'
@@ -66,8 +88,10 @@ def clip_spans(asset, directory, data, cuts, spans):
     prepared = dict(text=text, anchors=anchors, plans=plans)
     validate_segment(prepared, Catalog(), duration)
     checksum = hashlib.sha256(audio.read_bytes()).hexdigest()
-    (directory / 'timestamps.json').write_text(json.dumps(dict(
-        data, text=text, units=units, duration_s=duration, audio=audio.name, audio_sha256=checksum)))
+    timestamps = dict(data, text=text, units=units, duration_s=duration,
+                      audio=audio.name, audio_sha256=checksum)
+    (directory / 'timestamps.json').write_text(json.dumps(timestamps))
     (directory / 'resume_cuts.json').write_text(json.dumps(dict(
         cuts, cuts=clip_cuts, audio_sha256=checksum)))
-    return dict(asset, path=directory, audio=audio, text=text, actions=prepared)
+    return dict(asset, path=directory, audio=audio, text=text, actions=prepared,
+                timestamps=timestamps, manifest=dict(asset['manifest'], audio_sha256=checksum))

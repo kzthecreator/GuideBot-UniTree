@@ -15,3 +15,23 @@ class ManualNavigator:
 
     def cancel(self):
         self.target = self.task_id = None
+
+
+class InPlaceNavigator:
+    """Advance the competition playback without sending navigation goals."""
+
+    def __init__(self, stopping, emit):
+        self.stopping = stopping
+        self.emit = emit
+
+    def navigate(self, point_id, load_arrival=None):
+        if self.stopping.is_set():
+            raise InterruptedError('Competition stopped')
+        if load_arrival is not None:
+            load_arrival()
+        if self.stopping.is_set():
+            raise InterruptedError('Competition stopped')
+        self.emit('navigation.skipped', point=point_id)
+
+    def close(self):
+        pass

@@ -64,6 +64,7 @@ def settings(options):
             type(value) not in (int, float) or not 0 < value <= 120 for value in limits.values()):
         raise ValueError('Invalid Qwen consultant_timeouts')
     cfg['consultant_timeouts'] = dict(defaults, **limits) if consultant else {}
+    cfg['consultant_parallel_search'] = consultant and cfg.get('consultant_parallel_search', False)
     if not consultant:
         cfg.update(answer_after_final_asr=False, vocabulary={})
     routing = cfg.setdefault('consultant_fact_routing', False)
@@ -71,8 +72,8 @@ def settings(options):
         raise ValueError('Qwen consultant_fact_routing must be boolean')
     if not consultant:
         cfg['consultant_fact_routing'] = False
-    elif routing:
-        if not gate:
+    elif routing or cfg['consultant_parallel_search']:
+        if routing and not gate:
             raise ValueError('Qwen consultant_fact_routing requires answer_after_final_asr')
         for term in ('珠海', '香洲区', '南屏科技工业园', '香洲创港中心', '香企驿站',
                      '注册登记', '融资对接', '人才招聘', '人大代表联络站', '人才公寓'):
@@ -115,7 +116,11 @@ class QwenM260CSession(M260CSession):
 
     def _dialog_instructions(self):
         date = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
-        return super()._dialog_instructions().replace('{beijing_date}', date)
+        prompt = super()._dialog_instructions().replace('{beijing_date}', date)
+        if self.qwen.get('consultant_parallel_search') and self.provider_options['enable_search']:
+            prompt += ('\n需要联网核实公开事实时，先调用 search_public_information，'
+                       '等结果返回后再开口。每轮最多调用一次，问题参数保留访客要求的地点、日期和范围。')
+        return prompt
 
     def _speech_configuration(self, requested_voice):
         return self.qwen['voice'], self.qwen['speech_rate']
@@ -151,7 +156,13 @@ class QwenM260CSession(M260CSession):
         ws = await connect(self.provider_options['url'], additional_headers={'Authorization': 'Bearer '+self.secret},
                            open_timeout=self.handshake_timeout_s, close_timeout=1, max_size=2**24)
         router = None
-        if self.qwen.get('consultant_fact_routing'):
+        tools, tool_handler = self._qwen_tools(), self._qwen_tool_handler()
+        parallel_search = self.qwen.get('consultant_parallel_search') and self.provider_options['enable_search']
+        if parallel_search:
+            from GuideBot.task.consultant.parallel_search import ParallelSearch, PARALLEL_SEARCH_TOOL
+            search = ParallelSearch(url=self.provider_options['url'], secret=self.secret)
+            tools, tool_handler = [PARALLEL_SEARCH_TOOL], search.handle_tool
+        elif self.qwen.get('consultant_fact_routing'):
             from GuideBot.task.consultant.routing import ConsultantRouter
             from GuideBot.task.consultant.live_queries import LiveQueries
             router = ConsultantRouter(public_search=self.qwen['enable_search'], live_queries=LiveQueries())
@@ -159,8 +170,9 @@ class QwenM260CSession(M260CSession):
         try:
             return QwenDialogue(ws, trace=self._audio_trace, secret=self.secret,
                 turn_mode=None if self.force_submit else turn_mode,
-                speech_rate=self.speech_speed, enable_search=self.provider_options['enable_search'],
-                tools=self._qwen_tools(), tool_handler=self._qwen_tool_handler(),
+                speech_rate=self.speech_speed,
+                enable_search=self.provider_options['enable_search'] and not parallel_search,
+                tools=tools, tool_handler=tool_handler,
                 answer_after_final_asr=self.answer_after_final_asr,
                 vocabulary=self.qwen.get('vocabulary'), turn_router=router,
                 max_history_turns=self.qwen.get('max_history_turns', 50), wire=wire, event_observer=observer,
@@ -219,7 +231,12 @@ class QwenM260CSession(M260CSession):
     def _make_wait_prompt(self):
         if getattr(self, 'provider_options', {}).get('consultant_wait_prompt') and not self.idle_after_reply:
             from GuideBot.conversation.providers.qwen.wait_prompt import ConsultantWaitPrompt
-            return ConsultantWaitPrompt(self.speaker, self.report)
+            from functools import partial
+            from GuideBot.conversation.providers.qwen.wait_asr import LanguageStream
+            return ConsultantWaitPrompt(
+                self.speaker, self.report,
+                language_stream=partial(LanguageStream, self.provider_options['url'], self.secret),
+            )
         return None
 
     async def _play_retry_prompt(self):
@@ -348,7 +365,7 @@ class QwenM260CSession(M260CSession):
                         raise ConnectionError('Qwen recovery history sync failed') from None
                 self.report('qwen.dialog_ready', 'Qwen云端会话已就绪。',
                             model=MODEL, turn_detection=event.get('session', {}).get('turn_detection'),
-                            speech_rate=self.speech_speed, native_search=self.provider_options['enable_search'],
+                            speech_rate=self.speech_speed, native_search=dialogue.enable_search,
                             answer_after_final_asr=self.answer_after_final_asr,
                             max_history_turns=self.qwen.get('max_history_turns', 50),
                             confirmed_history_turns=self.session.get('max_history_turns'),

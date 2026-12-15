@@ -2,6 +2,7 @@
 import base64
 from collections import deque
 import json
+from inspect import isawaitable
 import os
 from pathlib import Path
 import re
@@ -290,13 +291,11 @@ class QwenDialogue:
         self.pending_asr = False
         self.commit_unconfirmed = self.asr_item is None
         self.early_asr.clear()
-        self.response_item = self.asr_item
+        self.response_item = None
         if self.trace:
             self.trace('qwen.final_asr_retry', reason=reason, item_id=self.asr_item)
         if self.asr_item:
             await self.emit('conversation.item.delete', item_id=self.asr_item)
-        await self.emit('response.create', response=dict(modalities=['text', 'audio'],
-            instructions='请只播报这句固定提示：不好意思，我没有听清，请您再说一遍。'))
 
     def _trace_search(self, response, response_id):
         if not self.trace or not self.enable_search:
@@ -377,7 +376,7 @@ class QwenDialogue:
         while True:
             if self.normalized_events:
                 event = self.normalized_events.popleft()
-                if event['type'].endswith('.failed'):
+                if event['type'].endswith('.failed') or not (event.get('transcript') or '').strip():
                     event = {'type': 'qwen.final_asr_retry_started'}
                 return json.dumps(event, ensure_ascii=False)
             e = await self._receive_event()
@@ -388,6 +387,7 @@ class QwenDialogue:
                 if recovery is not None:
                     return json.dumps(recovery, ensure_ascii=False)
             if kind == 'input_audio_buffer.committed' and not self.answer_after_final_asr:
+                self.tool_rounds = 0
                 self.response_item = e.get('item_id')
             if self.answer_after_final_asr and kind in (
                 'input_audio_buffer.committed',
@@ -401,7 +401,7 @@ class QwenDialogue:
                     continue
                 matched = self.pending_asr and self.asr_item is not None and e.get('item_id') == self.asr_item
                 await self._final_asr_event(e)
-                if kind.endswith('.failed') and matched:
+                if matched and (kind.endswith('.failed') or not (e.get('transcript') or '').strip()):
                     return json.dumps({'type': 'qwen.final_asr_retry_started'})
                 if kind != 'input_audio_buffer.committed' and not matched:
                     continue
@@ -464,6 +464,8 @@ class QwenDialogue:
                 args=json.loads(item.get('arguments') or '{}')
                 if not isinstance(args,dict):raise ValueError('Arguments must be an object')
                 result=self.tool_handler(item.get('name'),args)
+                if isawaitable(result):
+                    result = await result
             except (ValueError,TypeError,KeyError):
                 result=dict(ok=False,error='invalid_tool_arguments')
             result=dict(result)

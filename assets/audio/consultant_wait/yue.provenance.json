@@ -1,0 +1,13 @@
+{
+  "model": "qwen3-tts-flash",
+  "input": {
+    "text": "請等陣，我幫您上網查一查。",
+    "voice": "Kiki",
+    "language_type": "Chinese"
+  },
+  "request_id": "d5347f4d-63e2-97e1-b2d2-a82e70ab3b1b",
+  "speech_rate": 1.2,
+  "speed_method": "librosa.effects.time_stretch(rate=1.2), preserving pitch",
+  "duration_s": 1.8666875,
+  "sha256": "3ed169e6f537a36d25113ba0d2e89db2945b71e553bf525cc3c1edd685ff4e69"
+}

@@ -53,6 +53,7 @@ class Bridge(Node):
                                      snap_forward_cap=args.snap_forward_cap)
         self.interlock = MotionInterlock()
         self.health = None
+        self.localization_resume = False
         self.enable_token = os.urandom(16).hex()
         self.publisher = None
         self.pending = {}
@@ -170,6 +171,8 @@ class Bridge(Node):
                 accepted = self.policy.accept(packet, time.monotonic())
                 if accepted:
                     self.health = packet.get('health')
+                    self.localization_resume = (packet.get('localization_resume') is True
+                                                and not any(packet['velocity']))
             except (ValueError, TypeError, UnicodeDecodeError):
                 self.policy.fault = 'invalid_json'
                 accepted = False
@@ -189,7 +192,8 @@ class Bridge(Node):
                 pass
         if getattr(self.args, 'handoff_file', None) and self.handoff(armed):
             return
-        interlock_reason = self.interlock.check(armed, self.health, self.policy.last_stamp, now)
+        interlock_reason = self.interlock.check(
+            armed, self.health, self.policy.last_stamp, now, self.localization_resume)
         if interlock_reason:
             output = (0., 0., 0.)
             reason = reason or interlock_reason

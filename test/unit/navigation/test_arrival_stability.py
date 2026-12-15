@@ -116,7 +116,9 @@ class RunnerArrivalTests(unittest.TestCase):
             if unhealthy: raise RuntimeError('arrival telemetry unhealthy')
         namespace = dict(
             math=math, time=SimpleNamespace(monotonic=lambda: clock.now),
-            node=SimpleNamespace(get_clock=lambda: SimpleNamespace(now=lambda: SimpleNamespace(nanoseconds=stamp(clock.now)))),
+            node=SimpleNamespace(
+                get_clock=lambda: SimpleNamespace(now=lambda: SimpleNamespace(nanoseconds=stamp(clock.now))),
+                get_logger=lambda: SimpleNamespace(warning=lambda message: events.append(('warning', message)))),
             rclpy=SimpleNamespace(spin_once=spin), arrival_stability=checker_slot,
             save=lambda *args, **kw: events.append((args, kw)), send=commands.append,
             state={'arrival_turn_status': turn}, arrival_checkpoint=checkpoint,
@@ -139,10 +141,17 @@ class RunnerArrivalTests(unittest.TestCase):
         self.assertIsNone(checker[0])
         self.assertTrue(all(command == (0., 0., 0.) for command in commands))
 
-    def test_distance_heading_and_incomplete_turn_still_reject_arrival(self):
-        for kwargs, reason in [({'distance': .9}, 'outside goal radius'),
-                               ({'heading': .3}, 'outside facing tolerance'),
-                               ({'turn': 'blocked'}, 'turn incomplete'),
+    def test_distance_and_heading_outside_tolerance_allow_arrival(self):
+        for distance, heading in [(.9, .1), (.5, .3), (.9, .3)]:
+            with self.subTest(distance=distance, heading=heading):
+                result, _, events, _, _ = self.run_arrival(distance=distance, heading=heading)
+                self.assertEqual(result, (distance, 0., False))
+                self.assertEqual(events[-2][0], 'warning')
+                self.assertEqual(events[-1][1]['arrival_position_verified'], distance <= .85)
+                self.assertAlmostEqual(events[-1][1]['arrival_yaw_error_rad'], -heading)
+
+    def test_incomplete_turn_and_unhealthy_feedback_still_reject_arrival(self):
+        for kwargs, reason in [({'turn': 'blocked'}, 'turn incomplete'),
                                ({'unhealthy': True}, 'telemetry unhealthy')]:
             with self.assertRaisesRegex(RuntimeError, reason): self.run_arrival(**kwargs)
 

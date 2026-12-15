@@ -1,5 +1,6 @@
 """Timestamp stdin independently of a potentially slow ROS health request."""
 import queue
+import select
 import threading
 import time
 
@@ -9,11 +10,16 @@ class TerminalInput:
         self.stream, self.on_empty = stream, on_empty
         self.lines = queue.Queue()
         self.stopping = threading.Event()
+        self.tty = stream.isatty()
         self.thread = threading.Thread(target=self._read, name='terminal-input', daemon=True)
         self.thread.start()
 
     def _read(self):
         while not self.stopping.is_set():
+            if self.tty and not select.select([self.stream], [], [], .1)[0]:
+                continue
+            if self.stopping.is_set():
+                return
             line = self.stream.readline()
             pressed_at = time.monotonic()
             if self.stopping.is_set():
@@ -25,4 +31,6 @@ class TerminalInput:
                 return
 
     def close(self):
-        self.stopping.set()  # A blocked stdin read is a daemon; never close caller's stdin.
+        self.stopping.set()
+        if self.tty:
+            self.thread.join()

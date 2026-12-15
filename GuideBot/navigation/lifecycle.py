@@ -1,5 +1,6 @@
 """Competition navigation: checkpoint at rest, retained low-CPU standby between legs."""
 import atexit
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import fcntl
 import json
@@ -261,7 +262,8 @@ class StationaryStack:
     def close(self):
         if self.closed:return
         self.closed=True
-        try:
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix='stationary-cleanup') as executor:
+            watcher = executor.submit(stop_watcher, self.checkpoint)
             if self.resident and container_running(CONTAINER):
                 # Preserve the session fence: never stop a replacement stack.
                 try:status=self.runtime.status()
@@ -269,4 +271,4 @@ class StationaryStack:
                     status=json.loads((NAV/'logs/navigation_runtime_status.json').read_text())
                     if status.get('token')!=self.runtime.token:raise
                 assert_checkout(self.runtime.token);stop_stack()
-        finally:stop_watcher(self.checkpoint)
+            watcher.result()

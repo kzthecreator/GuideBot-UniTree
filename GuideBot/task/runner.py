@@ -5,10 +5,11 @@ TASKS = {1: 'consultant', 2: 'guide', 3: 'elevator'}
 
 
 class TaskRunner:
-    def __init__(self, context, task=None):
+    def __init__(self, context, task=None, *, last_task=3):
         if task is not None and task not in TASKS:
             raise ValueError('Task must be 1, 2 or 3')
         self.context, self.task = context, task
+        self.last_task = last_task
 
     def run(self):
         current = self.task or 1
@@ -23,6 +24,8 @@ class TaskRunner:
                 if outcome.next_task is not None:
                     self.context.emit('task.standalone_exit', next_task=outcome.next_task,
                                       message='即将进入任务{}；单任务模式退出。'.format(outcome.next_task))
+                return outcome
+            if current == self.last_task:
                 return outcome
             current = outcome.next_task
         return outcome

@@ -727,6 +727,8 @@ class M260CSession(ServiceRealtimeSession):
 
     async def _turns(self, ws, state):
         wait_prompt = self._make_wait_prompt() if state == 'listen' else None
+        wait_prompt_muted = False
+        wait_prompt_drained_at = None
         rid = None
         heard_audio = heard_text = uploaded = False
         awaiting_reply = False
@@ -810,10 +812,9 @@ class M260CSession(ServiceRealtimeSession):
                             self.committed_turn = self.current_turn
                             awaiting_reply = True
                             self._set_audio_mode('off')
-                            if not getattr(self, 'answer_after_final_asr', False):
-                                timeout_stage = 'response_start'
-                                timeout_key = 'first_response_s' if self.current_turn == 1 else 'later_response_s'
-                                deadline = self.loop.time() + reply_timeouts.get(timeout_key, 12)
+                            timeout_stage = 'response_start'
+                            timeout_key = 'first_response_s' if self.current_turn == 1 else 'later_response_s'
+                            deadline = self.loop.time() + reply_timeouts.get(timeout_key, 12)
                         self.on_event(event)
                     elif state == 'listen' and kind == 'qwen.invalid_turn_recovery_started':
                         awaiting_reply = True
@@ -821,7 +822,12 @@ class M260CSession(ServiceRealtimeSession):
                         timeout_stage = 'response_start'
                         deadline = self.loop.time() + reply_timeouts.get('later_response_s', 12)
                     elif state == 'listen' and kind == 'qwen.final_asr_retry_started':
-                        deadline = self.loop.time() + 25
+                        await self._play_retry_prompt()
+                        awaiting_reply = False
+                        timeout_stage = None
+                        deadline = None
+                        next_upload = 0.0
+                        await self._listen(ws)
                     elif (kind == 'conversation.item.input_audio_transcription.completed'
                           and event.get('item_id') in self.user_turns):
                         # StepFun may deliver final ASR after response audio. Log
@@ -998,9 +1004,9 @@ class M260CSession(ServiceRealtimeSession):
                     self._discard_microphone()
                 if deadline is not None and self.loop.time() >= deadline:
                     if getattr(self, 'answer_after_final_asr', False) and ws.pending_asr:
-                        await ws.retry_final_asr('timeout' if ws.asr_item else 'commit_unconfirmed')
-                        deadline = self.loop.time() + 25
-                        continue
+                        reason = 'asr_timeout' if ws.asr_item else 'commit_unconfirmed'
+                        await ws.retry_final_asr(reason)
+                        raise ReopenAudioDialogue(reason)
                     if reply_timeouts and timeout_stage:
                         error = ReopenAudioDialogue(timeout_stage)
                         diagnostics = getattr(ws, 'timeout_diagnostics', None)
@@ -1022,6 +1028,16 @@ class M260CSession(ServiceRealtimeSession):
                     await self._finish_question()
                     return 'wake' if self.idle_after_reply else 'listen'
 
+                if wait_prompt is not None:
+                    blocked = wait_prompt.blocks_microphone()
+                    if blocked or wait_prompt_muted:
+                        self._discard_microphone()
+                    if wait_prompt_muted and not blocked:
+                        wait_prompt_drained_at = time.monotonic()
+                    wait_prompt_muted = blocked
+                    if blocked:
+                        await asyncio.sleep(.01)
+                        continue
                 if state == 'listen' and self.loop.time() < next_upload:
                     await asyncio.sleep(min(.01, next_upload - self.loop.time()))
                     continue
@@ -1029,6 +1045,10 @@ class M260CSession(ServiceRealtimeSession):
                     pcm = self.input_queue.get_nowait()
                 except queue.Empty:
                     await asyncio.sleep(.01)
+                    continue
+                captured_at = getattr(pcm, 'capture_received_at', None)
+                if (wait_prompt_drained_at is not None and captured_at is not None
+                        and captured_at <= wait_prompt_drained_at):
                     continue
                 frontend = getattr(self, 'frontend', None)
                 if frontend is not None and not frontend.current(pcm, self.speaker.processing_token()):

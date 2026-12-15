@@ -22,7 +22,7 @@ from GuideBot.asset_store import AssetStore
 from GuideBot.configuration import REPO
 from GuideBot.task.guide.registration import atomic_json
 from GuideBot.task.guide.function_resume import FunctionResumeMixin
-from GuideBot.task.guide.qwen import QwenLocalResumeSession, QwenTourSession
+from GuideBot.task.guide.qwen import QwenLocalResumeSession, QwenParallelSearchResumeSession, QwenTourSession
 
 SCENES={1:'guide_point1_sandbox',2:'guide_point2_company_wall'}
 
@@ -143,6 +143,8 @@ def build_trial(args,directory):
         from GuideBot.conversation.providers.qwen.session import settings
         prepared=apply_audio(settings({'prompt_task':'guide'}))
         cls=QwenLocalResumeSession if args.local_resume else TrialSession
+        if getattr(args, 'parallel_search', False):
+            cls = QwenParallelSearchResumeSession
     else:
         # Read local voice/DSP settings, never load credentials in simulation.
         cfg=json.loads((REPO/'GuideBot/conversation/providers/qwen/config/realtime.json').read_text())
@@ -200,6 +202,8 @@ def main(argv=None, *, dialogue_only=False):
             help='aec-resume 命中停播一秒再续讲，aec-mark 命中只打印。simulate 模拟问答，real 使用 Qwen')
         parser.add_argument('--pause',type=float,default=2.,help='模拟回答等待秒数，默认2；真实模式忽略')
     parser.add_argument('--local-resume', action='store_true', help='Point 2 真实 Qwen 问答，本地选续讲切点')
+    parser.add_argument('--parallel-search', action='store_true',
+                        help='在 Point 2 本地续讲实验中启用 Qwen 与高德并行查询')
     parser.add_argument('--gain',type=float,default=float(os.getenv('G1_SPEAKER_GAIN','1.5')))
     parser.add_argument('--control',help='M260C控制串口')
     parser.add_argument('--data',help='M260C原始音频串口')
@@ -219,6 +223,8 @@ def main(argv=None, *, dialogue_only=False):
             return 0
     if args.local_resume and (args.point != 2 or args.mode != 'real'):
         parser.error('--local-resume 需要 Point 2 真实问答模式')
+    if args.parallel_search and not args.local_resume:
+        parser.error('--parallel-search 需要 --point 2 --local-resume')
     behavior = '识别到“小波小波”时只打印命中' if args.mode == 'aec-mark' else '识别到“小波小波”才打断'
     print(f'播放 point{args.point}，模式 {args.mode}。{behavior}。',flush=True)
     print('播放中空Enter标记双词，输入 single 再按Enter标记单词，输入 stop 结束。',flush=True)
@@ -235,7 +241,7 @@ def main(argv=None, *, dialogue_only=False):
     directory=directory.expanduser().resolve();directory.mkdir(parents=True,exist_ok=False)
     session=None;markers=[];reason='error';result={};status=1
     metadata=dict(experiment='repeated-tour-wake',point=args.point,mode=args.mode,
-        cloud=args.mode=='real',local_resume=args.local_resume,wake_words=list(TrialSession.interrupt_wake_words),speaker_chunk_ms=200,simulate_pause_s=args.pause,
+        cloud=args.mode=='real',local_resume=args.local_resume,parallel_search=args.parallel_search,wake_words=list(TrialSession.interrupt_wake_words),speaker_chunk_ms=200,simulate_pause_s=args.pause,
         speaker_gain=args.gain,speaker_volume=100,
         enter_semantics='mark about-to-speak only; never requests wake or resume',markers=markers)
     atomic_json(directory/'experiment.json',metadata)

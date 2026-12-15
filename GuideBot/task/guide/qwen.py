@@ -129,3 +129,35 @@ class QwenLocalResumeSession(FunctionResumeMixin, QwenTourSession):
             '示例一：园区提供人才公寓等配套。刚提到人才公寓，接下来看看园区怎样为人才提供服务。\n'
             '示例二：今天的闭馆时间我暂时无法确认。我们也到了这次导览的尾声。',
         ))
+
+
+class QwenParallelSearchResumeSession(QwenLocalResumeSession):
+    """Point 2 local resume with the Task 1 search tool."""
+
+    def __init__(self, *args, qwen, **kwargs):
+        super().__init__(*args, qwen=dict(qwen, enable_search=False), **kwargs)
+
+    def _qwen_tools(self):
+        from GuideBot.task.consultant.parallel_search import PARALLEL_SEARCH_TOOL
+        return [PARALLEL_SEARCH_TOOL]
+
+    def _qwen_tool_handler(self):
+        return self._search_public_information
+
+    async def _search_public_information(self, name, arguments):
+        from GuideBot.task.consultant.parallel_search import ParallelSearch
+        search = ParallelSearch(url=self.provider_options['url'], secret=self.secret)
+        result = await search.handle_tool(name, arguments)
+        evidence = result.get('evidence', {})
+        self.report('tour.parallel_search', '并行查询完成。', question=arguments.get('question'),
+                    **{source: {'seconds': row['seconds'], 'error': row['result'].get('error'),
+                                'tool': row['result'].get('tool')}
+                       for source, row in evidence.items()})
+        return result
+
+    def _dialog_instructions(self):
+        return (super()._dialog_instructions()
+                + '\n需要核实天气、周边商户、驾车或其他公开事实时，'
+                  '先调用 search_public_information，等结果再开口。'
+                  '每轮最多调用一次，保留访客指定的地点、日期和范围。'
+                  '直接用讲稿可回答的问题无需查询。')

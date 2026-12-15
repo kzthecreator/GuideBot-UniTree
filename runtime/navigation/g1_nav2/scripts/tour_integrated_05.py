@@ -294,11 +294,13 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
     signal.signal(signal.SIGINT, stop)
     signal.signal(signal.SIGTERM, stop)
 
-    def send(values):
+    def send(values, *, localization_resume=False):
         if os.getenv('GUIDEBOT_PREPARE_FILE') and any(values) and not enabled_file_present():
             raise RuntimeError('Prepared leg cannot command motion before commit')
         packet = dict(seq=tx_seq[0], monotonic_ns=time.monotonic_ns(), velocity=list(values),
                       health=health.snapshot())
+        if localization_resume:
+            packet['localization_resume'] = True
         tx_seq[0] += 1
         if diagnostics is not None:diagnostics.record(packet['health'],state.get('stage'),odom.get('yaw'))
         try:
@@ -945,6 +947,49 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                 # Stop, disarm and unhealthy telemetry retain their original interlocks.
                 spin_until(lambda: False, retry_interval, arrival_checkpoint)
 
+        def recover_localization(goal, result_future):
+            nonlocal following
+            following = False
+            started = time.monotonic()
+            stable_since[0] = None
+
+            def hold():
+                send((0., 0., 0.))
+                if stop_requested or not enabled_file_present():
+                    raise RuntimeError('operator stopped or disarmed tour')
+                command = read_command()
+                if command and command.get('command') == 'stop':
+                    consume(command)
+                    raise RuntimeError('operator stopped tour')
+
+            hold()
+            save('recovering', recovery='localization_unconfirmed')
+            if not result_future.done():
+                cancellation = goal_handle.cancel_goal_async()
+                if not spin_until(cancellation.done, 2., hold) or not spin_until(result_future.done, 3., hold):
+                    raise RuntimeError('localization recovery could not stop old navigation goal')
+
+            def recovered():
+                return ready() and stationary_window(odom_history, time.monotonic())
+
+            if not spin_until(recovered, max(0., 5.-(time.monotonic()-started)), hold):
+                hold()
+                save('localization_wait', recovery='localization_recovery_retry')
+                while not spin_until(recovered, 5., hold):
+                    hold()
+
+            def resume_checkpoint():
+                arrival_checkpoint()
+                send((0., 0., 0.), localization_resume=True)
+
+            resume_checkpoint()
+            # Give the bridge time to observe a fresh zero before submitting a new goal.
+            resume_at = time.monotonic()+.15
+            if not spin_until(lambda: time.monotonic() >= resume_at, .5, resume_checkpoint):
+                raise RuntimeError('localization recovery interrupted before replanning')
+            goal.pose.header.stamp = node.get_clock().now().to_msg()
+            return send_goal(goal, tick=resume_checkpoint)
+
         def recover_aborted_goal(goal, restart):
             nonlocal following
             following = False
@@ -1140,12 +1185,18 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                         distance = math.hypot(x-target['x'], y-target['y'])
                         if measure_only:
                             return x, y, yaw
-                        if not math.isfinite(distance) or distance > arrive_radius:
-                            raise RuntimeError('stable arrival estimate outside goal radius')
-                        if facing is not None and abs(wrap(facing-yaw)) > .2:
-                            raise RuntimeError('stable arrival heading outside facing tolerance')
+                        if not math.isfinite(distance) or not math.isfinite(yaw):
+                            raise RuntimeError('stable arrival estimate is not finite')
+                        yaw_error = None if facing is None else wrap(facing-yaw)
+                        position_verified = distance <= arrive_radius
+                        if not position_verified or (yaw_error is not None and abs(yaw_error) > .2):
+                            node.get_logger().warning(
+                                f"到点复验超差，继续任务。"
+                                f"位置误差 {distance:.3f} m（容差 {arrive_radius:.3f} m），"
+                                f"朝向误差 {yaw_error if yaw_error is not None else '未设置'} rad（容差 0.20 rad）")
                         deferred_costmap_refresh[0] = True
-                        save(arrival_estimate_stable=True, arrival_position_verified=True,
+                        save(arrival_estimate_stable=True, arrival_position_verified=position_verified,
+                             arrival_pose=dict(x=x, y=y, yaw=yaw), arrival_yaw_error_rad=yaw_error,
                              arrival_position_corrected=False, distance_m=distance,
                              arrival_stability=evidence,
                              arrival_confirmation_s=round(now-started, 3),
@@ -1811,6 +1862,19 @@ def worker(socket_path, enable_path, status_path, command_path, preview, route_p
                 rclpy.spin_once(node, timeout_sec=.02)
                 now = time.monotonic()
                 reason = health_error(health.snapshot(), time.monotonic())
+                if reason == 'localization_unconfirmed':
+                    result_future = recover_localization(goal, result_future)
+                    resumed = time.monotonic()
+                    leg_started += resumed-now
+                    if final_deadline is not None:
+                        final_deadline += resumed-now
+                    blocked_since = near_since = None
+                    last_move = last_progress = last_translation = resumed
+                    last_pos = progress_position = (odom['x'], odom['y'])
+                    last_yaw = odom.get('yaw', 0.)
+                    speed_ema, speed_pos, speed_t = 0., last_pos, resumed
+                    save('navigating', recovery='localization_resumed')
+                    continue
                 if reason:
                     raise RuntimeError('navigation telemetry became unhealthy: '+reason)
                 if not enabled_file_present():
