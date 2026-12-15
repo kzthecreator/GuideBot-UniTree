@@ -1,9 +1,55 @@
 import unittest
+from unittest.mock import patch
 
+from GuideBot.task.consultant.parallel_search import ParallelSearch, find_nearby
 from GuideBot.task.consultant.routing import ConsultantRouter
 
 
 class ConsultantRoutingTests(unittest.IsolatedAsyncioTestCase):
+    async def test_public_search_keeps_map_evidence_on_web_failure(self):
+        search = ParallelSearch(url='wss://example.invalid', secret='')
+        router = ConsultantRouter(parallel_search=search)
+        result = dict(tool='find_nearby', arguments={'keyword': '药店'},
+                      result=dict(radius_m=1500, candidates=[]))
+        with patch.object(search, 'chat', side_effect=ValueError), \
+                patch.object(search, 'amap_lookup', return_value=result) as lookup:
+            for text in ('附近有药店吗？走路能到的那种。', '这里附近有什么好吃的？推荐一家。',
+                         'Is there a pharmacy nearby?', '附近有餐厅吗？'):
+                details, answer = await router.prepare(text)
+                self.assertEqual(details['web_error'], 'ValueError')
+                self.assertEqual(details['poi_count'], 0)
+                self.assertIn('暂未查到', answer)
+            await router.prepare('园区食堂在几楼？')
+            await router.prepare('珠海还是乌海的天气？')
+            await ConsultantRouter(public_search=False, parallel_search=search).prepare('附近有药店吗？')
+            self.assertEqual(lookup.call_count, 4)
+
+    @patch('GuideBot.task.consultant.parallel_search.amap_key', return_value='test')
+    @patch('GuideBot.task.consultant.parallel_search.geocode',
+           return_value=dict(location='1,2', formatted_address='test'))
+    @patch('GuideBot.task.consultant.parallel_search.LiveQueries._map', return_value={'pois': []})
+    def test_map_radius(self, lookup, *_):
+        for requested, expected in ((0, [1500, 50000]), (None, [1500, 50000]),
+                                    (1500, [1500]), (3000, [3000])):
+            lookup.reset_mock()
+            result = find_nearby('test', '餐厅', requested)
+            self.assertEqual([c.kwargs['radius'] for c in lookup.call_args_list], expected)
+            self.assertEqual(result['radius_m'], expected[-1])
+        hit = {'pois': [{'name': '游戏店', 'distance': '1600', 'type': '娱乐场所'},
+                        {'name': '远', 'distance': '4000', 'type': '电影院'},
+                        {'name': '近', 'distance': '1800', 'type': '电影院'}]}
+        lookup.side_effect = [{'pois': []}, hit]
+        result = find_nearby('test', '电影院')
+        self.assertEqual([p['name'] for p in result['candidates']], ['近', '远'])
+        self.assertEqual(result['candidates'][0]['straight_line_m'], 1800)
+        lookup.side_effect = [{'pois': [{'name': 'test', 'distance': '800'}]}]
+        self.assertEqual(find_nearby('test', '餐厅')['searched_radii_m'], [1500])
+        lookup.reset_mock()
+        lookup.side_effect = TimeoutError
+        with self.assertRaises(TimeoutError):
+            find_nearby('test', '餐厅')
+        lookup.assert_called_once()
+
     async def test_acceptance_questions(self):
         router = ConsultantRouter()
         for question, expected in [

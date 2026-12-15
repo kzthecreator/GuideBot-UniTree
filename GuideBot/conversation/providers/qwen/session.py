@@ -154,7 +154,10 @@ class QwenM260CSession(M260CSession):
         if self.qwen.get('consultant_fact_routing'):
             from GuideBot.task.consultant.routing import ConsultantRouter
             from GuideBot.task.consultant.live_queries import LiveQueries
-            router = ConsultantRouter(public_search=self.qwen['enable_search'], live_queries=LiveQueries())
+            from GuideBot.task.consultant.parallel_search import ParallelSearch
+            enabled = self.provider_options['enable_search']
+            search = ParallelSearch(url=self.provider_options['url'], secret=self.secret) if enabled else None
+            router = ConsultantRouter(public_search=enabled, live_queries=LiveQueries(), parallel_search=search)
         turn_mode = 'smart_turn_v2' if voiceprint else turn_mode or self.provider_options['turn_mode']
         try:
             return QwenDialogue(ws, trace=self._audio_trace, secret=self.secret,

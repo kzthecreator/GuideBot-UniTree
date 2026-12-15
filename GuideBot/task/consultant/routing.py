@@ -22,7 +22,8 @@ FAQ = {
 
 
 class ConsultantRouter:
-    def __init__(self, *, public_search=True, live_queries=None):
+    def __init__(self, *, public_search=True, live_queries=None, parallel_search=None):
+        self.parallel_search = parallel_search
         self.public_search = public_search
         self.live_queries = live_queries
         self.enterprise_context = False
@@ -94,12 +95,15 @@ class ConsultantRouter:
             return 'GENERAL', '直接解释访客所问的通用概念。'
         if re.search(r'园区|香洲创港中心', text) and re.search(r'几楼|楼层|实时空闲|几点营业', text):
             return 'INTERNAL_UNKNOWN', '仅在园区资料明确覆盖所问事实时回答，否则请访客向现场工作人员核实。'
-        if re.search(r'政策|截止|路况|营业时间|附近|周边|(?:驾车|开车).*(?:多久|多长时间)', text):
+        if re.search(r'政策|截止|路况|营业时间|附近|周边|旁边|走路能到|離呢度近|附近有冇|\b(?:nearby|nearest|near me|around here|within walking distance)\b|(?:驾车|开车).*(?:多久|多长时间)', text, re.I):
             return 'PUBLIC_SEARCH', '查找访客所问的具体公开事实，按原范围回答。'
         return None, None
 
     async def prepare(self, transcript):
         route, fact = self.classify(transcript)
+        if (self.parallel_search and self.public_search and fact
+                and route in ('PUBLIC_SEARCH', 'LOCAL_POI')):
+            return await self.parallel_search.prepare(transcript)
         details = {'route': route or 'fallback', 'coverage': 'UNKNOWN', 'search_requested': False}
         if self.live_queries is not None and route != 'INTERNAL_UNKNOWN':
             started = time.monotonic()
@@ -126,7 +130,7 @@ class ConsultantRouter:
             else:
                 details.update(coverage='MISSING', search_requested=self.public_search)
                 missing = ('具体周边商户或所问的商户信息' if route == 'LOCAL_POI' else '访客所问的公开信息')
-                fallback = '明确说明暂时无法确认' + missing + '，可引导访客向现场工作人员核实。'
+                fallback = '明确说明暂时无法确认' + missing + '，不建议其他查询渠道。'
                 if self.public_search:
                     fact += ('先尝试本会话原生联网搜索。只有来源支持所问对象、地理范围、日期和具体事实时，才给出结论。'
                              '只确认部分时，回答有依据的部分，并说明其余缺项。没有直接依据时，' + fallback)
